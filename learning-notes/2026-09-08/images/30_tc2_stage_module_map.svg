@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820">
+  <style>
+    .title{font:700 30px sans-serif;fill:#111}
+    .subtitle{font:18px sans-serif;fill:#333}
+    .box{fill:#fff;stroke:#333;stroke-width:2;rx:16;ry:16}
+    .h{font:700 21px sans-serif;fill:#111}
+    .t{font:17px sans-serif;fill:#222}
+    .small{font:15px sans-serif;fill:#333}
+    .arrow{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#arrow)}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#333"/>
+    </marker>
+  </defs>
+
+  <text x="700" y="48" text-anchor="middle" class="title">TC2_stage 模块划分图</text>
+  <text x="700" y="82" text-anchor="middle" class="subtitle">基于 2026-09-08 实际原理图连接关系</text>
+
+  <!-- main chain -->
+  <rect x="40" y="150" width="230" height="155" class="box"/>
+  <text x="155" y="183" text-anchor="middle" class="h">输入差分级</text>
+  <text x="65" y="218" class="t">M1 / M2</text>
+  <text x="65" y="246" class="t">gate: in / ip</text>
+  <text x="65" y="274" class="t">M0 提供偏置电流</text>
+
+  <rect x="325" y="150" width="270" height="155" class="box"/>
+  <text x="460" y="183" text-anchor="middle" class="h">一级高增益 / cascode</text>
+  <text x="350" y="218" class="t">PMOS: M3 / M4</text>
+  <text x="350" y="246" class="t">NMOS cascode: M6 / M8</text>
+  <text x="350" y="274" class="t">底部有源负载: M7 / M9</text>
+
+  <rect x="650" y="150" width="220" height="155" class="box"/>
+  <text x="760" y="183" text-anchor="middle" class="h">一级高阻节点</text>
+  <text x="675" y="218" class="t">M4 与 M8 公共节点</text>
+  <text x="675" y="246" class="t">→ M10 gate</text>
+  <text x="675" y="274" class="t">→ Rz - Cc</text>
+
+  <rect x="925" y="150" width="220" height="155" class="box"/>
+  <text x="1035" y="183" text-anchor="middle" class="h">第二级增益级</text>
+  <text x="950" y="225" class="t">M10：NMOS 共源</text>
+  <text x="950" y="258" class="t">M5：PMOS 有源负载</text>
+
+  <rect x="1200" y="150" width="160" height="155" class="box"/>
+  <text x="1280" y="183" text-anchor="middle" class="h">输出</text>
+  <text x="1225" y="225" class="t">Vout</text>
+  <text x="1225" y="258" class="t">负载电容 C1</text>
+
+  <path d="M270 228 L325 228" class="arrow"/>
+  <path d="M595 228 L650 228" class="arrow"/>
+  <path d="M870 228 L925 228" class="arrow"/>
+  <path d="M1145 228 L1200 228" class="arrow"/>
+
+  <!-- compensation -->
+  <rect x="690" y="405" width="380" height="145" class="box"/>
+  <text x="880" y="438" text-anchor="middle" class="h">Miller 补偿网络</text>
+  <text x="720" y="477" class="t">Rz 串联 Cc</text>
+  <text x="720" y="505" class="t">连接：一级高阻节点 ↔ Vout</text>
+  <text x="720" y="533" class="t">Rz 主要调零点 / 相位</text>
+  <path d="M760 405 L760 305" class="arrow"/>
+  <path d="M1070 477 C1170 477,1220 400,1280 305" class="arrow"/>
+
+  <!-- bias -->
+  <rect x="90" y="405" width="500" height="235" class="box"/>
+  <text x="340" y="438" text-anchor="middle" class="h">偏置网络</text>
+  <text x="120" y="478" class="t">I1 = Ib：参考电流</text>
+  <text x="120" y="508" class="t">M11 / M12：底部 NMOS 偏置复制</text>
+  <text x="120" y="538" class="t">M13 / M14：Vbn1 相关 cascode 偏置</text>
+  <text x="120" y="568" class="t">M15 / M16：Vbp1 / Vbp 相关 PMOS 偏置</text>
+  <text x="120" y="605" class="small">向 M0、M3/M4、M6/M8、M5 等提供偏置</text>
+  <path d="M210 405 C180 350,150 330,155 305" class="arrow"/>
+  <path d="M430 405 C460 350,460 330,460 305" class="arrow"/>
+  <path d="M570 500 C760 500,900 390,1035 305" class="arrow"/>
+
+  <text x="700" y="715" text-anchor="middle" class="h">主信号路径</text>
+  <text x="700" y="752" text-anchor="middle" class="subtitle">in / ip → M1 / M2 → M3 / M4 + M6 / M8 → 一级高阻节点 → M10 / M5 → Vout</text>
+</svg>
