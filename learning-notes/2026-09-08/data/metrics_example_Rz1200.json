@@ -1,0 +1,15 @@
+{
+  "circuit": "TC2_stage",
+  "design_variables": {
+    "Ib": 1e-06,
+    "Cc": 3.3e-12,
+    "Rz": 1200.0
+  },
+  "metrics": {
+    "gain_db_1hz": 111.56947722765958,
+    "ugf_hz": 5900653.262286164,
+    "phase_at_ugf_deg": -108.37199811539541,
+    "pm_deg": 71.62800188460459,
+    "irn_10hz_v_sqrt_hz": 1.78929e-06
+  }
+}
