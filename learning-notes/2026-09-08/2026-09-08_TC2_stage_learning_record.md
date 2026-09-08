@@ -20,12 +20,12 @@
 
 ## 2.1 完整原理图
 
-![TC2_stage 完整原理图](../images/01_tc2_stage_full_schematic.png)
+![TC2_stage 完整原理图](images/01_tc2_stage_full_schematic.png)
 
 
 ## 2.2 输入差分级
 
-![输入差分对 M1/M2](../images/02_input_diff_pair_M1_M2.png)
+![输入差分对 M1/M2](images/02_input_diff_pair_M1_M2.png)
 
 
 - `M1`、`M2`：PMOS 输入差分对。
@@ -35,7 +35,7 @@
 
 ## 2.3 cascode / 有源负载和一级高阻节点
 
-![cascode 与有源负载核心](../images/03_cascode_active_load_core.png)
+![cascode 与有源负载核心](images/03_cascode_active_load_core.png)
 
 
 - `M3/M4`：PMOS cascode，gate 接 `Vbp1`。
@@ -45,9 +45,9 @@
 
 ## 2.4 第二级增益级
 
-![M10 与补偿支路](../images/04_second_stage_M10_compensation_branch.png)
+![M10 与补偿支路](images/04_second_stage_M10_compensation_branch.png)
 
-![M5/M10 与 Vout](../images/05_second_stage_M5_M10_Vout.png)
+![M5/M10 与 Vout](images/05_second_stage_M5_M10_Vout.png)
 
 
 - `M10`：第二级 NMOS 共源放大管。
@@ -58,9 +58,9 @@
 
 ## 2.5 偏置网络
 
-![偏置网络 M11-M16](../images/06_bias_network_M11_to_M16.png)
+![偏置网络 M11-M16](images/06_bias_network_M11_to_M16.png)
 
-![偏置镜像与 cascode 偏置连接](../images/07_bias_mirror_and_cascode_connection.png)
+![偏置镜像与 cascode 偏置连接](images/07_bias_mirror_and_cascode_connection.png)
 
 主要偏置关系：
 
@@ -75,7 +75,7 @@
 
 ## 3.1 在 schematic 上显示工作点
 
-![全图 DC Operating Point 标注](../images/08_dc_operating_point_full_view.png)
+![全图 DC Operating Point 标注](images/08_dc_operating_point_full_view.png)
 
 已经能够直接在 schematic 上查看：
 
@@ -86,7 +86,7 @@
 
 ## 3.2 M10
 
-![M10 工作点](../images/09_dc_op_M10.png)
+![M10 工作点](images/09_dc_op_M10.png)
 
 读取：
 
@@ -97,14 +97,14 @@
 
 ## 3.3 M4 / M8
 
-![M4 与 M8 工作点](../images/10_dc_op_M4_M8.png)
+![M4 与 M8 工作点](images/10_dc_op_M4_M8.png)
 
 - M4：`vds = -1.90654 V`，`vdsat = -74.0865 mV`，饱和裕量充足。
 - M8：`vds = 60.6303 mV`，`vdsat = 122.946 mV`，当前工作点下饱和裕量不足。
 
 ## 3.4 M1 / M2
 
-![M1/M2 工作点](../images/11_dc_op_M1_M2.png)
+![M1/M2 工作点](images/11_dc_op_M1_M2.png)
 
 - M1：`id = -10.5844 uA`，`gm = 127.33 uS`，`vds = -455.89 mV`，`vdsat = -126.393 mV`。
 - M2：`id = -10.5776 uA`，`gm = 127.289 uS`，`vds = -458.485 mV`，`vdsat = -126.351 mV`。
@@ -112,7 +112,7 @@
 
 ## 3.5 M5
 
-![M5 工作点](../images/12_dc_op_M5.png)
+![M5 工作点](images/12_dc_op_M5.png)
 
 - `id = -42.1956 uA`
 - `gm = 261.505 uS`
@@ -140,7 +140,7 @@
 
 ## 4.1 问题现象
 
-![Vout 无法选择](../images/13_vout_selection_issue.png)
+![Vout 无法选择](images/13_vout_selection_issue.png)
 
 现象：
 
@@ -150,7 +150,7 @@
 
 ## 4.2 原因与解决
 
-![Selection Filter 设置](../images/14_selection_filter_wire_fix.png)
+![Selection Filter 设置](images/14_selection_filter_wire_fix.png)
 
 原因：`Schematic Selection Filter` 中只勾选了 `instance`，没有勾选 `wire`。
 
@@ -178,23 +178,23 @@
 
 ### Gain / UGF
 
-![Ib=1u AC Gain](../images/15_ib1_ac_gain_ugf.png)
+![Ib=1u AC Gain](images/15_ib1_ac_gain_ugf.png)
 
 - Gain @ 1 Hz = `111.569 dB`
 - UGF = `5.91414 MHz`
 
 ### Phase / PM
 
-![Ib=1u Phase](../images/16_ib1_phase_at_ugf.png)
+![Ib=1u Phase](images/16_ib1_phase_at_ugf.png)
 
 - Phase @ UGF = `-112.476 deg`
 - `PM = 180 + phase = 67.524 deg`
 
 ### Noise analysis 设置
 
-![Noise 扫频设置](../images/17_noise_analysis_frequency_setup.png)
+![Noise 扫频设置](images/17_noise_analysis_frequency_setup.png)
 
-![Noise 输入输出设置](../images/18_noise_analysis_input_output_setup.png)
+![Noise 输入输出设置](images/18_noise_analysis_input_output_setup.png)
 
 Noise 配置：
 
@@ -207,7 +207,7 @@ Noise 配置：
 
 ### IRN @ 10 Hz
 
-![Ib=1u 输入等效噪声](../images/19_ib1_input_referred_noise_10Hz.png)
+![Ib=1u 输入等效噪声](images/19_ib1_input_referred_noise_10Hz.png)
 
 - IRN @ 10 Hz = `1.789 uV/sqrt(Hz)`
 
@@ -215,9 +215,9 @@ Noise 配置：
 
 只修改 `Ib: 1u -> 5u`，其他参数保持不变。
 
-![Ib=5u AC Gain](../images/20_ib5_ac_gain_ugf.png)
+![Ib=5u AC Gain](images/20_ib5_ac_gain_ugf.png)
 
-![Ib=5u Phase](../images/21_ib5_phase_at_ugf.png)
+![Ib=5u Phase](images/21_ib5_phase_at_ugf.png)
 
 得到：
 
@@ -228,13 +228,13 @@ Noise 配置：
 
 ### Noise marker 的一次错误
 
-![错误的 Data Point marker 读数](../images/22_ib5_noise_data_point_marker_misread.png)
+![错误的 Data Point marker 读数](images/22_ib5_noise_data_point_marker_misread.png)
 
 最初使用 Data Point marker 得到一个明显异常的噪声值，因此重新检查 marker 使用方法。
 
 ### 正确做法
 
-![Vertical marker @10Hz](../images/23_ib5_noise_vertical_marker_correct.png)
+![Vertical marker @10Hz](images/23_ib5_noise_vertical_marker_correct.png)
 
 固定频率读值时，统一使用 **Vertical marker，Position = 10 Hz**，读取与曲线交点的 Y 值。
 
@@ -260,7 +260,7 @@ Noise 配置：
 
 ## 6.1 Maestro 变量名确认
 
-![Rz 变量](../images/24_maestro_Rz_design_variable.png)
+![Rz 变量](images/24_maestro_Rz_design_variable.png)
 
 Maestro 中变量名就是：`Rz`。
 
@@ -270,16 +270,16 @@ Maestro 中变量名就是：`Rz`。
 
 ## 6.2 Rz = 1.2 kohm 结果
 
-![Rz=1200 AC Gain](../images/25_Rz1200_ac_gain_ugf.png)
+![Rz=1200 AC Gain](images/25_Rz1200_ac_gain_ugf.png)
 
 - UGF = `5.90065 MHz`
 
-![Rz=1200 Phase](../images/26_Rz1200_phase_at_ugf.png)
+![Rz=1200 Phase](images/26_Rz1200_phase_at_ugf.png)
 
 - Phase @ UGF = `-108.2774 deg`
 - PM = `71.7226 deg`
 
-![Rz=1200 Noise](../images/27_Rz1200_noise_10Hz.png)
+![Rz=1200 Noise](images/27_Rz1200_noise_10Hz.png)
 
 - IRN @ 10 Hz 约为 `1.7893 uV/sqrt(Hz)`，基本没有变化。
 
@@ -308,7 +308,7 @@ Maestro 中变量名就是：`Rz`。
 
 # 7. 集群任务提交：控制节点与计算节点分离
 
-![Job Policy 中的 srun](../images/28_cluster_job_policy_srun.png)
+![Job Policy 中的 srun](images/28_cluster_job_policy_srun.png)
 
 实验室**控制节点和计算节点分离**，因此 Cadence 需要通过 Job Setup 提交仿真任务。
 
@@ -334,7 +334,7 @@ srun --cpus-per-task=3 --mem=3GB
 
 ## 8.1 Results 菜单没有直接打开目录的入口
 
-![Results 菜单](../images/29_results_menu_no_open_results_directory.jpg)
+![Results 菜单](images/29_results_menu_no_open_results_directory.jpg)
 
 这个 Virtuoso 版本中没有看到直接的 `Open Results Directory`，所以改为从 Spectre Output Log 中找路径。
 
@@ -488,7 +488,7 @@ psf -i psf/noise.noise | grep -n -i 'in'
 代码文件：
 
 ```text
-scripts/extract_metrics_v1.py
+../../scripts/extract_metrics.py
 ```
 
 当前代码已经能够：
@@ -621,9 +621,9 @@ JSON
 
 ### ① TC2_stage 模块划分图
 
-见：[`TC2_stage_module_map.md`](./TC2_stage_module_map.md)
+见：[`TC2_stage_module_map.md`](docs/TC2_stage_module_map.md)
 
-![TC2_stage 模块划分图](../images/30_tc2_stage_module_map.svg)
+![TC2_stage 模块划分图](images/30_tc2_stage_module_map.svg)
 
 ### ② 关键 MOS DC Operating Point 表
 
@@ -639,8 +639,8 @@ JSON
 
 ### ⑤ 初版 JSON
 
-见：`../data/metrics_example_Rz1200.json`
+见：`data/metrics_example_Rz1200.json`
 
 ### ⑥ 人工仿真流程 → Harness 自动化流程
 
-见：[`manual_to_harness_flow.md`](./manual_to_harness_flow.md)
+见：[`manual_to_harness_flow.md`](docs/manual_to_harness_flow.md)
