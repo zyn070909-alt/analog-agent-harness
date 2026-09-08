@@ -2,17 +2,15 @@
 
 > 项目：基于大语言模型与优化算法的模拟电路自动设计 Harness  
 > 电路：Cadence Virtuoso `TC2_stage` 二级运放  
-> 今日目标：从“人工看电路、人工读波形”推进到“Python 自动读取 Spectre 结果并输出 JSON”。
-
 ---
 
 ## 1. 今天完成了什么
 
 今天的内容可以分成五部分：
 
-1. 按真实 schematic 拆分 TC2_stage 的功能模块。
+1. 按 schematic 拆分 TC2_stage 的功能模块。
 2. 学会在 schematic 上查看 DC Operating Point，并整理关键 MOS 工作点表。
-3. 完成 `Ib` 和 `Rz` 参数实验，人工读取 Gain、UGF、Phase、PM、IRN@10Hz。
+3. 完成 `Ib` 和 `Rz` 参数实验，手动读取 Gain、UGF、Phase、PM、IRN@10Hz。
 4. 解决 Virtuoso 操作问题：`Vout` 突然无法被选中。
 5. 找到 Spectre 仿真目录、PSF 数据，并写出第一版 `extract_metrics.py`，能够自动读取参数和指标并生成 `metrics.json`。
 
@@ -24,13 +22,11 @@
 
 ![TC2_stage 完整原理图](../images/01_tc2_stage_full_schematic.png)
 
-今天没有继续推完整公式，而是先严格按真实连线拆模块。
 
 ## 2.2 输入差分级
 
 ![输入差分对 M1/M2](../images/02_input_diff_pair_M1_M2.png)
 
-确认：
 
 - `M1`、`M2`：PMOS 输入差分对。
 - `M1 gate -> in`，`M2 gate -> ip`。
@@ -41,7 +37,6 @@
 
 ![cascode 与有源负载核心](../images/03_cascode_active_load_core.png)
 
-确认：
 
 - `M3/M4`：PMOS cascode，gate 接 `Vbp1`。
 - `M6/M8`：NMOS cascode，gate 接 `Vbn1`。
@@ -54,7 +49,6 @@
 
 ![M5/M10 与 Vout](../images/05_second_stage_M5_M10_Vout.png)
 
-确认：
 
 - `M10`：第二级 NMOS 共源放大管。
 - `M10 gate` 接一级高阻节点。
@@ -166,8 +160,6 @@
 2. 勾选 `wire`。
 3. 点击 `Apply`。
 4. 回 schematic 后 Vout 可以重新整条高亮。
-
-这是今天非常值得记录的排错点：**节点选不中不一定是电路断线，也可能只是选择过滤器限制了 wire。**
 
 ---
 
@@ -318,7 +310,7 @@ Maestro 中变量名就是：`Rz`。
 
 ![Job Policy 中的 srun](../images/28_cluster_job_policy_srun.png)
 
-学长提醒：实验室**控制节点和计算节点分离**，因此 Cadence 需要通过 Job Setup 提交仿真任务。
+实验室**控制节点和计算节点分离**，因此 Cadence 需要通过 Job Setup 提交仿真任务。
 
 当前 Job Policy 中：
 
@@ -489,21 +481,6 @@ psf -i psf/noise.noise | grep -n -i 'in'
 
 与 ViVA 人工读取值一致。
 
-## 8.3 一个终端操作问题
-
-今天几次出现：把终端提示符或上一条命令的输出一起复制回终端，导致：
-
-```text
-command not found
-syntax error
-```
-
-注意：只输入 `$` 后面的命令本身，不要复制：
-
-```text
-[RFRL39@RFRL39VMMACHINE ...]$
-```
-
 ---
 
 # 9. 第一版 Python 自动提取
@@ -639,26 +616,6 @@ JSON
 
 ---
 
-# 12. GitHub 建议目录
-
-```text
-TC2_stage_2026-09-08_notes/
-├── docs/
-│   └── 2026-09-08_TC2_stage_learning_record.md
-├── images/
-│   ├── 01_tc2_stage_full_schematic.png
-│   ├── 02_input_diff_pair_M1_M2.png
-│   ├── ...
-│   └── 29_results_menu_no_open_results_directory.jpg
-├── scripts/
-│   └── extract_metrics_v1.py
-└── data/
-    └── metrics_example_Rz1200.json
-```
-
-图片均按“序号 + 内容”命名，后续在 GitHub 上按学习顺序浏览比较方便。
-
----
 
 ## 补充：今日六项交付
 
