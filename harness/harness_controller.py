@@ -13,6 +13,7 @@ ACTION_FILE = HARNESS_DIR / "llm_action.json"
 CIRCUIT_DIR = PROJECT_DIR / "circuit-interface"
 PARAMETERS_FILE = CIRCUIT_DIR / "parameters.json"
 RUN_ONCE_SCRIPT = CIRCUIT_DIR / "run_once.py"
+NETLIST_FILE = CIRCUIT_DIR / "netlist" / "input.scs"
 METRICS_FILE = CIRCUIT_DIR / "metrics.json"
 MANIFEST_FILE = CIRCUIT_DIR / "run_manifest.json"
 
@@ -43,6 +44,22 @@ def validate_parameters(action_data):
     return parameters
 
 
+def preflight_check():
+    checks = {
+        "parameters.json": PARAMETERS_FILE.exists(),
+        "run_once.py": RUN_ONCE_SCRIPT.exists(),
+        "netlist/input.scs": NETLIST_FILE.exists(),
+    }
+
+    print("[Harness] preflight check")
+
+    for name, ok in checks.items():
+        status = "OK" if ok else "MISSING"
+        print(f"  {name}: {status}")
+
+    return all(checks.values())
+
+
 def run_once():
     print("[Harness] calling circuit-interface/run_once.py")
 
@@ -61,12 +78,30 @@ def run_once():
 
 def main():
     parser = argparse.ArgumentParser()
+
     parser.add_argument(
         "--dry-run",
         action="store_true",
         help="只测试 Harness 调度，不修改真实参数，也不运行 Spectre",
     )
+
+    parser.add_argument(
+        "--preflight",
+        action="store_true",
+        help="检查真实运行 Harness 所需的文件是否存在",
+    )
+
     args = parser.parse_args()
+
+    if args.preflight:
+        ok = preflight_check()
+
+        if ok:
+            print("[Harness] environment ready")
+        else:
+            print("[Harness] environment not ready")
+
+        return
 
     action_data = load_json(ACTION_FILE)
 
@@ -90,6 +125,9 @@ def main():
             print(f"  {RUN_ONCE_SCRIPT}")
             print("[Harness] no files changed")
             return
+
+        if not preflight_check():
+            raise RuntimeError("Harness 运行环境检查失败")
 
         write_json(PARAMETERS_FILE, parameters)
 
