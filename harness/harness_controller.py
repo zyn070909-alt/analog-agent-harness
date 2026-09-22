@@ -1,0 +1,112 @@
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+HARNESS_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = HARNESS_DIR.parent
+
+ACTION_FILE = HARNESS_DIR / "llm_action.json"
+
+CIRCUIT_DIR = PROJECT_DIR / "circuit-interface"
+PARAMETERS_FILE = CIRCUIT_DIR / "parameters.json"
+RUN_ONCE_SCRIPT = CIRCUIT_DIR / "run_once.py"
+METRICS_FILE = CIRCUIT_DIR / "metrics.json"
+MANIFEST_FILE = CIRCUIT_DIR / "run_manifest.json"
+
+
+def load_json(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def validate_parameters(action_data):
+    if "parameters" not in action_data:
+        raise ValueError("optimize action 缺少必需字段: parameters")
+
+    parameters = action_data["parameters"]
+
+    required_parameters = ["Ib", "Cc", "Rz"]
+
+    for name in required_parameters:
+        if name not in parameters:
+            raise ValueError(f"parameters 缺少必需字段: {name}")
+
+    return parameters
+
+
+def run_once():
+    print("[Harness] calling circuit-interface/run_once.py")
+
+    result = subprocess.run(
+        [sys.executable, str(RUN_ONCE_SCRIPT)],
+        cwd=CIRCUIT_DIR,
+    )
+
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"run_once.py 执行失败，return code = {result.returncode}"
+        )
+
+    print("[Harness] run_once.py completed")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="只测试 Harness 调度，不运行 Spectre",
+    )
+    args = parser.parse_args()
+
+    action_data = load_json(ACTION_FILE)
+
+    if "action" not in action_data:
+        raise ValueError("llm_action.json 缺少必需字段: action")
+
+    action = action_data["action"]
+
+    if action == "optimize":
+        print("[Harness] action = optimize")
+
+        parameters = validate_parameters(action_data)
+
+        print("[Harness] parameters =", parameters)
+
+        write_json(PARAMETERS_FILE, parameters)
+
+        print(f"[Harness] parameters written to: {PARAMETERS_FILE}")
+
+        if args.dry_run:
+            print("[Harness] dry-run mode")
+            print("[Harness] skip run_once.py")
+            return
+
+        run_once()
+
+        metrics = load_json(METRICS_FILE)
+        manifest = load_json(MANIFEST_FILE)
+
+        print("[Harness] metrics loaded")
+        print(json.dumps(metrics, indent=2, ensure_ascii=False))
+
+        print("[Harness] run status =", manifest.get("status"))
+
+    elif action == "stop":
+        print("[Harness] action = stop")
+
+    else:
+        raise ValueError(f"非法 action: {action}")
+
+
+if __name__ == "__main__":
+    main()
