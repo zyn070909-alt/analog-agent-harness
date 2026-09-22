@@ -64,7 +64,7 @@ def main():
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="只测试 Harness 调度，不运行 Spectre",
+        help="只测试 Harness 调度，不修改真实参数，也不运行 Spectre",
     )
     args = parser.parse_args()
 
@@ -82,14 +82,18 @@ def main():
 
         print("[Harness] parameters =", parameters)
 
+        if args.dry_run:
+            print("[Harness] dry-run mode")
+            print("[Harness] would write parameters to:")
+            print(f"  {PARAMETERS_FILE}")
+            print("[Harness] would call:")
+            print(f"  {RUN_ONCE_SCRIPT}")
+            print("[Harness] no files changed")
+            return
+
         write_json(PARAMETERS_FILE, parameters)
 
         print(f"[Harness] parameters written to: {PARAMETERS_FILE}")
-
-        if args.dry_run:
-            print("[Harness] dry-run mode")
-            print("[Harness] skip run_once.py")
-            return
 
         run_once()
 
