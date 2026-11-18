@@ -1,5 +1,6 @@
 """Offline contract and two-round integration checks; no Spectre or API calls."""
 import json
+import io
 import os
 import shutil
 import subprocess
@@ -8,6 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from contextlib import redirect_stdout
 
 SOURCE = Path(__file__).resolve().parents[1]
 
@@ -84,6 +86,22 @@ class HarnessChecks(unittest.TestCase):
             self.assertEqual(captured['model'],'deepseek-flash')
             self.assertEqual(captured['response_format'],{'type':'json_object'})
             self.assertEqual(captured['thinking'],{'type':'disabled'})
+        finally:
+            sys.path.remove(str(SOURCE))
+
+    def test_interactive_key_is_only_passed_to_child_process(self):
+        sys.path.insert(0,str(SOURCE))
+        try:
+            import verify_ai
+            class Completed:
+                returncode=0
+            with patch.dict(os.environ,{'DEEPSEEK_API_KEY':''}), \
+                 patch.object(verify_ai.getpass,'getpass',return_value='test-only-placeholder'), \
+                 patch.object(verify_ai.subprocess,'run',return_value=Completed()) as run:
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(verify_ai.main(),0)
+            self.assertEqual(run.call_args.kwargs['env']['DEEPSEEK_API_KEY'],'test-only-placeholder')
+            self.assertFalse((SOURCE/'llm_config.json').exists())
         finally:
             sys.path.remove(str(SOURCE))
 

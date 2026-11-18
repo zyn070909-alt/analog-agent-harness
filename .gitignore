@@ -219,6 +219,7 @@ __marimo__/
 
 # Harness runtime outputs and local LLM credentials
 harness/llm_config.json
+harness/llm_action.json
 harness/harness_state.json
 harness/harness_runs/
 harness/llm_test_output.json
