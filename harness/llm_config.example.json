@@ -1,7 +1,10 @@
 {
   "provider": "openai_compatible",
-  "endpoint": "https://YOUR_PROVIDER_HOST/v1/chat/completions",
-  "model": "YOUR_MODEL_NAME",
-  "api_key_env": "HARNESS_LLM_API_KEY",
-  "timeout_s": 30
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "model": "deepseek-flash",
+  "api_key_env": "DEEPSEEK_API_KEY",
+  "timeout_s": 60,
+  "response_format": {"type": "json_object"},
+  "max_tokens": 512,
+  "thinking": {"type": "disabled"}
 }

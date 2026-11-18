@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[1]
 
@@ -63,6 +64,28 @@ class HarnessChecks(unittest.TestCase):
         r=self.command(self.harness/'llm_adapter.py','--config',llm_cfg)
         self.assertNotEqual(r.returncode,0)
         self.assertIn('缺少 API key',r.stderr)
+
+    def test_deepseek_request_contract(self):
+        sys.path.insert(0,str(SOURCE))
+        try:
+            import llm_adapter
+            config=json.loads((SOURCE/'llm_config.example.json').read_text())
+            captured={}
+            class FakeResponse:
+                def __enter__(self): return self
+                def __exit__(self,*args): pass
+                def read(self): return b'{"choices":[{"message":{"content":"{\\"action\\":\\"stop\\"}"}}]}'
+            def fake_open(request,timeout):
+                captured.update(json.loads(request.data),timeout=timeout)
+                return FakeResponse()
+            with patch.dict(os.environ,{'DEEPSEEK_API_KEY':'test-only-placeholder'}), patch.object(llm_adapter.urllib.request,'urlopen',fake_open):
+                response=llm_adapter.call_llm('Return JSON',config,1)
+            self.assertEqual(json.loads(response)['action'],'stop')
+            self.assertEqual(captured['model'],'deepseek-flash')
+            self.assertEqual(captured['response_format'],{'type':'json_object'})
+            self.assertEqual(captured['thinking'],{'type':'disabled'})
+        finally:
+            sys.path.remove(str(SOURCE))
 
     def test_two_rounds_use_fresh_metrics(self):
         actions=[{'action':'optimize','parameters':{'Ib':'1.2u','Cc':'3p','Rz':'650'}},

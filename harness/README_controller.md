@@ -4,7 +4,7 @@
 
 ## 运行前
 
-在实验室机器准备 `circuit-interface/netlist/input.scs`、Spectre、Slurm 和 `psf` 命令。将 `llm_config.example.json` 复制为本地 `llm_config.json`，填写 HTTPS endpoint、model 和环境变量名，并在进程环境中设置 API key。不要提交 `llm_config.json` 或密钥。
+在实验室机器准备 `circuit-interface/netlist/input.scs`、Spectre、Slurm 和 `psf` 命令。将 `llm_config.example.json` 复制为本地 `llm_config.json`；示例已预设 DeepSeek Flash，运行前在进程环境中设置 `DEEPSEEK_API_KEY`。不要提交 `llm_config.json` 或密钥。
 
 ```bash
 cd harness

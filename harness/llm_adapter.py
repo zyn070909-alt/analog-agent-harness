@@ -42,6 +42,9 @@ def call_llm(prompt, config, round_index):
     if not isinstance(endpoint, str) or not endpoint.startswith("https://") or not model:
         raise ValueError("需要 HTTPS endpoint 和 model")
     payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0}
+    for option in ("response_format", "max_tokens", "thinking"):
+        if option in config:
+            payload[option] = config[option]
     request = urllib.request.Request(
         endpoint,
         data=json.dumps(payload).encode("utf-8"),

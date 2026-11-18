@@ -11,5 +11,6 @@
 | 非法 action | 拒绝 | PASS |
 | stop 附带 parameters | 拒绝 | PASS |
 | 缺少 API key | 明确报错 | PASS |
+| DeepSeek 请求格式 | 发送模型名、JSON 模式和非思考设置 | PASS（模拟 HTTP 响应） |
 
 这份报告只覆盖本地模拟回复；真实模型 API 超时、HTTP 错误和输出质量仍需在配置真实 provider 后验收。

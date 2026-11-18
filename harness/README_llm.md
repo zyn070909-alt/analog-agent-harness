@@ -7,11 +7,11 @@
 ```bash
 cd harness
 cp llm_config.example.json llm_config.json
-# 在 llm_config.json 中填写 endpoint 和 model
-export HARNESS_LLM_API_KEY='你的密钥'
+# 默认使用 DeepSeek Flash；仅在需要更换模型时修改配置
+export DEEPSEEK_API_KEY='你的密钥'
 python3 llm_adapter.py
 ```
 
-`llm_config.json` 已被 `.gitignore` 排除。代码只从环境变量读取 API key。不要将密钥写进示例、测试日志或仓库。
+示例配置已预设 DeepSeek Flash 的 Chat Completions 端点、JSON 输出和非思考模式。`llm_config.json` 已被 `.gitignore` 排除。代码只从 `DEEPSEEK_API_KEY` 环境变量读取密钥；不要将密钥写进示例、测试日志或仓库。
 
 离线验证原始回复时使用 `--response-file`；完整循环测试可将 `examples/mock_llm_config.json` 作为 `--llm-config`，但这只验证接口，不代表真实 LLM 调用。解析器接受纯 JSON 和单独的 Markdown JSON 代码块；拒绝解释文字、空返回、字段缺失、非法 action、无效设计参数。超时、HTTP 错误和缺少 API key 会明确报错，且删除旧输出文件。
