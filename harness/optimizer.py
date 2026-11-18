@@ -98,6 +98,7 @@ def optimize(action, config, circuit_dir, round_dir):
     metric_name = objective["metric"]
     best = None
     history = []
+    trial_failure = False
     seed = config["optimizer"].get("seed")
     round_number = int(round_dir.name.split("_")[-1]) if round_dir.name.startswith("round_") else 0
     rng = random.Random(None if seed is None else seed + round_number)
@@ -125,9 +126,14 @@ def optimize(action, config, circuit_dir, round_dir):
             entry["error"] = str(exc)
             if (trial_dir / "run_invocation.json").exists():
                 entry["return_code"] = read_json(trial_dir / "run_invocation.json")["return_code"]
+            trial_failure = True
         history.append(entry)
         write_json(trial_dir / "trial.json", entry)
-    if best is None:
+        if trial_failure:
+            break
+    if trial_failure:
+        result = {"status": "failed", "error": "候选评估失败，本轮未更新状态", "trials": history}
+    elif best is None:
         result = {"status": "failed", "error": "所有候选评估均失败", "trials": history}
     else:
         result = {"status": "success", "selected_trial": best["trial"], "parameters": best["parameters"], "metrics": best["metrics"], "manifest": best["manifest"], "feasible": best["rank"][0], "trials": history}

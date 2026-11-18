@@ -96,6 +96,26 @@ class HarnessChecks(unittest.TestCase):
         record=json.loads((self.harness/'harness_runs/round_0001/round.json').read_text())
         self.assertEqual(record['status'],'failed')
 
+    def test_llm_stop_and_second_trial_failure(self):
+        (self.harness/'llm_config.json').write_text(json.dumps({'provider':'mock_sequence','responses':[{'action':'stop','reason':'done'}]}))
+        r=self.command(self.harness/'harness_controller.py')
+        self.assertEqual(r.returncode,0,r.stderr)
+        state=json.loads((self.harness/'harness_state.json').read_text())
+        self.assertEqual(state['stop_reason'],'llm_stop')
+        self.assertFalse((self.circuit/'count.txt').exists())
+        (self.harness/'harness_state.json').unlink()
+        shutil.rmtree(self.harness/'harness_runs')
+        self.config['optimizer']['trials_per_round']=2
+        self.config['max_rounds']=1
+        self.write_config()
+        (self.harness/'llm_config.json').write_text(json.dumps({'provider':'mock_sequence','responses':[{'action':'optimize','parameters':{'Ib':'1.2u','Cc':'3p','Rz':'650'}}]}))
+        env=os.environ.copy(); env['FAIL_ON']='2'
+        r=self.command(self.harness/'harness_controller.py',env=env)
+        self.assertNotEqual(r.returncode,0)
+        state=json.loads((self.harness/'harness_state.json').read_text())
+        self.assertIsNone(state['current_metrics'])
+        self.assertEqual(state['history'][0]['status'],'failed')
+
     def test_failed_run_does_not_reuse_metrics(self):
         actions=[{'action':'optimize','parameters':{'Ib':'1.2u','Cc':'3p','Rz':'650'}},
                  {'action':'optimize','parameters':{'Ib':'1.3u','Cc':'3p','Rz':'650'}}]
