@@ -1,0 +1,13 @@
+{
+  "max_rounds": 3,
+  "max_consecutive_failures": 2,
+  "optimizer": {"trials_per_round": 2, "run_timeout_s": 3600, "seed": 2026},
+  "bounds": {
+    "Ib": {"min": "0.5u", "max": "5u"},
+    "Cc": {"min": "1p", "max": "10p"},
+    "Rz": {"min": "100", "max": "2000"}
+  },
+  "objective": {"metric": "ugf_hz", "direction": "maximize"},
+  "targets": {"gain_db_min": 100.0, "ugf_hz_min": 5000000.0, "pm_deg_min": 60.0, "irn_10hz_v_sqrt_hz_max": 0.000002},
+  "constraints": {"gain_db_1hz_min": 100.0, "pm_deg_min": 60.0, "irn_10hz_v_sqrt_hz_max": 0.000002}
+}

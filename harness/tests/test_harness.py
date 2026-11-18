@@ -1,0 +1,125 @@
+"""Offline contract and two-round integration checks; no Spectre or API calls."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SOURCE = Path(__file__).resolve().parents[1]
+
+FAKE_RUNNER = '''import json, os, pathlib, sys
+p=pathlib.Path(__file__).resolve().parent
+count_file=p/'count.txt'
+count=int(count_file.read_text())+1 if count_file.exists() else 1
+count_file.write_text(str(count))
+if os.environ.get('FAIL_ON') == str(count):
+ (p/'run_manifest.json').write_text(json.dumps({'status':'failed','steps':{'simulation':{'return_code':7}}}))
+ sys.exit(7)
+params=json.loads((p/'parameters.json').read_text())
+metrics={'gain_db_1hz':110.0,'ugf_hz':float(count*1_000_000),'phase_at_ugf_deg':-110.0,'pm_deg':70.0,'irn_10hz_v_sqrt_hz':1e-6}
+(p/'metrics.json').write_text(json.dumps({'design_variables':{'Ib':float(params['Ib'][:-1])*1e-6,'Cc':float(params['Cc'][:-1])*1e-12,'Rz':float(params['Rz'])},'metrics':metrics}))
+(p/'run_manifest.json').write_text(json.dumps({'status':'success','result_freshness':{'status':'success'},'parameter_consistency':{'status':'success'},'steps':{name:{'status':'success','return_code':0} for name in ('update_params','simulation','extract_metrics')}}))
+'''
+
+class HarnessChecks(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        self.harness=self.root/'harness'
+        shutil.copytree(SOURCE,self.harness,ignore=shutil.ignore_patterns('__pycache__','harness_runs','harness_state.json','llm_config.json'))
+        self.circuit=self.root/'circuit-interface'
+        self.circuit.mkdir()
+        (self.circuit/'run_once.py').write_text(FAKE_RUNNER)
+        (self.circuit/'parameters.json').write_text(json.dumps({'Ib':'1.2u','Cc':'3p','Rz':'650'}))
+        self.config=json.loads((self.harness/'harness_config.json').read_text())
+        self.config['optimizer']['trials_per_round']=1
+        self.config['max_rounds']=2
+        self.write_config()
+
+    def write_config(self):
+        (self.harness/'harness_config.json').write_text(json.dumps(self.config))
+
+    def command(self,*args,env=None):
+        return subprocess.run([sys.executable,*map(str,args)],cwd=self.harness,capture_output=True,text=True,env=env)
+
+    def adapter(self,raw):
+        path=self.root/'response.txt'; path.write_text(raw)
+        return self.command(self.harness/'llm_adapter.py','--response-file',path,
+                            '--input',self.harness/'harness_input.json',
+                            '--output',self.harness/'llm_test_output.json')
+
+    def test_llm_validation_scenarios(self):
+        self.assertEqual(self.adapter('{"action":"stop"}').returncode,0)
+        self.assertEqual(self.adapter('{"action":"optimize","parameters":{"Ib":"1.2u","Cc":"3p","Rz":"650"}}').returncode,0)
+        for bad in ('not json','', '{"action":"optimize"}', '{"action":"wait"}', '{"action":"stop","parameters":{}}'):
+            self.assertNotEqual(self.adapter(bad).returncode,0,bad)
+            self.assertFalse((self.harness/'llm_test_output.json').exists())
+        llm_cfg=self.harness/'llm_config.json'
+        llm_cfg.write_text(json.dumps({'provider':'openai_compatible','endpoint':'https://example.com/v1/chat/completions','model':'test','api_key_env':'UNSET_TEST_KEY'}))
+        r=self.command(self.harness/'llm_adapter.py','--config',llm_cfg)
+        self.assertNotEqual(r.returncode,0)
+        self.assertIn('缺少 API key',r.stderr)
+
+    def test_two_rounds_use_fresh_metrics(self):
+        actions=[{'action':'optimize','parameters':{'Ib':'1.2u','Cc':'3p','Rz':'650'}},
+                 {'action':'optimize','parameters':{'Ib':'1.3u','Cc':'3p','Rz':'650'}}]
+        (self.harness/'llm_config.json').write_text(json.dumps({'provider':'mock_sequence','responses':actions}))
+        r=self.command(self.harness/'harness_controller.py')
+        self.assertEqual(r.returncode,0,r.stderr)
+        runs=self.harness/'harness_runs'
+        first=json.loads((runs/'round_0001/round.json').read_text())
+        second_input=json.loads((runs/'round_0002/harness_input.json').read_text())
+        second=json.loads((runs/'round_0002/round.json').read_text())
+        state=json.loads((self.harness/'harness_state.json').read_text())
+        self.assertEqual(second_input['current_metrics'],first['metrics'])
+        self.assertEqual(second['metrics']['ugf_hz'],2_000_000)
+        self.assertEqual(state['stop_reason'],'max_rounds')
+        self.assertEqual((self.circuit/'count.txt').read_text(),'2')
+        self.assertEqual(len(state['history']),2)
+
+    def test_stop_and_invalid_action(self):
+        action=self.root/'action.json'; action.write_text('{"action":"stop"}')
+        r=self.command(self.harness/'harness_controller.py','--action-file',action)
+        self.assertEqual(r.returncode,0,r.stderr)
+        state=json.loads((self.harness/'harness_state.json').read_text())
+        self.assertEqual(state['stop_reason'],'llm_stop')
+        self.assertFalse((self.circuit/'count.txt').exists())
+        (self.harness/'harness_state.json').unlink()
+        shutil.rmtree(self.harness/'harness_runs')
+        action.write_text('{"action":"bad"}')
+        r=self.command(self.harness/'harness_controller.py','--action-file',action)
+        self.assertNotEqual(r.returncode,0)
+        record=json.loads((self.harness/'harness_runs/round_0001/round.json').read_text())
+        self.assertEqual(record['status'],'failed')
+
+    def test_failed_run_does_not_reuse_metrics(self):
+        actions=[{'action':'optimize','parameters':{'Ib':'1.2u','Cc':'3p','Rz':'650'}},
+                 {'action':'optimize','parameters':{'Ib':'1.3u','Cc':'3p','Rz':'650'}}]
+        (self.harness/'llm_config.json').write_text(json.dumps({'provider':'mock_sequence','responses':actions}))
+        env=os.environ.copy(); env['FAIL_ON']='2'
+        r=self.command(self.harness/'harness_controller.py',env=env)
+        self.assertNotEqual(r.returncode,0)
+        state=json.loads((self.harness/'harness_state.json').read_text())
+        self.assertEqual(state['current_metrics']['ugf_hz'],1_000_000)
+        self.assertEqual(state['history'][1]['status'],'failed')
+        self.assertFalse((self.circuit/'metrics.json').exists())
+        self.assertTrue((self.harness/'harness_runs/round_0002/round.json').exists())
+
+    def test_consecutive_failure_stop(self):
+        action={'action':'optimize','parameters':{'Ib':'1.2u','Cc':'3p','Rz':'650'}}
+        (self.harness/'llm_config.json').write_text(json.dumps({'provider':'mock_sequence','responses':[action,action]}))
+        env=os.environ.copy(); env['FAIL_ON']='1'
+        # Make every fake call fail by replacing the runner's condition.
+        runner=self.circuit/'run_once.py'; runner.write_text(runner.read_text().replace("os.environ.get('FAIL_ON') == str(count)","bool(os.environ.get('FAIL_ON'))"))
+        r=self.command(self.harness/'harness_controller.py',env=env)
+        self.assertNotEqual(r.returncode,0)
+        state=json.loads((self.harness/'harness_state.json').read_text())
+        self.assertEqual(state['stop_reason'],'consecutive_failures')
+        self.assertEqual(state['completed_rounds'],2)
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,171 +1,152 @@
+"""LLM -> action -> optimizer -> run_once -> state loop."""
 import argparse
-import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from harness_common import now, read_json, validate_action, validate_result, write_json
 
+HERE = Path(__file__).resolve().parent
 
-HARNESS_DIR = Path(__file__).resolve().parent
-PROJECT_DIR = HARNESS_DIR.parent
+def initial_state(config, circuit_dir):
+    parameters = read_json(circuit_dir / 'parameters.json')
+    metrics = None
+    mp, rp = circuit_dir / 'metrics.json', circuit_dir / 'run_manifest.json'
+    if mp.exists() and rp.exists():
+        try:
+            metrics = validate_result(read_json(mp), read_json(rp), 0)['metrics']
+        except Exception:
+            pass
+    return {'version':'0.1','status':'running','stop_reason':None,'completed_rounds':0,
+            'consecutive_failures':0,'current_parameters':parameters,'current_metrics':metrics,
+            'targets':config['targets'],'constraints':config['constraints'],'history':[]}
 
-ACTION_FILE = HARNESS_DIR / "llm_action.json"
+def input_from_state(state):
+    summary = [{k:item.get(k) for k in ('round','action','status','metrics','error')}
+               for item in state['history'][-5:]]
+    return {'circuit':'TC2_stage','round':state['completed_rounds']+1,
+            'current_parameters':state['current_parameters'],'current_metrics':state['current_metrics'],
+            'targets':state['targets'],'constraints':state['constraints'],'history_summary':summary}
 
-CIRCUIT_DIR = PROJECT_DIR / "circuit-interface"
-PARAMETERS_FILE = CIRCUIT_DIR / "parameters.json"
-RUN_ONCE_SCRIPT = CIRCUIT_DIR / "run_once.py"
-NETLIST_FILE = CIRCUIT_DIR / "netlist" / "input.scs"
-METRICS_FILE = CIRCUIT_DIR / "metrics.json"
-MANIFEST_FILE = CIRCUIT_DIR / "run_manifest.json"
-
-
-def load_json(path):
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def write_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-
-
-def validate_parameters(action_data):
-    if "parameters" not in action_data:
-        raise ValueError("optimize action 缺少必需字段: parameters")
-
-    parameters = action_data["parameters"]
-    required_parameters = ["Ib", "Cc", "Rz"]
-
-    for name in required_parameters:
-        if name not in parameters:
-            raise ValueError(f"parameters 缺少必需字段: {name}")
-
-    return parameters
-
-
-def preflight_check():
-    checks = {
-        "parameters.json": PARAMETERS_FILE.exists(),
-        "run_once.py": RUN_ONCE_SCRIPT.exists(),
-        "netlist/input.scs": NETLIST_FILE.exists(),
-    }
-
-    print("[Harness] preflight check")
-
-    for name, ok in checks.items():
-        status = "OK" if ok else "MISSING"
-        print(f"  {name}: {status}")
-
-    return all(checks.values())
-
-
-def run_once():
-    print("[Harness] calling circuit-interface/run_once.py")
-
-    result = subprocess.run(
-        [sys.executable, str(RUN_ONCE_SCRIPT)],
-        cwd=CIRCUIT_DIR,
-    )
-
-    if result.returncode != 0:
-        raise RuntimeError(
-            f"run_once.py 执行失败，return code = {result.returncode}"
-        )
-
-    print("[Harness] run_once.py completed")
-
-
-def read_results():
-    if not METRICS_FILE.exists():
-        raise FileNotFoundError(f"缺少结果文件: {METRICS_FILE}")
-
-    if not MANIFEST_FILE.exists():
-        raise FileNotFoundError(f"缺少结果文件: {MANIFEST_FILE}")
-
-    metrics = load_json(METRICS_FILE)
-    manifest = load_json(MANIFEST_FILE)
-
-    print("[Harness] metrics loaded")
-    print(json.dumps(metrics, indent=2, ensure_ascii=False))
-    print("[Harness] run status =", manifest.get("status"))
-
+def execute_round(state, config, args):
+    index = state['completed_rounds'] + 1
+    round_dir = args.runs_dir / f'round_{index:04d}'
+    if round_dir.exists():
+        raise RuntimeError(f'已有历史目录，拒绝覆盖: {round_dir}')
+    round_dir.mkdir(parents=True)
+    snapshot = input_from_state(state)
+    write_json(round_dir/'harness_input.json', snapshot)
+    write_json(HERE/'harness_input.json', snapshot)
+    record = {'round':index,'started_at':now(),'status':'running','action':None,'tools':[],
+              'return_code':None,'parameters_before':state['current_parameters'],
+              'metrics_before':state['current_metrics']}
+    try:
+        action_path = round_dir/'llm_action.json'
+        if args.action_file:
+            shutil.copyfile(args.action_file, action_path)
+            record['tools'].append({'name':'manual_action','return_code':0})
+        else:
+            command = [sys.executable,str(HERE/'llm_adapter.py'),'--input',str(round_dir/'harness_input.json'),
+                       '--output',str(action_path),'--config',str(args.llm_config),'--round-index',str(index)]
+            process = subprocess.run(command,cwd=HERE,capture_output=True,text=True)
+            (round_dir/'llm_adapter.log').write_text(process.stdout+process.stderr,encoding='utf-8')
+            record['tools'].append({'name':'llm_adapter.py','command':command,'return_code':process.returncode})
+            if process.returncode:
+                raise RuntimeError(f'llm_adapter.py 失败，返回码 {process.returncode}')
+        action = validate_action(read_json(action_path))
+        write_json(HERE/'llm_action.json', action)
+        record['action'] = action['action']
+        if action['action'] == 'stop':
+            record['status'] = 'stopped'
+            state['status'],state['stop_reason'] = 'stopped','llm_stop'
+        else:
+            command = [sys.executable,str(HERE/'optimizer.py'),'--action',str(action_path),
+                       '--config',str(args.config),'--round-dir',str(round_dir),
+                       '--circuit-dir',str(args.circuit_dir)]
+            process = subprocess.run(command,cwd=HERE,capture_output=True,text=True)
+            (round_dir/'optimizer.log').write_text(process.stdout+process.stderr,encoding='utf-8')
+            record['tools'].append({'name':'optimizer.py','command':command,'return_code':process.returncode})
+            record['return_code'] = process.returncode
+            if process.returncode:
+                raise RuntimeError(f'optimizer.py 失败，返回码 {process.returncode}')
+            result = read_json(round_dir/'optimizer_result.json')
+            if result.get('status') != 'success':
+                raise RuntimeError('optimizer_result.json 未标记 success')
+            state['current_parameters'] = result['parameters']
+            state['current_metrics'] = result['metrics']['metrics']
+            state['consecutive_failures'] = 0
+            record.update(status='success',parameters_after=state['current_parameters'],
+                          metrics=state['current_metrics'],selected_trial=result['selected_trial'])
+    except Exception as exc:
+        record.update(status='failed',error=str(exc))
+        state['consecutive_failures'] += 1
+        if state['consecutive_failures'] >= config['max_consecutive_failures']:
+            state['status'],state['stop_reason'] = 'stopped','consecutive_failures'
+    finally:
+        record['finished_at'] = now()
+        write_json(round_dir/'round.json',record)
+        state['history'].append({'round':index,'action':record['action'],'status':record['status'],
+                                 'metrics':record.get('metrics'),'error':record.get('error'),
+                                 'history_dir':str(round_dir)})
+        state['completed_rounds'] = index
+        write_json(args.state,state)
+    return record
 
 def main():
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="只测试 Harness 调度，不修改真实参数，也不运行 Spectre",
-    )
-
-    parser.add_argument(
-        "--preflight",
-        action="store_true",
-        help="检查真实运行 Harness 所需的文件是否存在",
-    )
-
-    parser.add_argument(
-        "--mock-result",
-        action="store_true",
-        help="不运行 Spectre，直接读取已有 metrics.json 和 run_manifest.json",
-    )
-
-    args = parser.parse_args()
-
-    if args.preflight:
-        ok = preflight_check()
-
-        if ok:
-            print("[Harness] environment ready")
-        else:
-            print("[Harness] environment not ready")
-
-        return
-
-    action_data = load_json(ACTION_FILE)
-
-    if "action" not in action_data:
-        raise ValueError("llm_action.json 缺少必需字段: action")
-
-    action = action_data["action"]
-
-    if action == "optimize":
-        print("[Harness] action = optimize")
-
-        parameters = validate_parameters(action_data)
-        print("[Harness] parameters =", parameters)
-
+    p = argparse.ArgumentParser()
+    p.add_argument('--config',type=Path,default=HERE/'harness_config.json')
+    p.add_argument('--llm-config',type=Path,default=HERE/'llm_config.json')
+    p.add_argument('--state',type=Path,default=HERE/'harness_state.json')
+    p.add_argument('--runs-dir',type=Path,default=HERE/'harness_runs')
+    p.add_argument('--circuit-dir',type=Path,default=HERE.parent/'circuit-interface')
+    p.add_argument('--action-file',type=Path,help='手写 action，只执行一轮')
+    p.add_argument('--preflight',action='store_true')
+    p.add_argument('--dry-run',action='store_true')
+    args = p.parse_args()
+    for name in ('config','llm_config','state','runs_dir','circuit_dir'):
+        setattr(args,name,getattr(args,name).resolve())
+    try:
+        config = read_json(args.config)
+        if isinstance(config.get('max_rounds'),bool) or not isinstance(config.get('max_rounds'),int) or config['max_rounds'] < 1:
+            raise ValueError('max_rounds 必须是正整数')
+        if isinstance(config.get('max_consecutive_failures'),bool) or not isinstance(config.get('max_consecutive_failures'),int) or config['max_consecutive_failures'] < 1:
+            raise ValueError('max_consecutive_failures 必须是正整数')
+        required = [args.circuit_dir/'run_once.py',args.circuit_dir/'parameters.json',HERE/'optimizer.py']
+        if not args.action_file:
+            required += [HERE/'llm_adapter.py',args.llm_config]
+        missing = [str(path) for path in required if not path.is_file()]
+        if missing:
+            raise FileNotFoundError(f'运行环境缺少文件: {missing}')
+        if args.preflight:
+            if not (args.circuit_dir/'netlist'/'input.scs').is_file():
+                raise FileNotFoundError('缺少电路网表 netlist/input.scs；真实 Spectre 运行不可用')
+            print('Harness files ready; Spectre/netlist availability must be checked on the runner')
+            return 0
+        state = read_json(args.state) if args.state.exists() else initial_state(config,args.circuit_dir)
+        if state['status'] == 'stopped':
+            print(f"Harness already stopped: {state['stop_reason']}")
+            return 0
         if args.dry_run:
-            print("[Harness] dry-run mode")
-            print("[Harness] would write parameters to:")
-            print(f"  {PARAMETERS_FILE}")
-            print("[Harness] would call:")
-            print(f"  {RUN_ONCE_SCRIPT}")
-            print("[Harness] no files changed")
-            return
+            if not args.action_file:
+                raise ValueError('--dry-run 需要 --action-file')
+            action = validate_action(read_json(args.action_file))
+            print(f"dry-run valid action: {action['action']}")
+            return 0
+        failed = False
+        while state['status'] == 'running' and state['completed_rounds'] < config['max_rounds']:
+            record = execute_round(state,config,args)
+            print(f"round {record['round']}: {record['status']}")
+            failed |= record['status'] == 'failed'
+            if args.action_file:
+                break
+        if state['status'] == 'running' and state['completed_rounds'] >= config['max_rounds']:
+            state['status'],state['stop_reason'] = 'stopped','max_rounds'
+            write_json(args.state,state)
+        print(f"Harness status={state['status']} reason={state['stop_reason']}")
+        return 1 if failed else 0
+    except Exception as exc:
+        print(f'harness_controller error: {exc}',file=sys.stderr)
+        return 1
 
-        if args.mock_result:
-            print("[Harness] mock-result mode")
-            print("[Harness] skip run_once.py")
-            read_results()
-            return
-
-        if not preflight_check():
-            raise RuntimeError("Harness 运行环境检查失败")
-
-        write_json(PARAMETERS_FILE, parameters)
-        print(f"[Harness] parameters written to: {PARAMETERS_FILE}")
-
-        run_once()
-        read_results()
-
-    elif action == "stop":
-        print("[Harness] action = stop")
-
-    else:
-        raise ValueError(f"非法 action: {action}")
-
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    raise SystemExit(main())

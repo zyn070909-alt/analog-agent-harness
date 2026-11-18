@@ -1,0 +1,8 @@
+{
+  "provider": "mock_sequence",
+  "responses": [
+    {"action":"optimize","parameters":{"Ib":"1.2u","Cc":"3p","Rz":"650"},"reason":"离线联调第一轮"},
+    {"action":"optimize","parameters":{"Ib":"1.3u","Cc":"3p","Rz":"650"},"reason":"根据第一轮指标继续搜索"},
+    {"action":"stop","reason":"结束离线联调"}
+  ]
+}

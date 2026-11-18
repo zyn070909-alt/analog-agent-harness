@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Harness LLM action v0.1",
+  "oneOf": [
+    {"type":"object","required":["action","parameters"],"additionalProperties":false,
+     "properties":{"action":{"const":"optimize"},"parameters":{"type":"object","required":["Ib","Cc","Rz"],"additionalProperties":false,
+     "properties":{"Ib":{"type":["string","number"]},"Cc":{"type":["string","number"]},"Rz":{"type":["string","number"]}}},"reason":{"type":"string"}}},
+    {"type":"object","required":["action"],"additionalProperties":false,
+     "properties":{"action":{"const":"stop"},"reason":{"type":"string"}}}
+  ]
+}
