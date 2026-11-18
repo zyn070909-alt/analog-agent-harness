@@ -6,8 +6,7 @@
 
 ```bash
 cd harness
-cp llm_config.example.json llm_config.json
-# 默认使用 DeepSeek Flash；仅在需要更换模型时修改配置
+# 默认使用 DeepSeek Flash；需要更换模型时再复制并修改 llm_config.json
 export DEEPSEEK_API_KEY='你的密钥'
 python3 llm_adapter.py
 ```

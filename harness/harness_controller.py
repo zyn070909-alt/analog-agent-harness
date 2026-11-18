@@ -95,7 +95,10 @@ def execute_round(state, config, args):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--config',type=Path,default=HERE/'harness_config.json')
-    p.add_argument('--llm-config',type=Path,default=HERE/'llm_config.json')
+    default_llm_config = HERE/'llm_config.json'
+    if not default_llm_config.exists():
+        default_llm_config = HERE/'llm_config.example.json'
+    p.add_argument('--llm-config',type=Path,default=default_llm_config)
     p.add_argument('--state',type=Path,default=HERE/'harness_state.json')
     p.add_argument('--runs-dir',type=Path,default=HERE/'harness_runs')
     p.add_argument('--circuit-dir',type=Path,default=HERE.parent/'circuit-interface')

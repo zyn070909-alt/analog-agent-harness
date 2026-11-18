@@ -86,7 +86,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=Path, default=HERE / "harness_input.json")
     parser.add_argument("--output", type=Path, default=HERE / "llm_action.json")
-    parser.add_argument("--config", type=Path, default=HERE / "llm_config.json")
+    default_config = HERE / "llm_config.json"
+    if not default_config.exists():
+        default_config = HERE / "llm_config.example.json"
+    parser.add_argument("--config", type=Path, default=default_config)
     parser.add_argument("--prompt", type=Path, default=HERE / "prompt_template.md")
     parser.add_argument("--round-index", type=int, default=1)
     parser.add_argument("--response-file", type=Path, help="仅用于离线测试，读取原始 LLM 回复")
