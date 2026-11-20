@@ -1,175 +1,552 @@
-#!/usr/bin/env python3
-import json
-import math
-import re
 import subprocess
+import re
+import math
+import json
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
-PSF_DIR = BASE_DIR / "psf_python"
-OUTPUT_JSON = BASE_DIR / "metrics.json"
+PSF_DIR = Path("psf_python")
+OUTPUT_JSON = Path("metrics.json")
 
 
-def run_psf(psf_file: Path) -> str:
+def run_psf(psf_file):
+    """
+    调用 Cadence 自带 psf 工具，
+    把二进制 PSF/PSFXL 结果转换成文本。
+    """
     result = subprocess.run(
         ["psf", "-i", str(psf_file)],
         capture_output=True,
         text=True,
-        check=True,
+        check=True
     )
     return result.stdout
 
 
+# ============================================================
+# Design Variables
+# ============================================================
+
 def parse_design_variables():
-    path = PSF_DIR / "designParamVals.info"
-    text = path.read_text(encoding="utf-8", errors="ignore")
-    lines = [x.strip() for x in text.splitlines()]
+    """
+    从 designParamVals.info 中读取设计变量。
 
-    type_idx = lines.index("TYPE")
-    value_idx = lines.index("VALUE")
+    当前第一版 Harness 只提取：
+        Ib
+        Cc
+        Rz
+    """
 
-    names = []
-    for line in lines[type_idx + 1:value_idx]:
-        m = re.match(r'"([^"]+)"\s+FLOAT\s+DOUBLE', line)
+    file_path = PSF_DIR / "designParamVals.info"
+
+    text = file_path.read_text()
+
+    lines = [line.strip() for line in text.splitlines()]
+
+    # --------------------------------------------------------
+    # 找 TYPE 区域中的变量顺序
+    # --------------------------------------------------------
+
+    type_start = None
+    value_start = None
+
+    for i, line in enumerate(lines):
+        if line == "TYPE":
+            type_start = i
+
+        if line == "VALUE":
+            value_start = i
+            break
+
+    if type_start is None or value_start is None:
+        raise RuntimeError(
+            "无法在 designParamVals.info 中找到 TYPE / VALUE"
+        )
+
+    variable_names = []
+
+    pattern = re.compile(
+        r'^"([^"]+)"\s+FLOAT\s+DOUBLE'
+    )
+
+    for line in lines[type_start + 1:value_start]:
+        m = pattern.match(line)
+
         if m:
-            names.append(m.group(1))
+            variable_names.append(
+                m.group(1)
+            )
+
+    # --------------------------------------------------------
+    # 读取 VALUE 区域中的数值
+    # --------------------------------------------------------
 
     values = []
-    in_value_block = False
-    for line in lines[value_idx + 1:]:
-        if line.endswith("("):
-            in_value_block = True
+
+    number_pattern = re.compile(
+        r'^[Ee0-9+\-.]+$'
+    )
+
+    # VALUE 后面前两行通常是：
+    #
+    # "top-level" "top-level" (
+    #
+    # 所以直接扫描所有纯数字行即可
+    for line in lines[value_start + 1:]:
+
+        if number_pattern.match(line):
+            values.append(
+                float(line)
+            )
+
+    if len(values) < len(variable_names):
+        raise RuntimeError(
+            "designParamVals.info 中变量数量与数值数量不匹配"
+        )
+
+    all_variables = dict(
+        zip(
+            variable_names,
+            values
+        )
+    )
+
+    # 第一版只保留我们已经人工研究过的三个变量
+    required_variables = [
+        "Ib",
+        "Cc",
+        "Rz"
+    ]
+
+    design_variables = {}
+
+    for name in required_variables:
+
+        if name not in all_variables:
+            raise RuntimeError(
+                f"没有找到设计变量 {name}"
+            )
+
+        design_variables[name] = (
+            all_variables[name]
+        )
+
+    return design_variables
+
+
+# ============================================================
+# AC
+# ============================================================
+
+def parse_ac():
+
+    text = run_psf(
+        PSF_DIR / "ac.ac"
+    )
+
+    freq = None
+    data = []
+
+    freq_pattern = re.compile(
+        r'^"freq"\s+([Ee0-9+\-.]+)'
+    )
+
+    vout_pattern = re.compile(
+        r'^"Vout"\s+\(\s*'
+        r'([Ee0-9+\-.]+)\s+'
+        r'([Ee0-9+\-.]+)\s*\)'
+    )
+
+    for line in text.splitlines():
+
+        line = line.strip()
+
+        m = freq_pattern.match(line)
+
+        if m:
+            freq = float(
+                m.group(1)
+            )
             continue
-        if in_value_block and line == ")":
+
+        m = vout_pattern.match(line)
+
+        if m and freq is not None:
+
+            real = float(
+                m.group(1)
+            )
+
+            imag = float(
+                m.group(2)
+            )
+
+            magnitude = math.hypot(
+                real,
+                imag
+            )
+
+            gain_db = (
+                20.0
+                *
+                math.log10(
+                    magnitude
+                )
+            )
+
+            phase_deg = math.degrees(
+                math.atan2(
+                    imag,
+                    real
+                )
+            )
+
+            data.append({
+                "freq": freq,
+                "gain_db": gain_db,
+                "phase_deg": phase_deg
+            })
+
+    return data
+
+
+# ============================================================
+# Noise
+# ============================================================
+
+def parse_noise():
+
+    text = run_psf(
+        PSF_DIR / "noise.noise"
+    )
+
+    freq = None
+    data = []
+
+    freq_pattern = re.compile(
+        r'^"freq"\s+([Ee0-9+\-.]+)'
+    )
+
+    noise_pattern = re.compile(
+        r'^"in"\s+([Ee0-9+\-.]+)'
+    )
+
+    for line in text.splitlines():
+
+        line = line.strip()
+
+        m = freq_pattern.match(line)
+
+        if m:
+            freq = float(
+                m.group(1)
+            )
+            continue
+
+        m = noise_pattern.match(line)
+
+        if m and freq is not None:
+
+            noise = float(
+                m.group(1)
+            )
+
+            data.append({
+                "freq": freq,
+                "irn": noise
+            })
+
+    return data
+
+
+# ============================================================
+# Interpolation
+# ============================================================
+
+def interpolate_crossing(
+    x1,
+    y1,
+    x2,
+    y2,
+    target_y
+):
+
+    ratio = (
+        (target_y - y1)
+        /
+        (y2 - y1)
+    )
+
+    return (
+        x1
+        +
+        ratio
+        *
+        (x2 - x1)
+    )
+
+
+def interpolate_at_frequency(
+    x1,
+    y1,
+    x2,
+    y2,
+    target_x
+):
+
+    lx1 = math.log10(x1)
+    lx2 = math.log10(x2)
+    lxt = math.log10(target_x)
+
+    ratio = (
+        (lxt - lx1)
+        /
+        (lx2 - lx1)
+    )
+
+    return (
+        y1
+        +
+        ratio
+        *
+        (y2 - y1)
+    )
+
+
+# ============================================================
+# Metrics
+# ============================================================
+
+def extract_metrics():
+
+    ac = parse_ac()
+    noise = parse_noise()
+
+    if not ac:
+        raise RuntimeError(
+            "没有读取到 AC 数据"
+        )
+
+    if not noise:
+        raise RuntimeError(
+            "没有读取到 Noise 数据"
+        )
+
+    # --------------------------------------------------------
+    # Gain @ 1 Hz
+    # --------------------------------------------------------
+
+    gain_1hz_point = min(
+        ac,
+        key=lambda p: abs(
+            p["freq"] - 1.0
+        )
+    )
+
+    gain_db_1hz = (
+        gain_1hz_point[
+            "gain_db"
+        ]
+    )
+
+    # --------------------------------------------------------
+    # UGF + Phase @ UGF
+    # --------------------------------------------------------
+
+    ugf = None
+    phase_at_ugf = None
+
+    for p1, p2 in zip(
+        ac[:-1],
+        ac[1:]
+    ):
+
+        g1 = p1[
+            "gain_db"
+        ]
+
+        g2 = p2[
+            "gain_db"
+        ]
+
+        if (
+            g1 >= 0.0
+            and
+            g2 <= 0.0
+        ):
+
+            ugf = interpolate_crossing(
+                p1["freq"],
+                g1,
+                p2["freq"],
+                g2,
+                0.0
+            )
+
+            phase_at_ugf = (
+                interpolate_at_frequency(
+                    p1["freq"],
+                    p1["phase_deg"],
+                    p2["freq"],
+                    p2["phase_deg"],
+                    ugf
+                )
+            )
+
             break
-        if in_value_block:
-            try:
-                values.append(float(line))
-            except ValueError:
-                pass
 
-    if len(values) < len(names):
-        raise RuntimeError("designParamVals.info 中变量数量与数值数量不匹配")
+    if ugf is None:
+        raise RuntimeError(
+            "没有找到 0 dB crossing"
+        )
 
-    data = dict(zip(names, values))
-    return {k: data[k] for k in ("Ib", "Cc", "Rz")}
+    # --------------------------------------------------------
+    # PM
+    # --------------------------------------------------------
 
+    pm = (
+        180.0
+        +
+        phase_at_ugf
+    )
 
-def parse_xy(text: str):
-    pairs = []
-    for line in text.splitlines():
-        nums = re.findall(r'[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?', line)
-        if len(nums) >= 2:
-            try:
-                x = float(nums[0])
-                y = float(nums[1])
-                pairs.append((x, y))
-            except ValueError:
-                pass
-    return pairs
+    # --------------------------------------------------------
+    # IRN @ 10 Hz
+    # --------------------------------------------------------
 
+    noise_10hz_point = min(
+        noise,
+        key=lambda p: abs(
+            p["freq"] - 10.0
+        )
+    )
 
-def parse_complex_xy(text: str):
-    rows = []
-    for line in text.splitlines():
-        nums = re.findall(r'[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?', line)
-        if len(nums) >= 3:
-            try:
-                rows.append((float(nums[0]), float(nums[1]), float(nums[2])))
-            except ValueError:
-                pass
-    return rows
+    irn_10hz = (
+        noise_10hz_point[
+            "irn"
+        ]
+    )
 
+    return {
+        "gain_db_1hz":
+            gain_db_1hz,
 
-def interp_x_for_y0(xs, ys):
-    for i in range(len(xs) - 1):
-        y1, y2 = ys[i], ys[i + 1]
-        if (y1 >= 0 >= y2) or (y1 <= 0 <= y2):
-            x1, x2 = xs[i], xs[i + 1]
-            if y2 == y1:
-                return x1
-            t = (0 - y1) / (y2 - y1)
-            return x1 + t * (x2 - x1)
-    raise RuntimeError("未找到 0 dB 交点")
+        "ugf_hz":
+            ugf,
 
+        "phase_at_ugf_deg":
+            phase_at_ugf,
 
-def interp_y(xs, ys, x):
-    for i in range(len(xs) - 1):
-        if xs[i] <= x <= xs[i + 1]:
-            x1, x2 = xs[i], xs[i + 1]
-            y1, y2 = ys[i], ys[i + 1]
-            if x2 == x1:
-                return y1
-            t = (x - x1) / (x2 - x1)
-            return y1 + t * (y2 - y1)
-    raise RuntimeError("插值点超出范围")
+        "pm_deg":
+            pm,
 
-
-def extract_ac():
-    text = run_psf(PSF_DIR / "ac.ac")
-    rows = parse_complex_xy(text)
-    if not rows:
-        raise RuntimeError("无法解析 ac.ac")
-
-    freq = [r[0] for r in rows]
-    comp = [complex(r[1], r[2]) for r in rows]
-    mag_db = [20 * math.log10(abs(z)) for z in comp]
-    phase = [math.degrees(math.atan2(z.imag, z.real)) for z in comp]
-
-    gain_1hz = interp_y(freq, mag_db, 1.0)
-    ugf = interp_x_for_y0(freq, mag_db)
-    phase_ugf = interp_y(freq, phase, ugf)
-    pm = 180.0 + phase_ugf
-
-    return gain_1hz, ugf, phase_ugf, pm
-
-
-def extract_noise():
-    text = run_psf(PSF_DIR / "noise.noise")
-    pairs = parse_xy(text)
-    if not pairs:
-        raise RuntimeError("无法解析 noise.noise")
-
-    freq = [p[0] for p in pairs]
-    noise = [p[1] for p in pairs]
-    return interp_y(freq, noise, 10.0)
-
-
-def main():
-    design = parse_design_variables()
-    gain, ugf, phase_ugf, pm = extract_ac()
-    irn = extract_noise()
-
-    result = {
-        "circuit": "TC2_stage",
-        "design_variables": design,
-        "metrics": {
-            "gain_db_1hz": gain,
-            "ugf_hz": ugf,
-            "phase_at_ugf_deg": phase_ugf,
-            "pm_deg": pm,
-            "irn_10hz_v_sqrt_hz": irn,
-        },
+        "irn_10hz_v_sqrt_hz":
+            irn_10hz
     }
 
-    print("=== TC2_stage Result ===\n")
-    print("[Design Variables]")
-    print(f"Ib = {design['Ib']:.6e} A")
-    print(f"Cc = {design['Cc']:.6e} F")
-    print(f"Rz = {design['Rz']:.6f} ohm\n")
-    print("[Metrics]")
-    print(f"Gain @ 1 Hz  = {gain:.6f} dB")
-    print(f"UGF          = {ugf:.6e} Hz")
-    print(f"Phase @ UGF  = {phase_ugf:.6f} deg")
-    print(f"PM           = {pm:.6f} deg")
-    print(f"IRN @ 10 Hz  = {irn:.6e} V/sqrt(Hz)")
 
-    OUTPUT_JSON.write_text(
-        json.dumps(result, indent=2, ensure_ascii=False),
-        encoding="utf-8",
-    )
-    print(f"\nSaved to: {OUTPUT_JSON.name}")
-
+# ============================================================
+# Main
+# ============================================================
 
 if __name__ == "__main__":
-    main()
+
+    design_variables = (
+        parse_design_variables()
+    )
+
+    metrics = (
+        extract_metrics()
+    )
+
+    result = {
+        "circuit":
+            "TC2_stage",
+
+        "design_variables":
+            design_variables,
+
+        "metrics":
+            metrics
+    }
+
+    # --------------------------------------------------------
+    # 写 JSON
+    # --------------------------------------------------------
+
+    with open(
+        OUTPUT_JSON,
+        "w"
+    ) as f:
+
+        json.dump(
+            result,
+            f,
+            indent=2
+        )
+
+    # --------------------------------------------------------
+    # 终端打印
+    # --------------------------------------------------------
+
+    print(
+        "=== TC2_stage Result ==="
+    )
+
+    print()
+
+    print(
+        "[Design Variables]"
+    )
+
+    print(
+        f"Ib = "
+        f"{design_variables['Ib']:.6e} A"
+    )
+
+    print(
+        f"Cc = "
+        f"{design_variables['Cc']:.6e} F"
+    )
+
+    print(
+        f"Rz = "
+        f"{design_variables['Rz']:.6f} ohm"
+    )
+
+    print()
+
+    print(
+        "[Metrics]"
+    )
+
+    print(
+        f"Gain @ 1 Hz  = "
+        f"{metrics['gain_db_1hz']:.6f} dB"
+    )
+
+    print(
+        f"UGF          = "
+        f"{metrics['ugf_hz']:.6e} Hz"
+    )
+
+    print(
+        f"Phase @ UGF  = "
+        f"{metrics['phase_at_ugf_deg']:.6f} deg"
+    )
+
+    print(
+        f"PM           = "
+        f"{metrics['pm_deg']:.6f} deg"
+    )
+
+    print(
+        f"IRN @ 10 Hz  = "
+        f"{metrics['irn_10hz_v_sqrt_hz']:.6e} "
+        f"V/sqrt(Hz)"
+    )
+
+    print()
+
+    print(
+        f"Saved to: {OUTPUT_JSON}"
+    )
