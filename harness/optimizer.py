@@ -74,12 +74,12 @@ def run_candidate(parameters, circuit_dir, trial_dir, timeout):
 
 
 def snapshot_trial_outputs(circuit_dir, trial_dir):
-    netlist_src = circuit_dir / "netlist"
-    if netlist_src.is_dir():
-        netlist_dst = trial_dir / "netlist"
-        if netlist_dst.exists():
-            shutil.rmtree(netlist_dst)
-        shutil.copytree(netlist_src, netlist_dst)
+    netlist_dst = trial_dir / "netlist"
+    netlist_dst.mkdir(parents=True, exist_ok=True)
+    for name in ("input.scs", "input.scs.bak"):
+        src = circuit_dir / "netlist" / name
+        if src.is_file():
+            shutil.copy2(src, netlist_dst / name)
 
     psf_src = circuit_dir / "psf_python"
     if psf_src.is_dir():
@@ -95,17 +95,17 @@ def snapshot_trial_outputs(circuit_dir, trial_dir):
 
 
 def materialize_selected_candidate(circuit_dir, trial_dir, parameters, metrics, manifest):
-    """Restore all circuit-interface outputs to the selected candidate."""
+    """Restore all candidate-dependent circuit-interface files."""
     write_json(circuit_dir / "parameters.json", parameters)
     write_json(circuit_dir / "metrics.json", metrics)
     write_json(circuit_dir / "run_manifest.json", manifest)
 
-    netlist_src = trial_dir / "netlist"
-    if netlist_src.is_dir():
-        netlist_dst = circuit_dir / "netlist"
-        if netlist_dst.exists():
-            shutil.rmtree(netlist_dst)
-        shutil.copytree(netlist_src, netlist_dst)
+    netlist_dst = circuit_dir / "netlist"
+    netlist_dst.mkdir(parents=True, exist_ok=True)
+    for name in ("input.scs", "input.scs.bak"):
+        src = trial_dir / "netlist" / name
+        if src.is_file():
+            shutil.copy2(src, netlist_dst / name)
 
     psf_src = trial_dir / "psf_python"
     if psf_src.is_dir():
