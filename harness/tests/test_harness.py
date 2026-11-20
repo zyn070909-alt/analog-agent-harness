@@ -182,5 +182,50 @@ class HarnessChecks(unittest.TestCase):
         self.assertEqual(state['stop_reason'],'consecutive_failures')
         self.assertEqual(state['completed_rounds'],2)
 
+    def test_selected_candidate_is_materialized_when_not_last(self):
+        self.config['optimizer']['trials_per_round'] = 2
+        self.config['max_rounds'] = 1
+        self.write_config()
+
+        runner = self.circuit / 'run_once.py'
+        fake = FAKE_RUNNER.replace(
+            "'ugf_hz':float(count*1_000_000)",
+            "'ugf_hz':float((3-count)*1_000_000)",
+        )
+        fake = fake.replace(
+            "'status':'success','result_freshness'",
+            "'status':'success','trial':count,'result_freshness'",
+        )
+        runner.write_text(fake, encoding='utf-8')
+
+        action = self.root / 'action.json'
+        action.write_text(json.dumps({
+            'action': 'optimize',
+            'parameters': {'Ib': '1.2u', 'Cc': '3p', 'Rz': '650'},
+        }), encoding='utf-8')
+
+        round_dir = self.root / 'round_0001'
+        r = self.command(
+            self.harness / 'optimizer.py',
+            '--action', action,
+            '--config', self.harness / 'harness_config.json',
+            '--round-dir', round_dir,
+            '--circuit-dir', self.circuit,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+        result = json.loads((round_dir / 'optimizer_result.json').read_text())
+        root_metrics = json.loads((self.circuit / 'metrics.json').read_text())
+        root_manifest = json.loads((self.circuit / 'run_manifest.json').read_text())
+        root_parameters = json.loads((self.circuit / 'parameters.json').read_text())
+        last_metrics = json.loads((round_dir / 'trial_002' / 'metrics.json').read_text())
+
+        self.assertEqual(result['selected_trial'], 1)
+        self.assertEqual(root_metrics['metrics']['ugf_hz'], 2_000_000)
+        self.assertEqual(root_manifest['trial'], 1)
+        self.assertEqual(root_parameters['Ib'], '1.2u')
+        self.assertEqual(last_metrics['metrics']['ugf_hz'], 1_000_000)
+
+
 if __name__ == '__main__':
     unittest.main()

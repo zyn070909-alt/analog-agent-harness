@@ -71,6 +71,18 @@ def run_candidate(parameters, circuit_dir, trial_dir, timeout):
     return metrics, manifest, record
 
 
+def materialize_selected_candidate(circuit_dir, trial_dir, parameters, metrics, manifest):
+    """Restore circuit-interface JSON files to the selected candidate."""
+    write_json(circuit_dir / "parameters.json", parameters)
+    write_json(circuit_dir / "metrics.json", metrics)
+    write_json(circuit_dir / "run_manifest.json", manifest)
+    write_json(trial_dir / "materialized_to_circuit.json", {
+        "parameters": parameters,
+        "metrics": metrics.get("metrics", {}),
+        "manifest_status": manifest.get("status"),
+    })
+
+
 def optimize(action, config, circuit_dir, round_dir):
     validate_action(action)
     if action["action"] != "optimize":
@@ -121,7 +133,7 @@ def optimize(action, config, circuit_dir, round_dir):
             entry.update(status="success", return_code=0, metrics=metrics["metrics"], feasible=bool(constraints_met), objective_value=value)
             rank = (bool(constraints_met), value if direction == "maximize" else -value)
             if best is None or rank > best["rank"]:
-                best = {"rank": rank, "trial": index, "parameters": parameters, "metrics": metrics, "manifest": manifest}
+                best = {"rank": rank, "trial": index, "trial_dir": trial_dir, "parameters": parameters, "metrics": metrics, "manifest": manifest}
         except Exception as exc:
             entry["error"] = str(exc)
             if (trial_dir / "run_invocation.json").exists():
@@ -136,6 +148,13 @@ def optimize(action, config, circuit_dir, round_dir):
     elif best is None:
         result = {"status": "failed", "error": "所有候选评估均失败", "trials": history}
     else:
+        materialize_selected_candidate(
+            circuit_dir,
+            best["trial_dir"],
+            best["parameters"],
+            best["metrics"],
+            best["manifest"],
+        )
         result = {"status": "success", "selected_trial": best["trial"], "parameters": best["parameters"], "metrics": best["metrics"], "manifest": best["manifest"], "feasible": best["rank"][0], "trials": history}
     write_json(round_dir / "optimizer_result.json", result)
     return result
