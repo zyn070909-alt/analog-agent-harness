@@ -196,6 +196,14 @@ class HarnessChecks(unittest.TestCase):
             "'status':'success','result_freshness'",
             "'status':'success','trial':count,'result_freshness'",
         )
+        fake = fake.replace(
+            "count_file.write_text(str(count))",
+            "count_file.write_text(str(count))\n"
+            "(p/'netlist').mkdir(exist_ok=True)\n"
+            "(p/'psf_python').mkdir(exist_ok=True)\n"
+            "(p/'netlist'/'input.scs').write_text('count='+str(count))\n"
+            "(p/'psf_python'/'trial.txt').write_text(str(count))",
+        )
         runner.write_text(fake, encoding='utf-8')
 
         action = self.root / 'action.json'
@@ -224,6 +232,15 @@ class HarnessChecks(unittest.TestCase):
         self.assertEqual(root_metrics['metrics']['ugf_hz'], 2_000_000)
         self.assertEqual(root_manifest['trial'], 1)
         self.assertEqual(root_parameters['Ib'], '1.2u')
+        root_netlist = (self.circuit / 'netlist' / 'input.scs').read_text()
+        root_psf = (self.circuit / 'psf_python' / 'trial.txt').read_text()
+        last_netlist = (round_dir / 'trial_002' / 'netlist' / 'input.scs').read_text()
+        last_psf = (round_dir / 'trial_002' / 'psf_python' / 'trial.txt').read_text()
+
+        self.assertEqual(root_netlist, 'count=1')
+        self.assertEqual(root_psf, '1')
+        self.assertEqual(last_netlist, 'count=2')
+        self.assertEqual(last_psf, '2')
         self.assertEqual(last_metrics['metrics']['ugf_hz'], 1_000_000)
 
 

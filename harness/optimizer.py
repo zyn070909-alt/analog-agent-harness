@@ -3,6 +3,7 @@
 import argparse
 import math
 import random
+import shutil
 import subprocess
 import sys
 import time
@@ -68,19 +69,62 @@ def run_candidate(parameters, circuit_dir, trial_dir, timeout):
         if not math.isclose(parse_value(parameters[name]), metrics["design_variables"][name], rel_tol=1e-6, abs_tol=1e-18):
             raise RuntimeError(f"仿真使用的 {name} 与请求参数不一致")
     write_json(trial_dir / "metrics.json", metrics)
+    snapshot_trial_outputs(circuit_dir, trial_dir)
     return metrics, manifest, record
 
 
+def snapshot_trial_outputs(circuit_dir, trial_dir):
+    netlist_src = circuit_dir / "netlist"
+    if netlist_src.is_dir():
+        netlist_dst = trial_dir / "netlist"
+        if netlist_dst.exists():
+            shutil.rmtree(netlist_dst)
+        shutil.copytree(netlist_src, netlist_dst)
+
+    psf_src = circuit_dir / "psf_python"
+    if psf_src.is_dir():
+        psf_dst = trial_dir / "psf_python"
+        if psf_dst.exists():
+            shutil.rmtree(psf_dst)
+        shutil.copytree(psf_src, psf_dst)
+
+    for name in ("simulation_run.log", "diff.txt", "修改前后对照.md"):
+        src = circuit_dir / name
+        if src.is_file():
+            shutil.copy2(src, trial_dir / name)
+
+
 def materialize_selected_candidate(circuit_dir, trial_dir, parameters, metrics, manifest):
-    """Restore circuit-interface JSON files to the selected candidate."""
+    """Restore all circuit-interface outputs to the selected candidate."""
     write_json(circuit_dir / "parameters.json", parameters)
     write_json(circuit_dir / "metrics.json", metrics)
     write_json(circuit_dir / "run_manifest.json", manifest)
+
+    netlist_src = trial_dir / "netlist"
+    if netlist_src.is_dir():
+        netlist_dst = circuit_dir / "netlist"
+        if netlist_dst.exists():
+            shutil.rmtree(netlist_dst)
+        shutil.copytree(netlist_src, netlist_dst)
+
+    psf_src = trial_dir / "psf_python"
+    if psf_src.is_dir():
+        psf_dst = circuit_dir / "psf_python"
+        if psf_dst.exists():
+            shutil.rmtree(psf_dst)
+        shutil.copytree(psf_src, psf_dst)
+
+    for name in ("simulation_run.log", "diff.txt", "修改前后对照.md"):
+        src = trial_dir / name
+        if src.is_file():
+            shutil.copy2(src, circuit_dir / name)
+
     write_json(trial_dir / "materialized_to_circuit.json", {
         "parameters": parameters,
         "metrics": metrics.get("metrics", {}),
         "manifest_status": manifest.get("status"),
     })
+
 
 
 def optimize(action, config, circuit_dir, round_dir):
