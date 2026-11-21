@@ -1,0 +1,571 @@
+============================================================
+TC2_stage Spectre 自动仿真
+开始时间：2026-11-21 15:25:58.584719
+输入文件：/home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/netlist/input.scs
+结果目录：/home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python
+Spectre日志：/home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/spectre.out
+执行命令：srun --cpus-per-task=3 --mem=3GB spectre -64 input.scs +escchars +log /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/spectre.out -format psfxl -raw /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python +aps +mt +lqtimeout 900 -maxw 5 -maxn 5 +logstatus
+============================================================
+
+Spectre (R) Circuit Simulator
+Version 23.1.0.063 64bit -- 10 Jun 2023
+Copyright (C) 1989-2023 Cadence Design Systems, Inc. All rights reserved
+        worldwide. Cadence and Spectre are registered trademarks of Cadence
+        Design Systems, Inc. All others are the property of their respective
+        holders.
+
+Includes RSA BSAFE(R) Cryptographic or Security Protocol Software from RSA
+        Security, Inc.
+
+User: RFRL39   Host: DESKTOP-7LPLSGR   HostID: A10A2778   PID: 1702526
+Memory  available: 26.0879 GB  physical: 26.9550 GB
+Linux   : Rocky Linux release 8.10 (Green Obsidian)
+CPU Type: Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz
+All processors running at 3000.0 MHz
+        Socket: Processors
+        0:       0,  1,  2,  3,  4,  5,  6,  7
+        
+System load averages (1min, 5min, 15min) : 1.6 %, 0.6 %, 0.4 %
+HPC is enabled
+Affinity is set by user to processors:  0  1  2 
+
+Simulating `input.scs' on DESKTOP-7LPLSGR at 3:25:58 PM, Sat Nov 21, 2026
+        (process id: 1702526).
+Current working directory:
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/netlist
+Command line:
+    /opt/cadence/SPECTRE231/tools.lnx86/bin/spectre -64 input.scs  \
+        +escchars +log  \
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/spectre.out
+        \
+        -format psfxl -raw  \
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python  \
+        +aps +mt +lqtimeout 900 -maxw 5 -maxn 5 +logstatus
+Licensing Information:
+[15:25:58.265682] Configured Lic search path (22.01-s002):
+        5280@127.0.0.1:/opt/licenses/IC618/license618.dat
+
+Licensing Information:
+[15:25:58.316097] Periodic Lic check successful
+
+Reading file: 
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/netlist/input.scs
+Reading file: 
+        /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/configs/spectre.cfg
+Reading file:  /usr/include/stdc-predef.h
+Reading file: 
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/netlist/ade_e.scs
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_v1p24_spe.lib
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_v1p24_mis_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_v1p24_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_v1p24_res_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_v1p24_dio_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_v1p24_bjt_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_v1p24_mim_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_v1p24_res_spe.ckt
+Reading file:  /home/project/SMIC110MMRF/FBH/models/spectre/res.va
+Reading link: 
+        /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/constants.h
+Reading file: 
+        /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/constants.vams
+Reading link: 
+        /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/discipline.h
+Reading file: 
+        /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/disciplines.vams
+Reading file:  /home/project/SMIC110MMRF/FBH/models/spectre/gc.va
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_mos_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_mim_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_res_v1p14_spe.ckt
+Reading file:  /home/project/SMIC110MMRF/FBH/models/spectre/res_rf.va
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_TM2_res_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_mom_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_var_v1p14_spe.ckt
+Reading file:  /home/project/SMIC110MMRF/FBH/models/spectre/gc_rf.va
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_spir_ind_spe_v1p14.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_diff_ind_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_3T_diff_ind_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_3Tdiff_1talpa_spe_v1p14.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_rf_3Tdiff_1talpa_psub_spe_v1p14.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_ind_rf_pgs_n_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_ind_rf_pgs_psub_n_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_diff_ind_3t_rf_pgs_n_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_diff_ind_3t_rf_pgs_psub_n_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_diff_ind_rf_pgs_n_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/FBH/models/spectre/ms011_ms013s_io33_diff_ind_rf_pgs_psub_n_v1p14_spe.ckt
+Time for NDB Parsing: CPU = 305.408 ms, elapsed = 218.841 ms.
+Time accumulated: CPU = 356.841 ms, elapsed = 218.843 ms.
+Peak resident memory used = 153 Mbytes.
+
+
+Warning from spectre during circuit read-in.
+    WARNING (SFE-2654): VerilogA module `absrint_rf_hdl' override
+        primitive/(verilogA module) `absrint_rf_hdl'.
+    WARNING (SFE-2654): VerilogA module `diffres_rf_hdl' override
+        primitive/(verilogA module) `diffres_rf_hdl'.
+    WARNING (SFE-2654): VerilogA module `metalres_rf_hdl' override
+        primitive/(verilogA module) `metalres_rf_hdl'.
+    WARNING (SFE-2654): VerilogA module `polyres_rf_hdl' override
+        primitive/(verilogA module) `polyres_rf_hdl'.
+    WARNING (SFE-2654): VerilogA module `aigg_hdl' override primitive/(verilogA
+        module) `aigg_hdl'.
+        Further occurrences of this warning will be suppressed.
+Warning from spectre during hierarchy flattening.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'
+        at line `14' has also been specified at line `2817' in file
+        `/home/project/SMIC110MMRF/FBH/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'.
+        As a result, the last specified value will be used for simulation.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'
+        at line `2817' has also been specified at line `2361' in file
+        `/home/project/SMIC110MMRF/FBH/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'.
+        As a result, the last specified value will be used for simulation.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'
+        at line `2361' has also been specified at line `3174' in file
+        `/home/project/SMIC110MMRF/FBH/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'.
+        As a result, the last specified value will be used for simulation.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'
+        at line `3174' has also been specified at line `18' in file
+        `/home/project/SMIC110MMRF/FBH/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib'.
+        As a result, the last specified value will be used for simulation.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'
+        at line `18' has also been specified at line `762' in file
+        `/home/project/SMIC110MMRF/FBH/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib'.
+        As a result, the last specified value will be used for simulation.
+        Further occurrences of this warning will be suppressed.
+    WARNING (SFE-884):
+        "/home/project/SMIC110MMRF/FBH/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib"
+        14: The option 'gmin' is deleted because it is redefined at
+        'input.scs':line '188'.
+    WARNING (SFE-884):
+        "/home/project/SMIC110MMRF/FBH/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib"
+        18: The option 'gmin' is deleted because it is redefined at
+        'input.scs':line '188'.
+
+Time for Elaboration: CPU = 33.478 ms, elapsed = 17.478 ms.
+Time accumulated: CPU = 390.429 ms, elapsed = 236.431 ms.
+Peak resident memory used = 161 Mbytes.
+
+
+Notice from spectre during hierarchy flattening.
+    The value 'psf' specified for the 'checklimitdest' option will no longer be
+        supported in future releases. Use 'spectre -h' to see other recommended
+        values for the 'checklimitdest' option.
+
+ Start ADE Session ID: FAsodWwktgV6410P
+
+Time for EDB Visiting: CPU = 5.012 ms, elapsed = 1.01185 ms.
+Time accumulated: CPU = 395.526 ms, elapsed = 237.527 ms.
+Peak resident memory used = 162 Mbytes.
+
+
+Warning from spectre during initial setup.
+    WARNING (CMI-2441): M10: Instance length width or area does not fit the
+        given lmax-lmin, wmax-wmin or areamax-areamin range for the model
+        'M10.n33_mis_ckt'.
+    WARNING (CMI-2441): M8: Instance length width or area does not fit the
+        given lmax-lmin, wmax-wmin or areamax-areamin range for the model
+        'M6.n33_mis_ckt'.
+    WARNING (CMI-2441): M6: Instance length width or area does not fit the
+        given lmax-lmin, wmax-wmin or areamax-areamin range for the model
+        'M6.n33_mis_ckt'.
+    WARNING (CMI-2441): M13: Instance length width or area does not fit the
+        given lmax-lmin, wmax-wmin or areamax-areamin range for the model
+        'M14.n33_mis_ckt'.
+    WARNING (CMI-2441): M14: Instance length width or area does not fit the
+        given lmax-lmin, wmax-wmin or areamax-areamin range for the model
+        'M14.n33_mis_ckt'.
+        Further occurrences of this warning will be suppressed.
+
+Notice from spectre during initial setup.
+    Multithreading is disabled due to the size of the design being too small.
+
+
+Global user options:
+         psfversion = 1.4.0
+            vabstol = 1e-06
+            iabstol = 1e-12
+               temp = 27
+               gmin = 1e-12
+             rforce = 1
+           maxnotes = 5
+           maxwarns = 5
+             digits = 5
+               cols = 80
+             pivrel = 0.001
+           sensfile = ../psf/sens.output
+     checklimitdest = psf
+               save = allpub
+             reltol = 0.001
+               tnom = 27
+             scalem = 1
+              scale = 0.9
+
+Scoped user options:
+
+Circuit inventory:
+              nodes 19
+            bsim3v3 17    
+          capacitor 3     
+           inductor 1     
+            isource 1     
+           resistor 1     
+            vsource 4     
+
+Analysis and control statement inventory:
+                 ac 1     
+                 dc 1     
+               info 7     
+              noise 1     
+
+Output statements:
+             .probe 0     
+           .measure 0     
+               save 0     
+
+Design checks inventory:
+          paramtest 1     
+
+
+Notice from spectre during initial setup.
+    Protected devices exist and are not included in the circuit inventory.
+    APS enabled.
+    5 warnings suppressed.
+
+Time for parsing: CPU = 6.658 ms, elapsed = 6.08706 ms.
+Time accumulated: CPU = 402.23 ms, elapsed = 243.66 ms.
+Peak resident memory used = 166 Mbytes.
+
+~~~~~~~~~~~~~~~~~~~~~~
+Pre-Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~
+   -   (APS) Multi-threading. The recommended number of threads is 1, consider
+        adding +mt=1 on command line.
+~~~~~~~~~~~~~~~~~~~~~~
+
+****************************************
+AC Analysis `ac': freq = (1 Hz -> 1 GHz)
+****************************************
+DC simulation time: CPU = 4.903 ms, elapsed = 903.845 us.
+
+Opening the PSF file
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/ac.ac
+        ...
+    ac: freq = 1.995 Hz    (3.33 %), step = 410.4 mHz    (1.11 %)
+    ac: freq = 2.512 Hz    (4.44 %), step = 516.6 mHz    (1.11 %)
+    ac: freq = 3.162 Hz    (5.56 %), step = 650.4 mHz    (1.11 %)
+    ac: freq = 3.981 Hz    (6.67 %), step = 818.8 mHz    (1.11 %)
+    ac: freq = 5.012 Hz    (7.78 %), step = 1.031 Hz     (1.11 %)
+    ac: freq = 6.31 Hz     (8.89 %), step = 1.298 Hz     (1.11 %)
+    ac: freq = 7.943 Hz      (10 %), step = 1.634 Hz     (1.11 %)
+    ac: freq = 10 Hz       (11.1 %), step = 2.057 Hz     (1.11 %)
+    ac: freq = 12.59 Hz    (12.2 %), step = 2.589 Hz     (1.11 %)
+    ac: freq = 15.85 Hz    (13.3 %), step = 3.26 Hz      (1.11 %)
+    ac: freq = 19.95 Hz    (14.4 %), step = 4.104 Hz     (1.11 %)
+    ac: freq = 25.12 Hz    (15.6 %), step = 5.166 Hz     (1.11 %)
+    ac: freq = 31.62 Hz    (16.7 %), step = 6.504 Hz     (1.11 %)
+    ac: freq = 39.81 Hz    (17.8 %), step = 8.188 Hz     (1.11 %)
+    ac: freq = 50.12 Hz    (18.9 %), step = 10.31 Hz     (1.11 %)
+    ac: freq = 63.1 Hz       (20 %), step = 12.98 Hz     (1.11 %)
+    ac: freq = 79.43 Hz    (21.1 %), step = 16.34 Hz     (1.11 %)
+    ac: freq = 100 Hz      (22.2 %), step = 20.57 Hz     (1.11 %)
+    ac: freq = 125.9 Hz    (23.3 %), step = 25.89 Hz     (1.11 %)
+    ac: freq = 158.5 Hz    (24.4 %), step = 32.6 Hz      (1.11 %)
+    ac: freq = 199.5 Hz    (25.6 %), step = 41.04 Hz     (1.11 %)
+    ac: freq = 251.2 Hz    (26.7 %), step = 51.66 Hz     (1.11 %)
+    ac: freq = 316.2 Hz    (27.8 %), step = 65.04 Hz     (1.11 %)
+    ac: freq = 398.1 Hz    (28.9 %), step = 81.88 Hz     (1.11 %)
+    ac: freq = 501.2 Hz      (30 %), step = 103.1 Hz     (1.11 %)
+    ac: freq = 631 Hz      (31.1 %), step = 129.8 Hz     (1.11 %)
+    ac: freq = 794.3 Hz    (32.2 %), step = 163.4 Hz     (1.11 %)
+    ac: freq = 1 kHz       (33.3 %), step = 205.7 Hz     (1.11 %)
+    ac: freq = 1.259 kHz   (34.4 %), step = 258.9 Hz     (1.11 %)
+    ac: freq = 1.585 kHz   (35.6 %), step = 326 Hz       (1.11 %)
+    ac: freq = 1.995 kHz   (36.7 %), step = 410.4 Hz     (1.11 %)
+    ac: freq = 2.512 kHz   (37.8 %), step = 516.6 Hz     (1.11 %)
+    ac: freq = 3.162 kHz   (38.9 %), step = 650.4 Hz     (1.11 %)
+    ac: freq = 3.981 kHz     (40 %), step = 818.8 Hz     (1.11 %)
+    ac: freq = 5.012 kHz   (41.1 %), step = 1.031 kHz    (1.11 %)
+    ac: freq = 6.31 kHz    (42.2 %), step = 1.298 kHz    (1.11 %)
+    ac: freq = 7.943 kHz   (43.3 %), step = 1.634 kHz    (1.11 %)
+    ac: freq = 10 kHz      (44.4 %), step = 2.057 kHz    (1.11 %)
+    ac: freq = 12.59 kHz   (45.6 %), step = 2.589 kHz    (1.11 %)
+    ac: freq = 15.85 kHz   (46.7 %), step = 3.26 kHz     (1.11 %)
+    ac: freq = 19.95 kHz   (47.8 %), step = 4.104 kHz    (1.11 %)
+    ac: freq = 25.12 kHz   (48.9 %), step = 5.166 kHz    (1.11 %)
+    ac: freq = 31.62 kHz     (50 %), step = 6.504 kHz    (1.11 %)
+    ac: freq = 39.81 kHz   (51.1 %), step = 8.188 kHz    (1.11 %)
+    ac: freq = 50.12 kHz   (52.2 %), step = 10.31 kHz    (1.11 %)
+    ac: freq = 63.1 kHz    (53.3 %), step = 12.98 kHz    (1.11 %)
+    ac: freq = 79.43 kHz   (54.4 %), step = 16.34 kHz    (1.11 %)
+    ac: freq = 100 kHz     (55.6 %), step = 20.57 kHz    (1.11 %)
+    ac: freq = 125.9 kHz   (56.7 %), step = 25.89 kHz    (1.11 %)
+    ac: freq = 158.5 kHz   (57.8 %), step = 32.6 kHz     (1.11 %)
+    ac: freq = 199.5 kHz   (58.9 %), step = 41.04 kHz    (1.11 %)
+    ac: freq = 251.2 kHz     (60 %), step = 51.66 kHz    (1.11 %)
+    ac: freq = 316.2 kHz   (61.1 %), step = 65.04 kHz    (1.11 %)
+    ac: freq = 398.1 kHz   (62.2 %), step = 81.88 kHz    (1.11 %)
+    ac: freq = 501.2 kHz   (63.3 %), step = 103.1 kHz    (1.11 %)
+    ac: freq = 631 kHz     (64.4 %), step = 129.8 kHz    (1.11 %)
+    ac: freq = 794.3 kHz   (65.6 %), step = 163.4 kHz    (1.11 %)
+    ac: freq = 1 MHz       (66.7 %), step = 205.7 kHz    (1.11 %)
+    ac: freq = 1.259 MHz   (67.8 %), step = 258.9 kHz    (1.11 %)
+    ac: freq = 1.585 MHz   (68.9 %), step = 326 kHz      (1.11 %)
+    ac: freq = 1.995 MHz     (70 %), step = 410.4 kHz    (1.11 %)
+    ac: freq = 2.512 MHz   (71.1 %), step = 516.6 kHz    (1.11 %)
+    ac: freq = 3.162 MHz   (72.2 %), step = 650.4 kHz    (1.11 %)
+    ac: freq = 3.981 MHz   (73.3 %), step = 818.8 kHz    (1.11 %)
+    ac: freq = 5.012 MHz   (74.4 %), step = 1.031 MHz    (1.11 %)
+    ac: freq = 6.31 MHz    (75.6 %), step = 1.298 MHz    (1.11 %)
+    ac: freq = 7.943 MHz   (76.7 %), step = 1.634 MHz    (1.11 %)
+    ac: freq = 10 MHz      (77.8 %), step = 2.057 MHz    (1.11 %)
+    ac: freq = 12.59 MHz   (78.9 %), step = 2.589 MHz    (1.11 %)
+    ac: freq = 15.85 MHz     (80 %), step = 3.26 MHz     (1.11 %)
+    ac: freq = 19.95 MHz   (81.1 %), step = 4.104 MHz    (1.11 %)
+    ac: freq = 25.12 MHz   (82.2 %), step = 5.166 MHz    (1.11 %)
+    ac: freq = 31.62 MHz   (83.3 %), step = 6.504 MHz    (1.11 %)
+    ac: freq = 39.81 MHz   (84.4 %), step = 8.188 MHz    (1.11 %)
+    ac: freq = 50.12 MHz   (85.6 %), step = 10.31 MHz    (1.11 %)
+    ac: freq = 63.1 MHz    (86.7 %), step = 12.98 MHz    (1.11 %)
+    ac: freq = 79.43 MHz   (87.8 %), step = 16.34 MHz    (1.11 %)
+    ac: freq = 100 MHz     (88.9 %), step = 20.57 MHz    (1.11 %)
+    ac: freq = 125.9 MHz     (90 %), step = 25.89 MHz    (1.11 %)
+    ac: freq = 158.5 MHz   (91.1 %), step = 32.6 MHz     (1.11 %)
+    ac: freq = 199.5 MHz   (92.2 %), step = 41.04 MHz    (1.11 %)
+    ac: freq = 251.2 MHz   (93.3 %), step = 51.66 MHz    (1.11 %)
+    ac: freq = 316.2 MHz   (94.4 %), step = 65.04 MHz    (1.11 %)
+    ac: freq = 398.1 MHz   (95.6 %), step = 81.88 MHz    (1.11 %)
+    ac: freq = 501.2 MHz   (96.7 %), step = 103.1 MHz    (1.11 %)
+    ac: freq = 631 MHz     (97.8 %), step = 129.8 MHz    (1.11 %)
+    ac: freq = 794.3 MHz   (98.9 %), step = 163.4 MHz    (1.11 %)
+    ac: freq = 1 GHz        (100 %), step = 205.7 MHz    (1.11 %)
+Accumulated DC solution time =            941.038 us.
+Intrinsic ac analysis time =              6.22702 ms.
+Total time required for ac analysis `ac': CPU = 13.951 ms, elapsed = 7.35497
+        ms, util. = 190%.
+Time accumulated: CPU = 428.15 ms, elapsed = 257.507 ms.
+Peak resident memory used = 168 Mbytes.
+
+
+******************
+DC Analysis `dcOp'
+******************
+
+Opening the PSF file
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/dcOp.dc
+        ...
+Important parameter values:
+    reltol = 1e-03
+    abstol(V) = 1 uV
+    abstol(I) = 1 pA
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    gmindc = 1 pS
+    rabsshort = 1 mOhm
+
+Notice from spectre during DC analysis `dcOp'.
+    Bad pivoting is found during DC analysis. Option dc_pivot_check=yes is
+        recommended for possible improvement of convergence.
+
+
+Maximum value achieved for any signal of each quantity: 
+V: V(VDD) = 3.3 V
+I: I(V0:p) = 65.36 uA
+Convergence achieved in 27 iterations.
+DC simulation time: CPU = 5.272 ms, elapsed = 3.84808 ms.
+Total time required for dc analysis `dcOp': CPU = 5.406 ms, elapsed = 3.98207
+        ms, util. = 136%.
+Time accumulated: CPU = 433.802 ms, elapsed = 262.502 ms.
+Peak resident memory used = 168 Mbytes.
+
+dcOpInfo: writing operating point information to rawfile.
+
+Opening the PSF file
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/dcOpInfo.info
+        ...
+
+**********************************************
+Noise Analysis `noise': freq = (1 Hz -> 1 GHz)
+**********************************************
+
+Notice from spectre during Noise analysis `noise'.
+    Operating points will not be recomputed: the circuit and conditions were
+        not changed since previous analysis.
+
+
+Opening the PSF file
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/noise.noise
+        ...
+    noise: freq = 1.995 Hz    (3.33 %), step = 410.4 mHz    (1.11 %)
+    noise: freq = 2.512 Hz    (4.44 %), step = 516.6 mHz    (1.11 %)
+    noise: freq = 3.162 Hz    (5.56 %), step = 650.4 mHz    (1.11 %)
+    noise: freq = 3.981 Hz    (6.67 %), step = 818.8 mHz    (1.11 %)
+    noise: freq = 5.012 Hz    (7.78 %), step = 1.031 Hz     (1.11 %)
+    noise: freq = 6.31 Hz     (8.89 %), step = 1.298 Hz     (1.11 %)
+    noise: freq = 7.943 Hz      (10 %), step = 1.634 Hz     (1.11 %)
+    noise: freq = 10 Hz       (11.1 %), step = 2.057 Hz     (1.11 %)
+    noise: freq = 12.59 Hz    (12.2 %), step = 2.589 Hz     (1.11 %)
+    noise: freq = 15.85 Hz    (13.3 %), step = 3.26 Hz      (1.11 %)
+    noise: freq = 19.95 Hz    (14.4 %), step = 4.104 Hz     (1.11 %)
+    noise: freq = 25.12 Hz    (15.6 %), step = 5.166 Hz     (1.11 %)
+    noise: freq = 31.62 Hz    (16.7 %), step = 6.504 Hz     (1.11 %)
+    noise: freq = 39.81 Hz    (17.8 %), step = 8.188 Hz     (1.11 %)
+    noise: freq = 50.12 Hz    (18.9 %), step = 10.31 Hz     (1.11 %)
+    noise: freq = 63.1 Hz       (20 %), step = 12.98 Hz     (1.11 %)
+    noise: freq = 79.43 Hz    (21.1 %), step = 16.34 Hz     (1.11 %)
+    noise: freq = 100 Hz      (22.2 %), step = 20.57 Hz     (1.11 %)
+    noise: freq = 125.9 Hz    (23.3 %), step = 25.89 Hz     (1.11 %)
+    noise: freq = 158.5 Hz    (24.4 %), step = 32.6 Hz      (1.11 %)
+    noise: freq = 199.5 Hz    (25.6 %), step = 41.04 Hz     (1.11 %)
+    noise: freq = 251.2 Hz    (26.7 %), step = 51.66 Hz     (1.11 %)
+    noise: freq = 316.2 Hz    (27.8 %), step = 65.04 Hz     (1.11 %)
+    noise: freq = 398.1 Hz    (28.9 %), step = 81.88 Hz     (1.11 %)
+    noise: freq = 501.2 Hz      (30 %), step = 103.1 Hz     (1.11 %)
+    noise: freq = 631 Hz      (31.1 %), step = 129.8 Hz     (1.11 %)
+    noise: freq = 794.3 Hz    (32.2 %), step = 163.4 Hz     (1.11 %)
+    noise: freq = 1 kHz       (33.3 %), step = 205.7 Hz     (1.11 %)
+    noise: freq = 1.259 kHz   (34.4 %), step = 258.9 Hz     (1.11 %)
+    noise: freq = 1.585 kHz   (35.6 %), step = 326 Hz       (1.11 %)
+    noise: freq = 1.995 kHz   (36.7 %), step = 410.4 Hz     (1.11 %)
+    noise: freq = 2.512 kHz   (37.8 %), step = 516.6 Hz     (1.11 %)
+    noise: freq = 3.162 kHz   (38.9 %), step = 650.4 Hz     (1.11 %)
+    noise: freq = 3.981 kHz     (40 %), step = 818.8 Hz     (1.11 %)
+    noise: freq = 5.012 kHz   (41.1 %), step = 1.031 kHz    (1.11 %)
+    noise: freq = 6.31 kHz    (42.2 %), step = 1.298 kHz    (1.11 %)
+    noise: freq = 7.943 kHz   (43.3 %), step = 1.634 kHz    (1.11 %)
+    noise: freq = 10 kHz      (44.4 %), step = 2.057 kHz    (1.11 %)
+    noise: freq = 12.59 kHz   (45.6 %), step = 2.589 kHz    (1.11 %)
+    noise: freq = 15.85 kHz   (46.7 %), step = 3.26 kHz     (1.11 %)
+    noise: freq = 19.95 kHz   (47.8 %), step = 4.104 kHz    (1.11 %)
+    noise: freq = 25.12 kHz   (48.9 %), step = 5.166 kHz    (1.11 %)
+    noise: freq = 31.62 kHz     (50 %), step = 6.504 kHz    (1.11 %)
+    noise: freq = 39.81 kHz   (51.1 %), step = 8.188 kHz    (1.11 %)
+    noise: freq = 50.12 kHz   (52.2 %), step = 10.31 kHz    (1.11 %)
+    noise: freq = 63.1 kHz    (53.3 %), step = 12.98 kHz    (1.11 %)
+    noise: freq = 79.43 kHz   (54.4 %), step = 16.34 kHz    (1.11 %)
+    noise: freq = 100 kHz     (55.6 %), step = 20.57 kHz    (1.11 %)
+    noise: freq = 125.9 kHz   (56.7 %), step = 25.89 kHz    (1.11 %)
+    noise: freq = 158.5 kHz   (57.8 %), step = 32.6 kHz     (1.11 %)
+    noise: freq = 199.5 kHz   (58.9 %), step = 41.04 kHz    (1.11 %)
+    noise: freq = 251.2 kHz     (60 %), step = 51.66 kHz    (1.11 %)
+    noise: freq = 316.2 kHz   (61.1 %), step = 65.04 kHz    (1.11 %)
+    noise: freq = 398.1 kHz   (62.2 %), step = 81.88 kHz    (1.11 %)
+    noise: freq = 501.2 kHz   (63.3 %), step = 103.1 kHz    (1.11 %)
+    noise: freq = 631 kHz     (64.4 %), step = 129.8 kHz    (1.11 %)
+    noise: freq = 794.3 kHz   (65.6 %), step = 163.4 kHz    (1.11 %)
+    noise: freq = 1 MHz       (66.7 %), step = 205.7 kHz    (1.11 %)
+    noise: freq = 1.259 MHz   (67.8 %), step = 258.9 kHz    (1.11 %)
+    noise: freq = 1.585 MHz   (68.9 %), step = 326 kHz      (1.11 %)
+    noise: freq = 1.995 MHz     (70 %), step = 410.4 kHz    (1.11 %)
+    noise: freq = 2.512 MHz   (71.1 %), step = 516.6 kHz    (1.11 %)
+    noise: freq = 3.162 MHz   (72.2 %), step = 650.4 kHz    (1.11 %)
+    noise: freq = 3.981 MHz   (73.3 %), step = 818.8 kHz    (1.11 %)
+    noise: freq = 5.012 MHz   (74.4 %), step = 1.031 MHz    (1.11 %)
+    noise: freq = 6.31 MHz    (75.6 %), step = 1.298 MHz    (1.11 %)
+    noise: freq = 7.943 MHz   (76.7 %), step = 1.634 MHz    (1.11 %)
+    noise: freq = 10 MHz      (77.8 %), step = 2.057 MHz    (1.11 %)
+    noise: freq = 12.59 MHz   (78.9 %), step = 2.589 MHz    (1.11 %)
+    noise: freq = 15.85 MHz     (80 %), step = 3.26 MHz     (1.11 %)
+    noise: freq = 19.95 MHz   (81.1 %), step = 4.104 MHz    (1.11 %)
+    noise: freq = 25.12 MHz   (82.2 %), step = 5.166 MHz    (1.11 %)
+    noise: freq = 31.62 MHz   (83.3 %), step = 6.504 MHz    (1.11 %)
+    noise: freq = 39.81 MHz   (84.4 %), step = 8.188 MHz    (1.11 %)
+    noise: freq = 50.12 MHz   (85.6 %), step = 10.31 MHz    (1.11 %)
+    noise: freq = 63.1 MHz    (86.7 %), step = 12.98 MHz    (1.11 %)
+    noise: freq = 79.43 MHz   (87.8 %), step = 16.34 MHz    (1.11 %)
+    noise: freq = 100 MHz     (88.9 %), step = 20.57 MHz    (1.11 %)
+    noise: freq = 125.9 MHz     (90 %), step = 25.89 MHz    (1.11 %)
+    noise: freq = 158.5 MHz   (91.1 %), step = 32.6 MHz     (1.11 %)
+    noise: freq = 199.5 MHz   (92.2 %), step = 41.04 MHz    (1.11 %)
+    noise: freq = 251.2 MHz   (93.3 %), step = 51.66 MHz    (1.11 %)
+    noise: freq = 316.2 MHz   (94.4 %), step = 65.04 MHz    (1.11 %)
+    noise: freq = 398.1 MHz   (95.6 %), step = 81.88 MHz    (1.11 %)
+    noise: freq = 501.2 MHz   (96.7 %), step = 103.1 MHz    (1.11 %)
+    noise: freq = 631 MHz     (97.8 %), step = 129.8 MHz    (1.11 %)
+    noise: freq = 794.3 MHz   (98.9 %), step = 163.4 MHz    (1.11 %)
+    noise: freq = 1 GHz        (100 %), step = 205.7 MHz    (1.11 %)
+Accumulated DC solution time =            37.9086 us.
+Intrinsic noise analysis time =              10.4351 ms.
+Total time required for noise analysis `noise': CPU = 17.403 ms, elapsed =
+        10.5159 ms, util. = 165%.
+Time accumulated: CPU = 457.064 ms, elapsed = 279.152 ms.
+Peak resident memory used = 169 Mbytes.
+
+modelParameter: writing model parameter values to rawfile.
+
+Opening the PSF file
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/modelParameter.info
+        ...
+element: writing instance parameter values to rawfile.
+
+Opening the PSF file
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/element.info
+        ...
+outputParameter: writing output parameter values to rawfile.
+
+Opening the PSF file
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/outputParameter.info
+        ...
+designParamVals: writing netlist parameters to rawfile.
+
+Opening the PSFASCII file
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/designParamVals.info
+        ...
+primitives: writing primitives to rawfile.
+
+Opening the PSFASCII file
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/primitives.info.primitives
+        ...
+subckts: writing subcircuits to rawfile.
+
+Opening the PSFASCII file
+        /home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/subckts.info.subckts
+        ...
+Licensing Information:
+Lic Summary:
+[15:25:59.120515] Cdslmd
+        servers:5280@127.0.0.1:/opt/licenses/IC618/license618.dat
+[15:25:59.120524] Feature usage summary:
+[15:25:59.120525] Virtuoso_Acceler_Parallel_sc
+
+
+Aggregate audit (3:25:59 PM, Sat Nov 21, 2026):
+Time used: CPU = 499 ms, elapsed = 310 ms, util. = 161%.
+Time spent in licensing: elapsed = 6.57 ms.
+Peak memory used = 170 Mbytes.
+Simulation started at: 3:25:58 PM, Sat Nov 21, 2026, ended at: 3:25:59 PM, Sat
+        Nov 21, 2026, with elapsed time (wall clock): 310 ms.
+spectre completes with 0 errors, 17 warnings, and 8 notices.
+============================================================
+结束时间：2026-11-21 15:25:59.105619
+进程返回码：0
+最终结果：仿真成功
+PSF路径：/home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python
+日志路径：/home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/psf_python/spectre.out
+运行记录：/home/DataTransfer/RFRL39_YeLiu/tc2-candidate.JOnoIB/simulation_run.log

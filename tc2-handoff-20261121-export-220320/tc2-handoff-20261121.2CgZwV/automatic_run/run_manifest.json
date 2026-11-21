@@ -1,0 +1,91 @@
+{
+  "status": "success",
+  "started_at": "2026-11-21T16:51:55+08:00",
+  "finished_at": "2026-11-21T16:51:56+08:00",
+  "duration_s": 1.737721,
+  "requested_parameters": {
+    "Ib": 1e-06,
+    "Cc": 1.2e-12,
+    "Rz": 650.0
+  },
+  "simulated_parameters": {
+    "Ib": 1e-06,
+    "Cc": 1.2e-12,
+    "Rz": 650.0
+  },
+  "metrics": {
+    "gain_db_1hz": 111.58410894538852,
+    "ugf_hz": 13720003.36055931,
+    "phase_at_ugf_deg": -135.54095557285598,
+    "pm_deg": 44.45904442714402,
+    "irn_10hz_v_sqrt_hz": 1.78929e-06
+  },
+  "steps": {
+    "update_params": {
+      "status": "success",
+      "started_at": "2026-11-21T16:51:55+08:00",
+      "finished_at": "2026-11-21T16:51:55+08:00",
+      "duration_s": 0.406113,
+      "return_code": 0
+    },
+    "simulation": {
+      "status": "success",
+      "started_at": "2026-11-21T16:51:55+08:00",
+      "finished_at": "2026-11-21T16:51:56+08:00",
+      "duration_s": 1.030253,
+      "return_code": 0
+    },
+    "extract_metrics": {
+      "status": "success",
+      "started_at": "2026-11-21T16:51:56+08:00",
+      "finished_at": "2026-11-21T16:51:56+08:00",
+      "duration_s": 0.296353,
+      "return_code": 0
+    }
+  },
+  "parameter_consistency": {
+    "status": "success",
+    "detail": {
+      "Ib": {
+        "requested": 1e-06,
+        "simulated": 1e-06,
+        "match": true
+      },
+      "Cc": {
+        "requested": 1.2e-12,
+        "simulated": 1.2e-12,
+        "match": true
+      },
+      "Rz": {
+        "requested": 650.0,
+        "simulated": 650.0,
+        "match": true
+      }
+    }
+  },
+  "result_freshness": {
+    "status": "success",
+    "detail": {
+      "psf_python/designParamVals.info": {
+        "exists": true,
+        "mtime": "2026-11-21T16:51:56+08:00",
+        "fresh": true
+      },
+      "psf_python/ac.ac": {
+        "exists": true,
+        "mtime": "2026-11-21T16:51:56+08:00",
+        "fresh": true
+      },
+      "psf_python/noise.noise": {
+        "exists": true,
+        "mtime": "2026-11-21T16:51:56+08:00",
+        "fresh": true
+      },
+      "metrics.json": {
+        "exists": true,
+        "mtime": "2026-11-21T16:51:56+08:00",
+        "fresh": true
+      }
+    }
+  }
+}

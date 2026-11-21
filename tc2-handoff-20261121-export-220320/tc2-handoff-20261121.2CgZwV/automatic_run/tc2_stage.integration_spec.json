@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "circuit": {
+    "name": "TC2_stage",
+    "topology": "two_stage",
+    "confirmed": true
+  },
+  "model": {
+    "name": "smic11mmrf_1233",
+    "corner": "tt",
+    "confirmed": true
+  },
+  "dimensions": {
+    "W1": {
+      "value": "24.8u",
+      "unit": "m",
+      "confirmed": true
+    },
+    "W2": {
+      "value": "124u",
+      "unit": "m",
+      "confirmed": true
+    },
+    "L1": {
+      "value": "1u",
+      "unit": "m",
+      "confirmed": true
+    },
+    "L2": {
+      "value": "1u",
+      "unit": "m",
+      "confirmed": true
+    }
+  },
+  "bias": {
+    "Ib": {
+      "value": 1e-06,
+      "unit": "A",
+      "confirmed": true
+    },
+    "Cc": {
+      "value": 1.2e-12,
+      "unit": "F",
+      "confirmed": true
+    },
+    "Rz": {
+      "value": 650,
+      "unit": "ohm",
+      "confirmed": true
+    }
+  },
+  "test_conditions": {
+    "temperature_c": {
+      "value": 27,
+      "unit": "degC",
+      "confirmed": true
+    },
+    "vdd_v": {
+      "value": 3.3,
+      "unit": "V",
+      "confirmed": true
+    },
+    "input_amplitude_v": {
+      "value": 1.0,
+      "unit": "V",
+      "confirmed": true
+    },
+    "load_capacitance_f": {
+      "value": 4e-12,
+      "unit": "F",
+      "confirmed": true
+    }
+  },
+  "measurement": {
+    "differential": true,
+    "normalization": "per_input_volt",
+    "phase_unwrap": true,
+    "noise_unit": "V/sqrt(Hz)",
+    "plateau_max_dev_db": 0.5
+  },
+  "tolerance": {
+    "gain_db": {
+      "abs": 0.5
+    },
+    "bw_hz": {
+      "rel": 0.05
+    },
+    "ugf_hz": {
+      "rel": 0.05
+    },
+    "pm_deg": {
+      "abs": 2.0
+    },
+    "noise": {
+      "rel": 0.1
+    }
+  },
+  "execution": {
+    "bias_map": {
+      "Ib": "Ib",
+      "Cc": "Cc",
+      "Rz": "Rz"
+    },
+    "netlist": "netlist/input.scs",
+    "netlist_parameter_map": {
+      "temperature_c": "temperature",
+      "vdd_v": "VDD_DC",
+      "load_capacitance_f": "CL_LOAD"
+    },
+    "require_netlist_parameters": true,
+    "require_psf_curves": true,
+    "mapping_confirmed": true,
+    "mapping_confirmation_owner": "Ye Liu",
+    "mapping_questions": [
+      "VDD \u5728\u7f51\u8868\u4e2d\u7684\u771f\u5b9e\u53c2\u6570\u540d?",
+      "CL/\u8d1f\u8f7d\u7535\u5bb9\u5728\u7f51\u8868\u4e2d\u7684\u771f\u5b9e\u53c2\u6570\u540d?",
+      "AC \u8f93\u5165\u5e45\u5ea6\u662f\u5426\u4e3a 1.0 V differential?"
+    ]
+  },
+  "field_sources": {
+    "model.name": "TC2_stage netlist include path / lab circuit_spec",
+    "model.corner": "section=tt in netlist include",
+    "dimensions": "TC2_stage netlist parameters W1/W2/L1/L2",
+    "bias": "Candidate parameters confirmed by Spectre designParamVals.info",
+    "temperature_c": "input.scs parameters temperature=27",
+    "vdd_v": "Original netlist V0 dc=3.3, mapped to VDD_DC",
+    "load_capacitance_f": "Original netlist C1 c=4p, mapped to CL_LOAD",
+    "input_amplitude_v": "V1 mag=1 at ip, with in AC-grounded by C2"
+  }
+}
