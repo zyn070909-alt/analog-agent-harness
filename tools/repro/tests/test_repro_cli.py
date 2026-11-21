@@ -171,6 +171,36 @@ class ReproToolTests(unittest.TestCase):
             params = repro_cli.load_json(tmp / 'parameters.json')
             self.assertEqual(params['Ib'], '1.2e-06')
 
+    def test_convert_cli_output_is_spec_not_report(self):
+        import io
+        from contextlib import redirect_stdout
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            source = repro_cli.load_json(ROOT / 'examples' / 'circuit_spec.example.json')
+            source['conditions']['vdd']['confirmed'] = True
+            source['conditions']['cl']['value'] = '1p'
+            source['conditions']['cl']['confirmed'] = True
+            mapping = repro_cli.load_json(ROOT / 'examples' / 'field_mapping.example.json')
+            mapping['defaults']['execution']['mapping_confirmed'] = True
+            source_path = tmp / 'circuit_spec.json'
+            mapping_path = tmp / 'mapping.json'
+            output_path = tmp / 'converted_spec.json'
+            report_path = tmp / 'conversion_report.json'
+            source_path.write_text(json.dumps(source, ensure_ascii=False), encoding='utf-8')
+            mapping_path.write_text(json.dumps(mapping, ensure_ascii=False), encoding='utf-8')
+            with redirect_stdout(io.StringIO()):
+                code = repro_cli.main([
+                    'convert', '--input', str(source_path), '--mapping', str(mapping_path),
+                    '--output', str(output_path), '--report', str(report_path),
+                ])
+            self.assertEqual(code, 0)
+            spec = json.loads(output_path.read_text(encoding='utf-8'))
+            report = json.loads(report_path.read_text(encoding='utf-8'))
+            self.assertNotIn('validation', spec)
+            self.assertNotIn('conversion', spec)
+            self.assertEqual(repro_cli.validate_spec(spec)['status'], 'ok')
+            self.assertIn('validation', report)
+
 if __name__ == "__main__":
     unittest.main()
 

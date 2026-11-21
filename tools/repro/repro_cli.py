@@ -727,7 +727,7 @@ def main(argv=None):
     else:
         status, report = run_spec(args.spec, args.runner, args.workdir, args.baseline)
 
-    if getattr(args, "output", None):
+    if getattr(args, "output", None) and args.command != "convert":
         write_json(args.output, report)
     if getattr(args, "report", None) and args.command == "run" and "comparison" in report:
         Path(args.report).parent.mkdir(parents=True, exist_ok=True)
