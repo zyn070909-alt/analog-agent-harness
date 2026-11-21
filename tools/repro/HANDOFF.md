@@ -3,9 +3,9 @@
 ## 交付状态
 
 - 工具目录：`repro_tools/`
-- 建议分支：`feat/repro-tools-20261121`
-- PR：待复制到虚拟机仓库后创建
-- 提交号：待创建
+- 分支：`feat/repro-tools-20261121`
+- PR：https://github.com/zyn070909-alt/analog-agent-harness/pull/2
+- 工具提交：e7e97f5
 - 依赖：Python 3.8+，仅使用标准库
 - 测试：7/7 PASS
 - 真实 Spectre：留待下午
