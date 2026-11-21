@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "reasons": [],
+  "low_freq_gain_db": 40.0,
+  "bw_3db_hz": 1000000.0,
+  "ugf_hz": 10000000.0,
+  "phase_at_ugf_deg": -120.0,
+  "pm_deg": 60.5,
+  "noise_v_sqrt_hz": 1.02e-06,
+  "noise_unit": "V/sqrt(Hz)",
+  "phase_unwrapped": true,
+  "differential": true,
+  "normalization": "per_input_volt"
+}

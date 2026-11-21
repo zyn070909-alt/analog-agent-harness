@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "circuit": {"name": "TC2_stage", "topology": "two_stage", "confirmed": true},
+  "model": {"name": "smic11mmrf", "corner": "tt", "confirmed": true},
+  "dimensions": {
+    "W1": {"value": "24.8u", "unit": "m", "confirmed": true},
+    "W2": {"value": "124u", "unit": "m", "confirmed": true},
+    "L1": {"value": "1u", "unit": "m", "confirmed": true}
+  },
+  "bias": {
+    "Ib": {"value": "1.2u", "unit": "A", "confirmed": true},
+    "Cc": {"value": "3p", "unit": "F", "confirmed": true},
+    "Rz": {"value": "650", "unit": "ohm", "confirmed": true}
+  },
+  "test_conditions": {
+    "temperature_c": {"value": 27, "unit": "degC", "confirmed": true},
+    "vdd_v": {"value": 1.2, "unit": "V", "confirmed": true},
+    "input_amplitude_v": {"value": 1.0, "unit": "V", "confirmed": true}
+  },
+  "measurement": {
+    "differential": true,
+    "normalization": "per_input_volt",
+    "phase_unwrap": true,
+    "noise_unit": "V/sqrt(Hz)",
+    "plateau_max_dev_db": 0.5
+  },
+  "tolerance": {
+    "gain_db": {"abs": 0.5},
+    "bw_hz": {"rel": 0.05},
+    "ugf_hz": {"rel": 0.05},
+    "pm_deg": {"abs": 2.0},
+    "noise": {"rel": 0.10}
+  }
+}

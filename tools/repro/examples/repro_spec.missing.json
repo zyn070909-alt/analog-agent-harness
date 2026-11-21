@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "circuit": {"name": "TC2_stage", "confirmed": false},
+  "dimensions": {
+    "W1": {"value": "24.8u", "unit": "m", "confirmed": true}
+  },
+  "bias": {
+    "Ib": {"value": "1.2u", "unit": "A", "confirmed": false}
+  },
+  "test_conditions": {},
+  "measurement": {
+    "differential": true,
+    "normalization": "per_input_volt",
+    "phase_unwrap": true,
+    "noise_unit": "V/sqrt(Hz)"
+  },
+  "tolerance": {
+    "gain_db": {"abs": 0.5}
+  }
+}

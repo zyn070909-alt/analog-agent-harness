@@ -1,0 +1,89 @@
+{
+  "status": "ok",
+  "metrics": {
+    "status": "ok",
+    "reasons": [],
+    "low_freq_gain_db": 40.0,
+    "bw_3db_hz": 1000000.0,
+    "ugf_hz": 10000000.0,
+    "phase_at_ugf_deg": -120.0,
+    "pm_deg": 60.5,
+    "noise_v_sqrt_hz": 1.02e-06,
+    "noise_unit": "V/sqrt(Hz)",
+    "phase_unwrapped": true,
+    "differential": true,
+    "normalization": "per_input_volt"
+  },
+  "runner_return_code": 0,
+  "comparison": {
+    "status": "PASS",
+    "overall_pass": true,
+    "metrics": [
+      {
+        "metric": "gain_db",
+        "baseline": 40.0,
+        "candidate": 40.0,
+        "tolerance": {
+          "abs": 0.5
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 0.5
+      },
+      {
+        "metric": "bw_hz",
+        "baseline": 1000000.0,
+        "candidate": 1000000.0,
+        "tolerance": {
+          "rel": 0.05
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 50000.0
+      },
+      {
+        "metric": "ugf_hz",
+        "baseline": 10000000.0,
+        "candidate": 10000000.0,
+        "tolerance": {
+          "rel": 0.05
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 500000.0
+      },
+      {
+        "metric": "pm_deg",
+        "baseline": 60.0,
+        "candidate": 60.5,
+        "tolerance": {
+          "abs": 2.0
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.5,
+        "rel_error": 0.008333333333333333,
+        "allowed_error": 2.0
+      },
+      {
+        "metric": "noise",
+        "baseline": 1e-06,
+        "candidate": 1.02e-06,
+        "tolerance": {
+          "rel": 0.1
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 2.000000000000002e-08,
+        "rel_error": 0.02000000000000002,
+        "allowed_error": 1e-07
+      }
+    ]
+  }
+}
