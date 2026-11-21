@@ -6,7 +6,7 @@
 - 分支：`feat/repro-tools-20261121`
 - PR：https://github.com/zyn070909-alt/analog-agent-harness/pull/2
 - 当前仓库工具提交：`e7e97f5`
-- 本次改进提交：待提交
+- 本次改进提交：ee386b0
 - 依赖：Python 3.8+，仅标准库
 - 测试：14/14 PASS
 - 真实 Spectre：留待下午
