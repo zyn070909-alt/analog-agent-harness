@@ -1,0 +1,91 @@
+{
+  "process": {
+    "model": "smic11mmrf_1233",
+    "corner": "tt",
+    "confirmed": true
+  },
+  "devices": {
+    "W1": {
+      "w": "24.8u",
+      "unit": "m",
+      "confirmed": true
+    },
+    "W2": {
+      "w": "124u",
+      "unit": "m",
+      "confirmed": true
+    },
+    "L1": {
+      "l": "1u",
+      "unit": "m",
+      "confirmed": true
+    },
+    "L2": {
+      "l": "1u",
+      "unit": "m",
+      "confirmed": true
+    }
+  },
+  "operating": {
+    "Ib": {
+      "value": "1.2u",
+      "unit": "A",
+      "confirmed": true
+    },
+    "Cc": {
+      "value": "3p",
+      "unit": "F",
+      "confirmed": true
+    },
+    "Rz": {
+      "value": "650",
+      "unit": "ohm",
+      "confirmed": true
+    }
+  },
+  "conditions": {
+    "temperature": {
+      "value": 27,
+      "unit": "degC",
+      "confirmed": true
+    },
+    "vdd": {
+      "value": 1.2,
+      "unit": "V",
+      "confirmed": false
+    },
+    "input": {
+      "value": 1.0,
+      "unit": "V",
+      "confirmed": true
+    },
+    "cl": {
+      "value": null,
+      "unit": "F",
+      "confirmed": false
+    }
+  },
+  "limits": {
+    "gain_db": {
+      "abs": 0.5
+    },
+    "bw_hz": {
+      "rel": 0.05
+    },
+    "ugf_hz": {
+      "rel": 0.05
+    },
+    "pm_deg": {
+      "abs": 2.0
+    },
+    "noise": {
+      "rel": 0.1
+    },
+    "measurement": {
+      "differential": true,
+      "normalization": "per_input_volt",
+      "phase_unwrap": true,
+      "noise_unit": "V/sqrt(Hz)"
+    }
+  }
+}

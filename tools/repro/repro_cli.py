@@ -8,14 +8,22 @@ import argparse
 import json
 import math
 import re
+import shutil
 import statistics
 import subprocess
 import sys
+import time
+from datetime import datetime
 from pathlib import Path
 
 
 SCALE = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3, "meg": 1e6}
 TOLERANCE_KEYS = ("gain_db", "bw_hz", "ugf_hz", "pm_deg", "noise")
+REQUIRED_FIELDS = {
+    "dimensions": ("W1", "W2", "L1", "L2"),
+    "bias": ("Ib", "Cc", "Rz"),
+    "test_conditions": ("temperature_c", "vdd_v", "input_amplitude_v", "load_capacitance_f"),
+}
 ALIASES = {
     "gain_db": ("low_freq_gain_db", "gain_db_1hz", "gain_db"),
     "bw_hz": ("bw_3db_hz", "bandwidth_3db_hz", "bw_hz"),
@@ -91,86 +99,116 @@ def item_value(item):
     return number(item)
 
 
+def normalize_unit(unit):
+    if not isinstance(unit, str):
+        raise ValueError("unit must be a string")
+    raw = unit.strip().replace("µ", "u").replace("μ", "u").replace("Ω", "ohm").replace("°C", "degC")
+    u = raw.lower()
+    if u in ("degc", "c"):
+        return 1.0, "degC", "temperature"
+    if u in ("m",):
+        return 1.0, "m", "length"
+    if u in ("um", "nm", "mm"):
+        return {"um": 1e-6, "nm": 1e-9, "mm": 1e-3}[u], "m", "length"
+    if u in ("a", "ua", "na", "ma"):
+        return {"a": 1.0, "ua": 1e-6, "na": 1e-9, "ma": 1e-3}[u], "A", "current"
+    if u in ("f", "uf", "pf", "nf"):
+        return {"f": 1.0, "uf": 1e-6, "pf": 1e-12, "nf": 1e-9}[u], "F", "capacitance"
+    if u in ("ohm", "kohm", "megohm"):
+        return {"ohm": 1.0, "kohm": 1e3, "megohm": 1e6}[u], "ohm", "resistance"
+    if u in ("v", "uv", "mv"):
+        return {"v": 1.0, "uv": 1e-6, "mv": 1e-3}[u], "V", "voltage"
+    if u in ("hz", "khz", "mhz", "ghz"):
+        return {"hz": 1.0, "khz": 1e3, "mhz": 1e6, "ghz": 1e9}[u], "Hz", "frequency"
+    noise = re.fullmatch(r"([fpnum]?)v/(?:sqrt\(hz\)|√hz)", u)
+    if noise:
+        prefix = noise.group(1)
+        factor = {"": 1.0, "f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3}[prefix]
+        return factor, "V/sqrt(Hz)", "noise"
+    raise ValueError("unsupported unit: %s" % unit)
+
+
+def normalize_quantity(value, unit):
+    magnitude = number(value)
+    factor, normalized_unit, family = normalize_unit(unit)
+    return magnitude * factor, normalized_unit, family
+
+
 def validate_spec(spec):
     missing, unconfirmed, invalid = [], [], []
+    normalized = {"dimensions": {}, "bias": {}, "test_conditions": {}}
 
-    required = ("model", "dimensions", "bias", "test_conditions", "tolerance")
-    for name in required:
-        if name not in spec or not isinstance(spec[name], dict) or not spec[name]:
-            missing.append(name)
-        elif name == "model" and not spec[name].get("confirmed", False):
-            missing.append("model.name" if not spec[name].get("name") else "model.corner")
-        elif name != "model" and not spec[name]:
-            missing.append(name)
-
-    model = spec.get("model") if isinstance(spec.get("model"), dict) else {}
-    if not model.get("name"):
-        missing.append("model.name")
-    if not model.get("corner"):
-        missing.append("model.corner")
-    if "confirmed" in model and model.get("confirmed") is not True:
-        unconfirmed.append("model.confirmed")
-
-    expected = {
-        "dimensions": "length",
-        "bias": None,
-        "test_conditions": None,
-    }
-    for section in ("dimensions", "bias", "test_conditions"):
+    for section, fields in REQUIRED_FIELDS.items():
         values = spec.get(section)
         if not isinstance(values, dict):
+            missing.append(section)
             continue
-        for key, item in values.items():
+        for field in fields:
+            if field not in values:
+                missing.append("%s.%s" % (section, field))
+                continue
+            item = values[field]
             if not isinstance(item, dict):
-                missing.append("%s.%s" % (section, key))
+                missing.append("%s.%s" % (section, field))
                 continue
-            if "value" not in item or "unit" not in item:
-                missing.append("%s.%s" % (section, key))
-                continue
-            try:
-                item_value(item)
-            except ValueError as exc:
-                invalid.append("%s.%s: %s" % (section, key, exc))
+            for key in ("value", "unit", "confirmed"):
+                if key not in item:
+                    missing.append("%s.%s.%s" % (section, field, key))
             if item.get("confirmed") is not True:
-                unconfirmed.append("%s.%s.confirmed" % (section, key))
-            family = unit_family(item.get("unit"))
-            if key == "temperature_c" and family != "temperature":
-                invalid.append("%s.%s unit must be temperature" % (section, key))
-            elif key in ("vdd_v", "vcm_v", "input_amplitude_v") and family != "voltage":
-                invalid.append("%s.%s unit must be voltage" % (section, key))
-            elif key == "Ib" and family != "current":
-                invalid.append("%s.%s unit must be current" % (section, key))
-            elif key == "Cc" and family != "capacitance":
-                invalid.append("%s.%s unit must be capacitance" % (section, key))
-            elif key == "Rz" and family != "resistance":
-                invalid.append("%s.%s unit must be resistance" % (section, key))
-            elif section == "dimensions" and family != "length":
-                invalid.append("%s.%s unit must be length" % (section, key))
+                unconfirmed.append("%s.%s.confirmed" % (section, field))
+            if "value" in item and "unit" in item:
+                try:
+                    value_si, unit_si, family = normalize_quantity(item["value"], item["unit"])
+                    normalized[section][field] = {"value_si": value_si, "unit_si": unit_si, "family": family}
+                    expected = "length" if section == "dimensions" else {
+                        "Ib": "current", "Cc": "capacitance", "Rz": "resistance",
+                        "temperature_c": "temperature", "vdd_v": "voltage",
+                        "input_amplitude_v": "voltage", "load_capacitance_f": "capacitance",
+                    }.get(field)
+                    if expected and family != expected:
+                        invalid.append("%s.%s: expected %s, got %s" % (section, field, expected, family))
+                except ValueError as exc:
+                    invalid.append("%s.%s: %s" % (section, field, exc))
 
-    measurement = spec.get("measurement", {})
+    model_value = spec.get("model")
+    model = model_value if isinstance(model_value, dict) else {}
+    if not isinstance(model_value, dict):
+        missing.append("model")
+    for key in ("name", "corner"):
+        if not model.get(key):
+            missing.append("model.%s" % key)
+    if model.get("confirmed") is not True:
+        unconfirmed.append("model.confirmed")
+
+    measurement = spec.get("measurement")
     if not isinstance(measurement, dict):
         missing.append("measurement")
     else:
         for key in ("differential", "normalization", "phase_unwrap", "noise_unit"):
             if key not in measurement:
                 missing.append("measurement.%s" % key)
-        if measurement.get("noise_unit") and unit_family(measurement["noise_unit"]) != "noise":
-            invalid.append("measurement.noise_unit: expected V/sqrt(Hz)")
+        if measurement.get("noise_unit"):
+            try:
+                normalize_quantity(1.0, measurement["noise_unit"])
+            except ValueError as exc:
+                invalid.append("measurement.noise_unit: %s" % exc)
 
-    tolerance = spec.get("tolerance", {})
-    if isinstance(tolerance, dict):
-        for key in ("gain_db", "bw_hz", "ugf_hz", "pm_deg", "noise"):
+    tolerance = spec.get("tolerance")
+    if not isinstance(tolerance, dict):
+        missing.append("tolerance")
+    else:
+        for key in TOLERANCE_KEYS:
             if key not in tolerance:
                 missing.append("tolerance.%s" % key)
-    elif "tolerance" in spec:
-        invalid.append("tolerance must be an object")
 
     return {
         "status": "needs_review" if missing or unconfirmed or invalid else "ok",
         "missing": sorted(set(missing)),
         "unconfirmed": sorted(set(unconfirmed)),
         "invalid": sorted(set(invalid)),
+        "normalized": normalized,
     }
+
 
 
 def _points(data):
@@ -187,6 +225,22 @@ def _points(data):
                         points.append((number(f), number(g), None if p is None else number(p)))
             return sorted(points)
     return []
+
+
+
+def _noise_points(data):
+    raw = data.get("noise") if isinstance(data, dict) else None
+    if not isinstance(raw, list):
+        return []
+    points = []
+    for row in raw:
+        if not isinstance(row, dict):
+            continue
+        freq = row.get("freq_hz", row.get("frequency_hz", row.get("freq")))
+        value = row.get("noise_v_sqrt_hz", row.get("value"))
+        if freq is not None and value is not None:
+            points.append((number(freq), number(value)))
+    return sorted(points)
 
 
 def unwrap_phase(values):
@@ -278,10 +332,19 @@ def extract_metrics(data, spec):
 
     noise = raw.get("noise_v_sqrt_hz", raw.get("irn_10hz_v_sqrt_hz"))
     noise_unit = raw.get("noise_unit", spec.get("measurement", {}).get("noise_unit"))
+    noise_points = _noise_points(data)
+    if noise is None and noise_points:
+        noise = _interp_log(noise_points, 10.0)
     if noise is None:
         reasons.append("缺少噪声指标")
     elif unit_family(noise_unit) != "noise":
         reasons.append("噪声单位不是 V/sqrt(Hz)")
+    else:
+        try:
+            noise, noise_unit = normalize_quantity(noise, noise_unit)[:2]
+        except ValueError as exc:
+            reasons.append("噪声单位无法转换: %s" % exc)
+            noise = None
 
     if bw is None or ugf is None or phase_at_ugf is None or pm is None or noise is None:
         return {"status": "unmeasurable", "reasons": reasons, "low_freq_gain_db": plateau_gain, "bw_3db_hz": bw, "ugf_hz": ugf, "phase_at_ugf_deg": phase_at_ugf, "pm_deg": pm, "noise_v_sqrt_hz": noise}
@@ -295,7 +358,7 @@ def extract_metrics(data, spec):
         "phase_at_ugf_deg": phase_at_ugf,
         "pm_deg": pm,
         "noise_v_sqrt_hz": number(noise),
-        "noise_unit": "V/sqrt(Hz)",
+        "noise_unit": noise_unit,
         "phase_unwrapped": bool(spec.get("measurement", {}).get("phase_unwrap", False)),
         "differential": bool(spec.get("measurement", {}).get("differential", False)),
         "normalization": spec.get("measurement", {}).get("normalization"),
@@ -361,23 +424,206 @@ def comparison_markdown(report):
         ))
     return "\n".join(lines) + "\n"
 
+def apply_execution_spec(spec, workdir):
+    execution = spec.get("execution", {})
+    if not isinstance(execution, dict) or not execution:
+        return {"applied": False, "reason": "no execution section"}
+    bias_map = execution.get("bias_map", {})
+    parameters = {}
+    for spec_name, net_name in bias_map.items():
+        item = spec.get("bias", {}).get(spec_name)
+        if not isinstance(item, dict) or item.get("confirmed") is not True:
+            raise ValueError("bias %s is not confirmed" % spec_name)
+        parameters[net_name] = item.get("value")
+    if parameters:
+        write_json(workdir / "parameters.json", parameters)
+
+    netlist_required = execution.get("require_netlist_parameters", False)
+    netlist_name = execution.get("netlist")
+    netlist_patched = []
+    if netlist_name:
+        netlist_path = workdir / netlist_name
+        if not netlist_path.is_file():
+            if netlist_required:
+                raise ValueError("netlist not found: %s" % netlist_path)
+        else:
+            text = netlist_path.read_text(encoding="utf-8", errors="replace")
+            mapping = execution.get("netlist_parameter_map", {})
+            for spec_name, net_name in mapping.items():
+                item = spec.get("test_conditions", {}).get(spec_name)
+                if not isinstance(item, dict) or item.get("value") is None:
+                    if netlist_required:
+                        raise ValueError("test condition %s has no value" % spec_name)
+                    continue
+                if item.get("confirmed") is not True and netlist_required:
+                    raise ValueError("test condition %s is not confirmed" % spec_name)
+                pattern = re.compile(r"(?<![A-Za-z0-9_])(" + re.escape(net_name) + r"\s*=\s*)([^\s\\]+)")
+                if not pattern.search(text):
+                    raise ValueError("netlist parameter %s not found" % net_name)
+                text = pattern.sub(lambda m: m.group(1) + str(item["value"]), text)
+                netlist_patched.append(net_name)
+            netlist_path.write_text(text, encoding="utf-8")
+
+    runtime = {
+        "normalized": validate_spec(spec).get("normalized", {}),
+        "bias_parameters_written": parameters,
+        "netlist_patched": netlist_patched,
+    }
+    write_json(workdir / "repro_runtime_spec.json", runtime)
+    return {"applied": True, **runtime}
+
+
+def backup_old_outputs(workdir):
+    names = ("metrics.json", "run_manifest.json")
+    existing = [workdir / name for name in names if (workdir / name).exists()]
+    if not existing:
+        return None, []
+    stamp = datetime.now().strftime("%Y%m%dT%H%M%S%f")
+    backup = workdir / ".repro_tool_backups" / stamp
+    backup.mkdir(parents=True, exist_ok=True)
+    moved = []
+    for path in existing:
+        shutil.move(str(path), str(backup / path.name))
+        moved.append(str(backup / path.name))
+    return backup, moved
+
+
+def export_spectre_curves(workdir):
+    psf_dir = workdir / "psf_python"
+    ac_path = psf_dir / "ac.ac"
+    noise_path = psf_dir / "noise.noise"
+    if not ac_path.is_file() or not noise_path.is_file():
+        raise ValueError("psf_python/ac.ac or noise.noise missing")
+
+    def psf_text(path):
+        proc = subprocess.run(["psf", "-i", str(path)], capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise ValueError("psf export failed for %s" % path)
+        return proc.stdout
+
+    ac_text = psf_text(ac_path)
+    noise_text = psf_text(noise_path)
+    freq = None
+    ac = []
+    noise = []
+    freq_re = re.compile(r'^"freq"\s+([Ee0-9+\-.]+)')
+    vout_re = re.compile(r'^"Vout"\s+\(\s*([Ee0-9+\-.]+)\s+([Ee0-9+\-.]+)\s*\)')
+    in_re = re.compile(r'^"in"\s+([Ee0-9+\-.]+)')
+    for line in ac_text.splitlines():
+        line = line.strip()
+        m = freq_re.match(line)
+        if m:
+            freq = float(m.group(1))
+            continue
+        m = vout_re.match(line)
+        if m and freq is not None:
+            re_part, im_part = float(m.group(1)), float(m.group(2))
+            magnitude = math.hypot(re_part, im_part)
+            ac.append({"freq_hz": freq, "gain_db": 20.0 * math.log10(magnitude) if magnitude > 0 else None, "phase_deg": math.degrees(math.atan2(im_part, re_part))})
+    freq = None
+    for line in noise_text.splitlines():
+        line = line.strip()
+        m = freq_re.match(line)
+        if m:
+            freq = float(m.group(1))
+            continue
+        m = in_re.match(line)
+        if m and freq is not None:
+            noise.append({"freq_hz": freq, "noise_v_sqrt_hz": float(m.group(1))})
+    if not ac or not noise:
+        raise ValueError("PSF export produced no AC or noise points")
+    return {"ac": ac, "noise": noise, "noise_unit": "V/sqrt(Hz)"}
+
+
+
+def get_path(document, path):
+    value = document
+    for part in path.split("."):
+        if not isinstance(value, dict) or part not in value:
+            raise KeyError(path)
+        value = value[part]
+    return value
+
+
+def set_path(document, path, value):
+    parts = path.split(".")
+    current = document
+    for part in parts[:-1]:
+        current = current.setdefault(part, {})
+    current[parts[-1]] = value
+
+
+def convert_spec(source, mapping):
+    fields = mapping.get("fields", mapping) if isinstance(mapping, dict) else {}
+    output = json.loads(json.dumps(mapping.get("defaults", {}), ensure_ascii=False)) if isinstance(mapping, dict) else {}
+    missing = []
+    for target, source_path in fields.items():
+        try:
+            set_path(output, target, get_path(source, source_path))
+        except KeyError:
+            missing.append(source_path)
+    return output, {"missing": sorted(set(missing))}
+
+
+
 def run_spec(spec_path, runner, workdir, baseline=None):
     spec = load_json(spec_path)
     validation = validate_spec(spec)
     if validation["status"] != "ok":
         return 2, {"status": "needs_review", "validation": validation}
     workdir = Path(workdir).resolve()
+    if not workdir.is_dir():
+        return 3, {"status": "failed", "error": "workdir not found"}
+    try:
+        execution_context = apply_execution_spec(spec, workdir)
+    except ValueError as exc:
+        return 2, {"status": "needs_review", "error": str(exc)}
+    backup, moved = backup_old_outputs(workdir)
+    start_epoch = time.time()
     result = subprocess.run([sys.executable, str(Path(runner).resolve())], cwd=str(workdir), capture_output=True, text=True)
     if result.returncode != 0:
-        return 3, {"status": "failed", "return_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
+        return 3, {"status": "failed", "return_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr, "stale_outputs_backup": str(backup) if backup else None}
     metrics_path = workdir / "metrics.json"
-    if not metrics_path.is_file():
-        return 3, {"status": "failed", "error": "runner did not create metrics.json"}
-    extracted = extract_metrics(load_json(metrics_path), spec)
-    output = {"status": extracted["status"], "metrics": extracted, "runner_return_code": result.returncode}
+    manifest_path = workdir / "run_manifest.json"
+    if not metrics_path.is_file() or not manifest_path.is_file():
+        return 3, {"status": "failed", "error": "runner did not create new metrics.json and run_manifest.json", "stale_outputs_backup": str(backup) if backup else None}
+    if min(metrics_path.stat().st_mtime, manifest_path.stat().st_mtime) < start_epoch - 1:
+        return 3, {"status": "failed", "error": "result files are stale", "stale_outputs_backup": str(backup) if backup else None}
+    manifest = load_json(manifest_path)
+    if manifest.get("status") != "success":
+        return 3, {"status": "failed", "error": "manifest status is not success", "manifest": manifest}
+    for key in ("parameter_consistency", "result_freshness"):
+        if key in manifest and manifest[key].get("status") != "success":
+            return 3, {"status": "failed", "error": "manifest %s is not success" % key, "manifest": manifest}
+    metrics_doc = load_json(metrics_path)
+    bias_map = spec.get("execution", {}).get("bias_map", {})
+    normalized_bias = validation.get("normalized", {}).get("bias", {})
+    for spec_name, net_name in bias_map.items():
+        expected = normalized_bias[spec_name]["value_si"]
+        for source_name, source in (("requested_parameters", manifest.get("requested_parameters", {})), ("simulated_parameters", manifest.get("simulated_parameters", {}))):
+            actual = source.get(net_name)
+            if actual is None or not math.isclose(float(actual), expected, rel_tol=1e-6, abs_tol=1e-18):
+                return 3, {"status": "failed", "error": "manifest %s.%s does not match spec" % (source_name, net_name), "manifest": manifest}
+    design = metrics_doc.get("design_variables", {})
+    for spec_name, net_name in bias_map.items():
+        expected = normalized_bias[spec_name]["value_si"]
+        actual = design.get(net_name)
+        if actual is None or not math.isclose(float(actual), expected, rel_tol=1e-6, abs_tol=1e-18):
+            return 3, {"status": "failed", "error": "metrics.design_variables.%s does not match spec" % net_name, "metrics": metrics_doc}
+    data = metrics_doc
+    require_psf = spec.get("execution", {}).get("require_psf_curves", False)
+    if require_psf:
+        try:
+            data = dict(metrics_doc)
+            data.update(export_spectre_curves(workdir))
+        except ValueError as exc:
+            return 3, {"status": "unmeasurable", "error": str(exc), "stale_outputs_backup": str(backup) if backup else None}
+    extracted = extract_metrics(data, spec)
+    output = {"status": extracted["status"], "metrics": extracted, "runner_return_code": result.returncode, "execution": execution_context, "manifest": manifest, "stale_outputs_backup": str(backup) if backup else None}
     if baseline:
         output["comparison"] = compare_metrics(spec, load_json(baseline), extracted)
     return (0 if extracted["status"] == "ok" and output.get("comparison", {}).get("overall_pass", True) else 3), output
+
 
 
 def main(argv=None):
@@ -398,6 +644,16 @@ def main(argv=None):
     p.add_argument("--baseline", required=True)
     p.add_argument("--candidate", required=True)
     p.add_argument("--output")
+    p.add_argument("--report")
+
+    p = sub.add_parser("export")
+    p.add_argument("--workdir", required=True)
+    p.add_argument("--output", required=True)
+
+    p = sub.add_parser("convert")
+    p.add_argument("--input", required=True)
+    p.add_argument("--mapping", required=True)
+    p.add_argument("--output", required=True)
     p.add_argument("--report")
 
     p = sub.add_parser("run")
@@ -421,6 +677,20 @@ def main(argv=None):
         if args.report:
             Path(args.report).parent.mkdir(parents=True, exist_ok=True)
             Path(args.report).write_text(comparison_markdown(report), encoding="utf-8")
+    elif args.command == "export":
+        try:
+            report = export_spectre_curves(Path(args.workdir).resolve())
+            write_json(args.output, report)
+            status = 0
+        except ValueError as exc:
+            report = {"status": "unmeasurable", "error": str(exc)}
+            status = 3
+    elif args.command == "convert":
+        converted, conversion = convert_spec(load_json(args.input), load_json(args.mapping))
+        validation = validate_spec(converted)
+        report = {"status": validation["status"], "conversion": conversion, "validation": validation, "spec": converted}
+        write_json(args.output, converted)
+        status = 0 if validation["status"] == "ok" else 2
     else:
         status, report = run_spec(args.spec, args.runner, args.workdir, args.baseline)
 

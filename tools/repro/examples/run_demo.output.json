@@ -15,6 +15,98 @@
     "normalization": "per_input_volt"
   },
   "runner_return_code": 0,
+  "execution": {
+    "applied": true,
+    "normalized": {
+      "dimensions": {
+        "W1": {
+          "value_si": 2.48e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W2": {
+          "value_si": 0.000124,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L1": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L2": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "Ib": {
+          "value_si": 1.2e-06,
+          "unit_si": "A",
+          "family": "current"
+        },
+        "Cc": {
+          "value_si": 3e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        },
+        "Rz": {
+          "value_si": 650.0,
+          "unit_si": "ohm",
+          "family": "resistance"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 1.2,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 1e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    },
+    "bias_parameters_written": {
+      "Ib": "1.2u",
+      "Cc": "3p",
+      "Rz": "650"
+    },
+    "netlist_patched": []
+  },
+  "manifest": {
+    "status": "success",
+    "requested_parameters": {
+      "Ib": 1.2e-06,
+      "Cc": 3e-12,
+      "Rz": 650.0
+    },
+    "simulated_parameters": {
+      "Ib": 1.2e-06,
+      "Cc": 3e-12,
+      "Rz": 650.0
+    },
+    "parameter_consistency": {
+      "status": "success"
+    },
+    "result_freshness": {
+      "status": "success"
+    }
+  },
+  "stale_outputs_backup": "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.21\\repro_tools\\examples\\demo_workdir\\.repro_tool_backups\\20261121T110248585923",
   "comparison": {
     "status": "PASS",
     "overall_pass": true,

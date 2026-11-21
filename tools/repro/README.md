@@ -1,6 +1,6 @@
 # Reproduction Tools
 
-Standard-library-only reproduction validation and measurement CLI.
+Standard-library-only reproduction validation, AC extraction, comparison, and Spectre curve export toolkit.
 
 ## Commands
 
@@ -8,48 +8,110 @@ Standard-library-only reproduction validation and measurement CLI.
 python3 repro_cli.py validate --spec examples/repro_spec.example.json
 python3 repro_cli.py extract --spec examples/repro_spec.example.json --input examples/metrics_candidate.json
 python3 repro_cli.py compare --spec examples/repro_spec.example.json --baseline examples/metrics_baseline.json --candidate examples/metrics_candidate.json --report examples/comparison_report.md
+python3 repro_cli.py convert --input examples/circuit_spec.example.json --mapping examples/field_mapping.example.json --output examples/converted_repro_spec.json
+python3 repro_cli.py export --workdir /path/to/circuit-interface --output /tmp/spectre_curves.json
 python3 repro_cli.py run --spec examples/repro_spec.example.json --runner examples/fake_run_once.py --workdir examples/demo_workdir --baseline examples/metrics_baseline.json --report examples/run_demo_report.md
 ```
 
-## Inputs
+## Required fields
 
-- `repro_spec.example.json`: reproduction specification. Missing or unconfirmed model, dimensions, bias, test conditions, measurement settings, or tolerances produce `needs_review`.
-- `metrics_baseline.json` / `metrics_candidate.json`: desensitized sample metrics with AC response data.
-- `fake_run_once.py`: offline runner used to validate the Spectre-chain integration path.
+The main case requires all of the following. Missing or unconfirmed fields produce `needs_review`.
 
-## Outputs
+- `model.name`, `model.corner`, `model.confirmed`
+- `dimensions.W1`, `W2`, `L1`, `L2`
+- `bias.Ib`, `Cc`, `Rz`
+- `test_conditions.temperature_c`
+- `test_conditions.vdd_v`
+- `test_conditions.input_amplitude_v`
+- `test_conditions.load_capacitance_f`
+- `measurement.differential`, `normalization`, `phase_unwrap`, `noise_unit`
+- `tolerance.gain_db`, `bw_hz`, `ugf_hz`, `pm_deg`, `noise`
 
-- `extracted_metrics.output.json`: low-frequency plateau gain, 3 dB bandwidth, UGF, phase at UGF, PM, and noise value/unit.
-- `comparison_report.json` / `.md`: per-metric absolute/relative error, tolerance, pass/fail, and overall result. Any single failed item fails the whole comparison.
-- `run_demo.output.json`: end-to-end sample runner output and comparison.
-
-## Exit codes
+Main-case config:
 
 ```text
-0  PASS / measurable
-2  needs_review (missing, unconfirmed, or invalid spec fields)
-3  unmeasurable / runner failure
-4  baseline comparison failure
+examples/tc2_stage.main_spec.json
 ```
 
-## Real Spectre integration
+It remains `needs_review` until CL and VDD are confirmed by the lab data owner.
 
-The `run` command only invokes the supplied runner. It does not bypass validation or read stale results.
+## SI normalization
+
+All quantities are normalized to SI internally. Example:
+
+```text
+1000 nV/sqrt(Hz) -> 1e-6 V/sqrt(Hz)
+```
+
+Unsupported units are rejected. Changing only the unit label is not allowed.
+
+## Run isolation and verification
+
+`run` performs these checks before and after invoking the runner:
+
+1. Validate the reproduction spec.
+2. Apply confirmed bias and test conditions to the work directory.
+3. Patch mapped netlist parameters and fail if a required mapped parameter is absent.
+4. Move old `metrics.json` and `run_manifest.json` into `.repro_tool_backups/<timestamp>/`.
+5. Invoke the runner.
+6. Require newly generated `metrics.json` and `run_manifest.json`.
+7. Require manifest `status=success`, parameter consistency and freshness checks.
+8. Compare manifest requested/simulated values and `metrics.design_variables` against the spec.
+9. Export PSF AC/noise curves when `execution.require_psf_curves=true`.
+10. Extract metrics only from the new run.
+
+A runner that exits 0 but generates no new results fails immediately. Existing stale metrics are never reused.
+
+## Real Spectre command
+
+After the main-case fields are confirmed:
 
 ```bash
-python3 repro_cli.py run \
-  --spec /path/to/repro_spec.json \
-  --runner /path/to/circuit-interface/run_once.py \
-  --workdir /path/to/circuit-interface \
+python3 tools/repro/repro_cli.py run \
+  --spec tools/repro/examples/tc2_stage.main_spec.json \
+  --runner circuit-interface/run_once.py \
+  --workdir circuit-interface \
   --baseline /path/to/manual_baseline.json \
   --output /path/to/result.json \
   --report /path/to/report.md
 ```
 
-The real Spectre execution is intentionally deferred to the afternoon. The offline sample runner validates the integration path without starting Spectre.
+The runner calls the existing circuit-interface. For real PSF data, the tool invokes `psf -i` on `psf_python/ac.ac` and `psf_python/noise.noise`, then passes the exported curves to the new extractor for BW/UGF/PM/noise calculation.
+
+Standalone export:
+
+```bash
+python3 tools/repro/repro_cli.py export \
+  --workdir circuit-interface \
+  --output /tmp/spectre_curves.json
+```
+
+## Inputs and outputs
+
+- `examples/repro_spec.example.json`: desensitized valid sample
+- `examples/repro_spec.missing.json`: deliberately incomplete sample
+- `examples/tc2_stage.main_spec.json`: main case with unresolved CL/VDD fields
+- `examples/circuit_spec.example.json`: source-schema example
+- `examples/field_mapping.example.json`: explicit source-to-canonical mapping
+- `examples/converted_repro_spec.json`: converter output
+- `examples/metrics_baseline.json` / `metrics_candidate.json`
+- `examples/extracted_metrics.output.json`
+- `examples/comparison_report.json` / `.md`
+- `examples/run_demo.output.json` / `run_demo_report.md`
+
+## Exit codes
+
+```text
+0  PASS / measurable
+2  needs_review: missing, unconfirmed, invalid unit, or missing mapped netlist parameter
+3  unmeasurable / runner failure / stale or missing new result / manifest mismatch
+4  baseline comparison failure
+```
 
 ## Tests
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+Current result: 14/14 PASS.

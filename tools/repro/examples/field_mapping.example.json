@@ -1,0 +1,72 @@
+{
+  "fields": {
+    "model.name": "process.model",
+    "model.corner": "process.corner",
+    "model.confirmed": "process.confirmed",
+    "dimensions.W1.value": "devices.W1.w",
+    "dimensions.W1.unit": "devices.W1.unit",
+    "dimensions.W1.confirmed": "devices.W1.confirmed",
+    "dimensions.W2.value": "devices.W2.w",
+    "dimensions.W2.unit": "devices.W2.unit",
+    "dimensions.W2.confirmed": "devices.W2.confirmed",
+    "dimensions.L1.value": "devices.L1.l",
+    "dimensions.L1.unit": "devices.L1.unit",
+    "dimensions.L1.confirmed": "devices.L1.confirmed",
+    "dimensions.L2.value": "devices.L2.l",
+    "dimensions.L2.unit": "devices.L2.unit",
+    "dimensions.L2.confirmed": "devices.L2.confirmed",
+    "bias.Ib.value": "operating.Ib.value",
+    "bias.Ib.unit": "operating.Ib.unit",
+    "bias.Ib.confirmed": "operating.Ib.confirmed",
+    "bias.Cc.value": "operating.Cc.value",
+    "bias.Cc.unit": "operating.Cc.unit",
+    "bias.Cc.confirmed": "operating.Cc.confirmed",
+    "bias.Rz.value": "operating.Rz.value",
+    "bias.Rz.unit": "operating.Rz.unit",
+    "bias.Rz.confirmed": "operating.Rz.confirmed",
+    "test_conditions.temperature_c.value": "conditions.temperature.value",
+    "test_conditions.temperature_c.unit": "conditions.temperature.unit",
+    "test_conditions.temperature_c.confirmed": "conditions.temperature.confirmed",
+    "test_conditions.vdd_v.value": "conditions.vdd.value",
+    "test_conditions.vdd_v.unit": "conditions.vdd.unit",
+    "test_conditions.vdd_v.confirmed": "conditions.vdd.confirmed",
+    "test_conditions.input_amplitude_v.value": "conditions.input.value",
+    "test_conditions.input_amplitude_v.unit": "conditions.input.unit",
+    "test_conditions.input_amplitude_v.confirmed": "conditions.input.confirmed",
+    "test_conditions.load_capacitance_f.value": "conditions.cl.value",
+    "test_conditions.load_capacitance_f.unit": "conditions.cl.unit",
+    "test_conditions.load_capacitance_f.confirmed": "conditions.cl.confirmed",
+    "measurement.differential": "limits.measurement.differential",
+    "measurement.normalization": "limits.measurement.normalization",
+    "measurement.phase_unwrap": "limits.measurement.phase_unwrap",
+    "measurement.noise_unit": "limits.measurement.noise_unit",
+    "tolerance.gain_db": "limits.gain_db",
+    "tolerance.bw_hz": "limits.bw_hz",
+    "tolerance.ugf_hz": "limits.ugf_hz",
+    "tolerance.pm_deg": "limits.pm_deg",
+    "tolerance.noise": "limits.noise"
+  },
+  "defaults": {
+    "schema_version": "1.0",
+    "circuit": {
+      "name": "TC2_stage",
+      "topology": "two_stage",
+      "confirmed": true
+    },
+    "execution": {
+      "bias_map": {
+        "Ib": "Ib",
+        "Cc": "Cc",
+        "Rz": "Rz"
+      },
+      "netlist": "netlist/input.scs",
+      "netlist_parameter_map": {
+        "temperature_c": "temperature",
+        "vdd_v": "VDD",
+        "load_capacitance_f": "CL"
+      },
+      "require_netlist_parameters": true,
+      "require_psf_curves": true
+    }
+  }
+}

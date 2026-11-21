@@ -34,7 +34,7 @@ class ReproToolTests(unittest.TestCase):
         spec["bias"]["Ib"]["unit"] = "V"
         report = repro_cli.validate_spec(spec)
         self.assertEqual(report["status"], "needs_review")
-        self.assertTrue(any("Ib unit must be current" in x for x in report["invalid"]))
+        self.assertTrue(any("expected current" in x for x in report["invalid"]))
 
     def test_extract_plateau_bw_ugf_pm_noise(self):
         result = repro_cli.extract_metrics(self.candidate, self.spec)
@@ -75,6 +75,88 @@ class ReproToolTests(unittest.TestCase):
             self.assertEqual(report["status"], "ok")
             self.assertTrue(report["comparison"]["overall_pass"])
 
+
+    def test_required_main_case_fields(self):
+        spec = json.loads((ROOT / 'examples' / 'tc2_stage.main_spec.json').read_text(encoding='utf-8'))
+        del spec['bias']['Cc']
+        del spec['bias']['Rz']
+        del spec['test_conditions']['temperature_c']
+        del spec['test_conditions']['load_capacitance_f']
+        report = repro_cli.validate_spec(spec)
+        for key in ('bias.Cc', 'bias.Rz', 'test_conditions.temperature_c', 'test_conditions.load_capacitance_f'):
+            self.assertIn(key, report['missing'])
+
+    def test_noise_unit_converted_to_si(self):
+        value, unit, family = repro_cli.normalize_quantity(1000, 'nV/sqrt(Hz)')
+        self.assertAlmostEqual(value, 1e-6, places=15)
+        self.assertEqual(unit, 'V/sqrt(Hz)')
+        self.assertEqual(family, 'noise')
+
+    def test_main_case_is_needs_review_until_cl_and_vdd_confirmed(self):
+        spec = repro_cli.load_json(ROOT / 'examples' / 'tc2_stage.main_spec.json')
+        report = repro_cli.validate_spec(spec)
+        self.assertEqual(report['status'], 'needs_review')
+        self.assertIn('test_conditions.load_capacitance_f.confirmed', report['unconfirmed'])
+
+    def test_stale_metrics_are_not_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / 'metrics.json').write_text('{"metrics":{"ugf_hz":1}}', encoding='utf-8')
+            (tmp / 'run_manifest.json').write_text('{"status":"success"}', encoding='utf-8')
+            runner = tmp / 'noop_runner.py'
+            runner.write_text('import sys\nsys.exit(0)\n', encoding='utf-8')
+            code, report = repro_cli.run_spec(ROOT / 'examples' / 'repro_spec.example.json', runner, tmp, None)
+            self.assertEqual(code, 3)
+            self.assertIn('did not create new', report['error'])
+            self.assertTrue(Path(report['stale_outputs_backup']).exists())
+
+    def test_spec_values_patch_netlist(self):
+        spec = repro_cli.load_json(ROOT / 'examples' / 'repro_spec.example.json')
+        spec['execution']['require_netlist_parameters'] = True
+        spec['execution']['netlist'] = 'netlist/input.scs'
+        spec['test_conditions']['load_capacitance_f'] = {'value': '3p', 'unit': 'F', 'confirmed': True}
+        spec['test_conditions']['vdd_v'] = {'value': 1.2, 'unit': 'V', 'confirmed': True}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / 'netlist').mkdir()
+            netlist = tmp / 'netlist' / 'input.scs'
+            netlist.write_text('parameters temperature=27 Ib=1u Cc=1p Rz=100 VDD=1.0 CL=2p\n', encoding='utf-8')
+            context = repro_cli.apply_execution_spec(spec, tmp)
+            text = netlist.read_text(encoding='utf-8')
+            self.assertIn('temperature=27', text)
+            self.assertIn('VDD=1.2', text)
+            self.assertIn('CL=3p', text)
+            self.assertIn('CL', context['netlist_patched'])
+
+    def test_circuit_spec_converter(self):
+        source = repro_cli.load_json(ROOT / 'examples' / 'circuit_spec.example.json')
+        mapping = repro_cli.load_json(ROOT / 'examples' / 'field_mapping.example.json')
+        converted, info = repro_cli.convert_spec(source, mapping)
+        self.assertEqual(info['missing'], [])
+        self.assertEqual(converted['model']['name'], 'smic11mmrf_1233')
+        self.assertEqual(converted['bias']['Cc']['value'], '3p')
+        report = repro_cli.validate_spec(converted)
+        self.assertEqual(report['status'], 'needs_review')
+
+    def test_export_spectre_curves(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            psf = tmp / 'psf_python'
+            psf.mkdir()
+            (psf / 'ac.ac').write_text('', encoding='utf-8')
+            (psf / 'noise.noise').write_text('', encoding='utf-8')
+            ac_text = '"freq" 1\n"Vout" (10 0)\n"freq" 10\n"Vout" (1 0)\n'
+            noise_text = '"freq" 10\n"in" 1e-6\n'
+            with patch('repro_cli.subprocess.run', side_effect=[
+                SimpleNamespace(returncode=0, stdout=ac_text),
+                SimpleNamespace(returncode=0, stdout=noise_text),
+            ]):
+                curves = repro_cli.export_spectre_curves(tmp)
+            self.assertEqual(len(curves['ac']), 2)
+            self.assertEqual(len(curves['noise']), 1)
+            self.assertEqual(curves['noise_unit'], 'V/sqrt(Hz)')
 
 if __name__ == "__main__":
     unittest.main()

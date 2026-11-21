@@ -1,0 +1,187 @@
+{
+  "status": "needs_review",
+  "conversion": {
+    "missing": []
+  },
+  "validation": {
+    "status": "needs_review",
+    "missing": [],
+    "unconfirmed": [
+      "test_conditions.load_capacitance_f.confirmed",
+      "test_conditions.vdd_v.confirmed"
+    ],
+    "invalid": [
+      "test_conditions.load_capacitance_f: expected number or numeric string"
+    ],
+    "normalized": {
+      "dimensions": {
+        "W1": {
+          "value_si": 2.48e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W2": {
+          "value_si": 0.000124,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L1": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L2": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "Ib": {
+          "value_si": 1.2e-06,
+          "unit_si": "A",
+          "family": "current"
+        },
+        "Cc": {
+          "value_si": 3e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        },
+        "Rz": {
+          "value_si": 650.0,
+          "unit_si": "ohm",
+          "family": "resistance"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 1.2,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        }
+      }
+    }
+  },
+  "spec": {
+    "schema_version": "1.0",
+    "circuit": {
+      "name": "TC2_stage",
+      "topology": "two_stage",
+      "confirmed": true
+    },
+    "execution": {
+      "bias_map": {
+        "Ib": "Ib",
+        "Cc": "Cc",
+        "Rz": "Rz"
+      },
+      "netlist": "netlist/input.scs",
+      "netlist_parameter_map": {
+        "temperature_c": "temperature",
+        "vdd_v": "VDD",
+        "load_capacitance_f": "CL"
+      },
+      "require_netlist_parameters": true,
+      "require_psf_curves": true
+    },
+    "model": {
+      "name": "smic11mmrf_1233",
+      "corner": "tt",
+      "confirmed": true
+    },
+    "dimensions": {
+      "W1": {
+        "value": "24.8u",
+        "unit": "m",
+        "confirmed": true
+      },
+      "W2": {
+        "value": "124u",
+        "unit": "m",
+        "confirmed": true
+      },
+      "L1": {
+        "value": "1u",
+        "unit": "m",
+        "confirmed": true
+      },
+      "L2": {
+        "value": "1u",
+        "unit": "m",
+        "confirmed": true
+      }
+    },
+    "bias": {
+      "Ib": {
+        "value": "1.2u",
+        "unit": "A",
+        "confirmed": true
+      },
+      "Cc": {
+        "value": "3p",
+        "unit": "F",
+        "confirmed": true
+      },
+      "Rz": {
+        "value": "650",
+        "unit": "ohm",
+        "confirmed": true
+      }
+    },
+    "test_conditions": {
+      "temperature_c": {
+        "value": 27,
+        "unit": "degC",
+        "confirmed": true
+      },
+      "vdd_v": {
+        "value": 1.2,
+        "unit": "V",
+        "confirmed": false
+      },
+      "input_amplitude_v": {
+        "value": 1.0,
+        "unit": "V",
+        "confirmed": true
+      },
+      "load_capacitance_f": {
+        "value": null,
+        "unit": "F",
+        "confirmed": false
+      }
+    },
+    "measurement": {
+      "differential": true,
+      "normalization": "per_input_volt",
+      "phase_unwrap": true,
+      "noise_unit": "V/sqrt(Hz)"
+    },
+    "tolerance": {
+      "gain_db": {
+        "abs": 0.5
+      },
+      "bw_hz": {
+        "rel": 0.05
+      },
+      "ugf_hz": {
+        "rel": 0.05
+      },
+      "pm_deg": {
+        "abs": 2.0
+      },
+      "noise": {
+        "rel": 0.1
+      }
+    }
+  }
+}

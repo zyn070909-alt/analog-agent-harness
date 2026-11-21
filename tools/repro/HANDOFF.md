@@ -5,82 +5,84 @@
 - 工具目录：`repro_tools/`
 - 分支：`feat/repro-tools-20261121`
 - PR：https://github.com/zyn070909-alt/analog-agent-harness/pull/2
-- 工具提交：e7e97f5
-- 依赖：Python 3.8+，仅使用标准库
-- 测试：7/7 PASS
+- 当前仓库工具提交：`e7e97f5`
+- 本次改进提交：待提交
+- 依赖：Python 3.8+，仅标准库
+- 测试：14/14 PASS
 - 真实 Spectre：留待下午
 
 ## 一条启动命令
 
-离线样例：
-
-```bash
-python3 repro_cli.py run \
-  --spec examples/repro_spec.example.json \
-  --runner examples/fake_run_once.py \
-  --workdir examples/demo_workdir \
-  --baseline examples/metrics_baseline.json \
-  --output examples/run_demo.output.json \
-  --report examples/run_demo_report.md
-```
-
-接入真实电路接口时：
-
 ```bash
 python3 tools/repro/repro_cli.py run \
-  --spec <repro_spec.json> \
-  --runner circuit-interface/run_once.py \
-  --workdir circuit-interface \
-  --baseline <manual_baseline.json> \
-  --output <result.json> \
-  --report <report.md>
+  --spec tools/repro/examples/repro_spec.example.json \
+  --runner tools/repro/examples/fake_run_once.py \
+  --workdir tools/repro/examples/demo_workdir \
+  --baseline tools/repro/examples/metrics_baseline.json \
+  --output /tmp/repro_demo.json \
+  --report /tmp/repro_demo.md
 ```
 
-## 已实现
+## 本次改进
 
-1. 统一入口 `validate/extract/compare/run`。
-2. 规格缺项、单位、确认状态检查，输出 `needs_review`。
-3. 低频平台增益、3 dB BW、UGF、相位、PM、噪声提取。
-4. 相位解缠、差模/归一化配置核对、噪声单位核对。
-5. 逐项误差、容差、通过状态和 Markdown/JSON 报告。
-6. 任一项失败即整体失败，不使用平均误差掩盖单项失败。
-7. 小型脱敏 runner 验证规格检查、无有效交点、比较逻辑和错误输入。
-8. `run` 会先校验规格，缺证据时停止，不跳过校验。
+1. 主案例必需字段已明确，删除 Cc、Rz、CL、温度或 VDD 会进入 `needs_review`。
+2. 新增 `convert` 子命令和字段映射示例，支持从已有 `circuit_spec.json` 转换为统一规格。
+3. 所有数值统一转换为 SI；`1000 nV/sqrt(Hz)` 转为 `1e-6 V/sqrt(Hz)`，不支持单位直接拒绝。
+4. `run` 会迁移旧 metrics/manifest，要求新文件、成功 manifest、参数一致性和结果新鲜度。
+5. `run` 会核对 manifest 的实际参数和 `metrics.design_variables`。
+6. 支持将确认的偏置写入 parameters.json，并将测试条件映射到网表参数。
+7. 新增 PSF AC/noise 导出，真实运行会自动导出曲线供 BW/UGF/PM 提取。
+8. 新增 runner 不生成新结果、旧 metrics 存在时失败的测试。
+9. 新增主案例配置 `examples/tc2_stage.main_spec.json`。
 
 ## 输入输出示例
 
-- 输入规格：`examples/repro_spec.example.json`
+- 主案例配置：`examples/tc2_stage.main_spec.json`
+- 主案例校验输出：`examples/tc2_stage.main_spec.validation.json`
+- 已有规格源：`examples/circuit_spec.example.json`
+- 字段映射：`examples/field_mapping.example.json`
+- 转换结果：`examples/converted_repro_spec.json`
+- 合法规格：`examples/repro_spec.example.json`
 - 缺项规格：`examples/repro_spec.missing.json`
 - 人工基准：`examples/metrics_baseline.json`
 - 新结果：`examples/metrics_candidate.json`
 - 提取结果：`examples/extracted_metrics.output.json`
-- 比较 JSON：`examples/comparison_report.json`
-- 比较 Markdown：`examples/comparison_report.md`
-- 端到端样例：`examples/run_demo.output.json`
-- 端到端报告：`examples/run_demo_report.md`
+- 比较 JSON/Markdown：`examples/comparison_report.json`、`examples/comparison_report.md`
+- 端到端样例：`examples/run_demo.output.json`、`examples/run_demo_report.md`
+
+## 真实运行命令
+
+```bash
+python3 tools/repro/repro_cli.py run \
+  --spec tools/repro/examples/tc2_stage.main_spec.json \
+  --runner circuit-interface/run_once.py \
+  --workdir circuit-interface \
+  --baseline /path/to/manual_baseline.json \
+  --output /path/to/result.json \
+  --report /path/to/report.md
+```
 
 ## 叶柳下午需要补的字段
 
-- `model.name`、`model.corner`、`model.confirmed`
-- 每个尺寸的 `value`、`unit`、`confirmed`
-- 每个偏置量的 `value`、`unit`、`confirmed`
-- 测试条件：温度、VDD、输入幅度、负载条件及确认状态
+- `test_conditions.load_capacitance_f.value`、`unit`、`confirmed`
+- `test_conditions.vdd_v.confirmed`
+- `model.name`、`model.corner` 和工艺来源确认
+- 所有尺寸项的最终值、单位和确认状态
+- `Ib`、`Cc`、`Rz` 最终值、单位和确认状态
+- 温度、输入幅度、负载条件及确认状态
 - `measurement.differential`
 - `measurement.normalization`
 - `measurement.phase_unwrap`
 - `measurement.noise_unit`
-- `tolerance.gain_db`
-- `tolerance.bw_hz`
-- `tolerance.ugf_hz`
-- `tolerance.pm_deg`
-- `tolerance.noise`
-- 人工基准 AC 数据：`freq_hz`、`gain_db`、`phase_deg`
-- 新结果的 AC 数据或现有 Extractor 输出
-- 真实 `circuit-interface/run_once.py` 路径和 `metrics.json` 路径
+- 五项 tolerance
+- 人工基准 AC 数据和噪声数据
+- 真实 `run_once.py`、`metrics.json` 和 `psf_python/` 路径
+- 真实网表参数名映射：`temperature`、`VDD`、`CL` 等
 
 ## 已知未完成
 
-- 真实 Spectre 仿真留待下午完成。
-- 差模归一化目前作为规格字段被核对并记录；若原始 PSF 未按输入幅度归一化，需要下午确认 Extractor 是否在写 `metrics.json` 前完成归一化。
-- 真实 PSF 频响导入格式尚未与实验室最终版 Extractor 对齐；当前接受 `ac`、`ac_response` 或 `frequency_response` 数组。
-- 当前 AC 样例是脱敏数据，不代表真实 TC2_stage 指标。
+- 真实 Spectre 仿真留待下午。
+- `tc2_stage.main_spec.json` 当前为 `needs_review`，因为 CL 缺失且 VDD 未确认。
+- 真实 `circuit_spec.json` 的字段路径需按 `field_mapping.example.json` 调整后转换。
+- PSF 导出依赖实验室环境中的 `psf` 命令。
+- 差模归一化需确认 Extractor 是否已完成输入幅度归一化。
