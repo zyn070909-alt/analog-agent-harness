@@ -201,6 +201,13 @@ def validate_spec(spec):
             if key not in tolerance:
                 missing.append("tolerance.%s" % key)
 
+    execution = spec.get("execution")
+    if isinstance(execution, dict) and execution.get("require_netlist_parameters"):
+        if execution.get("mapping_confirmed") is not True:
+            unconfirmed.append("execution.mapping_confirmed")
+        if not execution.get("netlist_parameter_map"):
+            missing.append("execution.netlist_parameter_map")
+
     return {
         "status": "needs_review" if missing or unconfirmed or invalid else "ok",
         "missing": sorted(set(missing)),
@@ -212,8 +219,11 @@ def validate_spec(spec):
 
 
 def _points(data):
+    containers = [data]
+    if isinstance(data, dict) and isinstance(data.get("metrics"), dict):
+        containers.append(data["metrics"])
     for key in ("ac", "ac_response", "frequency_response"):
-        raw = data.get(key)
+        raw = next((container.get(key) for container in containers if isinstance(container.get(key), list)), None)
         if isinstance(raw, list):
             points = []
             for row in raw:
@@ -294,7 +304,22 @@ def extract_metrics(data, spec):
     points = _points(data)
     reasons = []
     if len(points) < 2:
-        return {"status": "unmeasurable", "reasons": ["AC 频率响应不足，无法提取平台、BW 或 UGF"]}
+        return {"status": "unmeasurable", "reasons": ["缺少规范化 AC 曲线，无法提取平台、BW、UGF 或 PM"]}
+
+    normalization_applied = False
+    normalization_input_amplitude_v = None
+    if spec.get("measurement", {}).get("normalization") == "per_input_volt" and not data.get("ac_already_normalized", False):
+        item = spec.get("test_conditions", {}).get("input_amplitude_v", {})
+        if isinstance(item, dict) and item.get("value") is not None and item.get("unit"):
+            try:
+                input_amp = normalize_quantity(item["value"], item["unit"])[0]
+                if input_amp <= 0:
+                    return {"status": "unmeasurable", "reasons": ["输入幅度必须大于 0"]}
+                points = [(f, g - 20.0 * math.log10(input_amp), p) for f, g, p in points]
+                normalization_applied = True
+                normalization_input_amplitude_v = input_amp
+            except ValueError as exc:
+                return {"status": "unmeasurable", "reasons": ["无法完成差模归一化: %s" % exc]}
 
     if spec.get("measurement", {}).get("phase_unwrap", False):
         phases = unwrap_phase([p[2] for p in points if p[2] is not None])
@@ -319,16 +344,14 @@ def extract_metrics(data, spec):
     if ugf is None:
         reasons.append("未找到 0 dB 交点")
 
-    phase_at_ugf = raw.get("phase_at_ugf_deg")
-    if phase_at_ugf is None and ugf is not None and len(phases) == len(points):
+    phase_at_ugf = None
+    if ugf is not None and len(phases) == len(points):
         phase_points = [(points[i][0], phases[i]) for i in range(len(points))]
         phase_at_ugf = _interp_log(phase_points, ugf)
     if phase_at_ugf is None:
-        reasons.append("无法得到 UGF 处相位")
+        reasons.append("无法从同一 AC 曲线得到 UGF 处相位")
 
-    pm = raw.get("pm_deg")
-    if pm is None and phase_at_ugf is not None:
-        pm = 180.0 + phase_at_ugf
+    pm = 180.0 + phase_at_ugf if phase_at_ugf is not None else None
 
     noise = raw.get("noise_v_sqrt_hz", raw.get("irn_10hz_v_sqrt_hz"))
     noise_unit = raw.get("noise_unit", spec.get("measurement", {}).get("noise_unit"))
@@ -362,6 +385,11 @@ def extract_metrics(data, spec):
         "phase_unwrapped": bool(spec.get("measurement", {}).get("phase_unwrap", False)),
         "differential": bool(spec.get("measurement", {}).get("differential", False)),
         "normalization": spec.get("measurement", {}).get("normalization"),
+        "normalization_applied": normalization_applied,
+        "normalization_input_amplitude_v": normalization_input_amplitude_v,
+        "phase_source": "ac_curve",
+        "pm_source": "ac_curve",
+        "ugf_source": "ac_curve",
     }
 
 
@@ -428,13 +456,16 @@ def apply_execution_spec(spec, workdir):
     execution = spec.get("execution", {})
     if not isinstance(execution, dict) or not execution:
         return {"applied": False, "reason": "no execution section"}
+    if execution.get("require_netlist_parameters") and execution.get("mapping_confirmed") is not True:
+        raise ValueError("netlist parameter mapping is not confirmed")
     bias_map = execution.get("bias_map", {})
     parameters = {}
+    normalized_bias = validate_spec(spec).get("normalized", {}).get("bias", {})
     for spec_name, net_name in bias_map.items():
         item = spec.get("bias", {}).get(spec_name)
         if not isinstance(item, dict) or item.get("confirmed") is not True:
             raise ValueError("bias %s is not confirmed" % spec_name)
-        parameters[net_name] = item.get("value")
+        parameters[net_name] = "{:.12g}".format(normalized_bias[spec_name]["value_si"])
     if parameters:
         write_json(workdir / "parameters.json", parameters)
 
@@ -532,7 +563,7 @@ def export_spectre_curves(workdir):
             noise.append({"freq_hz": freq, "noise_v_sqrt_hz": float(m.group(1))})
     if not ac or not noise:
         raise ValueError("PSF export produced no AC or noise points")
-    return {"ac": ac, "noise": noise, "noise_unit": "V/sqrt(Hz)"}
+    return {"ac": ac, "noise": noise, "noise_unit": "V/sqrt(Hz)", "ac_already_normalized": False}
 
 
 
@@ -688,8 +719,10 @@ def main(argv=None):
     elif args.command == "convert":
         converted, conversion = convert_spec(load_json(args.input), load_json(args.mapping))
         validation = validate_spec(converted)
-        report = {"status": validation["status"], "conversion": conversion, "validation": validation, "spec": converted}
+        report = {"status": validation["status"], "conversion": conversion, "validation": validation}
         write_json(args.output, converted)
+        if args.report:
+            write_json(args.report, report)
         status = 0 if validation["status"] == "ok" else 2
     else:
         status, report = run_spec(args.spec, args.runner, args.workdir, args.baseline)

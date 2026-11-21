@@ -2,6 +2,7 @@
   "status": "needs_review",
   "missing": [],
   "unconfirmed": [
+    "execution.mapping_confirmed",
     "test_conditions.load_capacitance_f.confirmed",
     "test_conditions.vdd_v.confirmed"
   ],

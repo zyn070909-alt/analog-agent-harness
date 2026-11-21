@@ -66,7 +66,8 @@
         "load_capacitance_f": "CL"
       },
       "require_netlist_parameters": true,
-      "require_psf_curves": true
+      "require_psf_curves": true,
+      "mapping_confirmed": false
     }
   }
 }

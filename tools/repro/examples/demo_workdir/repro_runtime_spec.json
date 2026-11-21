@@ -63,8 +63,8 @@
     }
   },
   "bias_parameters_written": {
-    "Ib": "1.2u",
-    "Cc": "3p",
+    "Ib": "1.2e-06",
+    "Cc": "3e-12",
     "Rz": "650"
   },
   "netlist_patched": []

@@ -7,12 +7,17 @@
     "bw_3db_hz": 1000000.0,
     "ugf_hz": 10000000.0,
     "phase_at_ugf_deg": -120.0,
-    "pm_deg": 60.5,
+    "pm_deg": 60.0,
     "noise_v_sqrt_hz": 1.02e-06,
     "noise_unit": "V/sqrt(Hz)",
     "phase_unwrapped": true,
     "differential": true,
-    "normalization": "per_input_volt"
+    "normalization": "per_input_volt",
+    "normalization_applied": true,
+    "normalization_input_amplitude_v": 1.0,
+    "phase_source": "ac_curve",
+    "pm_source": "ac_curve",
+    "ugf_source": "ac_curve"
   },
   "runner_return_code": 0,
   "execution": {
@@ -81,8 +86,8 @@
       }
     },
     "bias_parameters_written": {
-      "Ib": "1.2u",
-      "Cc": "3p",
+      "Ib": "1.2e-06",
+      "Cc": "3e-12",
       "Rz": "650"
     },
     "netlist_patched": []
@@ -106,7 +111,7 @@
       "status": "success"
     }
   },
-  "stale_outputs_backup": "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.21\\repro_tools\\examples\\demo_workdir\\.repro_tool_backups\\20261121T110248585923",
+  "stale_outputs_backup": "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.21\\repro_tools\\examples\\demo_workdir\\.repro_tool_backups\\20261121T112605585000",
   "comparison": {
     "status": "PASS",
     "overall_pass": true,
@@ -153,14 +158,14 @@
       {
         "metric": "pm_deg",
         "baseline": 60.0,
-        "candidate": 60.5,
+        "candidate": 60.0,
         "tolerance": {
           "abs": 2.0
         },
         "status": "PASS",
         "error": null,
-        "abs_error": 0.5,
-        "rel_error": 0.008333333333333333,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
         "allowed_error": 2.0
       },
       {

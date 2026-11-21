@@ -8,7 +8,7 @@ Standard-library-only reproduction validation, AC extraction, comparison, and Sp
 python3 repro_cli.py validate --spec examples/repro_spec.example.json
 python3 repro_cli.py extract --spec examples/repro_spec.example.json --input examples/metrics_candidate.json
 python3 repro_cli.py compare --spec examples/repro_spec.example.json --baseline examples/metrics_baseline.json --candidate examples/metrics_candidate.json --report examples/comparison_report.md
-python3 repro_cli.py convert --input examples/circuit_spec.example.json --mapping examples/field_mapping.example.json --output examples/converted_repro_spec.json
+python3 repro_cli.py convert --input examples/circuit_spec.example.json --mapping examples/field_mapping.example.json --output examples/converted_repro_spec.json --report examples/conversion_report.json
 python3 repro_cli.py export --workdir /path/to/circuit-interface --output /tmp/spectre_curves.json
 python3 repro_cli.py run --spec examples/repro_spec.example.json --runner examples/fake_run_once.py --workdir examples/demo_workdir --baseline examples/metrics_baseline.json --report examples/run_demo_report.md
 ```
@@ -114,4 +114,11 @@ python3 tools/repro/repro_cli.py export \
 python3 -m unittest discover -s tests -v
 ```
 
-Current result: 14/14 PASS.
+Current result: 15/15 PASS.
+## Converter output
+
+The `--output` file contains only the canonical reproduction spec consumed by `run`. Conversion and validation reports are written separately via `--report`.
+
+## Differential normalization
+
+When the AC curve is raw (`ac_already_normalized=false`), the tool subtracts `20*log10(input_amplitude_v)` before calculating plateau gain, BW, UGF, phase, and PM. Output records `normalization_applied`, `normalization_input_amplitude_v`, and `*_source=ac_curve`.

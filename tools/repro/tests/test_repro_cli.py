@@ -42,7 +42,10 @@ class ReproToolTests(unittest.TestCase):
         self.assertAlmostEqual(result["low_freq_gain_db"], 40.0, places=6)
         self.assertAlmostEqual(result["bw_3db_hz"], 1000000.0, places=6)
         self.assertAlmostEqual(result["ugf_hz"], 10000000.0, places=6)
-        self.assertGreater(result["pm_deg"], 59.0)
+        self.assertAlmostEqual(result["pm_deg"], 60.0, places=6)
+        self.assertEqual(result["pm_source"], "ac_curve")
+        self.assertEqual(result["phase_source"], "ac_curve")
+        self.assertTrue(result["normalization_applied"])
         self.assertEqual(result["noise_unit"], "V/sqrt(Hz)")
 
     def test_no_3db_crossing_is_unmeasurable(self):
@@ -113,6 +116,7 @@ class ReproToolTests(unittest.TestCase):
     def test_spec_values_patch_netlist(self):
         spec = repro_cli.load_json(ROOT / 'examples' / 'repro_spec.example.json')
         spec['execution']['require_netlist_parameters'] = True
+        spec['execution']['mapping_confirmed'] = True
         spec['execution']['netlist'] = 'netlist/input.scs'
         spec['test_conditions']['load_capacitance_f'] = {'value': '3p', 'unit': 'F', 'confirmed': True}
         spec['test_conditions']['vdd_v'] = {'value': 1.2, 'unit': 'V', 'confirmed': True}
@@ -158,5 +162,15 @@ class ReproToolTests(unittest.TestCase):
             self.assertEqual(len(curves['noise']), 1)
             self.assertEqual(curves['noise_unit'], 'V/sqrt(Hz)')
 
+    def test_bias_written_as_normalized_si(self):
+        spec = repro_cli.load_json(ROOT / 'examples' / 'repro_spec.example.json')
+        spec['bias']['Ib'] = {'value': 1.2, 'unit': 'uA', 'confirmed': True}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            repro_cli.apply_execution_spec(spec, tmp)
+            params = repro_cli.load_json(tmp / 'parameters.json')
+            self.assertEqual(params['Ib'], '1.2e-06')
+
 if __name__ == "__main__":
     unittest.main()
+
