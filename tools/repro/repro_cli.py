@@ -357,16 +357,30 @@ def extract_metrics(data, spec):
     if phases and len(phases) != len(points):
         reasons.append("部分频点缺少相位，PM 可能不可测")
 
-    first_freq = points[0][0]
-    gain_limit = first_freq * 10.0
-    plateau = [p for p in points if p[0] <= gain_limit]
-    plateau_values = [p[1] for p in plateau]
-    if len(plateau_values) < 2 or max(plateau_values) - min(plateau_values) > spec.get("measurement", {}).get("plateau_max_dev_db", 0.5):
+    plateau_limit_hz = spec.get("measurement", {}).get("plateau_search_max_hz", 10.0)
+    plateau_tol_db = spec.get("measurement", {}).get("plateau_max_dev_db", 0.5)
+    low_points = [p for p in points if p[0] <= plateau_limit_hz]
+    best_window = None
+    min_points = min(3, len(low_points))
+    for start in range(len(low_points)):
+        for end in range(start + min_points - 1, len(low_points)):
+            values = [p[1] for p in low_points[start:end + 1]]
+            span = max(values) - min(values)
+            if span <= plateau_tol_db:
+                candidate = (end - start + 1, -low_points[start][0], start, end)
+                if best_window is None or candidate > best_window:
+                    best_window = candidate
+            elif end > start + min_points - 1:
+                break
+    if best_window is None:
         return {"status": "unmeasurable", "reasons": ["没有可确认的低频平台"]}
 
+    _, _, plateau_start_idx, plateau_end_idx = best_window
+    plateau_points = low_points[plateau_start_idx:plateau_end_idx + 1]
+    plateau_values = [p[1] for p in plateau_points]
     plateau_gain = statistics.median(plateau_values)
     gain_points = [(p[0], p[1]) for p in points]
-    bw = _cross(gain_points, plateau_gain - 3.0, len(plateau) - 1)
+    bw = _cross(gain_points, plateau_gain - 3.0, plateau_end_idx)
     ugf = _cross(gain_points, 0.0, 0)
     if bw is None:
         reasons.append("未找到低于平台 3 dB 的交点")
@@ -399,12 +413,15 @@ def extract_metrics(data, spec):
             noise = None
 
     if bw is None or ugf is None or phase_at_ugf is None or pm is None or noise is None:
-        return {"status": "unmeasurable", "reasons": reasons, "low_freq_gain_db": plateau_gain, "bw_3db_hz": bw, "ugf_hz": ugf, "phase_at_ugf_deg": phase_at_ugf, "pm_deg": pm, "noise_v_sqrt_hz": noise}
+        return {"status": "unmeasurable", "reasons": reasons, "low_freq_gain_db": plateau_gain, "plateau_start_hz": plateau_points[0][0], "plateau_end_hz": plateau_points[-1][0], "plateau_points": len(plateau_points), "bw_3db_hz": bw, "ugf_hz": ugf, "phase_at_ugf_deg": phase_at_ugf, "pm_deg": pm, "noise_v_sqrt_hz": noise}
 
     return {
         "status": "ok",
         "reasons": reasons,
         "low_freq_gain_db": plateau_gain,
+        "plateau_start_hz": plateau_points[0][0],
+        "plateau_end_hz": plateau_points[-1][0],
+        "plateau_points": len(plateau_points),
         "bw_3db_hz": bw,
         "ugf_hz": ugf,
         "phase_at_ugf_deg": phase_at_ugf,

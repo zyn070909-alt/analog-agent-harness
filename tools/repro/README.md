@@ -114,7 +114,7 @@ python3 tools/repro/repro_cli.py export \
 python3 -m unittest discover -s tests -v
 ```
 
-Current result: 16/16 PASS.
+Current result: 17/17 PASS.
 ## Converter output
 
 The `--output` file contains only the canonical reproduction spec consumed by `run`. Conversion and validation reports are written separately via `--report`.

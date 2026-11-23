@@ -204,6 +204,21 @@ class ReproToolTests(unittest.TestCase):
             self.assertEqual(repro_cli.validate_spec(spec)['status'], 'ok')
             self.assertIn('validation', report)
 
+    def test_plateau_search_skips_initial_drift(self):
+        spec = repro_cli.load_json(ROOT / 'examples' / 'repro_spec.example.json')
+        ac = []
+        drift = [41.0, 40.8, 40.6, 40.4, 40.2, 40.0]
+        for i, gain in enumerate(drift):
+            ac.append({'freq_hz': 0.01 * (2 ** i), 'gain_db': gain, 'phase_deg': -10})
+        for freq in (1, 2, 5, 10, 100, 1000, 1e6, 1e7, 2e7):
+            gain = 40.0 if freq <= 1000 else 37.0 if freq <= 1e6 else 0.0 if freq <= 1e7 else -6.0
+            ac.append({'freq_hz': freq, 'gain_db': gain, 'phase_deg': -120.0 if freq == 1e7 else -30.0})
+        data = {'ac': ac, 'noise_v_sqrt_hz': 1e-6, 'noise_unit': 'V/sqrt(Hz)', 'ac_already_normalized': True}
+        result = repro_cli.extract_metrics(data, spec)
+        self.assertEqual(result['status'], 'ok', result)
+        self.assertAlmostEqual(result['low_freq_gain_db'], 40.0, places=6)
+        self.assertGreaterEqual(result['plateau_start_hz'], 0.05)
+
 if __name__ == "__main__":
     unittest.main()
 
