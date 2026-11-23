@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "package_id": "tc2-stage-paper-4.3.3-20261124",
+  "notes": [
+    "Desensitized fixture for offline tests.",
+    "论文直接字段引用 E004，其余具体网表值和测试口径引用人工补充。"
+  ],
+  "fields": [
+    {"path":"model.name","value":"smic11mmrf_1233","unit":null,"evidence_ids":["M002"],"source_type":"manual","status":"extracted","note":"来自实验室人工补充","conflicts":[]},
+    {"path":"model.corner","value":"tt","unit":null,"evidence_ids":["M002"],"source_type":"manual","status":"extracted","note":"来自实验室人工补充","conflicts":[]},
+    {"path":"dimensions.W1","value":"24.8u","unit":"m","evidence_ids":["M001"],"source_type":"manual","status":"extracted","note":"人工补充的当前网表尺寸","conflicts":[]},
+    {"path":"dimensions.W2","value":"124u","unit":"m","evidence_ids":["M001"],"source_type":"manual","status":"extracted","note":"人工补充的当前网表尺寸","conflicts":[]},
+    {"path":"dimensions.L1","value":"1u","unit":"m","evidence_ids":["M001"],"source_type":"manual","status":"extracted","note":"人工补充的当前网表尺寸","conflicts":[]},
+    {"path":"dimensions.L2","value":"1u","unit":"m","evidence_ids":["M001"],"source_type":"manual","status":"extracted","note":"人工补充的当前网表尺寸","conflicts":[]},
+    {"path":"bias.Ib","value":"1u","unit":"A","evidence_ids":["E004"],"source_type":"direct","status":"extracted","note":"论文表 4-22","conflicts":[]},
+    {"path":"bias.Cc","value":"1.2p","unit":"F","evidence_ids":["M001"],"source_type":"manual","status":"extracted","note":"人工补充的当前 Testbench 参数","conflicts":[]},
+    {"path":"bias.Rz","value":"650","unit":"ohm","evidence_ids":["M001"],"source_type":"manual","status":"extracted","note":"人工补充的当前 Testbench 参数","conflicts":[]},
+    {"path":"test_conditions.temperature_c","value":27,"unit":"degC","evidence_ids":["M002"],"source_type":"manual","status":"extracted","note":"人工补充的实验室条件","conflicts":[]},
+    {"path":"test_conditions.vdd_v","value":3.3,"unit":"V","evidence_ids":["E004"],"source_type":"direct","status":"extracted","note":"论文表 4-22","conflicts":[]},
+    {"path":"test_conditions.input_amplitude_v","value":1.0,"unit":"V","evidence_ids":["M002"],"source_type":"manual","status":"extracted","note":"人工补充的差模输入幅度","conflicts":[]},
+    {"path":"test_conditions.load_capacitance_f","value":"4p","unit":"F","evidence_ids":["E004"],"source_type":"direct","status":"extracted","note":"论文表 4-22","conflicts":[]}
+  ]
+}

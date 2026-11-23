@@ -1,0 +1,7 @@
+{
+  "lab_config_id": "local-example",
+  "model_root": "/path/to/restricted/pdk",
+  "model_library": "smic11mmrf_1233",
+  "corner_section": "tt",
+  "note": "仅示例。真实路径只放在实验室本地配置中，不提交模型文件或受限网表。"
+}

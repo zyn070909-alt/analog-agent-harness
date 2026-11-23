@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "status": "ok",
+  "template_id": "tc2_stage_mock",
+  "template_version": "0.1",
+  "builder_name": "paper-repro-mock-template-builder",
+  "spec_sha256": "a221fca98cca31f0d6f092f4550c4d419760496053d11306f3a899d7972de233",
+  "lab_config_sha256": "fcc78f31ec5fdb918ae09efa7006af4553978c89d9bb27a49445948613f378e6",
+  "generated_files": [
+    {
+      "path": "circuit-interface/parameters.json",
+      "sha256": "7c94fa26ddde9e072d5b0bb386d9bad47b39fa80edd02c1365c6986d34b8bac6"
+    },
+    {
+      "path": "circuit-interface/netlist/input.scs",
+      "sha256": "1163b508350dffc3ab048b5dfc6423fe2f2095e4dd39371450ca1f9e5d42a4ee"
+    },
+    {
+      "path": "circuit-interface/run_once.py",
+      "sha256": "30e49dd244741db68bb249e1f6bc214814aca63c50250c29b2f7319820a324ad"
+    },
+    {
+      "path": "circuit-interface/.mock_metrics_template.json",
+      "sha256": "382d0ad466dce4f1c974f89fc4ed7c56d3a43c70a51890e9c2349603c6fc3fd8"
+    }
+  ],
+  "checks": [
+    {
+      "name": "parameter_consistency",
+      "status": "success"
+    },
+    {
+      "name": "model_reference",
+      "status": "mocked"
+    },
+    {
+      "name": "template_connection",
+      "status": "mocked"
+    }
+  ],
+  "environment": {
+    "mode": "desensitized",
+    "real_spectre": false
+  },
+  "warnings": [
+    "desensitized builder does not invoke Spectre or validate restricted model files"
+  ]
+}

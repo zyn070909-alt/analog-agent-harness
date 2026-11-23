@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "package_id", "fields", "notes"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "package_id": {"type": "string"},
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "value", "unit", "evidence_ids", "source_type", "status", "note", "conflicts"],
+        "properties": {
+          "path": {"type": "string"},
+          "value": {"type": "string"},
+          "unit": {"type": "string"},
+          "evidence_ids": {"type": "array", "items": {"type": "string"}},
+          "source_type": {"type": "string"},
+          "status": {"type": "string"},
+          "note": {"type": "string"},
+          "conflicts": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

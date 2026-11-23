@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "package_id": "tc2-stage-paper-4.3.3-20261124",
+  "paper": {
+    "title": "基于多目标优化的CMOS运算放大器尺寸综合研究",
+    "section": "4.3.3 套筒式共源共栅二级运放测试与结果分析",
+    "source_file": "毕业论文_20250325_105745(1).md",
+    "source_version": "2025-02-22"
+  },
+  "evidence": [
+    {
+      "evidence_id": "E001",
+      "locator": "4.3.3 节正文",
+      "kind": "paper_direct",
+      "field_hint": "circuit.topology",
+      "text": "套筒式共源共栅二级运放电路原理图如图4-16所示，其中省略偏置电路与负载电容。第一级为套筒式共源共栅放大器，第二级采用共源极放大器，并使用Miller补偿电容Cc和调零电阻Rz。"
+    },
+    {
+      "evidence_id": "E002",
+      "locator": "图 4-16",
+      "kind": "paper_direct",
+      "field_hint": "circuit.connections",
+      "text": "图4-16给出套筒式共源共栅二级运放原理图；正文本轮不要求自动读图，允许人工整理连接表并标注人工贡献。"
+    },
+    {
+      "evidence_id": "E003",
+      "locator": "表 4-21",
+      "kind": "paper_direct",
+      "field_hint": "design_ranges",
+      "text": "设计变量包括L7=1~5 μm，L0=1~5 μm，L1=0.35~5 μm，(gm/ID)1=12~20 S/A，ID1/Ib=1~20，ID5/Ib=1~100，L10=0.35~1 μm，(gm/ID)10=12~20 S/A，Rz=200~1K，Cc/CL=0.22~0.5。"
+    },
+    {
+      "evidence_id": "E004",
+      "locator": "表 4-22",
+      "kind": "paper_direct",
+      "field_hint": "bias.Ib; test_conditions.vdd_v; test_conditions.load_capacitance_f",
+      "text": "套筒式共源共栅二级运放电路参数取值表列出 Ib = 1 μA，VDD = 3.3 V，CL = 4 pF；器件尺寸以 Wp1/Lp1、W1/L1、W7/L7 等符号形式给出。"
+    },
+    {
+      "evidence_id": "M001",
+      "locator": "11 月 23 日 TC2_stage 验收补充：实际 Testbench 参数",
+      "kind": "manual",
+      "field_hint": "dimensions; bias; model; test_conditions",
+      "text": "人工确认的当前 TC2_stage 回归 Testbench 参数：W1=24.8u，W2=124u，L1=1u，L2=1u；Ib=1u，Cc=1.2p，Rz=650 ohm；温度27 degC，VDD=3.3 V，输入幅度1 V，CL=4 pF。上述具体尺寸和 Cc/Rz 为人工补充，不声明为论文逐管直接值。"
+    },
+    {
+      "evidence_id": "M002",
+      "locator": "11 月 23 日 TC2_stage 验收补充：人工补充的模型和测试条件",
+      "kind": "manual",
+      "field_hint": "model.name; model.corner; test_conditions.temperature_c; test_conditions.input_amplitude_v",
+      "text": "模型和 corner 由旧集成规格确认：smic11mmrf_1233，tt。当前实验室 Testbench 温度为27 degC，AC输入幅度为1 V差模。模型版本和具体测试口径属于人工补充，不是论文直接给出。"
+    },
+    {
+      "evidence_id": "M003",
+      "locator": "11 月 23 日 TC2_stage 验收补充：图 4-16 人工连接表",
+      "kind": "manual",
+      "field_hint": "circuit.connections",
+      "text": "原理图连接由人工整理为 M0-M16 的 D/G/S/B 连接表；该表是人工整理产物，不作为论文自动识图结果。"
+    },
+    {
+      "evidence_id": "M004",
+      "locator": "11 月 23 日交付报告：扫描和测量设置",
+      "kind": "manual",
+      "field_hint": "sweep; measurement",
+      "text": "当前回归测试的 AC 和 noise 扫描均为 0.01 Hz 到 1 GHz，每十倍频 100 点；测量采用差模输入、相位解缠和输入电压归一化，噪声单位为 V/sqrt(Hz)。"
+    }
+  ],
+  "manual_additions": []
+}
