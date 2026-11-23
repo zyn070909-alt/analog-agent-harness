@@ -1,0 +1,15 @@
+{
+  "handoff_commit": "ca3f33d32c8220a771115b67096419a89ae9cc05",
+  "measurement_tools_commit": "a19542a3f246be781c89f7f3bd03507864edcf04",
+  "evidence_packages": [
+    {
+      "filename": "TC2_stage_1123_FINAL_DELIVERY_NEEDS_REVIEW.tar.gz",
+      "sha256": "371c97ffc5806c6e319fa0e0e5cef602b4107e8e33e489d93fef65e4155512ff"
+    },
+    {
+      "filename": "final_dense_evidence_1123.tar.gz",
+      "sha256": "8a2706be4eb1e86429fcadba10a10e8bf0becd097c27a1dfd6d4d0d7b5c55e0d"
+    }
+  ],
+  "storage": "Original evidence retained in controlled laboratory storage; local paths and raw logs omitted."
+}

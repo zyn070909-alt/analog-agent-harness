@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "reasons": [],
+  "low_freq_gain_db": 111.58646998099722,
+  "plateau_start_hz": 0.0169824,
+  "plateau_end_hz": 9.54993,
+  "plateau_points": 276,
+  "bw_3db_hz": 43.427437437229216,
+  "ugf_hz": 13666578.533096895,
+  "phase_at_ugf_deg": -135.25419488346105,
+  "pm_deg": 44.745805116538946,
+  "noise_v_sqrt_hz": 1.78929e-06,
+  "noise_unit": "V/sqrt(Hz)",
+  "phase_unwrapped": true,
+  "differential": true,
+  "normalization": "per_input_volt",
+  "normalization_applied": true,
+  "normalization_input_amplitude_v": 1.0,
+  "phase_source": "ac_curve",
+  "pm_source": "ac_curve",
+  "ugf_source": "ac_curve",
+  "archive_metadata": {
+    "purpose": "workflow_regression_only",
+    "source": "2026-11-23 dense direct_run_1",
+    "reference_conditions": {
+      "Ib_A": 1e-06,
+      "Cc_F": 1.2e-12,
+      "Rz_ohm": 650,
+      "VDD_V": 3.3,
+      "CL_F": 4e-12,
+      "temperature_C": 27
+    },
+    "baseline_suitability_confirmed": false
+  }
+}
