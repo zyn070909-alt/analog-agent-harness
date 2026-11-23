@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "overall_pass": true,
+  "metrics": [
+    {
+      "metric": "gain_db",
+      "baseline": 40.0,
+      "candidate": 40.1,
+      "tolerance": {
+        "abs": 0.5
+      },
+      "status": "PASS",
+      "error": null,
+      "abs_error": 0.10000000000000142,
+      "rel_error": 0.0025000000000000356,
+      "allowed_error": 0.5
+    },
+    {
+      "metric": "bw_hz",
+      "baseline": 1000000.0,
+      "candidate": 1050000.0,
+      "tolerance": {
+        "rel": 0.05
+      },
+      "status": "PASS",
+      "error": null,
+      "abs_error": 50000.0,
+      "rel_error": 0.05,
+      "allowed_error": 50000.0
+    },
+    {
+      "metric": "ugf_hz",
+      "baseline": 10000000.0,
+      "candidate": 10200000.0,
+      "tolerance": {
+        "rel": 0.05
+      },
+      "status": "PASS",
+      "error": null,
+      "abs_error": 200000.0,
+      "rel_error": 0.02,
+      "allowed_error": 500000.0
+    },
+    {
+      "metric": "pm_deg",
+      "baseline": 60.0,
+      "candidate": 60.5,
+      "tolerance": {
+        "abs": 2.0
+      },
+      "status": "PASS",
+      "error": null,
+      "abs_error": 0.5,
+      "rel_error": 0.008333333333333333,
+      "allowed_error": 2.0
+    },
+    {
+      "metric": "noise",
+      "baseline": 1e-06,
+      "candidate": 1.02e-06,
+      "tolerance": {
+        "rel": 0.1
+      },
+      "status": "PASS",
+      "error": null,
+      "abs_error": 2.000000000000002e-08,
+      "rel_error": 0.02000000000000002,
+      "allowed_error": 1e-07
+    }
+  ]
+}

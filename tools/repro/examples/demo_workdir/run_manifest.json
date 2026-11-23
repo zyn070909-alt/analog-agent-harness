@@ -1,0 +1,19 @@
+{
+  "status": "success",
+  "requested_parameters": {
+    "Ib": 1.2e-06,
+    "Cc": 3e-12,
+    "Rz": 650.0
+  },
+  "simulated_parameters": {
+    "Ib": 1.2e-06,
+    "Cc": 3e-12,
+    "Rz": 650.0
+  },
+  "parameter_consistency": {
+    "status": "success"
+  },
+  "result_freshness": {
+    "status": "success"
+  }
+}

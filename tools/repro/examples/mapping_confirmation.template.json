@@ -1,0 +1,25 @@
+{
+  "owner": "叶柳",
+  "confirmed": false,
+  "fields": {
+    "VDD": {
+      "netlist_parameter": null,
+      "unit": "V",
+      "confirmed": false,
+      "source": ""
+    },
+    "CL": {
+      "netlist_parameter": null,
+      "unit": "F",
+      "confirmed": false,
+      "source": ""
+    },
+    "AC input amplitude": {
+      "value": null,
+      "unit": "V",
+      "differential": null,
+      "confirmed": false,
+      "source": ""
+    }
+  }
+}

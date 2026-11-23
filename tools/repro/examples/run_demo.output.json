@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "metrics": {
+    "status": "ok",
+    "reasons": [],
+    "low_freq_gain_db": 40.0,
+    "bw_3db_hz": 1000000.0,
+    "ugf_hz": 10000000.0,
+    "phase_at_ugf_deg": -120.0,
+    "pm_deg": 60.0,
+    "noise_v_sqrt_hz": 1.02e-06,
+    "noise_unit": "V/sqrt(Hz)",
+    "phase_unwrapped": true,
+    "differential": true,
+    "normalization": "per_input_volt",
+    "normalization_applied": true,
+    "normalization_input_amplitude_v": 1.0,
+    "phase_source": "ac_curve",
+    "pm_source": "ac_curve",
+    "ugf_source": "ac_curve"
+  },
+  "runner_return_code": 0,
+  "execution": {
+    "applied": true,
+    "normalized": {
+      "dimensions": {
+        "W1": {
+          "value_si": 2.48e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W2": {
+          "value_si": 0.000124,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L1": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L2": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "Ib": {
+          "value_si": 1.2e-06,
+          "unit_si": "A",
+          "family": "current"
+        },
+        "Cc": {
+          "value_si": 3e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        },
+        "Rz": {
+          "value_si": 650.0,
+          "unit_si": "ohm",
+          "family": "resistance"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 1.2,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 1e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    },
+    "bias_parameters_written": {
+      "Ib": "1.2e-06",
+      "Cc": "3e-12",
+      "Rz": "650"
+    },
+    "netlist_patched": []
+  },
+  "manifest": {
+    "status": "success",
+    "requested_parameters": {
+      "Ib": 1.2e-06,
+      "Cc": 3e-12,
+      "Rz": 650.0
+    },
+    "simulated_parameters": {
+      "Ib": 1.2e-06,
+      "Cc": 3e-12,
+      "Rz": 650.0
+    },
+    "parameter_consistency": {
+      "status": "success"
+    },
+    "result_freshness": {
+      "status": "success"
+    }
+  },
+  "stale_outputs_backup": "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.21\\repro_tools\\examples\\demo_workdir\\.repro_tool_backups\\20261121T112605585000",
+  "comparison": {
+    "status": "PASS",
+    "overall_pass": true,
+    "metrics": [
+      {
+        "metric": "gain_db",
+        "baseline": 40.0,
+        "candidate": 40.0,
+        "tolerance": {
+          "abs": 0.5
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 0.5
+      },
+      {
+        "metric": "bw_hz",
+        "baseline": 1000000.0,
+        "candidate": 1000000.0,
+        "tolerance": {
+          "rel": 0.05
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 50000.0
+      },
+      {
+        "metric": "ugf_hz",
+        "baseline": 10000000.0,
+        "candidate": 10000000.0,
+        "tolerance": {
+          "rel": 0.05
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 500000.0
+      },
+      {
+        "metric": "pm_deg",
+        "baseline": 60.0,
+        "candidate": 60.0,
+        "tolerance": {
+          "abs": 2.0
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 2.0
+      },
+      {
+        "metric": "noise",
+        "baseline": 1e-06,
+        "candidate": 1.02e-06,
+        "tolerance": {
+          "rel": 0.1
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 2.000000000000002e-08,
+        "rel_error": 0.02000000000000002,
+        "allowed_error": 1e-07
+      }
+    ]
+  }
+}
