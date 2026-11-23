@@ -2,13 +2,9 @@
   "status": "needs_review",
   "missing": [],
   "unconfirmed": [
-    "execution.mapping_confirmed",
-    "test_conditions.load_capacitance_f.confirmed",
-    "test_conditions.vdd_v.confirmed"
+    "baseline_suitability_confirmed"
   ],
-  "invalid": [
-    "test_conditions.load_capacitance_f: expected number or numeric string"
-  ],
+  "invalid": [],
   "normalized": {
     "dimensions": {
       "W1": {
@@ -34,12 +30,12 @@
     },
     "bias": {
       "Ib": {
-        "value_si": 1.2e-06,
+        "value_si": 1e-06,
         "unit_si": "A",
         "family": "current"
       },
       "Cc": {
-        "value_si": 3e-12,
+        "value_si": 1.2e-12,
         "unit_si": "F",
         "family": "capacitance"
       },
@@ -56,7 +52,7 @@
         "family": "temperature"
       },
       "vdd_v": {
-        "value_si": 1.2,
+        "value_si": 3.3,
         "unit_si": "V",
         "family": "voltage"
       },
@@ -64,6 +60,11 @@
         "value_si": 1.0,
         "unit_si": "V",
         "family": "voltage"
+      },
+      "load_capacitance_f": {
+        "value_si": 4e-12,
+        "unit_si": "F",
+        "family": "capacitance"
       }
     }
   }

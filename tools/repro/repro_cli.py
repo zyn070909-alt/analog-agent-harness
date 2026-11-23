@@ -201,12 +201,41 @@ def validate_spec(spec):
             if key not in tolerance:
                 missing.append("tolerance.%s" % key)
 
+    sweep = spec.get("sweep")
+    if not isinstance(sweep, dict):
+        missing.append("sweep")
+    else:
+        for analysis in ("ac", "noise"):
+            item = sweep.get(analysis)
+            if not isinstance(item, dict):
+                missing.append("sweep.%s" % analysis)
+                continue
+            for key in ("start_hz", "stop_hz", "points_per_decade"):
+                if key not in item:
+                    missing.append("sweep.%s.%s" % (analysis, key))
+                else:
+                    try:
+                        v = number(item[key])
+                        if v <= 0 or (key == "points_per_decade" and v <= 0):
+                            invalid.append("sweep.%s.%s must be positive" % (analysis, key))
+                    except ValueError as exc:
+                        invalid.append("sweep.%s.%s: %s" % (analysis, key, exc))
+            if item.get("confirmed") is not True:
+                unconfirmed.append("sweep.%s.confirmed" % analysis)
+
+    if spec.get("baseline_suitability_confirmed") is not True:
+        unconfirmed.append("baseline_suitability_confirmed")
+
     execution = spec.get("execution")
-    if isinstance(execution, dict) and execution.get("require_netlist_parameters"):
-        if execution.get("mapping_confirmed") is not True:
+    if isinstance(execution, dict):
+        if execution.get("require_netlist_parameters") and execution.get("mapping_confirmed") is not True:
             unconfirmed.append("execution.mapping_confirmed")
-        if not execution.get("netlist_parameter_map"):
-            missing.append("execution.netlist_parameter_map")
+        if not execution.get("bias_map"):
+            missing.append("execution.bias_map")
+        if not (execution.get("element_map") or execution.get("netlist_parameter_map")):
+            missing.append("execution.element_map")
+        if not execution.get("sweep_map"):
+            missing.append("execution.sweep_map")
 
     return {
         "status": "needs_review" if missing or unconfirmed or invalid else "ok",
@@ -493,6 +522,47 @@ def apply_execution_spec(spec, workdir):
                     raise ValueError("netlist parameter %s not found" % net_name)
                 text = pattern.sub(lambda m: m.group(1) + str(item["value"]), text)
                 netlist_patched.append(net_name)
+
+            for spec_name, element in execution.get("element_map", {}).items():
+                item = spec.get("test_conditions", {}).get(spec_name)
+                instance = element.get("instance") if isinstance(element, dict) else None
+                parameter = element.get("parameter") if isinstance(element, dict) else None
+                if not item or not instance or not parameter:
+                    if netlist_required:
+                        raise ValueError("invalid element mapping for %s" % spec_name)
+                    continue
+                if item.get("value") is None or (netlist_required and item.get("confirmed") is not True):
+                    raise ValueError("test condition %s is not confirmed" % spec_name)
+                pattern = re.compile(
+                    r"^([ \t]*" + re.escape(instance) + r"\b[^\n]*?\b" + re.escape(parameter) + r"\s*=\s*)([^\s]+)",
+                    re.MULTILINE,
+                )
+                if not pattern.search(text):
+                    raise ValueError("netlist element %s.%s not found" % (instance, parameter))
+                value = str(item["value"])
+                text = pattern.sub(lambda m: m.group(1) + value, text)
+                netlist_patched.append("%s.%s" % (instance, parameter))
+
+            sweep_map = execution.get("sweep_map", {})
+            for analysis, mapping_item in sweep_map.items():
+                item = spec.get("sweep", {}).get(analysis)
+                if not isinstance(item, dict):
+                    if netlist_required:
+                        raise ValueError("sweep %s missing" % analysis)
+                    continue
+                keyword = mapping_item.get("keyword", analysis)
+                for spec_key, net_key in (("start_hz", "start"), ("stop_hz", "stop"), ("points_per_decade", "dec")):
+                    if item.get("confirmed") is not True and netlist_required:
+                        raise ValueError("sweep %s is not confirmed" % analysis)
+                    value = item.get(spec_key)
+                    pattern = re.compile(
+                        r"^([ \t]*" + re.escape(keyword) + r"\b[^\n]*?\b" + net_key + r"\s*=\s*)([^\s]+)",
+                        re.MULTILINE,
+                    )
+                    if not pattern.search(text):
+                        raise ValueError("testbench sweep %s.%s not found" % (keyword, net_key))
+                    text = pattern.sub(lambda m: m.group(1) + str(value), text)
+                    netlist_patched.append("%s.%s" % (keyword, net_key))
             netlist_path.write_text(text, encoding="utf-8")
 
     runtime = {

@@ -99,7 +99,7 @@ class ReproToolTests(unittest.TestCase):
         spec = repro_cli.load_json(ROOT / 'examples' / 'tc2_stage.main_spec.json')
         report = repro_cli.validate_spec(spec)
         self.assertEqual(report['status'], 'needs_review')
-        self.assertIn('test_conditions.load_capacitance_f.confirmed', report['unconfirmed'])
+        self.assertIn('baseline_suitability_confirmed', report['unconfirmed'])
 
     def test_stale_metrics_are_not_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -124,13 +124,16 @@ class ReproToolTests(unittest.TestCase):
             tmp = Path(tmp)
             (tmp / 'netlist').mkdir()
             netlist = tmp / 'netlist' / 'input.scs'
-            netlist.write_text('parameters temperature=27 Ib=1u Cc=1p Rz=100 VDD=1.0 CL=2p\n', encoding='utf-8')
+            netlist.write_text('parameters temperature=27 Ib=1u Cc=1p Rz=100\nV0 (VDD 0) vsource dc=1.0 type=dc\nV1 (ip 0) vsource dc=2.2 mag=1 type=dc\nC1 (Vout 0) capacitor c=2p\nac ac start=1 stop=1G dec=10\nnoise ( Vout 0 ) noise start=1 stop=1G dec=10 iprobe=V1\n', encoding='utf-8')
             context = repro_cli.apply_execution_spec(spec, tmp)
             text = netlist.read_text(encoding='utf-8')
             self.assertIn('temperature=27', text)
-            self.assertIn('VDD=1.2', text)
-            self.assertIn('CL=3p', text)
-            self.assertIn('CL', context['netlist_patched'])
+            self.assertIn('dc=1.2', text)
+            self.assertIn('c=3p', text)
+            self.assertIn('start=0.01', text)
+            self.assertIn('dec=100', text)
+            self.assertIn('V0.dc', context['netlist_patched'])
+            self.assertIn('C1.c', context['netlist_patched'])
 
     def test_circuit_spec_converter(self):
         source = repro_cli.load_json(ROOT / 'examples' / 'circuit_spec.example.json')

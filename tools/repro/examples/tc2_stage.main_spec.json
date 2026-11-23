@@ -34,12 +34,12 @@
   },
   "bias": {
     "Ib": {
-      "value": "1.2u",
+      "value": "1u",
       "unit": "A",
       "confirmed": true
     },
     "Cc": {
-      "value": "3p",
+      "value": "1.2p",
       "unit": "F",
       "confirmed": true
     },
@@ -56,9 +56,9 @@
       "confirmed": true
     },
     "vdd_v": {
-      "value": 1.2,
+      "value": 3.3,
       "unit": "V",
-      "confirmed": false
+      "confirmed": true
     },
     "input_amplitude_v": {
       "value": 1.0,
@@ -66,9 +66,9 @@
       "confirmed": true
     },
     "load_capacitance_f": {
-      "value": null,
+      "value": "4p",
       "unit": "F",
-      "confirmed": false
+      "confirmed": true
     }
   },
   "measurement": {
@@ -109,13 +109,35 @@
     },
     "require_netlist_parameters": true,
     "require_psf_curves": true,
-    "mapping_confirmed": false,
+    "mapping_confirmed": true,
     "mapping_confirmation_owner": "Ye Liu",
     "mapping_questions": [
       "VDD 在网表中的真实参数名?",
       "CL/负载电容在网表中的真实参数名?",
       "AC 输入幅度是否为 1.0 V differential?"
-    ]
+    ],
+    "element_map": {
+      "vdd_v": {
+        "instance": "V0",
+        "parameter": "dc"
+      },
+      "input_amplitude_v": {
+        "instance": "V1",
+        "parameter": "mag"
+      },
+      "load_capacitance_f": {
+        "instance": "C1",
+        "parameter": "c"
+      }
+    },
+    "sweep_map": {
+      "ac": {
+        "keyword": "ac"
+      },
+      "noise": {
+        "keyword": "noise"
+      }
+    }
   },
   "field_sources": {
     "model.name": "TC2_stage netlist include path / lab circuit_spec",
@@ -126,5 +148,20 @@
     "vdd_v": "needs confirmation from lab circuit_spec.json",
     "load_capacitance_f": "needs confirmation from lab circuit_spec.json/README",
     "input_amplitude_v": "AC testbench; needs confirmation"
+  },
+  "baseline_suitability_confirmed": false,
+  "sweep": {
+    "ac": {
+      "start_hz": 0.01,
+      "stop_hz": 1000000000.0,
+      "points_per_decade": 100,
+      "confirmed": true
+    },
+    "noise": {
+      "start_hz": 0.01,
+      "stop_hz": 1000000000.0,
+      "points_per_decade": 100,
+      "confirmed": true
+    }
   }
 }
