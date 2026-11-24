@@ -129,8 +129,10 @@ def verify_built_template(workdir, template_root, spec, lab_config):
             raise ValueError("%s: expected one assignment, found %d" % (key, len(values)))
         return values[0]
 
-    def check(label, actual, expected, unit):
-        actual_si = repro_cli.normalize_quantity(actual, unit)[0]
+    def check(label, actual, expected, unit, *, actual_unit=None):
+        if actual_unit is None:
+            actual_unit = unit
+        actual_si = repro_cli.normalize_quantity(actual, actual_unit)[0]
         expected_si = repro_cli.normalize_quantity(expected, unit)[0]
         if not math.isclose(actual_si, expected_si, rel_tol=1e-11):
             raise ValueError("readback mismatch: %s" % label)
@@ -146,7 +148,8 @@ def verify_built_template(workdir, template_root, spec, lab_config):
     for key in ("W1", "W2", "L1", "L2"):
         item = spec["dimensions"][key]
         value = float(read_value(declarations, key))
-        check(key, value, item["value"], item["unit"])
+        # patch_dimensions writes a unitless number in metres.
+        check(key, value, item["value"], item["unit"], actual_unit="m")
 
     item = spec["test_conditions"]["temperature_c"]
     check("temperature", read_value(declarations, "temperature"), item["value"], item["unit"])
