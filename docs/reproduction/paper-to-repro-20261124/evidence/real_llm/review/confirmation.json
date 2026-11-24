@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "candidate_spec_sha256": "7152fe340ade6692618dbd10b6561a67ca656f99779cdf11dc8bc4e746b798c0",
+  "confirmer": "LOCAL-TEST-ONLY",
+  "confirmed_at": "2026-11-24T00:00:00+08:00",
+  "source": "Local integration fixture; not a real human approval",
+  "fields": {
+    "model.name": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "model.corner": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "dimensions.W1": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "dimensions.W2": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "dimensions.L1": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "dimensions.L2": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "bias.Ib": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "bias.Cc": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "bias.Rz": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "test_conditions.temperature_c": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "test_conditions.vdd_v": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "test_conditions.input_amplitude_v": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "test_conditions.load_capacitance_f": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    }
+  },
+  "groups": {
+    "circuit": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "measurement": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "tolerance": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "sweep": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "execution": {
+      "decision": "accept",
+      "source": "Local integration fixture"
+    },
+    "baseline_suitability": {
+      "decision": "regression_mode",
+      "source": "Local integration fixture"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Reviewable evidence files must be byte-stable across checkouts.
+docs/reproduction/paper-to-repro-20261124/evidence/** text eol=lf
+docs/reproduction/paper-to-repro-20261124/evidence/real_integration_v2_sanitized_20261124.tar.gz binary

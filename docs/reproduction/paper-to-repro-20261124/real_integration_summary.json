@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "status": "real_spectre_integration_passed",
+  "task_id": "real-integration-v2",
+  "created_at": "2026-11-23T15:40:04+00:00",
+  "updated_at": "2026-11-23T15:40:26+00:00",
+  "overall_status": "completed",
+  "stop_reason": "completed",
+  "workflow_mode": "regression",
+  "design_suitability_status": "needs_review",
+  "real_spectre": true,
+  "template_builder": "paper-repro-fallback-template-builder",
+  "template_id": "tc2_stage_existing_template",
+  "template_version": "2026-11-23",
+  "template_root_id": "dense_integration_1123",
+  "build_checks": [
+    {
+      "name": "spec_validation",
+      "status": "success"
+    },
+    {
+      "name": "parameter_consistency",
+      "status": "success"
+    },
+    {
+      "name": "dimension_mapping",
+      "status": "success"
+    },
+    {
+      "name": "model_reference",
+      "status": "success"
+    }
+  ],
+  "generated_file_count": 16,
+  "runner_return_code": 0,
+  "metrics": {
+    "status": "ok",
+    "reasons": [],
+    "low_freq_gain_db": 111.58646998099722,
+    "plateau_start_hz": 0.0169824,
+    "plateau_end_hz": 9.54993,
+    "plateau_points": 276,
+    "bw_3db_hz": 43.427437437229216,
+    "ugf_hz": 13666578.533096895,
+    "phase_at_ugf_deg": -135.25419488346105,
+    "pm_deg": 44.745805116538946,
+    "noise_v_sqrt_hz": 1.78929e-06,
+    "noise_unit": "V/sqrt(Hz)",
+    "phase_unwrapped": true,
+    "differential": true,
+    "normalization": "per_input_volt",
+    "normalization_applied": true,
+    "normalization_input_amplitude_v": 1.0,
+    "phase_source": "ac_curve",
+    "pm_source": "ac_curve",
+    "ugf_source": "ac_curve"
+  },
+  "comparison": {
+    "status": "PASS",
+    "overall_pass": true,
+    "rows": [
+      {
+        "metric": "gain_db",
+        "baseline": 111.5634724442971,
+        "candidate": 111.58646998099722,
+        "tolerance": {
+          "abs": 0.5
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.022997536700117394,
+        "rel_error": 0.0002061385881619982,
+        "allowed_error": 0.5
+      },
+      {
+        "metric": "bw_hz",
+        "baseline": 43.390505988123834,
+        "candidate": 43.427437437229216,
+        "tolerance": {
+          "rel": 0.05
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.036931449105381375,
+        "rel_error": 0.0008511412407933125,
+        "allowed_error": 2.169525299406192
+      },
+      {
+        "metric": "ugf_hz",
+        "baseline": 13636067.385137005,
+        "candidate": 13666578.533096895,
+        "tolerance": {
+          "rel": 0.05
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 30511.147959889844,
+        "rel_error": 0.0022375327943264848,
+        "allowed_error": 681803.3692568503
+      },
+      {
+        "metric": "pm_deg",
+        "baseline": 44.69974673585827,
+        "candidate": 44.745805116538946,
+        "tolerance": {
+          "abs": 2.0
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.04605838068067669,
+        "rel_error": 0.0010303946676218753,
+        "allowed_error": 2.0
+      },
+      {
+        "metric": "noise",
+        "baseline": 1.78929e-06,
+        "candidate": 1.78929e-06,
+        "tolerance": {
+          "rel": 0.1
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 1.78929e-07
+      }
+    ]
+  },
+  "confirmation": {
+    "confirmer": "LOCAL-TEST-ONLY",
+    "confirmed_at": "2026-11-23T15:40:10+00:00",
+    "source": "VM real Spectre integration dry run; not final human approval",
+    "schema_version": "1.0",
+    "candidate_spec_sha256": "28c98958e79fcffefe2ddb3b2bfa28ca838728e2c9ff86db8f4b01d8f2e12f15",
+    "is_real_human_approval": false
+  },
+  "evidence_bundle_sha256": "2e1204d637764f165d2cf74fae293bb140d683c21bd15b79a25fe4c24b744a77",
+  "artifact_sha256": {
+    "state.json": "f3c15850897280fe7c03366324e7a84051fb643ddfab1e1224f13973405a2efc",
+    "final_report.md": "8a742e450409e2a81dad198b6893a8227faaf05bbfac514bb945b3e69d7ad9fc",
+    "run_result.json": "bf27c6fba13aeb352db7c9cb66abe7512b5f62d009722d18d1afb32cb82aa710",
+    "confirmed_spec.json": "7f856d32824c715ee8b47eaba232f89795620073f5314932ae5a5e10464c898a",
+    "confirmation_report.json": "52e16189e28e49de2575724b8ae128e9e91b8c41cb82216c839541deec065b52",
+    "build_manifest.json": "2e6c5cda7195e80e6383ab320c5984dfc160d54aeae30d8825659f4cbb1bc0e9",
+    "run_continue.console.log": "44affa73420b826700a911ff05d245d48f083076ceb6e51b3cfe9ee95bd91f32"
+  },
+  "known_limitations": [
+    "M8 saturation margin is approximately -62.3157 mV",
+    "M10 geometry/model range warning and scale=0.9 remain unresolved",
+    "input amplitude tolerance is not finalized",
+    "design suitability remains needs_review",
+    "confirmation is LOCAL-TEST-ONLY, not a real human approval"
+  ],
+  "real_human_approval": "not_completed",
+  "formal_ye_liu_builder": "not_delivered; fallback adapter used",
+  "remote_pr": "not_created",
+  "post_run_fixes": {
+    "dimension_si_normalization": "implemented",
+    "regression_case": "W1=24.8 um -> W1=2.48e-05",
+    "real_run_values": "W1=24.8u with unit=m is numerically equivalent"
+  },
+  "ye_liu_review": "pending",
+  "evidence_location": "docs/reproduction/paper-to-repro-20261124/evidence"
+}

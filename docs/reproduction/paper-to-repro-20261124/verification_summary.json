@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "status": "real_spectre_integration_passed",
+  "real_llm": {
+    "provider": "codex",
+    "return_code": 0,
+    "fields_extracted": 13,
+    "missing": 0,
+    "invalid": 0,
+    "unresolved_conflicts": 0
+  },
+  "local_confirmation": {
+    "confirmer": "LOCAL-TEST-ONLY",
+    "is_real_human_approval": false
+  },
+  "template_build": {
+    "mode": "existing_lab_template_copy",
+    "status": "success",
+    "real_spectre": true,
+    "builder": "paper-repro-fallback-template-builder",
+    "template_id": "tc2_stage_existing_template",
+    "template_version": "2026-11-23"
+  },
+  "runner": {
+    "mode": "real_spectre",
+    "return_code": 0,
+    "metrics_status": "ok",
+    "comparison": "PASS"
+  },
+  "tests": {
+    "paper_repro": {
+      "passed": 15,
+      "failed": 0
+    },
+    "repro": {
+      "passed": 17,
+      "failed": 0
+    },
+    "harness": {
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "design_suitability": "needs_review",
+  "real_spectre_integration": "passed",
+  "blockers": [
+    "formal Ye Liu template builder not delivered; fallback adapter used",
+    "real human confirmation not completed",
+    "formal remote PR not created"
+  ],
+  "real_integration": {
+    "task_id": "real-integration-v2",
+    "overall_status": "completed",
+    "workflow_mode": "regression",
+    "design_suitability_status": "needs_review",
+    "runner_return_code": 0,
+    "comparison": "PASS",
+    "evidence_bundle_sha256": "2e1204d637764f165d2cf74fae293bb140d683c21bd15b79a25fe4c24b744a77"
+  },
+  "dimension_si_regression": {
+    "status": "passed",
+    "case": "W1=24.8 um -> 2.48e-05"
+  },
+  "ye_liu_review": "pending",
+  "evidence": {
+    "real_llm": "docs/reproduction/paper-to-repro-20261124/evidence/real_llm",
+    "real_integration": "docs/reproduction/paper-to-repro-20261124/evidence/real_integration_v2"
+  },
+  "evidence_hashes": {
+    "final_manifest": "docs/reproduction/paper-to-repro-20261124/evidence/SHA256SUMS.txt",
+    "original_hashes": "docs/reproduction/paper-to-repro-20261124/evidence/ORIGINAL_EVIDENCE_HASHES.json",
+    "line_ending_policy": ".gitattributes forces LF for evidence text files"
+  }
+}

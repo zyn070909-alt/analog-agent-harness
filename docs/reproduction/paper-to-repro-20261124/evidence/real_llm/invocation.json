@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "provider": "codex",
+  "return_code": 0,
+  "command": [
+    "codex",
+    "exec",
+    "-s",
+    "read-only",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--color",
+    "never",
+    "--output-schema",
+    "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\schemas\\extraction_result.schema.json",
+    "--output-last-message",
+    "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\llm\\codex_last_message.json",
+    "-C",
+    "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness",
+    "-"
+  ],
+  "started_at": "2026-11-23T13:57:01+00:00",
+  "finished_at": "2026-11-23T13:57:35+00:00",
+  "input_evidence_sha256": "4aff5f7f8f50387941a7a98ad7b370ad1d3bc34e45c9cd927493ac60b46e778a",
+  "base_spec_sha256": "2a7eacd98f8b76d9192a6c9ef4cd967ba1a922b6a125a4cd2971a2ef008fcaeb",
+  "output_raw_response_sha256": "b979269282de1731d3e944c1c494648fc340e28417e3fef786c10acb95313a2b",
+  "prompt_sha256": "39df6d8df814e92b9ae2a2893efc7e4e6001ef7a187f72a5eedb97b0e74f4538",
+  "extraction_result_sha256": "4a1c2de3fbf6a2caedff7f426c0c6f3a900c5d955fc066f6c0416094a48547f9"
+}

@@ -62,6 +62,12 @@ Unsupported units are rejected. Changing only the unit label is not allowed.
 
 A runner that exits 0 but generates no new results fails immediately. Existing stale metrics are never reused.
 
+## Regression workflow
+
+`run --regression-mode` allows a known regression case to run while keeping `baseline_suitability_confirmed=false`. The output records `workflow_mode=regression` and `design_suitability_status=needs_review`; it does not change the design acceptance state. Without the flag, the same specification remains blocked by `needs_review`.
+
+If `metrics.json` already contains an inline AC curve, `run` uses those points directly and does not invoke the external `psf` exporter. Curves absent from `metrics.json` still use the existing PSF export path.
+
 ## Real Spectre command
 
 After the main-case fields are confirmed:

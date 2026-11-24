@@ -239,3 +239,7 @@ target_single_run_evidence_20261119.*
 target_roundtrip_evidence_20261119.*
 target_harness_roundtrip_terminal_20261119.log
 harness/harness_config.2round.json
+
+# Reviewable paper-repro evidence attachments
+!docs/reproduction/paper-to-repro-20261124/evidence/
+!docs/reproduction/paper-to-repro-20261124/evidence/**

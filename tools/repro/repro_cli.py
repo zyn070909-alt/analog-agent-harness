@@ -134,8 +134,8 @@ def normalize_quantity(value, unit):
     return magnitude * factor, normalized_unit, family
 
 
-def validate_spec(spec):
-    missing, unconfirmed, invalid = [], [], []
+def validate_spec(spec, regression_mode=False):
+    missing, unconfirmed, invalid, warnings = [], [], [], []
     normalized = {"dimensions": {}, "bias": {}, "test_conditions": {}}
 
     for section, fields in REQUIRED_FIELDS.items():
@@ -224,7 +224,10 @@ def validate_spec(spec):
                 unconfirmed.append("sweep.%s.confirmed" % analysis)
 
     if spec.get("baseline_suitability_confirmed") is not True:
-        unconfirmed.append("baseline_suitability_confirmed")
+        if regression_mode:
+            warnings.append("baseline_suitability_confirmed=false: regression workflow only")
+        else:
+            unconfirmed.append("baseline_suitability_confirmed")
 
     execution = spec.get("execution")
     if isinstance(execution, dict):
@@ -242,6 +245,7 @@ def validate_spec(spec):
         "missing": sorted(set(missing)),
         "unconfirmed": sorted(set(unconfirmed)),
         "invalid": sorted(set(invalid)),
+        "warnings": sorted(set(warnings)),
         "normalized": normalized,
     }
 
@@ -684,9 +688,9 @@ def convert_spec(source, mapping):
 
 
 
-def run_spec(spec_path, runner, workdir, baseline=None):
+def run_spec(spec_path, runner, workdir, baseline=None, regression_mode=False):
     spec = load_json(spec_path)
-    validation = validate_spec(spec)
+    validation = validate_spec(spec, regression_mode=regression_mode)
     if validation["status"] != "ok":
         return 2, {"status": "needs_review", "validation": validation}
     workdir = Path(workdir).resolve()
@@ -730,14 +734,14 @@ def run_spec(spec_path, runner, workdir, baseline=None):
             return 3, {"status": "failed", "error": "metrics.design_variables.%s does not match spec" % net_name, "metrics": metrics_doc}
     data = metrics_doc
     require_psf = spec.get("execution", {}).get("require_psf_curves", False)
-    if require_psf:
+    if require_psf and len(_points(metrics_doc)) < 2:
         try:
             data = dict(metrics_doc)
             data.update(export_spectre_curves(workdir))
         except ValueError as exc:
             return 3, {"status": "unmeasurable", "error": str(exc), "stale_outputs_backup": str(backup) if backup else None}
     extracted = extract_metrics(data, spec)
-    output = {"status": extracted["status"], "metrics": extracted, "runner_return_code": result.returncode, "execution": execution_context, "manifest": manifest, "stale_outputs_backup": str(backup) if backup else None}
+    output = {"status": extracted["status"], "workflow_mode": "regression" if regression_mode else "standard", "design_suitability_status": "needs_review" if regression_mode else "not_marked", "metrics": extracted, "runner_return_code": result.returncode, "execution": execution_context, "manifest": manifest, "stale_outputs_backup": str(backup) if backup else None}
     if baseline:
         output["comparison"] = compare_metrics(spec, load_json(baseline), extracted)
     return (0 if extracted["status"] == "ok" and output.get("comparison", {}).get("overall_pass", True) else 3), output
@@ -781,6 +785,7 @@ def main(argv=None):
     p.add_argument("--baseline")
     p.add_argument("--output")
     p.add_argument("--report")
+    p.add_argument("--regression-mode", action="store_true")
 
     args = parser.parse_args(argv)
     if args.command == "validate":
@@ -812,7 +817,7 @@ def main(argv=None):
             write_json(args.report, report)
         status = 0 if validation["status"] == "ok" else 2
     else:
-        status, report = run_spec(args.spec, args.runner, args.workdir, args.baseline)
+        status, report = run_spec(args.spec, args.runner, args.workdir, args.baseline, regression_mode=args.regression_mode)
 
     if getattr(args, "output", None) and args.command != "convert":
         write_json(args.output, report)

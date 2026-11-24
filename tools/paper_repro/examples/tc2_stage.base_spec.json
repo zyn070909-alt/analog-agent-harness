@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.1",
+  "case_id": "tc2-stage-paper-4.3.3",
+  "circuit": {
+    "name": "TC2_stage",
+    "topology": "telescopic_cascode_two_stage",
+    "confirmed": false
+  },
+  "model": {
+    "name": null,
+    "corner": null,
+    "confirmed": false
+  },
+  "dimensions": {
+    "W1": {
+      "value": null,
+      "unit": "m",
+      "confirmed": false
+    },
+    "W2": {
+      "value": null,
+      "unit": "m",
+      "confirmed": false
+    },
+    "L1": {
+      "value": null,
+      "unit": "m",
+      "confirmed": false
+    },
+    "L2": {
+      "value": null,
+      "unit": "m",
+      "confirmed": false
+    }
+  },
+  "bias": {
+    "Ib": {
+      "value": null,
+      "unit": "A",
+      "confirmed": false
+    },
+    "Cc": {
+      "value": null,
+      "unit": "F",
+      "confirmed": false
+    },
+    "Rz": {
+      "value": null,
+      "unit": "ohm",
+      "confirmed": false
+    }
+  },
+  "test_conditions": {
+    "temperature_c": {
+      "value": null,
+      "unit": "degC",
+      "confirmed": false
+    },
+    "vdd_v": {
+      "value": null,
+      "unit": "V",
+      "confirmed": false
+    },
+    "input_amplitude_v": {
+      "value": null,
+      "unit": "V",
+      "confirmed": false
+    },
+    "load_capacitance_f": {
+      "value": null,
+      "unit": "F",
+      "confirmed": false
+    }
+  },
+  "measurement": {
+    "differential": true,
+    "normalization": "per_input_volt",
+    "phase_unwrap": true,
+    "noise_unit": "V/sqrt(Hz)",
+    "plateau_max_dev_db": 0.5
+  },
+  "tolerance": {
+    "gain_db": {
+      "abs": 0.5
+    },
+    "bw_hz": {
+      "rel": 0.05
+    },
+    "ugf_hz": {
+      "rel": 0.05
+    },
+    "pm_deg": {
+      "abs": 2.0
+    },
+    "noise": {
+      "rel": 0.1
+    }
+  },
+  "execution": {
+    "bias_map": {
+      "Ib": "Ib",
+      "Cc": "Cc",
+      "Rz": "Rz"
+    },
+    "netlist": "netlist/input.scs",
+    "netlist_parameter_map": {
+      "temperature_c": "temperature"
+    },
+    "require_netlist_parameters": true,
+    "require_psf_curves": true,
+    "mapping_confirmed": false,
+    "element_map": {
+      "vdd_v": {
+        "instance": "V0",
+        "parameter": "dc"
+      },
+      "input_amplitude_v": {
+        "instance": "V1",
+        "parameter": "mag"
+      },
+      "load_capacitance_f": {
+        "instance": "C1",
+        "parameter": "c"
+      }
+    },
+    "sweep_map": {
+      "ac": {
+        "keyword": "ac"
+      },
+      "noise": {
+        "keyword": "noise"
+      }
+    },
+    "dimension_map": {
+      "W1": "W1",
+      "W2": "W2",
+      "L1": "L1",
+      "L2": "L2"
+    }
+  },
+  "sweep": {
+    "ac": {
+      "start_hz": 0.01,
+      "stop_hz": 1000000000,
+      "points_per_decade": 100,
+      "confirmed": false
+    },
+    "noise": {
+      "start_hz": 0.01,
+      "stop_hz": 1000000000,
+      "points_per_decade": 100,
+      "confirmed": false
+    }
+  },
+  "baseline_suitability_confirmed": false,
+  "archive_metadata": {
+    "purpose": "workflow_regression_only",
+    "paper_numeric_reproduction": "not_verified",
+    "known_limitations": [
+      "M8 饱和余量约为 -62.3157 mV",
+      "M10 存在几何/模型范围告警，scale=0.9 的影响尚未确认",
+      "论文未直接给出逐管具体尺寸、模型版本、温度和完整测量口径",
+      "当前案例只用于流程回归，不能据此宣称设计适用性通过"
+    ],
+    "note": "由证据包抽取并人工确认后，才允许进入模板构建。"
+  }
+}

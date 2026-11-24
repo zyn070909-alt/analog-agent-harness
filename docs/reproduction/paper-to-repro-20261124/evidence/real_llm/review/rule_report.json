@@ -1,0 +1,284 @@
+{
+  "status": "ok",
+  "extraction": {
+    "schema_version": "1.0",
+    "package_id": "tc2-stage-paper-4.3.3-20261124",
+    "status": "ok",
+    "missing": [],
+    "invalid": [],
+    "unresolved": [],
+    "fields": {
+      "model.name": {
+        "path": "model.name",
+        "value": "smic11mmrf_1233",
+        "unit": "",
+        "normalized_value": "smic11mmrf_1233",
+        "normalized_unit": "",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "由 M002 人工补充；非论文直接给出的模型名称。",
+        "conflicts": []
+      },
+      "model.corner": {
+        "path": "model.corner",
+        "value": "tt",
+        "unit": "",
+        "normalized_value": "tt",
+        "normalized_unit": "",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "由 M002 人工补充；非论文直接给出的工艺角。",
+        "conflicts": []
+      },
+      "dimensions.W1": {
+        "path": "dimensions.W1",
+        "value": "24.8u",
+        "unit": "m",
+        "normalized_value": 2.48e-05,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，不声明为论文逐管直接值。",
+        "conflicts": []
+      },
+      "dimensions.W2": {
+        "path": "dimensions.W2",
+        "value": "124u",
+        "unit": "m",
+        "normalized_value": 0.000124,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，不声明为论文逐管直接值。",
+        "conflicts": []
+      },
+      "dimensions.L1": {
+        "path": "dimensions.L1",
+        "value": "1u",
+        "unit": "m",
+        "normalized_value": 1e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，不声明为论文逐管直接值。",
+        "conflicts": []
+      },
+      "dimensions.L2": {
+        "path": "dimensions.L2",
+        "value": "1u",
+        "unit": "m",
+        "normalized_value": 1e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，不声明为论文逐管直接值。",
+        "conflicts": []
+      },
+      "bias.Ib": {
+        "path": "bias.Ib",
+        "value": "1u",
+        "unit": "A",
+        "normalized_value": 1e-06,
+        "normalized_unit": "A",
+        "evidence_ids": [
+          "E004"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "论文表 4-22 直接给出 Ib = 1 μA。",
+        "conflicts": []
+      },
+      "bias.Cc": {
+        "path": "bias.Cc",
+        "value": "1.2p",
+        "unit": "F",
+        "normalized_value": 1.2e-12,
+        "normalized_unit": "F",
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，非论文逐管直接值。",
+        "conflicts": []
+      },
+      "bias.Rz": {
+        "path": "bias.Rz",
+        "value": "650",
+        "unit": "ohm",
+        "normalized_value": 650.0,
+        "normalized_unit": "ohm",
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，非论文逐管直接值。",
+        "conflicts": []
+      },
+      "test_conditions.temperature_c": {
+        "path": "test_conditions.temperature_c",
+        "value": "27",
+        "unit": "degC",
+        "normalized_value": 27.0,
+        "normalized_unit": "degC",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "当前实验室 Testbench 温度由 M002 人工补充。",
+        "conflicts": []
+      },
+      "test_conditions.vdd_v": {
+        "path": "test_conditions.vdd_v",
+        "value": "3.3",
+        "unit": "V",
+        "normalized_value": 3.3,
+        "normalized_unit": "V",
+        "evidence_ids": [
+          "E004"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "论文表 4-22 直接给出 VDD = 3.3 V。",
+        "conflicts": []
+      },
+      "test_conditions.input_amplitude_v": {
+        "path": "test_conditions.input_amplitude_v",
+        "value": "1",
+        "unit": "V",
+        "normalized_value": 1.0,
+        "normalized_unit": "V",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M002 人工补充为 AC 输入幅度 1 V 差模。",
+        "conflicts": []
+      },
+      "test_conditions.load_capacitance_f": {
+        "path": "test_conditions.load_capacitance_f",
+        "value": "4p",
+        "unit": "F",
+        "normalized_value": 4e-12,
+        "normalized_unit": "F",
+        "evidence_ids": [
+          "E004"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "论文表 4-22 直接给出 CL = 4 pF。",
+        "conflicts": []
+      }
+    }
+  },
+  "repro_validation": {
+    "status": "needs_review",
+    "missing": [],
+    "unconfirmed": [
+      "baseline_suitability_confirmed",
+      "bias.Cc.confirmed",
+      "bias.Ib.confirmed",
+      "bias.Rz.confirmed",
+      "dimensions.L1.confirmed",
+      "dimensions.L2.confirmed",
+      "dimensions.W1.confirmed",
+      "dimensions.W2.confirmed",
+      "execution.mapping_confirmed",
+      "model.confirmed",
+      "sweep.ac.confirmed",
+      "sweep.noise.confirmed",
+      "test_conditions.input_amplitude_v.confirmed",
+      "test_conditions.load_capacitance_f.confirmed",
+      "test_conditions.temperature_c.confirmed",
+      "test_conditions.vdd_v.confirmed"
+    ],
+    "invalid": [],
+    "warnings": [],
+    "normalized": {
+      "dimensions": {
+        "W1": {
+          "value_si": 2.48e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W2": {
+          "value_si": 0.000124,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L1": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L2": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "Ib": {
+          "value_si": 1e-06,
+          "unit_si": "A",
+          "family": "current"
+        },
+        "Cc": {
+          "value_si": 1.2e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        },
+        "Rz": {
+          "value_si": 650.0,
+          "unit_si": "ohm",
+          "family": "resistance"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 3.3,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 4e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    }
+  },
+  "candidate_spec_sha256": "7152fe340ade6692618dbd10b6561a67ca656f99779cdf11dc8bc4e746b798c0",
+  "requires_human_confirmation": true
+}

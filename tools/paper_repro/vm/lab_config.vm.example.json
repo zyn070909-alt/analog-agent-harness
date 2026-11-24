@@ -1,0 +1,15 @@
+{
+  "lab_config_id": "rfrl39-vm",
+  "template_root_id": "dense_integration_1123",
+  "template_root": "/home/DataTransfer/RFRL39_AgentHarness/dense_integration_1123",
+  "model_root": "/home/project/SMIC110MMRF/FBH",
+  "model_library": "smic11mmrf_1233",
+  "corner_section": "tt",
+  "required_netlist_substrings": [
+    "smic11mmrf_1233",
+    "V0 (VDD 0)",
+    "C1 (Vout 0)",
+    "V1 (ip 0)"
+  ],
+  "note": "This is a VM-local restricted configuration. Do not commit the real version."
+}

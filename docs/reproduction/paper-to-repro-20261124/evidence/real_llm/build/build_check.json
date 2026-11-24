@@ -1,0 +1,180 @@
+{
+  "status": "ok",
+  "builder_command": {
+    "command": [
+      "C:\\Users\\lenovo\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\examples\\mock_template_builder.py",
+      "--spec",
+      "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\review\\confirmed_spec.json",
+      "--task-dir",
+      "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\build\\task",
+      "--lab-config",
+      "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\examples\\lab_config.example.json"
+    ],
+    "return_code": 0,
+    "stdout": "build\\builder.stdout.log",
+    "stderr": "build\\builder.stderr.log"
+  },
+  "manifest_path": "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\build\\task\\build_manifest.json",
+  "manifest": {
+    "schema_version": "1.0",
+    "status": "success",
+    "template_id": "tc2_stage_mock",
+    "template_version": "0.1",
+    "builder_name": "paper-repro-mock-template-builder",
+    "spec_sha256": "a221fca98cca31f0d6f092f4550c4d419760496053d11306f3a899d7972de233",
+    "lab_config_sha256": "fcc78f31ec5fdb918ae09efa7006af4553978c89d9bb27a49445948613f378e6",
+    "lab_config_id": "local-example",
+    "applied_fields": {
+      "model.name": {
+        "value": "smic11mmrf_1233",
+        "source_type": "manual",
+        "evidence_ids": [
+          "M002"
+        ]
+      },
+      "model.corner": {
+        "value": "tt",
+        "source_type": "manual",
+        "evidence_ids": [
+          "M002"
+        ]
+      },
+      "dimensions.W1": {
+        "value": "24.8u",
+        "source_type": "manual",
+        "evidence_ids": [
+          "M001"
+        ]
+      },
+      "dimensions.W2": {
+        "value": "124u",
+        "source_type": "manual",
+        "evidence_ids": [
+          "M001"
+        ]
+      },
+      "dimensions.L1": {
+        "value": "1u",
+        "source_type": "manual",
+        "evidence_ids": [
+          "M001"
+        ]
+      },
+      "dimensions.L2": {
+        "value": "1u",
+        "source_type": "manual",
+        "evidence_ids": [
+          "M001"
+        ]
+      },
+      "bias.Ib": {
+        "value": "1u",
+        "source_type": "direct",
+        "evidence_ids": [
+          "E004"
+        ]
+      },
+      "bias.Cc": {
+        "value": "1.2p",
+        "source_type": "manual",
+        "evidence_ids": [
+          "M001"
+        ]
+      },
+      "bias.Rz": {
+        "value": "650",
+        "source_type": "manual",
+        "evidence_ids": [
+          "M001"
+        ]
+      },
+      "test_conditions.temperature_c": {
+        "value": "27",
+        "source_type": "manual",
+        "evidence_ids": [
+          "M002"
+        ]
+      },
+      "test_conditions.vdd_v": {
+        "value": "3.3",
+        "source_type": "direct",
+        "evidence_ids": [
+          "E004"
+        ]
+      },
+      "test_conditions.input_amplitude_v": {
+        "value": "1",
+        "source_type": "manual",
+        "evidence_ids": [
+          "M002"
+        ]
+      },
+      "test_conditions.load_capacitance_f": {
+        "value": "4p",
+        "source_type": "direct",
+        "evidence_ids": [
+          "E004"
+        ]
+      }
+    },
+    "rejected_fields": [],
+    "fixed_connections": [
+      {
+        "item": "V1.dc",
+        "value": "2.2 V",
+        "source": "template_fixed"
+      },
+      {
+        "item": "C2.c",
+        "value": "1 pF",
+        "source": "template_fixed"
+      }
+    ],
+    "generated_files": [
+      {
+        "path": "circuit-interface/parameters.json",
+        "sha256": "7c94fa26ddde9e072d5b0bb386d9bad47b39fa80edd02c1365c6986d34b8bac6"
+      },
+      {
+        "path": "circuit-interface/netlist/input.scs",
+        "sha256": "1163b508350dffc3ab048b5dfc6423fe2f2095e4dd39371450ca1f9e5d42a4ee"
+      },
+      {
+        "path": "circuit-interface/run_once.py",
+        "sha256": "30e49dd244741db68bb249e1f6bc214814aca63c50250c29b2f7319820a324ad"
+      },
+      {
+        "path": "circuit-interface/.mock_metrics_template.json",
+        "sha256": "382d0ad466dce4f1c974f89fc4ed7c56d3a43c70a51890e9c2349603c6fc3fd8"
+      }
+    ],
+    "checks": [
+      {
+        "name": "parameter_consistency",
+        "status": "success"
+      },
+      {
+        "name": "model_reference",
+        "status": "mocked"
+      },
+      {
+        "name": "template_connection",
+        "status": "mocked"
+      }
+    ],
+    "run": {
+      "workdir": "circuit-interface",
+      "runner": "circuit-interface/run_once.py"
+    },
+    "environment": {
+      "mode": "desensitized",
+      "real_spectre": false
+    },
+    "warnings": [
+      "desensitized builder does not invoke Spectre or validate restricted model files"
+    ]
+  },
+  "workdir": "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\build\\task\\circuit-interface",
+  "runner": "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\build\\task\\circuit-interface\\run_once.py"
+}
