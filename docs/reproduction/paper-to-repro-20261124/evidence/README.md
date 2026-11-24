@@ -29,3 +29,15 @@
 - `run_continue.console.log`：真实联调控制台输出。
 
 该目录不包含真实网表内容、模型文件、PSF 或完整 Spectre 日志。
+
+
+## 哈希校验
+
+- `SHA256SUMS.txt`：按 Git 中最终脱敏文件的内容生成，适用于：
+
+  ```bash
+  sha256sum -c SHA256SUMS.txt
+  ```
+
+- `ORIGINAL_EVIDENCE_HASHES.json`：记录来自真实 VM 联调包和原始本地运行的来源哈希，仅用于来源追溯，不对应 Git 检出后的文件字节。
+- `.gitattributes` 强制本证据目录使用 LF，避免 Windows/Linux 检出造成哈希漂移。

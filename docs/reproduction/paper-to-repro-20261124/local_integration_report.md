@@ -142,7 +142,7 @@ design suitability = needs_review
 ## 六、测试结果
 
 ```text
-tools/paper_repro: 12/12 PASS
+tools/paper_repro: 15/15 PASS
 tools/repro:       17/17 PASS
 harness:            9/9 PASS
 ```

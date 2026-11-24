@@ -29,7 +29,7 @@
   },
   "tests": {
     "paper_repro": {
-      "passed": 12,
+      "passed": 15,
       "failed": 0
     },
     "repro": {
@@ -65,5 +65,10 @@
   "evidence": {
     "real_llm": "docs/reproduction/paper-to-repro-20261124/evidence/real_llm",
     "real_integration": "docs/reproduction/paper-to-repro-20261124/evidence/real_integration_v2"
+  },
+  "evidence_hashes": {
+    "final_manifest": "docs/reproduction/paper-to-repro-20261124/evidence/SHA256SUMS.txt",
+    "original_hashes": "docs/reproduction/paper-to-repro-20261124/evidence/ORIGINAL_EVIDENCE_HASHES.json",
+    "line_ending_policy": ".gitattributes forces LF for evidence text files"
   }
 }

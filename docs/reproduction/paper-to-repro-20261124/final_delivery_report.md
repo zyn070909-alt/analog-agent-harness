@@ -7,7 +7,9 @@
 - 基线分支：`codex/harness-v01`
 - 基线提交：`3becf96`
 - 功能分支：`feat/paper-to-repro-20261124`
-- 远端功能提交：`71a10db`
+- 主功能提交：`71a10db`
+- 修复与证据提交：`02edb48`
+- 远端分支 HEAD：`02edb48`
 - PR：[#4](https://github.com/zyn070909-alt/analog-agent-harness/pull/4)
 - 当前状态：技术联调通过；正式验收 `needs_review`
 
@@ -128,7 +130,7 @@ docs/reproduction/paper-to-repro-20261124/
 | 确认后继续且不复用旧结果 | 完成 | 旧输出清理与测试 |
 | 脱敏 runner 完整入口测试 | 完成 | 本地 mock 集成 |
 | 与叶柳真实联调一次 | 部分完成 | 使用现有模板 fallback adapter |
-| 独立 PR、提交号和命令 | 完成 | PR #4 / `71a10db` |
+| 独立 PR、提交号和命令 | 完成 | PR #4 / `02edb48` |
 
 ## 四、真实 LLM 抽取
 
@@ -220,7 +222,7 @@ SHA256: 2e1204d637764f165d2cf74fae293bb140d683c21bd15b79a25fe4c24b744a77
 
 
 ```text
-tools/paper_repro: 12/12 PASS
+tools/paper_repro: 15/15 PASS
 tools/repro:       17/17 PASS
 harness:            9/9 PASS
 ```
@@ -251,17 +253,24 @@ docs/reproduction/paper-to-repro-20261124/evidence/real_integration_v2/
 
 真实联调证据包含 `state.json`、`run_result.json`、`confirmed_spec.json`、`confirmation_report.json`、`build_manifest.json`、最终报告和控制台记录。
 
+证据目录使用两套哈希：
+
+- `SHA256SUMS.txt`：按 Git 中最终脱敏文件（LF 换行）生成，可执行 `sha256sum -c SHA256SUMS.txt`。
+- `ORIGINAL_EVIDENCE_HASHES.json`：保存真实 VM 联调包和原始本地 LLM 运行文件的来源哈希，仅用于追溯，不对应 Git 检出后的字节。
+
 ## 八、Git 与 PR 状态
 
 ```text
 分支：feat/paper-to-repro-20261124
 基线：3becf96
-远端功能提交：71a10db
+主功能提交：71a10db
+修复与证据提交：02edb48
+远端分支 HEAD：02edb48
 PR：#4
 目标分支：codex/harness-v01
 状态：Open
-提交数：1
-变更：34 files, 4154 insertions, 8 deletions
+提交数：2
+最终变更规模：以 GitHub PR #4 页面为准
 ```
 
 `tools/repro/repro_cli.py` 最终差异：
@@ -396,7 +405,9 @@ Git 信息：
 目标分支：codex/harness-v01
 功能分支：feat/paper-to-repro-20261124
 基线提交：3becf96
-远端功能提交：71a10db
+主功能提交：71a10db
+修复与证据提交：02edb48
+远端分支 HEAD：02edb48
 PR：#4
 ```
 
