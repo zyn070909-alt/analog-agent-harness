@@ -32,7 +32,10 @@
 | 模型引用 `model_reference` | success |
 | 模板连接 `template_connection` | success |
 
-这五项是本次有效输入的校验记录。该次运行未覆盖不支持字段的拒绝用例。
+以上五项来自此前的真实 Spectre 回归联调。新增 `execution` 字段校验后，单独复测了 builder：
+
+- 原确认规格构建成功，生成 `build_manifest.json`。
+- 加入未知字段 `execution.unsupported_probe_field` 后，builder 返回 `2`，报告完整字段路径，且未创建构建目录。
 
 ## 实测指标与基准比较
 

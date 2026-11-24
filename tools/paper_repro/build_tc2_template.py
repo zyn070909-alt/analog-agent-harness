@@ -250,6 +250,27 @@ def main():
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     lab_config = json.loads(lab_config_path.read_text(encoding="utf-8"))
     regression_mode = spec.get("workflow_mode") == "regression"
+    execution = spec.get("execution", {})
+    if not isinstance(execution, dict):
+        print("execution must be an object", file=sys.stderr)
+        return 2
+    supported_execution_fields = {
+        "bias_map",
+        "dimension_map",
+        "element_map",
+        "mapping_confirmed",
+        "netlist",
+        "netlist_parameter_map",
+        "require_netlist_parameters",
+        "require_psf_curves",
+        "sweep_map",
+    }
+    unsupported_fields = sorted(execution.keys() - supported_execution_fields)
+    if unsupported_fields:
+        paths = ", ".join("execution." + field for field in unsupported_fields)
+        print("unsupported fields: " + paths, file=sys.stderr)
+        return 2
+
     validation = repro_cli.validate_spec(spec)
     regression_only = (
         regression_mode
