@@ -17,6 +17,8 @@
 - Add desensitized example evidence, base spec, LLM fixture, template builder and runner.
 - Add field-source table, template interface, fallback lab-template adapter and VM deployment scripts.
 - Add real Spectre integration report with hashes and comparison evidence.
+- Normalize all confirmed dimensions to SI values before writing the netlist; add regression coverage for `24.8 um` -> `2.48e-05 m`.
+- Add reviewable LLM invocation records and sanitized real-integration evidence attachments.
 
 ## Does not change
 
@@ -55,6 +57,8 @@ metrics: ok
 comparison: PASS
 design suitability: needs_review
 evidence bundle SHA256: 2e1204d637764f165d2cf74fae293bb140d683c21bd15b79a25fe4c24b744a77
+
+dimension SI regression: PASS
 ```
 
 ## Known blockers
@@ -62,7 +66,8 @@ evidence bundle SHA256: 2e1204d637764f165d2cf74fae293bb140d683c21bd15b79a25fe4c2
 - Formal Ye Liu template builder is not delivered; the VM integration used the approved fallback adapter over the existing `dense_integration_1123` template.
 - Confirmation is explicitly `LOCAL-TEST-ONLY`, not a real human approval.
 - M8, M10, scale and input-amplitude tolerance remain `needs_review`.
-- The final remote branch and PR have not been created.
+- Ye Liu review of the specification and template is pending.
+- PR #4 is open and awaiting review/merge.
 
 ## Rollback
 

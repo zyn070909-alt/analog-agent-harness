@@ -70,6 +70,8 @@ python tools/paper_repro/paper_repro.py continue \
 
 VM 中已有可运行模板时，可使用 `fallback_template_builder.py`：它从 lab config 的 `template_root` 复制现有 `dense_integration_1123`，清除旧结果，写入确认规格并生成 `build_manifest.json`。
 
+所有确认尺寸在写入网表前都会通过 `repro_cli.normalize_quantity` 统一转换为 SI 值。例如 `24.8 um`、`24.8u + m` 和 `2.48e-5 m` 都会写为 `2.48e-05`。
+
 正式联调时把 `--builder` 替换为叶柳交付的 TC2_stage 模板构建器，`--lab-config` 指向实验室本地模型配置。
 
 ## 模板构建器接口

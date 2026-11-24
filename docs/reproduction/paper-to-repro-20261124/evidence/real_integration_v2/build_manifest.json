@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "status": "success",
+  "template_id": "tc2_stage_existing_template",
+  "template_version": "2026-11-23",
+  "builder_name": "paper-repro-fallback-template-builder",
+  "spec_sha256": "7f856d32824c715ee8b47eaba232f89795620073f5314932ae5a5e10464c898a",
+  "lab_config_sha256": "d996f303ca38eea450484787354e19c8df2cf6c9813720329423674ce846f106",
+  "lab_config_id": "rfrl39-vm",
+  "template_root_id": "dense_integration_1123",
+  "applied_fields": {
+    "model.name": {
+      "value": "smic11mmrf_1233",
+      "source_type": "manual",
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "model.corner": {
+      "value": "tt",
+      "source_type": "manual",
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "dimensions.W1": {
+      "value": "24.8u",
+      "source_type": "manual",
+      "evidence_ids": [
+        "M001"
+      ]
+    },
+    "dimensions.W2": {
+      "value": "124u",
+      "source_type": "manual",
+      "evidence_ids": [
+        "M001"
+      ]
+    },
+    "dimensions.L1": {
+      "value": "1u",
+      "source_type": "manual",
+      "evidence_ids": [
+        "M001"
+      ]
+    },
+    "dimensions.L2": {
+      "value": "1u",
+      "source_type": "manual",
+      "evidence_ids": [
+        "M001"
+      ]
+    },
+    "bias.Ib": {
+      "value": "1u",
+      "source_type": "direct",
+      "evidence_ids": [
+        "E004"
+      ]
+    },
+    "bias.Cc": {
+      "value": "1.2p",
+      "source_type": "manual",
+      "evidence_ids": [
+        "M001"
+      ]
+    },
+    "bias.Rz": {
+      "value": "650",
+      "source_type": "manual",
+      "evidence_ids": [
+        "M001"
+      ]
+    },
+    "test_conditions.temperature_c": {
+      "value": 27,
+      "source_type": "manual",
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "test_conditions.vdd_v": {
+      "value": 3.3,
+      "source_type": "direct",
+      "evidence_ids": [
+        "E004"
+      ]
+    },
+    "test_conditions.input_amplitude_v": {
+      "value": 1.0,
+      "source_type": "manual",
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "test_conditions.load_capacitance_f": {
+      "value": "4p",
+      "source_type": "direct",
+      "evidence_ids": [
+        "E004"
+      ]
+    }
+  },
+  "patched_dimensions": [
+    "W1",
+    "W2",
+    "L1",
+    "L2"
+  ],
+  "execution": {
+    "applied": true,
+    "normalized": {
+      "dimensions": {
+        "W1": {
+          "value_si": 2.48e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W2": {
+          "value_si": 0.000124,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L1": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L2": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "Ib": {
+          "value_si": 1e-06,
+          "unit_si": "A",
+          "family": "current"
+        },
+        "Cc": {
+          "value_si": 1.2e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        },
+        "Rz": {
+          "value_si": 650.0,
+          "unit_si": "ohm",
+          "family": "resistance"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 3.3,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 4e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    },
+    "bias_parameters_written": {
+      "Ib": "1e-06",
+      "Cc": "1.2e-12",
+      "Rz": "650"
+    },
+    "netlist_patched": [
+      "temperature",
+      "V0.dc",
+      "V1.mag",
+      "C1.c",
+      "ac.start",
+      "ac.stop",
+      "ac.dec",
+      "noise.start",
+      "noise.stop",
+      "noise.dec"
+    ]
+  },
+  "rejected_fields": [],
+  "fixed_connections": [
+    {
+      "item": "circuit_and_testbench_topology",
+      "value": "copied_from_lab_template",
+      "source": "template_root"
+    }
+  ],
+  "generated_files": [
+    {
+      "path": "circuit-interface/extract_metrics.py",
+      "sha256": "584156a6069027372f8f58d284ec723cb2c1c162499f19ce503167386639b460"
+    },
+    {
+      "path": "circuit-interface/netlist/ade_e.scs",
+      "sha256": "7678f5503e84283f438222ac1cd522442d3e5576f767efe055caf1c8a38073c4"
+    },
+    {
+      "path": "circuit-interface/netlist/input.ahdlSimDB/.1654f6ccd7a71fbba9deca9864ba2c2d.Linux-64.dep",
+      "sha256": "3690284dd94120b1f2ee03b9073be5524d368ba08a8415a5d0f700aeabd77ea6"
+    },
+    {
+      "path": "circuit-interface/netlist/input.ahdlSimDB/.740fe8441d5124c2a4b0e3772e9b06a8.Linux-64.dep",
+      "sha256": "a11e69a72632d4aa57457b48b1d06dc81bc70d92faf67d2fdb828f0a72a06f76"
+    },
+    {
+      "path": "circuit-interface/netlist/input.ahdlSimDB/.f4d66a2dc2cc66541ca630bd6b72239b.Linux-64.dep",
+      "sha256": "5ffcad98216a8491d933122271638179cda49f164ee5e3737b6facd58721230d"
+    },
+    {
+      "path": "circuit-interface/netlist/input.scs",
+      "sha256": "c22106f4b958d40ed64d70246c38886bca1bd5130178971fe6f568266239ce60"
+    },
+    {
+      "path": "circuit-interface/netlist/input.scs.bak",
+      "sha256": "5e19eef9ae8fc261ff73abcb522425774ec0a88efdec412c62097d8517031a1c"
+    },
+    {
+      "path": "circuit-interface/netlist/input_before_joint_20260911.scs",
+      "sha256": "5e19eef9ae8fc261ff73abcb522425774ec0a88efdec412c62097d8517031a1c"
+    },
+    {
+      "path": "circuit-interface/netlist/input_wp_20261121.scs",
+      "sha256": "a3ccd79f1f9c7e6bf430f93688e848a81c5d3596dd393558790317b5f202213c"
+    },
+    {
+      "path": "circuit-interface/netlist/spectre.dc",
+      "sha256": "31731e5616c767a24a5e45ad3cc3369ffa7cf96f895ec43164decc7d238f5d24"
+    },
+    {
+      "path": "circuit-interface/parameters.json",
+      "sha256": "eeca4dc504bd6416fdefb7baf2896e1e5394a778c8a77ca2834cdd1eb3f2f051"
+    },
+    {
+      "path": "circuit-interface/repro_runtime_spec.json",
+      "sha256": "c325dbc341eb7f8ae703fc8091e35490f0c471c617122c589baf8fc1408adf92"
+    },
+    {
+      "path": "circuit-interface/run_once.py",
+      "sha256": "215ca6503292fd70f7ab7b340bb26591b4a01e7dcb3e4dea9325a57c5c352b7f"
+    },
+    {
+      "path": "circuit-interface/run_simulation.py",
+      "sha256": "f5176b2b05a94e46548aa48ab433ff1fc6034f865edc0c9a499fe7344ab37f04"
+    },
+    {
+      "path": "circuit-interface/tc2_stage.integration_spec.json",
+      "sha256": "66b5a228d1dccef4eaaaaba103475236a79b8f7e6bbf44ecf66e880eea4e4ede"
+    },
+    {
+      "path": "circuit-interface/update_params.py",
+      "sha256": "68d2a4af38672adad1f45093ce1234938c0a02dab9dcd5d8f84682bffab7e0e4"
+    }
+  ],
+  "checks": [
+    {
+      "name": "spec_validation",
+      "status": "success"
+    },
+    {
+      "name": "parameter_consistency",
+      "status": "success"
+    },
+    {
+      "name": "dimension_mapping",
+      "status": "success"
+    },
+    {
+      "name": "model_reference",
+      "status": "success"
+    }
+  ],
+  "run": {
+    "workdir": "circuit-interface",
+    "runner": "circuit-interface/run_once.py"
+  },
+  "environment": {
+    "mode": "existing_lab_template_copy",
+    "real_spectre": true
+  },
+  "warnings": [
+    "The task directory contains a copy of restricted lab template files; do not commit it."
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "pipeline_version": "1.0",
+  "task_id": "tc2_stage_real_llm_20261124",
+  "created_at": "2026-11-23T13:57:01+00:00",
+  "updated_at": "2026-11-23T14:01:40+00:00",
+  "overall_status": "completed",
+  "stop_reason": "completed",
+  "workflow_mode": "regression",
+  "inputs": {
+    "evidence": {
+      "path": "input\\evidence_package.json",
+      "sha256": "4aff5f7f8f50387941a7a98ad7b370ad1d3bc34e45c9cd927493ac60b46e778a",
+      "size": 3538
+    },
+    "base_spec": {
+      "path": "input\\base_spec.json",
+      "sha256": "2a7eacd98f8b76d9192a6c9ef4cd967ba1a922b6a125a4cd2971a2ef008fcaeb",
+      "size": 2830
+    }
+  },
+  "stages": {
+    "evidence_validation": {
+      "status": "success",
+      "started_at": "2026-11-23T13:57:01+00:00",
+      "finished_at": "2026-11-23T13:57:01+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "input\\evidence_package.json",
+          "sha256": "4aff5f7f8f50387941a7a98ad7b370ad1d3bc34e45c9cd927493ac60b46e778a",
+          "size": 3538
+        },
+        {
+          "path": "input\\base_spec.json",
+          "sha256": "2a7eacd98f8b76d9192a6c9ef4cd967ba1a922b6a125a4cd2971a2ef008fcaeb",
+          "size": 2830
+        }
+      ]
+    },
+    "llm_extraction": {
+      "status": "success",
+      "started_at": "2026-11-23T13:57:01+00:00",
+      "finished_at": "2026-11-23T13:57:35+00:00",
+      "command": [
+        "codex",
+        "exec",
+        "-s",
+        "read-only",
+        "--skip-git-repo-check",
+        "--ephemeral",
+        "--color",
+        "never",
+        "--output-schema",
+        "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\schemas\\extraction_result.schema.json",
+        "--output-last-message",
+        "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\llm\\codex_last_message.json",
+        "-C",
+        "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness",
+        "-"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "llm\\prompt.txt",
+          "sha256": "39df6d8df814e92b9ae2a2893efc7e4e6001ef7a187f72a5eedb97b0e74f4538",
+          "size": 6775
+        },
+        {
+          "path": "llm\\codex_last_message.json",
+          "sha256": "b979269282de1731d3e944c1c494648fc340e28417e3fef786c10acb95313a2b",
+          "size": 4437
+        }
+      ]
+    },
+    "rule_validation": {
+      "status": "needs_review",
+      "started_at": "2026-11-23T13:57:35+00:00",
+      "finished_at": "2026-11-23T13:57:35+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review\\candidate_spec.json",
+          "sha256": "7152fe340ade6692618dbd10b6561a67ca656f99779cdf11dc8bc4e746b798c0",
+          "size": 7974
+        },
+        {
+          "path": "review\\confirmation.template.json",
+          "sha256": "70b06d4def119734d13da14b4e39baab0d17ceffcc4f50980b17ba2ff065864b",
+          "size": 1803
+        },
+        {
+          "path": "review\\rule_report.json",
+          "sha256": "79a02f9fb25c769ca4d53a0ae903cf296214a5d59b6573921310f19263c59120",
+          "size": 8244
+        }
+      ]
+    },
+    "report": {
+      "status": "success",
+      "started_at": "2026-11-23T14:01:40+00:00",
+      "finished_at": "2026-11-23T14:01:40+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "report\\final_report.md",
+          "sha256": "75f2ccfc05426772544cd9005b884d48850ea32d23ccd148433785437508611b",
+          "size": 7139
+        },
+        {
+          "path": "report\\summary.json",
+          "sha256": "1c62b57d476c6e3e3ec3a0fef7a7ef6efcae84fbd574fec1c7b90b53a89ddfcf",
+          "size": 189
+        }
+      ]
+    },
+    "confirmation": {
+      "status": "success",
+      "started_at": "2026-11-23T13:57:53+00:00",
+      "finished_at": "2026-11-23T13:57:53+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review\\confirmed_spec.json",
+          "sha256": "a221fca98cca31f0d6f092f4550c4d419760496053d11306f3a899d7972de233",
+          "size": 12956
+        },
+        {
+          "path": "review\\confirmation.json",
+          "sha256": "fc42f83e4100275b34d2d367ff7d8ca9b6d811f3540d21fa88fea255d2664015",
+          "size": 2370
+        },
+        {
+          "path": "review\\confirmation_report.json",
+          "sha256": "7df0ee9fe62c757387395cd2e7b680f71a658819127c41742c0f342a8b6d62ba",
+          "size": 6054
+        }
+      ]
+    },
+    "template_build": {
+      "status": "success",
+      "started_at": "2026-11-23T13:57:53+00:00",
+      "finished_at": "2026-11-23T13:57:53+00:00",
+      "command": [
+        "C:\\Users\\lenovo\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\examples\\mock_template_builder.py",
+        "--spec",
+        "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\review\\confirmed_spec.json",
+        "--task-dir",
+        "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\build\\task",
+        "--lab-config",
+        "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\examples\\lab_config.example.json"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "build\\task\\build_manifest.json",
+          "sha256": "16f25350ff0acb1f80589b1034a155dc815cc75957a5142dd916cb50a95b927d",
+          "size": 3698
+        },
+        {
+          "path": "build\\build_check.json",
+          "sha256": "2504a1403c2a28fd7e350e9125f37f17fe7ca34f2ead57a0799736bf73084fe4",
+          "size": 5611
+        },
+        {
+          "path": "build\\builder.stdout.log",
+          "sha256": "9bde5b7d7f6ee7a82dcc878f020ef849b473e5c7c1ec9e32df0e1bf11d13904a",
+          "size": 158
+        },
+        {
+          "path": "build\\builder.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        }
+      ]
+    },
+    "simulation": {
+      "status": "success",
+      "started_at": "2026-11-23T13:57:53+00:00",
+      "finished_at": "2026-11-23T13:57:53+00:00",
+      "command": [
+        "C:\\Users\\lenovo\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\build\\task\\circuit-interface\\run_once.py"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "run\\run_result.json",
+          "sha256": "63c1c798a1c562cd3b8d5f06c2431737434a0dc49d44ef61f5f8dae102f37d15",
+          "size": 5110
+        },
+        {
+          "path": "build\\task\\circuit-interface\\metrics.json",
+          "sha256": "f1d3f985a239dcfe3bb7d1badc5039a239f8111000dfe8d63a73ed79dd212495",
+          "size": 1291
+        },
+        {
+          "path": "build\\task\\circuit-interface\\run_manifest.json",
+          "sha256": "241aa3916ca6010faeb33d989a1cfe9e51ed0c148fea9dce98ec3f5d1dda2f08",
+          "size": 706
+        }
+      ]
+    },
+    "measurement": {
+      "status": "success",
+      "started_at": "2026-11-23T13:57:53+00:00",
+      "finished_at": "2026-11-23T13:57:53+00:00",
+      "command": null,
+      "return_code": 0
+    },
+    "comparison": {
+      "status": "success",
+      "started_at": "2026-11-23T13:57:53+00:00",
+      "finished_at": "2026-11-23T13:57:53+00:00",
+      "command": null,
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "output\\comparison.json",
+          "sha256": "9f256cc222acfb99a2d1a5a163e98c49267e44f333a16c26563cbf4692a28aaa",
+          "size": 1495
+        },
+        {
+          "path": "output\\comparison.md",
+          "sha256": "bc15f311157bf4f51342cfa041858d887079680231c1887b233c77b99df5ec2c",
+          "size": 519
+        }
+      ]
+    }
+  },
+  "artifacts": [],
+  "llm": {
+    "provider": "codex",
+    "command": [
+      "codex",
+      "exec",
+      "-s",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--color",
+      "never",
+      "--output-schema",
+      "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\schemas\\extraction_result.schema.json",
+      "--output-last-message",
+      "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness\\tools\\paper_repro\\runs\\tc2_stage_real_llm_20261124\\llm\\codex_last_message.json",
+      "-C",
+      "C:\\Users\\lenovo\\Desktop\\创新创业\\学习记录\\11.24\\analog-agent-harness",
+      "-"
+    ],
+    "return_code": 0,
+    "stdout": "llm\\codex.stdout.log",
+    "stderr": "llm\\codex.stderr.log",
+    "output": "llm\\codex_last_message.json"
+  }
+}

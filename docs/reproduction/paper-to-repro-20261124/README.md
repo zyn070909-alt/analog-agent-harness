@@ -19,6 +19,9 @@
 - `docs/reproduction/paper-to-repro-20261124/real_integration_report.md`：VM 真实 Spectre 联调报告。
 - `docs/reproduction/paper-to-repro-20261124/real_integration_summary.json`：真实联调指标、比较和证据哈希。
 - `docs/reproduction/paper-to-repro-20261124/verification_summary.json`：本地和 VM 验证结果汇总。
+- `docs/reproduction/paper-to-repro-20261124/ye_liu_review.md`：叶柳规格与模板审核清单，当前待审核。
+- `docs/reproduction/paper-to-repro-20261124/evidence/`：真实 LLM 和真实 Spectre 联调证据附件。
+- `docs/reproduction/paper-to-repro-20261124/final_delivery_report.md`：最终交付报告。
 
 ## 一条启动命令
 
@@ -59,7 +62,9 @@ harness:           9/9 PASS
 
 ## 当前阻塞
 
-1. 叶柳的正式模板构建器尚未交付，接口按 `template_interface.md` 约定。
-2. 实验室模型、真实网表、Spectre、Slurm 和许可证未在当前环境提供。
-3. 当前人工确认使用 `LOCAL-TEST-ONLY` 替身，不是真实人工批准。
-4. 因此本次最强结论为：流程集成通过，真实联调和设计适用性仍为 `needs_review`。
+1. 叶柳的正式模板构建器尚未交付；真实联调使用基于现有 `dense_integration_1123` 的 fallback adapter。
+2. 当前人工确认使用 `LOCAL-TEST-ONLY` 替身，叶柳规格与模板审核仍为 `pending`。
+3. M8、M10、scale 和输入幅度容差等设计限制仍为 `needs_review`。
+4. PR #4 已创建，等待评审和合并。
+
+真实 Spectre 联调已完成并通过，证据位于 `evidence/real_integration_v2/`。

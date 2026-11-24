@@ -56,5 +56,14 @@
     "runner_return_code": 0,
     "comparison": "PASS",
     "evidence_bundle_sha256": "2e1204d637764f165d2cf74fae293bb140d683c21bd15b79a25fe4c24b744a77"
+  },
+  "dimension_si_regression": {
+    "status": "passed",
+    "case": "W1=24.8 um -> 2.48e-05"
+  },
+  "ye_liu_review": "pending",
+  "evidence": {
+    "real_llm": "docs/reproduction/paper-to-repro-20261124/evidence/real_llm",
+    "real_integration": "docs/reproduction/paper-to-repro-20261124/evidence/real_integration_v2"
   }
 }

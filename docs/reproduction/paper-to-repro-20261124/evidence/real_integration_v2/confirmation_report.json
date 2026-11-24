@@ -1,0 +1,181 @@
+{
+  "fields": {
+    "model.name": {
+      "decision": "accept",
+      "value": "smic11mmrf_1233",
+      "unit": null,
+      "source": "VM integration dry run"
+    },
+    "model.corner": {
+      "decision": "accept",
+      "value": "tt",
+      "unit": null,
+      "source": "VM integration dry run"
+    },
+    "dimensions.W1": {
+      "decision": "accept",
+      "value": "24.8u",
+      "unit": "m",
+      "source": "VM integration dry run"
+    },
+    "dimensions.W2": {
+      "decision": "accept",
+      "value": "124u",
+      "unit": "m",
+      "source": "VM integration dry run"
+    },
+    "dimensions.L1": {
+      "decision": "accept",
+      "value": "1u",
+      "unit": "m",
+      "source": "VM integration dry run"
+    },
+    "dimensions.L2": {
+      "decision": "accept",
+      "value": "1u",
+      "unit": "m",
+      "source": "VM integration dry run"
+    },
+    "bias.Ib": {
+      "decision": "accept",
+      "value": "1u",
+      "unit": "A",
+      "source": "VM integration dry run"
+    },
+    "bias.Cc": {
+      "decision": "accept",
+      "value": "1.2p",
+      "unit": "F",
+      "source": "VM integration dry run"
+    },
+    "bias.Rz": {
+      "decision": "accept",
+      "value": "650",
+      "unit": "ohm",
+      "source": "VM integration dry run"
+    },
+    "test_conditions.temperature_c": {
+      "decision": "accept",
+      "value": 27,
+      "unit": "degC",
+      "source": "VM integration dry run"
+    },
+    "test_conditions.vdd_v": {
+      "decision": "accept",
+      "value": 3.3,
+      "unit": "V",
+      "source": "VM integration dry run"
+    },
+    "test_conditions.input_amplitude_v": {
+      "decision": "accept",
+      "value": 1.0,
+      "unit": "V",
+      "source": "VM integration dry run"
+    },
+    "test_conditions.load_capacitance_f": {
+      "decision": "accept",
+      "value": "4p",
+      "unit": "F",
+      "source": "VM integration dry run"
+    }
+  },
+  "groups": {
+    "circuit": {
+      "decision": "accept",
+      "source": "VM integration dry run"
+    },
+    "measurement": {
+      "decision": "accept",
+      "source": "VM integration dry run"
+    },
+    "tolerance": {
+      "decision": "accept",
+      "source": "VM integration dry run"
+    },
+    "sweep": {
+      "decision": "accept",
+      "source": "VM integration dry run"
+    },
+    "execution": {
+      "decision": "accept",
+      "source": "VM integration dry run"
+    },
+    "baseline_suitability": {
+      "decision": "regression_mode",
+      "source": "VM integration dry run"
+    }
+  },
+  "validation": {
+    "status": "ok",
+    "missing": [],
+    "unconfirmed": [],
+    "invalid": [],
+    "warnings": [
+      "baseline_suitability_confirmed=false: regression workflow only"
+    ],
+    "normalized": {
+      "dimensions": {
+        "W1": {
+          "value_si": 2.48e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W2": {
+          "value_si": 0.000124,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L1": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L2": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "Ib": {
+          "value_si": 1e-06,
+          "unit_si": "A",
+          "family": "current"
+        },
+        "Cc": {
+          "value_si": 1.2e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        },
+        "Rz": {
+          "value_si": 650.0,
+          "unit_si": "ohm",
+          "family": "resistance"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 3.3,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 4e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    }
+  },
+  "confirmed_spec_sha256": "b472f33d39bafd86913cae7ea8496638be2ef698afe8e1d0244ad5141a5bf3c0"
+}

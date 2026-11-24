@@ -1,0 +1,507 @@
+{
+  "schema_version": "1.1",
+  "case_id": "tc2-stage-paper-4.3.3",
+  "circuit": {
+    "name": "TC2_stage",
+    "topology": "telescopic_cascode_two_stage",
+    "confirmed": true
+  },
+  "model": {
+    "name": "smic11mmrf_1233",
+    "corner": "tt",
+    "confirmed": true
+  },
+  "dimensions": {
+    "W1": {
+      "value": "24.8u",
+      "unit": "m",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    },
+    "W2": {
+      "value": "124u",
+      "unit": "m",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    },
+    "L1": {
+      "value": "1u",
+      "unit": "m",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    },
+    "L2": {
+      "value": "1u",
+      "unit": "m",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    }
+  },
+  "bias": {
+    "Ib": {
+      "value": "1u",
+      "unit": "A",
+      "confirmed": true,
+      "evidence_ids": [
+        "E004"
+      ],
+      "source_type": "direct"
+    },
+    "Cc": {
+      "value": "1.2p",
+      "unit": "F",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    },
+    "Rz": {
+      "value": "650",
+      "unit": "ohm",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    }
+  },
+  "test_conditions": {
+    "temperature_c": {
+      "value": "27",
+      "unit": "degC",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "vdd_v": {
+      "value": "3.3",
+      "unit": "V",
+      "confirmed": true,
+      "evidence_ids": [
+        "E004"
+      ],
+      "source_type": "direct"
+    },
+    "input_amplitude_v": {
+      "value": "1",
+      "unit": "V",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "load_capacitance_f": {
+      "value": "4p",
+      "unit": "F",
+      "confirmed": true,
+      "evidence_ids": [
+        "E004"
+      ],
+      "source_type": "direct"
+    }
+  },
+  "measurement": {
+    "differential": true,
+    "normalization": "per_input_volt",
+    "phase_unwrap": true,
+    "noise_unit": "V/sqrt(Hz)",
+    "plateau_max_dev_db": 0.5
+  },
+  "tolerance": {
+    "gain_db": {
+      "abs": 0.5
+    },
+    "bw_hz": {
+      "rel": 0.05
+    },
+    "ugf_hz": {
+      "rel": 0.05
+    },
+    "pm_deg": {
+      "abs": 2.0
+    },
+    "noise": {
+      "rel": 0.1
+    }
+  },
+  "execution": {
+    "bias_map": {
+      "Ib": "Ib",
+      "Cc": "Cc",
+      "Rz": "Rz"
+    },
+    "netlist": "netlist/input.scs",
+    "netlist_parameter_map": {
+      "temperature_c": "temperature",
+      "vdd_v": "VDD",
+      "load_capacitance_f": "CL"
+    },
+    "require_netlist_parameters": true,
+    "require_psf_curves": true,
+    "mapping_confirmed": true,
+    "element_map": {
+      "vdd_v": {
+        "instance": "V0",
+        "parameter": "dc"
+      },
+      "input_amplitude_v": {
+        "instance": "V1",
+        "parameter": "mag"
+      },
+      "load_capacitance_f": {
+        "instance": "C1",
+        "parameter": "c"
+      }
+    },
+    "sweep_map": {
+      "ac": {
+        "keyword": "ac"
+      },
+      "noise": {
+        "keyword": "noise"
+      }
+    }
+  },
+  "sweep": {
+    "ac": {
+      "start_hz": 0.01,
+      "stop_hz": 1000000000,
+      "points_per_decade": 100,
+      "confirmed": true
+    },
+    "noise": {
+      "start_hz": 0.01,
+      "stop_hz": 1000000000,
+      "points_per_decade": 100,
+      "confirmed": true
+    }
+  },
+  "baseline_suitability_confirmed": false,
+  "archive_metadata": {
+    "purpose": "workflow_regression_only",
+    "paper_numeric_reproduction": "not_verified",
+    "known_limitations": [
+      "M8 饱和余量约为 -62.3157 mV",
+      "M10 存在几何/模型范围告警，scale=0.9 的影响尚未确认",
+      "论文未直接给出逐管具体尺寸、模型版本、温度和完整测量口径",
+      "当前案例只用于流程回归，不能据此宣称设计适用性通过"
+    ],
+    "note": "由证据包抽取并人工确认后，才允许进入模板构建。"
+  },
+  "_paper_repro": {
+    "pipeline_version": "1.0",
+    "package_id": "tc2-stage-paper-4.3.3-20261124",
+    "package_sha256": "eac8b4dbf6e76334c0e7a6310bf46edad50b360875b814d4920656c494bfcafa",
+    "field_provenance": {
+      "model.name": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "由 M002 人工补充；非论文直接给出的模型名称。"
+      },
+      "model.corner": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "由 M002 人工补充；非论文直接给出的工艺角。"
+      },
+      "dimensions.W1": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，不声明为论文逐管直接值。"
+      },
+      "dimensions.W2": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，不声明为论文逐管直接值。"
+      },
+      "dimensions.L1": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，不声明为论文逐管直接值。"
+      },
+      "dimensions.L2": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，不声明为论文逐管直接值。"
+      },
+      "bias.Ib": {
+        "evidence_ids": [
+          "E004"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "论文表 4-22 直接给出 Ib = 1 μA。"
+      },
+      "bias.Cc": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，非论文逐管直接值。"
+      },
+      "bias.Rz": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自 M001 人工确认的当前 TC2_stage Testbench 参数，非论文逐管直接值。"
+      },
+      "test_conditions.temperature_c": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "当前实验室 Testbench 温度由 M002 人工补充。"
+      },
+      "test_conditions.vdd_v": {
+        "evidence_ids": [
+          "E004"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "论文表 4-22 直接给出 VDD = 3.3 V。"
+      },
+      "test_conditions.input_amplitude_v": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M002 人工补充为 AC 输入幅度 1 V 差模。"
+      },
+      "test_conditions.load_capacitance_f": {
+        "evidence_ids": [
+          "E004"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "论文表 4-22 直接给出 CL = 4 pF。"
+      }
+    }
+  },
+  "workflow_mode": "regression",
+  "_confirmation": {
+    "schema_version": "1.0",
+    "confirmer": "LOCAL-TEST-ONLY",
+    "confirmed_at": "2026-11-24T00:00:00+08:00",
+    "source": "Local integration fixture; not a real human approval",
+    "candidate_spec_sha256": "7152fe340ade6692618dbd10b6561a67ca656f99779cdf11dc8bc4e746b798c0",
+    "field_decisions": {
+      "model.name": {
+        "decision": "accept",
+        "value": "smic11mmrf_1233",
+        "source": "Local integration fixture"
+      },
+      "model.corner": {
+        "decision": "accept",
+        "value": "tt",
+        "source": "Local integration fixture"
+      },
+      "dimensions.W1": {
+        "decision": "accept",
+        "value": {
+          "value": "24.8u",
+          "unit": "m",
+          "confirmed": true,
+          "evidence_ids": [
+            "M001"
+          ],
+          "source_type": "manual"
+        },
+        "source": "Local integration fixture"
+      },
+      "dimensions.W2": {
+        "decision": "accept",
+        "value": {
+          "value": "124u",
+          "unit": "m",
+          "confirmed": true,
+          "evidence_ids": [
+            "M001"
+          ],
+          "source_type": "manual"
+        },
+        "source": "Local integration fixture"
+      },
+      "dimensions.L1": {
+        "decision": "accept",
+        "value": {
+          "value": "1u",
+          "unit": "m",
+          "confirmed": true,
+          "evidence_ids": [
+            "M001"
+          ],
+          "source_type": "manual"
+        },
+        "source": "Local integration fixture"
+      },
+      "dimensions.L2": {
+        "decision": "accept",
+        "value": {
+          "value": "1u",
+          "unit": "m",
+          "confirmed": true,
+          "evidence_ids": [
+            "M001"
+          ],
+          "source_type": "manual"
+        },
+        "source": "Local integration fixture"
+      },
+      "bias.Ib": {
+        "decision": "accept",
+        "value": {
+          "value": "1u",
+          "unit": "A",
+          "confirmed": true,
+          "evidence_ids": [
+            "E004"
+          ],
+          "source_type": "direct"
+        },
+        "source": "Local integration fixture"
+      },
+      "bias.Cc": {
+        "decision": "accept",
+        "value": {
+          "value": "1.2p",
+          "unit": "F",
+          "confirmed": true,
+          "evidence_ids": [
+            "M001"
+          ],
+          "source_type": "manual"
+        },
+        "source": "Local integration fixture"
+      },
+      "bias.Rz": {
+        "decision": "accept",
+        "value": {
+          "value": "650",
+          "unit": "ohm",
+          "confirmed": true,
+          "evidence_ids": [
+            "M001"
+          ],
+          "source_type": "manual"
+        },
+        "source": "Local integration fixture"
+      },
+      "test_conditions.temperature_c": {
+        "decision": "accept",
+        "value": {
+          "value": "27",
+          "unit": "degC",
+          "confirmed": true,
+          "evidence_ids": [
+            "M002"
+          ],
+          "source_type": "manual"
+        },
+        "source": "Local integration fixture"
+      },
+      "test_conditions.vdd_v": {
+        "decision": "accept",
+        "value": {
+          "value": "3.3",
+          "unit": "V",
+          "confirmed": true,
+          "evidence_ids": [
+            "E004"
+          ],
+          "source_type": "direct"
+        },
+        "source": "Local integration fixture"
+      },
+      "test_conditions.input_amplitude_v": {
+        "decision": "accept",
+        "value": {
+          "value": "1",
+          "unit": "V",
+          "confirmed": true,
+          "evidence_ids": [
+            "M002"
+          ],
+          "source_type": "manual"
+        },
+        "source": "Local integration fixture"
+      },
+      "test_conditions.load_capacitance_f": {
+        "decision": "accept",
+        "value": {
+          "value": "4p",
+          "unit": "F",
+          "confirmed": true,
+          "evidence_ids": [
+            "E004"
+          ],
+          "source_type": "direct"
+        },
+        "source": "Local integration fixture"
+      }
+    },
+    "group_decisions": {
+      "circuit": {
+        "decision": "accept",
+        "source": "Local integration fixture"
+      },
+      "measurement": {
+        "decision": "accept",
+        "source": "Local integration fixture"
+      },
+      "tolerance": {
+        "decision": "accept",
+        "source": "Local integration fixture"
+      },
+      "sweep": {
+        "decision": "accept",
+        "source": "Local integration fixture"
+      },
+      "execution": {
+        "decision": "accept",
+        "source": "Local integration fixture"
+      },
+      "baseline_suitability": {
+        "decision": "regression_mode",
+        "source": "Local integration fixture"
+      }
+    }
+  }
+}

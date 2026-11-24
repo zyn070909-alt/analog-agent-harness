@@ -54,7 +54,11 @@ design_suitability: needs_review
 - 确认来源：`VM real Spectre integration dry run; not final human approval`
 - 这是 VM 真实 Spectre 集成测试，不是最终人工批准。
 
-## 五、已知限制
+## 五、联调后修复
+
+真实联调使用 `W1=24.8u, unit=m`，数值等价于 SI。联调完成后补充了统一 SI 写入修复：无论确认值采用 `24.8u/m`、`24.8/um` 还是 `2.48e-5/m`，都会写入 `2.48e-05`。回归测试已覆盖此场景。
+
+## 六、已知限制
 
 - M8 saturation margin is approximately -62.3157 mV
 - M10 geometry/model range warning and scale=0.9 remain unresolved
@@ -62,7 +66,7 @@ design_suitability: needs_review
 - design suitability remains needs_review
 - confirmation is LOCAL-TEST-ONLY, not a real human approval
 
-## 六、正式验收状态
+## 七、正式验收状态
 
 ```text
 技术联调：PASS

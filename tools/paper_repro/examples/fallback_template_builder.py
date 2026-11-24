@@ -72,13 +72,22 @@ def patch_dimensions(netlist_path, spec):
             raise ValueError("dimension %s has no value" % spec_name)
         if item.get("confirmed") is not True:
             raise ValueError("dimension %s is not confirmed" % spec_name)
+        try:
+            normalized_value, _normalized_unit, family = repro_cli.normalize_quantity(
+                item["value"], item["unit"]
+            )
+        except ValueError as exc:
+            raise ValueError("dimension %s: %s" % (spec_name, exc)) from exc
+        if family != "length":
+            raise ValueError("dimension %s must use a length unit" % spec_name)
+        si_text = "{:.12g}".format(normalized_value)
         pattern = re.compile(
             r"(?<![A-Za-z0-9_])(" + re.escape(net_name) + r"\s*=\s*)([^\s\\]+)"
         )
         match = pattern.search(text)
         if not match:
             raise ValueError("dimension parameter %s not found in netlist" % net_name)
-        text = pattern.sub(lambda m: m.group(1) + str(item["value"]), text, count=1)
+        text = pattern.sub(lambda m: m.group(1) + si_text, text, count=1)
         patched.append(net_name)
     Path(netlist_path).write_text(text, encoding="utf-8")
     return patched

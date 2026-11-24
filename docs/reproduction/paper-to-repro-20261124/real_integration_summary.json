@@ -153,5 +153,12 @@
   ],
   "real_human_approval": "not_completed",
   "formal_ye_liu_builder": "not_delivered; fallback adapter used",
-  "remote_pr": "not_created"
+  "remote_pr": "not_created",
+  "post_run_fixes": {
+    "dimension_si_normalization": "implemented",
+    "regression_case": "W1=24.8 um -> W1=2.48e-05",
+    "real_run_values": "W1=24.8u with unit=m is numerically equivalent"
+  },
+  "ye_liu_review": "pending",
+  "evidence_location": "docs/reproduction/paper-to-repro-20261124/evidence"
 }

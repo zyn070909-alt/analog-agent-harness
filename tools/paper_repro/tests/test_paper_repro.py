@@ -215,9 +215,17 @@ class PaperReproTests(unittest.TestCase):
     def test_unsupported_template_field_is_rejected(self):
         task_dir = self.extract_full()
         confirmation = fill_confirmation(task_dir)
+        confirmation_doc = json.loads(confirmation.read_text(encoding="utf-8"))
+        confirmation_doc["fields"]["dimensions.W1"] = {
+            "decision": "set",
+            "value": 24.8,
+            "unit": "um",
+            "source": "unit-test alternate representation",
+        }
+        confirmation.write_text(json.dumps(confirmation_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         candidate = json.loads((task_dir / "review" / "candidate_spec.json").read_text(encoding="utf-8"))
         candidate_sha = paper_repro.sha256_file(task_dir / "review" / "candidate_spec.json")
-        confirmed, _ = paper_repro.apply_confirmation(candidate, candidate_sha, json.loads(confirmation.read_text(encoding="utf-8")), task_dir)
+        confirmed, _ = paper_repro.apply_confirmation(candidate, candidate_sha, confirmation_doc, task_dir)
         confirmed["unsupported_template_fields"] = ["example.unsupported"]
         spec_path = task_dir / "review" / "unsupported_spec.json"
         paper_repro.write_json(spec_path, confirmed)
@@ -244,12 +252,20 @@ class PaperReproTests(unittest.TestCase):
         with self.assertRaises(paper_repro.PipelineError):
             paper_repro.validate_build_manifest(build_root, task_dir, task_dir / "review" / "confirmed_spec.json")
 
-    def test_fallback_builder_copies_template_and_strips_stale_results(self):
+    def test_fallback_builder_writes_si_dimensions_and_strips_stale_results(self):
         task_dir = self.extract_full()
         confirmation = fill_confirmation(task_dir)
+        confirmation_doc = json.loads(confirmation.read_text(encoding="utf-8"))
+        confirmation_doc["fields"]["dimensions.W1"] = {
+            "decision": "set",
+            "value": 24.8,
+            "unit": "um",
+            "source": "unit-test alternate representation",
+        }
+        confirmation.write_text(json.dumps(confirmation_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         candidate = json.loads((task_dir / "review" / "candidate_spec.json").read_text(encoding="utf-8"))
         candidate_sha = paper_repro.sha256_file(task_dir / "review" / "candidate_spec.json")
-        confirmed, _ = paper_repro.apply_confirmation(candidate, candidate_sha, json.loads(confirmation.read_text(encoding="utf-8")), task_dir)
+        confirmed, _ = paper_repro.apply_confirmation(candidate, candidate_sha, confirmation_doc, task_dir)
         spec_path = task_dir / "review" / "fallback_spec.json"
         paper_repro.write_json(spec_path, confirmed)
 
@@ -293,7 +309,8 @@ include "/lab/smic11mmrf_1233/model.lib" section=tt
         self.assertFalse((workdir / "run_manifest.json").exists())
         self.assertFalse((workdir / "psf_python").exists())
         applied = (workdir / "netlist" / "input.scs").read_text(encoding="utf-8")
-        self.assertIn("W1=24.8u", applied)
+        self.assertIn("W1=2.48e-05", applied)
+        self.assertNotIn("W1=24.8 ", applied)
 
     def test_inline_ac_curve_skips_external_psf_export(self):
         task_dir = self.extract_full()

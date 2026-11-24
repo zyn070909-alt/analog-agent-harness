@@ -1,0 +1,228 @@
+{
+  "schema_version": "1.0",
+  "pipeline_version": "1.0",
+  "task_id": "real-integration-v2",
+  "created_at": "2026-11-23T15:40:04+00:00",
+  "updated_at": "2026-11-23T15:40:26+00:00",
+  "overall_status": "completed",
+  "stop_reason": "completed",
+  "workflow_mode": "regression",
+  "inputs": {
+    "evidence": {
+      "path": "input/evidence_package.json",
+      "sha256": "b8ddfeb3975e6f61dd3809be1f8655fab4bc29589c2b5817036ede79976f1d4a",
+      "size": 3606
+    },
+    "base_spec": {
+      "path": "input/base_spec.json",
+      "sha256": "1b2e9d6d28622df466c6ac61cd1df48325147dcfedb1f515112d9d1ed9c639b4",
+      "size": 3555
+    }
+  },
+  "stages": {
+    "evidence_validation": {
+      "status": "success",
+      "started_at": "2026-11-23T15:40:04+00:00",
+      "finished_at": "2026-11-23T15:40:04+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "input/evidence_package.json",
+          "sha256": "b8ddfeb3975e6f61dd3809be1f8655fab4bc29589c2b5817036ede79976f1d4a",
+          "size": 3606
+        },
+        {
+          "path": "input/base_spec.json",
+          "sha256": "1b2e9d6d28622df466c6ac61cd1df48325147dcfedb1f515112d9d1ed9c639b4",
+          "size": 3555
+        }
+      ]
+    },
+    "llm_extraction": {
+      "status": "success",
+      "started_at": "2026-11-23T15:40:04+00:00",
+      "finished_at": "2026-11-23T15:40:04+00:00",
+      "command": null,
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "llm/prompt.txt",
+          "sha256": "eab5d8fcedf4d83a6ce1ba8dfc35d7e2f3a3c60872deb2e1dba941c172bd9af0",
+          "size": 6605
+        },
+        {
+          "path": "llm/fixture_last_message.json",
+          "sha256": "dc5b4ee50c4630b54f4165b3b44b4b32558a24d91a5d085d95ab56d4e3e2a103",
+          "size": 2603
+        }
+      ]
+    },
+    "rule_validation": {
+      "status": "needs_review",
+      "started_at": "2026-11-23T15:40:04+00:00",
+      "finished_at": "2026-11-23T15:40:04+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review/candidate_spec.json",
+          "sha256": "28c98958e79fcffefe2ddb3b2bfa28ca838728e2c9ff86db8f4b01d8f2e12f15",
+          "size": 7136
+        },
+        {
+          "path": "review/confirmation.template.json",
+          "sha256": "2e850e6c85cfb463649b0a91ef60cc46f93a82297cd01f6d82d4b8bb75358c43",
+          "size": 1716
+        },
+        {
+          "path": "review/rule_report.json",
+          "sha256": "15b861761801f999a8b435dc9e24cb2f2e7bb1b249f78305c565dd591773d94e",
+          "size": 7403
+        }
+      ]
+    },
+    "report": {
+      "status": "success",
+      "started_at": "2026-11-23T15:40:26+00:00",
+      "finished_at": "2026-11-23T15:40:26+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "report/final_report.md",
+          "sha256": "8a742e450409e2a81dad198b6893a8227faaf05bbfac514bb945b3e69d7ad9fc",
+          "size": 7908
+        },
+        {
+          "path": "report/summary.json",
+          "sha256": "aa493ef9091185a60dd392cb0eae6833d41396b67b304fc98f14484c0de5e559",
+          "size": 173
+        }
+      ]
+    },
+    "confirmation": {
+      "status": "success",
+      "started_at": "2026-11-23T15:40:16+00:00",
+      "finished_at": "2026-11-23T15:40:16+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review/confirmed_spec.json",
+          "sha256": "7f856d32824c715ee8b47eaba232f89795620073f5314932ae5a5e10464c898a",
+          "size": 10194
+        },
+        {
+          "path": "review/confirmation.json",
+          "sha256": "2446c4a19b730af8454a789aeefc1c0887ee7d0a51009a1d1ce5d8204d5eee0c",
+          "size": 2235
+        },
+        {
+          "path": "review/confirmation_report.json",
+          "sha256": "52e16189e28e49de2575724b8ae128e9e91b8c41cb82216c839541deec065b52",
+          "size": 4204
+        }
+      ]
+    },
+    "template_build": {
+      "status": "success",
+      "started_at": "2026-11-23T15:40:17+00:00",
+      "finished_at": "2026-11-23T15:40:17+00:00",
+      "command": [
+        "/opt/mentor/v2023.2_16.9/aoi_cal_2023.2_16.9/pkgs/icv_python/asp/bin/python3",
+        "/home/DataTransfer/RFRL39_AgentHarness/paper-repro-vm-20261124-v2/analog-agent-harness/tools/paper_repro/examples/fallback_template_builder.py",
+        "--spec",
+        "/home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/real-integration-v2/review/confirmed_spec.json",
+        "--task-dir",
+        "/home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/real-integration-v2/build/task",
+        "--lab-config",
+        "/home/DataTransfer/RFRL39_AgentHarness/restricted/lab_config.json"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "build/task/build_manifest.json",
+          "sha256": "2e6c5cda7195e80e6383ab320c5984dfc160d54aeae30d8825659f4cbb1bc0e9",
+          "size": 7476
+        },
+        {
+          "path": "build/build_check.json",
+          "sha256": "a4919d1ed44cfe7c338e47d72c1ee3cc5f35b3f44e2554ebc3c707bb25bf79e0",
+          "size": 9219
+        },
+        {
+          "path": "build/builder.stdout.log",
+          "sha256": "facdeeefecb5c12a490bc21eb83f483a25ce3ee90ca13d970ab5ff6b7d6d2f8a",
+          "size": 114
+        },
+        {
+          "path": "build/builder.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        }
+      ]
+    },
+    "simulation": {
+      "status": "success",
+      "started_at": "2026-11-23T15:40:26+00:00",
+      "finished_at": "2026-11-23T15:40:26+00:00",
+      "command": [
+        "/opt/mentor/v2023.2_16.9/aoi_cal_2023.2_16.9/pkgs/icv_python/asp/bin/python3",
+        "/home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/real-integration-v2/build/task/circuit-interface/run_once.py"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "run/run_result.json",
+          "sha256": "bf27c6fba13aeb352db7c9cb66abe7512b5f62d009722d18d1afb32cb82aa710",
+          "size": 6761
+        },
+        {
+          "path": "build/task/circuit-interface/metrics.json",
+          "sha256": "d59814c54b4086b89e8568d5085a9e38eb5005d059778b12ef3b49bafe01ae3e",
+          "size": 318
+        },
+        {
+          "path": "build/task/circuit-interface/run_manifest.json",
+          "sha256": "9bc7854290c31898efa0ee1a828b99de0aa330e6c6a5c06caa2fb67bc33d4fe1",
+          "size": 2159
+        }
+      ]
+    },
+    "measurement": {
+      "status": "success",
+      "started_at": "2026-11-23T15:40:26+00:00",
+      "finished_at": "2026-11-23T15:40:26+00:00",
+      "command": null,
+      "return_code": 0
+    },
+    "comparison": {
+      "status": "success",
+      "started_at": "2026-11-23T15:40:26+00:00",
+      "finished_at": "2026-11-23T15:40:26+00:00",
+      "command": null,
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "output/comparison.json",
+          "sha256": "8e4365a0d13f58fc837a44345523d6c9f9b5842a555433dd560af6bd2bf698d3",
+          "size": 1649
+        },
+        {
+          "path": "output/comparison.md",
+          "sha256": "10078a9eb6332dacbf647b1383ea3f5b1f8b004a02efaf37d2b8f07922e578db",
+          "size": 708
+        }
+      ]
+    }
+  },
+  "artifacts": [],
+  "llm": {
+    "provider": "fixture",
+    "command": null,
+    "return_code": 0,
+    "fixture": "/home/DataTransfer/RFRL39_AgentHarness/paper-repro-vm-20261124-v2/analog-agent-harness/tools/paper_repro/examples/tc2_stage.extraction.fixture.json",
+    "output": "llm/fixture_last_message.json"
+  }
+}
