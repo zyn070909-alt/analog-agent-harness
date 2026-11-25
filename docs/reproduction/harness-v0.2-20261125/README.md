@@ -3,7 +3,7 @@
 - 日期：2026-11-25
 - 目标基线：`codex/harness-v01`，必须包含 `a5d7731`
 - 交付分支：`feat/harness-v0.2-20261125`
-- 状态：已推送功能分支；叶柳审核为 `accept_with_conditions`；PR 待创建/评审合并
+- 状态：PR #6 已创建并推送；叶柳审核为 `accept_with_conditions`；待最终 Approve/合并
 - 测试目标：`paper_repro 27/27`、`repro 18/18`、`harness 9/9`
 
 ## 一、固定阶段
@@ -122,4 +122,4 @@ harness:      9/9 PASS
 - Miller 4.3.2 使用导出网表和 STB loop-gain 回归；baseline 标记为 `provisional`，论文图 4-15 的对应关系仍待确认。
 - Miller 运行使用叶柳分支 `29cbb88` 的专用 builder 和 baseline；不得串用 TC2 的 4 pF 负载、拓扑或 baseline。
 - 真实运行目录、受限网表、PSF、密钥和实验室配置不得提交 Git。
-- 远端推送、PR 创建和合并需在最终联调及授权后执行。
+- PR #6 已创建，最终合并需在叶柳审核确认后由她或组长执行。

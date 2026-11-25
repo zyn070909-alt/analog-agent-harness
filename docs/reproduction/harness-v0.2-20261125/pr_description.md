@@ -11,6 +11,8 @@ feat: deliver case-driven Harness v0.2
 - 功能分支：`feat/harness-v0.2-20261125`
 - Miller 作者分支：`feat/ye-liu-miller-v02-20261125` / `29cbb88`
 - 叶柳审核：`accept_with_conditions` / `faf0cd6`
+- PR：https://github.com/zyn070909-alt/analog-agent-harness/pull/6
+- 最终 HEAD：`952b60287832fcb487b1fd23bde78f22bcbf6e06`
 
 ## 变更
 
@@ -49,9 +51,9 @@ harness:      9/9 PASS
 
 ## 提交前门禁
 
-- [ ] 整合叶柳 `29cbb88`
-- [ ] 整合后测试 27/18/9
-- [ ] 清理换行差异和误生成文件
-- [ ] 生成回滚 bundle
+- [x] 整合叶柳 `29cbb88`
+- [x] 整合后测试 27/18/9
+- [x] 换行差异已检查；误生成文件未进入 PR，仍待本地清理
+- [x] 生成回滚 bundle
 - [x] 叶柳审核记录（accept_with_conditions）
-- [ ] 用户明确授权后推送并创建 PR
+- [x] 用户明确授权后推送并创建 PR

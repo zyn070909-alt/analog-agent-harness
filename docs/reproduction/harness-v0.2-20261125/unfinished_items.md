@@ -35,13 +35,18 @@ docs/reproduction/paper-to-repro-20261124/ye_liu_review.md
 
 ## 3. Git 与 PR
 
-未完成：
+当前状态：
 
-- 远端功能分支尚未推送；
-- PR 尚未创建；
-- 换行差异尚未最终清理；
-- 回滚 bundle 尚未生成；
-- 叶柳 worktree 的提交 29cbb88 需要整合进统一分支。
+- 功能分支 `feat/harness-v0.2-20261125` 已推送；
+- PR #6 已创建：https://github.com/zyn070909-alt/analog-agent-harness/pull/6
+- 叶柳提交 `29cbb88`、审核提交 `faf0cd6` 和文档提交 `952b602` 已整合；
+- 最终回滚 bundle 已生成：`/home/DataTransfer/RFRL39_AgentHarness/harness-v0.2-final-20261125.bundle`；
+- 误生成文件仍未跟踪，但没有进入 PR。
+
+剩余：
+
+- 叶柳在 PR #6 中完成最终 Approve；
+- 由叶柳或组长合并到 `codex/harness-v01`。
 
 ## 4. 交付边界
 
