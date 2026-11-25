@@ -141,9 +141,16 @@ def verify_built_template(workdir, template_root, spec, lab_config):
     declarations = "\n".join(re.findall(r"^[ \t]*parameters[ \t]+.*$", text, re.M))
     parameters = json.loads((workdir / "parameters.json").read_text(encoding="utf-8"))
 
-    for key in ("Ib", "Cc", "Rz"):
+    # parameters.json stores normalized SI values, so validate under SI units.
+    for key, actual_unit in (("Ib", "A"), ("Cc", "F"), ("Rz", "ohm")):
         item = spec["bias"][key]
-        check(key, parameters[key], item["value"], item["unit"])
+        check(
+            key,
+            parameters[key],
+            item["value"],
+            item["unit"],
+            actual_unit=actual_unit,
+        )
 
     for key in ("W1", "W2", "L1", "L2"):
         item = spec["dimensions"][key]
