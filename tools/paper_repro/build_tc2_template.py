@@ -164,14 +164,20 @@ def verify_built_template(workdir, template_root, spec, lab_config):
     def statement(name):
         return "\n".join(re.findall(r"^[ \t]*" + re.escape(name) + r"\b.*$", text, re.M))
 
-    for field, instance, parameter in (
-        ("vdd_v", "V0", "dc"),
-        ("input_amplitude_v", "V1", "mag"),
-        ("load_capacitance_f", "C1", "c"),
+    for field, instance, parameter, actual_unit in (
+        ("vdd_v", "V0", "dc", "V"),
+        ("input_amplitude_v", "V1", "mag", "V"),
+        ("load_capacitance_f", "C1", "c", "F"),
     ):
         item = spec["test_conditions"][field]
         value = read_value(statement(instance), parameter)
-        check(instance + "." + parameter, value, item["value"], item["unit"])
+        check(
+            instance + "." + parameter,
+            value,
+            item["value"],
+            item["unit"],
+            actual_unit=actual_unit,
+        )
 
     for analysis in ("ac", "noise"):
         line = statement(analysis)
