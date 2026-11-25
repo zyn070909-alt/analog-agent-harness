@@ -313,8 +313,20 @@ def openai_content(config, prompt, timeout_s):
         },
         method="POST",
     )
+    ca_bundle = config.get("ca_bundle")
+    if ca_bundle:
+        ca_path = Path(ca_bundle)
+        if not ca_path.is_file():
+            raise PipelineError("LLM CA bundle not found: %s" % ca_path, 2)
+        ssl_context = ssl.create_default_context(cafile=str(ca_path))
+    else:
+        ssl_context = None
     try:
-        with urllib.request.urlopen(request, timeout=timeout_s) as response:
+        if ssl_context is None:
+            response_context = urllib.request.urlopen(request, timeout=timeout_s)
+        else:
+            response_context = urllib.request.urlopen(request, timeout=timeout_s, context=ssl_context)
+        with response_context as response:
             body = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raise PipelineError("LLM API HTTP %s" % exc.code) from exc
