@@ -1,0 +1,369 @@
+{
+  "schema_version": "1.0",
+  "pipeline_version": "1.0",
+  "task_id": "v02-cc-error-real1",
+  "created_at": "2026-11-25T04:05:58+00:00",
+  "updated_at": "2026-11-25T04:06:38+00:00",
+  "overall_status": "completed",
+  "stop_reason": "completed",
+  "workflow_mode": "regression",
+  "inputs": {
+    "evidence": {
+      "path": "input/evidence_package.json",
+      "sha256": "4aff5f7f8f50387941a7a98ad7b370ad1d3bc34e45c9cd927493ac60b46e778a",
+      "size": 3538
+    },
+    "base_spec": {
+      "path": "input/base_spec.json",
+      "sha256": "17599312cfcd6fa337be90e13ae1b3b07662f2904d3d8ea34e8ef272e95bd2f7",
+      "size": 3388
+    }
+  },
+  "stages": {
+    "evidence_validation": {
+      "status": "success",
+      "started_at": "2026-11-25T04:05:58+00:00",
+      "finished_at": "2026-11-25T04:05:58+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "input/evidence_package.json",
+          "sha256": "4aff5f7f8f50387941a7a98ad7b370ad1d3bc34e45c9cd927493ac60b46e778a",
+          "size": 3538
+        },
+        {
+          "path": "input/base_spec.json",
+          "sha256": "17599312cfcd6fa337be90e13ae1b3b07662f2904d3d8ea34e8ef272e95bd2f7",
+          "size": 3388
+        }
+      ]
+    },
+    "llm_extraction": {
+      "status": "success",
+      "started_at": "2026-11-25T04:05:58+00:00",
+      "finished_at": "2026-11-25T04:06:14+00:00",
+      "command": null,
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "llm/prompt.txt",
+          "sha256": "1f6ebbb8231f650c4469046ab9a8a1562d20b4bd2affe84662bf1f1d0e386b11",
+          "size": 8721
+        },
+        {
+          "path": "llm/openai_last_message.json",
+          "sha256": "b97f0838e3ccd1b06fdabf47e6040995e1fbcaaf5237b43a33f991fbc0fa2e52",
+          "size": 3040
+        }
+      ]
+    },
+    "rule_validation": {
+      "status": "needs_review",
+      "started_at": "2026-11-25T04:06:14+00:00",
+      "finished_at": "2026-11-25T04:06:14+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review/candidate_spec.json",
+          "sha256": "052070272ce03374b31175870734c8c7c51b0015874736a00cc0f3ab2158108a",
+          "size": 7706
+        },
+        {
+          "path": "review/confirmation.template.json",
+          "sha256": "6ab0ef643e59bb961871c0761c4f6e97873f8006a19cd18a336e65a08571fea0",
+          "size": 1716
+        },
+        {
+          "path": "review/rule_report.json",
+          "sha256": "7ccd486a982bb4eebe7c9792561207f8481cd0360e13c041c3ab89db9c8c2797",
+          "size": 7933
+        }
+      ]
+    },
+    "report": {
+      "status": "success",
+      "started_at": "2026-11-25T04:06:38+00:00",
+      "finished_at": "2026-11-25T04:06:38+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "report/final_report.md",
+          "sha256": "6a712f27fbc6d8291c0188cf756e0055b73fe7cbd0bc33e765cec16b58e78202",
+          "size": 9328
+        },
+        {
+          "path": "report/summary.json",
+          "sha256": "a6e7fde9005451fee67fd8cf442caef5690193a0b4850108851a8a795e5b7a96",
+          "size": 172
+        }
+      ]
+    },
+    "confirmation": {
+      "status": "success",
+      "started_at": "2026-11-25T04:06:30+00:00",
+      "finished_at": "2026-11-25T04:06:30+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review/confirmed_spec.json",
+          "sha256": "ac749b19846e2ddb73a2fb1ca1e95277229edb612bd90b93cbb6ef0f27dc35f9",
+          "size": 12506
+        },
+        {
+          "path": "review/confirmation.json",
+          "sha256": "8322ab6b9124b8d08dc1e7770d049be06a6c09ad144b294e7b38627e6acafeb2",
+          "size": 3973
+        },
+        {
+          "path": "review/confirmation_report.json",
+          "sha256": "b7ea8e38477566abfc82eeb05f017c1e0d08a5fb435b5430353633d8acb391a1",
+          "size": 5899
+        }
+      ]
+    },
+    "template_build": {
+      "status": "success",
+      "started_at": "2026-11-25T04:06:31+00:00",
+      "finished_at": "2026-11-25T04:06:31+00:00",
+      "command": [
+        "<REDACTED_PATH>/python3",
+        "<REDACTED_PATH>/build_tc2_template.py",
+        "--spec",
+        "<REDACTED_PATH>/confirmed_spec.json",
+        "--task-dir",
+        "<REDACTED_PATH>/task",
+        "--lab-config",
+        "<REDACTED_PATH>/lab_config.json"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "build/task/build_manifest.json",
+          "sha256": "912347dacfa2c3a76dc5161289f3eaeaa19bf12a5d6941c7e6bd0379ac524aa3",
+          "size": 7595
+        },
+        {
+          "path": "build/build_check.json",
+          "sha256": "2b1634e5c8343ae356aaf3b68d4e4003e4b899494811dc160fa7169585e6aaea",
+          "size": 9308
+        },
+        {
+          "path": "build/builder.stdout.log",
+          "sha256": "9af9c4e0f9bb97d773533f43f19863677b3e5dcb6317c23fc0133816d6ed2d02",
+          "size": 114
+        },
+        {
+          "path": "build/builder.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        }
+      ]
+    },
+    "diagnosis_or_finish": {
+      "status": "success",
+      "started_at": "2026-11-25T04:06:35+00:00",
+      "finished_at": "2026-11-25T04:06:35+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "diagnosis/action.json",
+          "sha256": "0afdf0edca6aa77f30ec3e61e5597ada5a9821415c00ed306348584bcd771bc5",
+          "size": 340
+        }
+      ]
+    },
+    "simulation": {
+      "status": "success",
+      "started_at": "2026-11-25T04:06:38+00:00",
+      "finished_at": "2026-11-25T04:06:38+00:00",
+      "command": [
+        "<REDACTED_PATH>/python3",
+        "<REDACTED_PATH>/run_once.py"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "run/run_result.json",
+          "sha256": "57ea8cfa96e4a48e52651ca10194239ad1c68c0b861ccd0d9b568c613d44eb47",
+          "size": 6761
+        },
+        {
+          "path": "build/task/circuit-interface/metrics.json",
+          "sha256": "d59814c54b4086b89e8568d5085a9e38eb5005d059778b12ef3b49bafe01ae3e",
+          "size": 318
+        },
+        {
+          "path": "build/task/circuit-interface/run_manifest.json",
+          "sha256": "ead3fe7e6f29d082939ea86fd997790b4b6089e34f2104999653f97fcdc3725c",
+          "size": 2159
+        }
+      ]
+    },
+    "measurement": {
+      "status": "success",
+      "started_at": "2026-11-25T04:06:38+00:00",
+      "finished_at": "2026-11-25T04:06:38+00:00",
+      "command": null,
+      "return_code": 0
+    },
+    "comparison": {
+      "status": "success",
+      "started_at": "2026-11-25T04:06:38+00:00",
+      "finished_at": "2026-11-25T04:06:38+00:00",
+      "command": null,
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "output/comparison.json",
+          "sha256": "8e4365a0d13f58fc837a44345523d6c9f9b5842a555433dd560af6bd2bf698d3",
+          "size": 1649
+        },
+        {
+          "path": "output/comparison.md",
+          "sha256": "10078a9eb6332dacbf647b1383ea3f5b1f8b004a02efaf37d2b8f07922e578db",
+          "size": 708
+        }
+      ]
+    }
+  },
+  "artifacts": [],
+  "llm": {
+    "provider": "openai_compatible",
+    "command": null,
+    "return_code": 0,
+    "endpoint": "https://api.deepseek.com/chat/completions",
+    "model": "deepseek-flash",
+    "output": "llm/openai_last_message.json"
+  },
+  "task_record_version": "0.2",
+  "case_id": "tc2_stage_cc_error",
+  "status": "completed",
+  "spec_version": "1.1",
+  "model": {
+    "name": "smic11mmrf_1233",
+    "corner": "tt",
+    "confirmed": true
+  },
+  "builder": {
+    "path": "<REDACTED_PATH>/build_tc2_template.py",
+    "template_root": null,
+    "case_config": "input/case_config.json"
+  },
+  "baseline": "<REDACTED_PATH>/direct_run_1_metrics.json",
+  "measurement_definition": "<REDACTED_PATH>/measurement.json",
+  "budgets": {
+    "max_diagnosis_rounds": 1,
+    "max_repair_attempts": 1,
+    "max_total_simulations": 3
+  },
+  "budget_usage": {
+    "diagnosis_rounds": 1,
+    "repair_attempts": 1,
+    "simulations": 1
+  },
+  "checkpoints": [
+    {
+      "checkpoint_id": "20261125T040635Z",
+      "path": "diagnosis/checkpoints/20261125T040635Z/circuit-interface",
+      "reason": "before diagnosis repair"
+    }
+  ],
+  "diagnosis": {
+    "status": "success",
+    "action": {
+      "action": "restore_confirmed_field",
+      "field": "bias.Cc",
+      "value": "1.2",
+      "unit": "pF",
+      "evidence_ids": [
+        "M001"
+      ],
+      "reason": "冻结确认规格中 bias.Cc 为 1.2 pF（confirmed=true，evidence M001，source manual）。检测值 1.2e-12 与 1.2 pF 属于单位表示差异；仅按已确认规格恢复该字段。"
+    },
+    "llm": {
+      "provider": "openai",
+      "raw_output": "{\"action\":\"restore_confirmed_field\",\"field\":\"bias.Cc\",\"value\":\"1.2\",\"unit\":\"pF\",\"evidence_ids\":[\"M001\"],\"reason\":\"冻结确认规格中 bias.Cc 为 1.2 pF（confirmed=true，evidence M001，source manual）。检测值 1.2e-12 与 1.2 pF 属于单位表示差异；仅按已确认规格恢复该字段。\"}"
+    },
+    "error": {
+      "field": "bias.Cc",
+      "parameter": "Cc",
+      "expected": {
+        "value": "1.2",
+        "unit": "pF",
+        "confirmed": true,
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual"
+      },
+      "detected_value": "1.2e-12",
+      "injected_value": "1.2",
+      "target": "<REDACTED_PATH>/parameters.json"
+    },
+    "checkpoint_id": "20261125T040635Z",
+    "diff": {
+      "before": {
+        "Cc": "1.2"
+      },
+      "after": {
+        "Cc": 1.2e-12
+      }
+    }
+  },
+  "case": {
+    "case_id": "tc2_stage_cc_error",
+    "display_name": "TC2_stage Cc unit error recovery",
+    "case_config": "input/case_config.json",
+    "case_config_sha256": "bfd940809dcfaea4a46061191763728feea9482a7d7e6ade5ee56e4fecdf9bbf",
+    "workflow_mode": "regression",
+    "spec_version": "1.1",
+    "model": {
+      "name": "smic11mmrf_1233",
+      "corner": "tt",
+      "confirmed": false
+    },
+    "builder": {
+      "path": "<REDACTED_PATH>/build_tc2_template.py",
+      "template_root": null,
+      "case_config": "input/case_config.json"
+    },
+    "lab_config": "<REDACTED_PATH>/lab_config.json",
+    "baseline": "<REDACTED_PATH>/direct_run_1_metrics.json",
+    "measurement_definition": "<REDACTED_PATH>/measurement.json",
+    "budgets": {
+      "max_diagnosis_rounds": 1,
+      "max_repair_attempts": 1,
+      "max_total_simulations": 3
+    },
+    "diagnosis": {
+      "provider": "openai",
+      "llm_config": "<REDACTED_PATH>/llm_config.json",
+      "allowed_fields": [
+        "bias.Cc"
+      ],
+      "real_llm_required": true,
+      "fault_injection": {
+        "field": "bias.Cc",
+        "file": "parameters.json",
+        "parameter": "Cc",
+        "value": "1.2"
+      }
+    },
+    "_resolved": {
+      "evidence_package": "<REDACTED_PATH>/tc2_stage.evidence.json",
+      "base_spec": "<REDACTED_PATH>/tc2_stage.base_spec.json",
+      "measurement_definition": "<REDACTED_PATH>/measurement.json",
+      "lab_config": "<REDACTED_PATH>/lab_config.json",
+      "baseline": "<REDACTED_PATH>/direct_run_1_metrics.json",
+      "template_builder": "<REDACTED_PATH>/build_tc2_template.py",
+      "diagnosis_llm_config": "<REDACTED_PATH>/llm_config.json"
+    },
+    "_path": "<REDACTED_PATH>/case_cc_error.vm.example.json"
+  },
+  "current_stage": "report"
+}

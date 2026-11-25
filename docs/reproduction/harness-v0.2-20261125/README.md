@@ -3,8 +3,8 @@
 - 日期：2026-11-25
 - 目标基线：`codex/harness-v01`，必须包含 `a5d7731`
 - 交付分支：`feat/harness-v0.2-20261125`
-- 状态：PR #6 已创建并推送；叶柳审核为 `accept_with_conditions`；待最终 Approve/合并
-- 测试目标：`paper_repro 27/27`、`repro 18/18`、`harness 9/9`
+- 状态：PR #6 已合并；返工修复待提交独立 PR；叶柳审核为 `accept_with_conditions`
+- 测试目标：`paper_repro 33/33`、`repro 18/18`、`harness 9/9`
 
 ## 一、固定阶段
 
@@ -111,15 +111,37 @@ python3 -m unittest discover -s harness/tests -q
 目标结果：
 
 ```text
-paper_repro: 27/27 PASS
+paper_repro: 33/33 PASS
 repro:       18/18 PASS
 harness:      9/9 PASS
 ```
 
-## 七、已知限制
+## 七、脱敏证据导出
+
+真实任务完成后，使用以下命令导出可共享的脱敏证据：
+
+```bash
+python3 tools/paper_repro/export_sanitized_evidence.py \
+  --normal-task /home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/v02-normal-real11 \
+  --cc-task /home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/v02-cc-error-real1 \
+  --miller-task /home/DataTransfer/RFRL39_YeLiu/miller-harness-runs/miller-20261125-134104 \
+  --output /home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/sanitized-evidence-20261125
+```
+
+导出内容包括：
+
+- `task_record.json` 的脱敏副本；
+- LLM provider、调用返回码、runner 命令和返回码；
+- `run_result.json` 和比较结果；
+- Cc 错误任务的诊断输入、动作、差异和 checkpoint 文件清单；
+- SHA-256 清单。
+
+不导出网表、PSF、工艺文件、密钥或完整 Spectre 日志。绝对私有路径会替换为 `<REDACTED_PATH>/<basename>`。
+
+## 八、已知限制
 
 - TC2 任务继续采用回归模式，保留 M8、M10、scale=0.9 等已知限制。
 - Miller 4.3.2 使用导出网表和 STB loop-gain 回归；baseline 标记为 `provisional`，论文图 4-15 的对应关系仍待确认。
 - Miller 运行使用叶柳分支 `29cbb88` 的专用 builder 和 baseline；不得串用 TC2 的 4 pF 负载、拓扑或 baseline。
 - 真实运行目录、受限网表、PSF、密钥和实验室配置不得提交 Git。
-- PR #6 已创建，最终合并需在叶柳审核确认后由她或组长执行。
+- PR #6 已合并，目标分支 `codex/harness-v01` 已包含本次交付。

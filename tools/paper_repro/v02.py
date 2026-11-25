@@ -259,8 +259,17 @@ def _build_diagnosis_hook(case):
         usage = state.setdefault("budget_usage", {})
         if usage.get("diagnosis_rounds", 0) >= budgets.get("max_diagnosis_rounds", 0):
             raise CaseConfigError("diagnosis budget exhausted", 2)
+        evidence_path = case.get("_resolved", {}).get("evidence_package")
+        if not evidence_path or not Path(evidence_path).is_file():
+            raise CaseConfigError("diagnosis evidence package is missing", 2)
+        evidence_by_id = core.validate_evidence_package(core.load_json(evidence_path))
         action, llm_record = _run_diagnosis_llm(_diagnosis_prompt(case, error), task_dir, case)
-        action = apply_diagnosis_action(action, confirmed, diagnosis.get("allowed_fields", []))
+        action = apply_diagnosis_action(
+            action,
+            confirmed,
+            diagnosis.get("allowed_fields", []),
+            evidence_by_id,
+        )
         checkpoint_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         checkpoint = diagnosis_dir / "checkpoints" / checkpoint_id / "circuit-interface"
         shutil.copytree(workdir, checkpoint)
@@ -315,6 +324,23 @@ def continue_case(args):
         raise CaseConfigError("task has no v0.2 case record", 2)
     if not args.confirmation:
         raise CaseConfigError("confirmation file is required", 2)
+
+    budgets = case.get("budgets", {})
+    usage = state.setdefault("budget_usage", {})
+    if usage.get("simulations", 0) >= budgets.get("max_total_simulations", 0):
+        state["overall_status"] = "failed"
+        state["status"] = "failed"
+        state["stop_reason"] = "simulation_budget_exhausted"
+        core.set_stage(state, "simulation", "blocked", error="simulation budget exhausted")
+        core.save_state(task_dir, state)
+        print(json.dumps({
+            "status": "failed",
+            "task_dir": str(task_dir),
+            "error": "simulation budget exhausted",
+            "stop_reason": "simulation_budget_exhausted",
+        }, ensure_ascii=False, indent=2))
+        return 3
+
     continue_args = SimpleNamespace(
         task_dir=str(task_dir),
         confirmation=str(Path(args.confirmation).resolve()),
@@ -367,7 +393,19 @@ def status_case(args):
     return 0
 
 
-def apply_diagnosis_action(action, confirmed_spec, allowed_fields):
+def evidence_supports_field(field_hint, field):
+    if not isinstance(field_hint, str) or not field_hint.strip():
+        return False
+    for part in field_hint.split(";"):
+        hint = part.strip()
+        if not hint:
+            continue
+        if hint == field or field.startswith(hint + "."):
+            return True
+    return False
+
+
+def apply_diagnosis_action(action, confirmed_spec, allowed_fields, evidence_by_id=None):
     if not isinstance(action, dict):
         raise CaseConfigError("diagnosis action must be an object", 2)
     kind = action.get("action")
@@ -383,6 +421,21 @@ def apply_diagnosis_action(action, confirmed_spec, allowed_fields):
         raise CaseConfigError("confirmed field not found: %s" % field, 2)
     if action.get("value") != value.get("value") or action.get("unit") != value.get("unit"):
         raise CaseConfigError("diagnosis value does not match the frozen confirmed field", 2)
-    if not action.get("evidence_ids"):
+
+    evidence_ids = action.get("evidence_ids")
+    if not isinstance(evidence_ids, list) or not evidence_ids:
         raise CaseConfigError("diagnosis action requires evidence_ids", 2)
+    if any(not isinstance(evidence_id, str) or not evidence_id.strip() for evidence_id in evidence_ids):
+        raise CaseConfigError("diagnosis evidence_ids must be non-empty strings", 2)
+    if not isinstance(evidence_by_id, dict) or not evidence_by_id:
+        raise CaseConfigError("diagnosis evidence index is missing", 2)
+    for evidence_id in evidence_ids:
+        record = evidence_by_id.get(evidence_id)
+        if not record:
+            raise CaseConfigError("diagnosis evidence not found: %s" % evidence_id, 2)
+        if not evidence_supports_field(record.get("field_hint"), field):
+            raise CaseConfigError(
+                "diagnosis evidence %s does not support field %s" % (evidence_id, field),
+                2,
+            )
     return action

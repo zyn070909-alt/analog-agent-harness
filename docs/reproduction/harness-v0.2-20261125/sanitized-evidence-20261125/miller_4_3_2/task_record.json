@@ -1,0 +1,302 @@
+{
+  "schema_version": "1.0",
+  "pipeline_version": "1.0",
+  "task_id": "miller-20261125-134104",
+  "created_at": "2026-11-25T05:41:06+00:00",
+  "updated_at": "2026-11-25T05:44:33+00:00",
+  "overall_status": "completed",
+  "stop_reason": "completed",
+  "workflow_mode": "regression",
+  "inputs": {
+    "evidence": {
+      "path": "input/evidence_package.json",
+      "sha256": "3148787a896db3b156551af1eec2357ee6471f4474dc1b9519683143351b5257",
+      "size": 3883
+    },
+    "base_spec": {
+      "path": "input/base_spec.json",
+      "sha256": "82507224e588d4050ed330ec68785fac09be83ded469480f2186b21443ab965b",
+      "size": 4568
+    }
+  },
+  "stages": {
+    "evidence_validation": {
+      "status": "success",
+      "started_at": "2026-11-25T05:41:06+00:00",
+      "finished_at": "2026-11-25T05:41:06+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "input/evidence_package.json",
+          "sha256": "3148787a896db3b156551af1eec2357ee6471f4474dc1b9519683143351b5257",
+          "size": 3883
+        },
+        {
+          "path": "input/base_spec.json",
+          "sha256": "82507224e588d4050ed330ec68785fac09be83ded469480f2186b21443ab965b",
+          "size": 4568
+        }
+      ]
+    },
+    "llm_extraction": {
+      "status": "success",
+      "started_at": "2026-11-25T05:41:06+00:00",
+      "finished_at": "2026-11-25T05:41:44+00:00",
+      "command": null,
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "llm/prompt.txt",
+          "sha256": "9962c26ad198d90ccde7a28bfe9206fe8eb153410ef23d6594aa507abdbcf251",
+          "size": 10817
+        },
+        {
+          "path": "llm/openai_last_message.json",
+          "sha256": "a898a969dd0773074b989e9783c1fdc0c4d1e0d5b63ee6d3b6c155d16e92a9b4",
+          "size": 5986
+        }
+      ]
+    },
+    "rule_validation": {
+      "status": "needs_review",
+      "started_at": "2026-11-25T05:41:44+00:00",
+      "finished_at": "2026-11-25T05:41:44+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review/candidate_spec.json",
+          "sha256": "d34c03d595cfe5ab16705c4c8bf16130f91d0c19e4aa0de8f32348c95f970a50",
+          "size": 11313
+        },
+        {
+          "path": "review/confirmation.template.json",
+          "sha256": "dfce05acbf863251ecba8cc7fac3330d06425bf0e58ef091731e30df5144d664",
+          "size": 2690
+        },
+        {
+          "path": "review/rule_report.json",
+          "sha256": "48764186f9f75b0a33570fd84908d5c49cd7fed4ec13e640d1783c44040e4175",
+          "size": 14966
+        }
+      ]
+    },
+    "report": {
+      "status": "success",
+      "started_at": "2026-11-25T05:44:33+00:00",
+      "finished_at": "2026-11-25T05:44:33+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "report/final_report.md",
+          "sha256": "43de62f1fe7342993e919c0efcd5e7c2bfc8694e32d72225e0ca1d02f98bc004",
+          "size": 9724
+        },
+        {
+          "path": "report/summary.json",
+          "sha256": "e07c911e8f00505a8f113466a9c6f0a5129fd2be15d0af9b3331cf2247216629",
+          "size": 176
+        }
+      ]
+    },
+    "confirmation": {
+      "status": "success",
+      "started_at": "2026-11-25T05:44:31+00:00",
+      "finished_at": "2026-11-25T05:44:31+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review/confirmed_spec.json",
+          "sha256": "b3c29086e277b69157650754e01b43aac269ed579e0bfdc84e8f3399190cee41",
+          "size": 18145
+        },
+        {
+          "path": "review/confirmation.json",
+          "sha256": "b399214dce83302afad99f6be1dd08a84e114ecfd1234baaabb099eb11613cac",
+          "size": 5215
+        },
+        {
+          "path": "review/confirmation_report.json",
+          "sha256": "c0952f442570cd335ea4fffd73aa41082346ae05aead3939672c8dfebf9b45fa",
+          "size": 9118
+        }
+      ]
+    },
+    "template_build": {
+      "status": "success",
+      "started_at": "2026-11-25T05:44:31+00:00",
+      "finished_at": "2026-11-25T05:44:31+00:00",
+      "command": [
+        "<REDACTED_PATH>/python3",
+        "<REDACTED_PATH>/build_miller_template.py",
+        "--spec",
+        "<REDACTED_PATH>/confirmed_spec.json",
+        "--task-dir",
+        "<REDACTED_PATH>/task",
+        "--lab-config",
+        "<REDACTED_PATH>/lab_config.miller.json"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "build/task/build_manifest.json",
+          "sha256": "e4cb72be3aea31ea09c5b2d67c40cd61caa0c238680a465f7c48dbad950593a9",
+          "size": 1327
+        },
+        {
+          "path": "build/build_check.json",
+          "sha256": "c9b03ae33987f5917eaa2d6b54586d2180a7c32bba8d050628e8a67c501a1b02",
+          "size": 2580
+        },
+        {
+          "path": "build/builder.stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        {
+          "path": "build/builder.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        }
+      ]
+    },
+    "diagnosis_or_finish": {
+      "status": "skipped",
+      "started_at": "2026-11-25T05:44:31+00:00",
+      "finished_at": "2026-11-25T05:44:31+00:00",
+      "command": null,
+      "return_code": null
+    },
+    "simulation": {
+      "status": "success",
+      "started_at": "2026-11-25T05:44:32+00:00",
+      "finished_at": "2026-11-25T05:44:32+00:00",
+      "command": [
+        "<REDACTED_PATH>/python3",
+        "<REDACTED_PATH>/run_once.py"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "run/run_result.json",
+          "sha256": "04871fe58886ac90819913f38556660f470bfe08be1c0509b28d7fa4a5017467",
+          "size": 3070
+        },
+        {
+          "path": "build/task/circuit-interface/metrics.json",
+          "sha256": "045d1d5a4bcdba5b67831a4cf51dbed4d731fa8b89510847aad65d980fa89cdb",
+          "size": 321
+        },
+        {
+          "path": "build/task/circuit-interface/run_manifest.json",
+          "sha256": "0c9254d870a0c41a73c5e2dac543dfb59c4d8de8cf507c749bf84b5ee67dd56d",
+          "size": 535
+        }
+      ]
+    },
+    "measurement": {
+      "status": "success",
+      "started_at": "2026-11-25T05:44:32+00:00",
+      "finished_at": "2026-11-25T05:44:32+00:00",
+      "command": null,
+      "return_code": 0
+    },
+    "comparison": {
+      "status": "success",
+      "started_at": "2026-11-25T05:44:33+00:00",
+      "finished_at": "2026-11-25T05:44:33+00:00",
+      "command": null,
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "output/comparison.json",
+          "sha256": "4d6e7765b79ab51a57cb84ce599059e6c161855f2298eabfb08597e312447057",
+          "size": 1589
+        },
+        {
+          "path": "output/comparison.md",
+          "sha256": "af0fb950213489a542fa099c862031b41fcc3f0cf83f7020e8dc1dcf5f8e3200",
+          "size": 635
+        }
+      ]
+    }
+  },
+  "artifacts": [],
+  "llm": {
+    "provider": "openai_compatible",
+    "command": null,
+    "return_code": 0,
+    "endpoint": "https://api.deepseek.com/chat/completions",
+    "model": "deepseek-flash",
+    "output": "llm/openai_last_message.json"
+  },
+  "task_record_version": "0.2",
+  "case_id": "miller_4_3_2",
+  "status": "completed",
+  "spec_version": "1.1",
+  "model": {
+    "name": "SMIC110 p33_mis_ckt/n33_mis_ckt",
+    "corner": "tt + mos_tt",
+    "confirmed": true
+  },
+  "builder": {
+    "path": "<REDACTED_PATH>/build_miller_template.py",
+    "template_root": "<REDACTED_PATH>/RFRL39_YeLiu",
+    "case_config": "input/case_config.json"
+  },
+  "baseline": "<REDACTED_PATH>/baseline.miller.stb.json",
+  "measurement_definition": "<REDACTED_PATH>/measurement.json",
+  "budgets": {
+    "max_diagnosis_rounds": 0,
+    "max_repair_attempts": 0,
+    "max_total_simulations": 1
+  },
+  "budget_usage": {
+    "diagnosis_rounds": 0,
+    "repair_attempts": 0,
+    "simulations": 1
+  },
+  "checkpoints": [],
+  "diagnosis": {},
+  "case": {
+    "case_id": "miller_4_3_2",
+    "display_name": "miller_4_3_2",
+    "case_config": "input/case_config.json",
+    "case_config_sha256": "c53de6dffeba554ef09fd25fafb8e7205fdad666a278819d844f270a51b5e542",
+    "workflow_mode": "regression",
+    "spec_version": "1.1",
+    "model": {
+      "name": "SMIC110 p33_mis_ckt/n33_mis_ckt",
+      "corner": "tt + mos_tt",
+      "confirmed": false
+    },
+    "builder": {
+      "path": "<REDACTED_PATH>/build_miller_template.py",
+      "template_root": "<REDACTED_PATH>/RFRL39_YeLiu",
+      "case_config": "input/case_config.json"
+    },
+    "lab_config": "<REDACTED_PATH>/lab_config.miller.json",
+    "baseline": "<REDACTED_PATH>/baseline.miller.stb.json",
+    "measurement_definition": "<REDACTED_PATH>/measurement.json",
+    "budgets": {
+      "max_diagnosis_rounds": 0,
+      "max_repair_attempts": 0,
+      "max_total_simulations": 1
+    },
+    "diagnosis": {},
+    "_resolved": {
+      "evidence_package": "<REDACTED_PATH>/evidence.json",
+      "base_spec": "<REDACTED_PATH>/base_spec.json",
+      "measurement_definition": "<REDACTED_PATH>/measurement.json",
+      "lab_config": "<REDACTED_PATH>/lab_config.miller.json",
+      "baseline": "<REDACTED_PATH>/baseline.miller.stb.json",
+      "template_builder": "<REDACTED_PATH>/build_miller_template.py",
+      "template_root": "<REDACTED_PATH>/RFRL39_YeLiu"
+    },
+    "_path": "<REDACTED_PATH>/case.json"
+  },
+  "current_stage": "report"
+}

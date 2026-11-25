@@ -38,16 +38,26 @@ docs/reproduction/paper-to-repro-20261124/ye_liu_review.md
 当前状态：
 
 - 功能分支 `feat/harness-v0.2-20261125` 已推送；
-- PR #6 已创建：https://github.com/zyn070909-alt/analog-agent-harness/pull/6
+- PR #6 已创建并 Merged：https://github.com/zyn070909-alt/analog-agent-harness/pull/6
 - 叶柳提交 `29cbb88`、审核提交 `faf0cd6` 和文档提交 `952b602` 已整合；
 - 最终回滚 bundle 已生成：`/home/DataTransfer/RFRL39_AgentHarness/harness-v0.2-final-20261125.bundle`；
+- 目标分支 `codex/harness-v01` 已包含本次交付；
 - 误生成文件仍未跟踪，但没有进入 PR。
 
-剩余：
+团队任务：已完成。
 
-- 叶柳在 PR #6 中完成最终 Approve；
-- 由叶柳或组长合并到 `codex/harness-v01`。
+剩余仅归档和保留条件：
+
+- Miller baseline provisional；
+- 论文图 4-15 对应关系待确认；
+- M8/M10/scale 限制保留。
 
 ## 4. 交付边界
 
 真实运行目录、受限网表、PSF、密钥和实验室配置不进入 Git。本文档引用的是 VM-only 路径和允许共享的摘要。
+
+## 5. 返工修复待提交
+
+- PR #6 已合并；本轮诊断证据校验、仿真预算和脱敏证据导出需要单独修复 PR。
+- 返工后测试为 `paper_repro 33/33 + repro 18/18 + harness 9/9 = 60/60`。
+- 修复 PR 的 base 为 `codex/harness-v01`。

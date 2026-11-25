@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from contextlib import redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
@@ -160,6 +161,139 @@ class V02Tests(unittest.TestCase):
                 spec,
                 ["bias.Cc"],
             )
+
+
+    def _diagnosis_evidence_index(self):
+        packet = paper_repro.load_json(ROOT / "examples" / "tc2_stage.evidence.json")
+        return paper_repro.validate_evidence_package(packet)
+
+    def _cc_action(self, evidence_ids):
+        return {
+            "action": "restore_confirmed_field",
+            "field": "bias.Cc",
+            "value": "1.2p",
+            "unit": "F",
+            "evidence_ids": evidence_ids,
+            "reason": "test",
+        }
+
+    def test_forged_diagnosis_evidence_id_is_rejected(self):
+        spec = paper_repro.load_json(ROOT / "examples" / "tc2_stage.base_spec.json")
+        spec["bias"]["Cc"] = {"value": "1.2p", "unit": "F", "confirmed": True}
+        with self.assertRaises(v02.CaseConfigError) as raised:
+            v02.apply_diagnosis_action(
+                self._cc_action(["FORGED"]),
+                spec,
+                ["bias.Cc"],
+                self._diagnosis_evidence_index(),
+            )
+        self.assertIn("not found", str(raised.exception))
+
+    def test_diagnosis_evidence_must_support_repaired_field(self):
+        spec = paper_repro.load_json(ROOT / "examples" / "tc2_stage.base_spec.json")
+        spec["bias"]["Cc"] = {"value": "1.2p", "unit": "F", "confirmed": True}
+        with self.assertRaises(v02.CaseConfigError) as raised:
+            v02.apply_diagnosis_action(
+                self._cc_action(["E004"]),
+                spec,
+                ["bias.Cc"],
+                self._diagnosis_evidence_index(),
+            )
+        self.assertIn("does not support", str(raised.exception))
+
+    def test_diagnosis_requires_nonempty_evidence_ids(self):
+        spec = paper_repro.load_json(ROOT / "examples" / "tc2_stage.base_spec.json")
+        spec["bias"]["Cc"] = {"value": "1.2p", "unit": "F", "confirmed": True}
+        with self.assertRaises(v02.CaseConfigError) as raised:
+            v02.apply_diagnosis_action(
+                self._cc_action([]),
+                spec,
+                ["bias.Cc"],
+                self._diagnosis_evidence_index(),
+            )
+        self.assertIn("requires evidence_ids", str(raised.exception))
+
+    def _budget_task(self, simulations, max_simulations):
+        task = self.root / ("budget_%s_%s" % (simulations, max_simulations))
+        task.mkdir()
+        builder = task / "builder.py"
+        lab = task / "lab_config.json"
+        baseline = task / "baseline.json"
+        confirmation = task / "review" / "confirmation.json"
+        confirmation.parent.mkdir()
+        for path in (builder, lab, baseline, confirmation):
+            path.write_text("{}", encoding="utf-8")
+        state = {
+            "task_id": task.name,
+            "task_record_version": "0.2",
+            "case_id": "tc2_stage",
+            "status": "needs_review",
+            "current_stage": "needs_review_or_confirmation",
+            "spec_version": "1.1",
+            "model": {"name": "test", "corner": "tt", "confirmed": True},
+            "builder": {"path": str(builder), "template_root": None, "case_config": "input/case_config.json"},
+            "baseline": str(baseline),
+            "budgets": {
+                "max_diagnosis_rounds": 0,
+                "max_repair_attempts": 0,
+                "max_total_simulations": max_simulations,
+            },
+            "budget_usage": {
+                "diagnosis_rounds": 0,
+                "repair_attempts": 0,
+                "simulations": simulations,
+            },
+            "checkpoints": [],
+            "diagnosis": {},
+            "stages": {},
+            "overall_status": "needs_review",
+            "stop_reason": "human_confirmation_required",
+            "case": {
+                "case_id": "tc2_stage",
+                "builder": {"path": str(builder), "template_root": None},
+                "lab_config": str(lab),
+                "baseline": str(baseline),
+                "budgets": {
+                    "max_diagnosis_rounds": 0,
+                    "max_repair_attempts": 0,
+                    "max_total_simulations": max_simulations,
+                },
+                "diagnosis": {},
+            },
+        }
+        (task / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+        args = SimpleNamespace(task_dir=str(task), confirmation=str(confirmation), run_timeout_s=60)
+        return task, args
+
+    def test_simulation_budget_exhausted_does_not_call_runner(self):
+        task, args = self._budget_task(simulations=1, max_simulations=1)
+        with unittest.mock.patch.object(v02.core, "continue_task") as continue_task:
+            with redirect_stdout(io.StringIO()):
+                code = v02.continue_case(args)
+        self.assertEqual(code, 3)
+        continue_task.assert_not_called()
+        state = json.loads((task / "state.json").read_text(encoding="utf-8"))
+        self.assertEqual(state["stop_reason"], "simulation_budget_exhausted")
+        self.assertEqual(state["budget_usage"]["simulations"], 1)
+
+    def test_failed_runner_call_is_counted(self):
+        task, args = self._budget_task(simulations=0, max_simulations=2)
+
+        def fake_continue(continue_args, post_build_hook=None):
+            state = json.loads((task / "state.json").read_text(encoding="utf-8"))
+            state["overall_status"] = "failed"
+            state["stop_reason"] = "simulation_or_measurement_failed"
+            state["stages"]["simulation"] = {"status": "failed"}
+            (task / "state.json").write_text(
+                json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            return 3
+
+        with unittest.mock.patch.object(v02.core, "continue_task", side_effect=fake_continue):
+            code = v02.continue_case(args)
+        self.assertEqual(code, 3)
+        state = json.loads((task / "state.json").read_text(encoding="utf-8"))
+        self.assertEqual(state["budget_usage"]["simulations"], 1)
 
 
 if __name__ == "__main__":
