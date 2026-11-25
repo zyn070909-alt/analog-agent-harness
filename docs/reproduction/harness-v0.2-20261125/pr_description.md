@@ -10,6 +10,7 @@ feat: deliver case-driven Harness v0.2
 - 基线包含 `a5d7731`
 - 功能分支：`feat/harness-v0.2-20261125`
 - Miller 作者分支：`feat/ye-liu-miller-v02-20261125` / `29cbb88`
+- 叶柳审核：`accept_with_conditions` / `faf0cd6`
 
 ## 变更
 
@@ -52,5 +53,5 @@ harness:      9/9 PASS
 - [ ] 整合后测试 27/18/9
 - [ ] 清理换行差异和误生成文件
 - [ ] 生成回滚 bundle
-- [ ] 叶柳审核记录
+- [x] 叶柳审核记录（accept_with_conditions）
 - [ ] 用户明确授权后推送并创建 PR

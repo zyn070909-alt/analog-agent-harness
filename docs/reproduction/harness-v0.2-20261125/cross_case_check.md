@@ -41,3 +41,7 @@ Miller 任务记录中的 builder 和 baseline 路径均指向：
 - Miller 真实 STB 回归：PASS
 - 不同 case_id 加载不同 builder/baseline：PASS
 - Miller baseline provisional 和论文图 4-15 对应关系：未验证项，保留
+
+## 审核状态
+
+叶柳已在 `faf0cd6` 记录 `accept_with_conditions`。条件包括 Miller baseline provisional、论文图4-15对应关系待确认，以及 M8/M10/scale 限制保留；这不影响流程回归验收。
