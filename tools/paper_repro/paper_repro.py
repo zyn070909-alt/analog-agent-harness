@@ -53,6 +53,20 @@ EVIDENCE_SOURCE_TYPES = {
 }
 
 
+def quantity_fields(spec):
+    return {
+        f"{section}.{name}": QUANTITY_FIELDS.get(
+            f"{section}.{name}", (section, name, "length")
+        )
+        for section, names in repro_cli.required_fields(spec).items()
+        for name in names
+    }
+
+
+def expected_paths(spec):
+    return MODEL_FIELDS + tuple(quantity_fields(spec))
+
+
 class PipelineError(RuntimeError):
     def __init__(self, message, exit_code=3):
         super().__init__(message)
@@ -185,7 +199,8 @@ def validate_evidence_package(packet):
     return by_id
 
 
-def build_extraction_prompt(packet):
+def build_extraction_prompt(packet, base_spec=None):
+    fields_for_spec = quantity_fields(base_spec or {})
     schema = load_json(SCHEMA_PATH)
     prompt = {
         "role": "paper_specification_extractor",
@@ -201,10 +216,10 @@ def build_extraction_prompt(packet):
             "The response root MUST use the fields array and follow response_schema exactly; schema_version must be 1.0 and package_id must match the evidence package.",
             "For each field, status MUST be extracted for an evidence-backed complete value or needs_review otherwise; do not use confirmed as a field status.",
         ],
-        "expected_paths": list(EXPECTED_PATHS),
+        "expected_paths": list(expected_paths(base_spec or {})),
         "quantity_path_hints": {
             path: {"section": spec[0], "field": spec[1], "family": spec[2]}
-            for path, spec in QUANTITY_FIELDS.items()
+            for path, spec in fields_for_spec.items()
         },
         "response_schema": schema,
         "evidence_package": packet,
@@ -212,7 +227,7 @@ def build_extraction_prompt(packet):
     return (
         "你是论文电路规格抽取器。请严格按给定 JSON Schema 输出一个 JSON 对象。\n"
         "只抽取下列字段，不得增加字段路径：\n"
-        + "\n".join("- %s" % path for path in EXPECTED_PATHS)
+        + "\n".join("- %s" % path for path in expected_paths(base_spec or {}))
         + "\n\n规则和证据包如下：\n"
         + json.dumps(prompt, ensure_ascii=False, indent=2)
     )
@@ -380,7 +395,8 @@ def run_fixture_llm(fixture_path, task_dir):
     }
 
 
-def validate_extraction(result, packet, evidence_by_id):
+def validate_extraction(result, packet, evidence_by_id, base_spec=None):
+    fields_for_spec = quantity_fields(base_spec or {})
     fields_raw = result.get("fields")
     if not isinstance(fields_raw, list):
         raise PipelineError("LLM 结果缺少 fields 数组")
@@ -399,7 +415,7 @@ def validate_extraction(result, packet, evidence_by_id):
             invalid.append("fields 中存在非对象记录")
             continue
         path = item.get("path")
-        if path not in EXPECTED_PATHS:
+        if path not in expected_paths(base_spec or {}):
             invalid.append("不允许的字段路径: %r" % path)
             continue
         if path in seen:
@@ -481,7 +497,7 @@ def validate_extraction(result, packet, evidence_by_id):
 
         normalized_value = value
         normalized_unit = unit
-        if path in QUANTITY_FIELDS:
+        if path in fields_for_spec:
             if not isinstance(unit, str) or not unit.strip():
                 invalid.append("%s: 缺少单位" % path)
                 continue
@@ -490,7 +506,7 @@ def validate_extraction(result, packet, evidence_by_id):
             except ValueError as exc:
                 invalid.append("%s: %s" % (path, exc))
                 continue
-            expected_family = QUANTITY_FIELDS[path][2]
+            expected_family = fields_for_spec[path][2]
             if family != expected_family:
                 invalid.append("%s: 单位族应为 %s，实际为 %s" % (path, expected_family, family))
                 continue
@@ -517,7 +533,7 @@ def validate_extraction(result, packet, evidence_by_id):
             "conflicts": conflicts,
         }
 
-    for path in EXPECTED_PATHS:
+    for path in expected_paths(base_spec or {}):
         if path not in seen:
             missing.append(path)
 
@@ -528,14 +544,15 @@ def validate_extraction(result, packet, evidence_by_id):
         "missing": sorted(set(missing)),
         "invalid": sorted(set(invalid)),
         "unresolved": sorted(set(unresolved)),
-        "fields": {path: accepted[path] for path in EXPECTED_PATHS if path in accepted},
+        "fields": {path: accepted[path] for path in expected_paths(base_spec or {}) if path in accepted},
     }
 
 
 def build_candidate_spec(base_spec, extraction, packet):
+    fields_for_spec = quantity_fields(base_spec)
     candidate = copy.deepcopy(base_spec)
     provenance = {}
-    for path in EXPECTED_PATHS:
+    for path in expected_paths(base_spec):
         record = extraction["fields"].get(path)
         if not record or record.get("value") is None:
             continue
@@ -549,7 +566,7 @@ def build_candidate_spec(base_spec, extraction, packet):
             key = path.split(".", 1)[1]
             candidate.setdefault("model", {})[key] = record["value"]
         else:
-            section, field, _family = QUANTITY_FIELDS[path]
+            section, field, _family = fields_for_spec[path]
             item = candidate.setdefault(section, {}).get(field, {})
             item.update(
                 {
@@ -574,7 +591,7 @@ def build_candidate_spec(base_spec, extraction, packet):
 
 def make_confirmation_template(candidate, candidate_sha, extraction):
     decisions = {}
-    for path in EXPECTED_PATHS:
+    for path in expected_paths(candidate):
         record = extraction["fields"].get(path)
         if record and record.get("value") is not None and record.get("status") == "extracted":
             decisions[path] = {"decision": "accept", "source": ""}
@@ -604,6 +621,7 @@ def make_confirmation_template(candidate, candidate_sha, extraction):
 
 
 def apply_confirmation(candidate_spec, candidate_sha, confirmation, task_dir):
+    fields_for_spec = quantity_fields(candidate_spec)
     if confirmation.get("schema_version") != "1.0":
         raise PipelineError("确认文件 schema_version 必须为 1.0", 2)
     if confirmation.get("candidate_spec_sha256") != candidate_sha:
@@ -633,7 +651,7 @@ def apply_confirmation(candidate_spec, candidate_sha, confirmation, task_dir):
     unresolved = []
     provenance = confirmed.setdefault("_paper_repro", {}).setdefault("field_provenance", {})
 
-    for path in EXPECTED_PATHS:
+    for path in expected_paths(candidate_spec):
         decision = decisions.get(path)
         if not isinstance(decision, dict):
             unresolved.append(path)
@@ -647,7 +665,7 @@ def apply_confirmation(candidate_spec, candidate_sha, confirmation, task_dir):
             record = provenance.get(path)
             if current is None or not record or record.get("status") != "extracted":
                 raise PipelineError("%s 没有可接受的有效候选值，请使用 set" % path, 2)
-            if path in QUANTITY_FIELDS:
+            if path in fields_for_spec:
                 value = current.get("value") if isinstance(current, dict) else None
                 unit = current.get("unit") if isinstance(current, dict) else None
             else:
@@ -665,21 +683,21 @@ def apply_confirmation(candidate_spec, candidate_sha, confirmation, task_dir):
             unit = decision.get("unit")
             if value is None or value == "":
                 raise PipelineError("%s 的人工确认缺少 value" % path, 2)
-            if path in QUANTITY_FIELDS:
+            if path in fields_for_spec:
                 if not isinstance(unit, str) or not unit.strip():
                     raise PipelineError("%s 的人工确认缺少 unit" % path, 2)
                 try:
                     _normalized, _unit_si, family = repro_cli.normalize_quantity(value, unit)
                 except ValueError as exc:
                     raise PipelineError("%s 的人工确认单位无效: %s" % (path, exc), 2) from exc
-                if family != QUANTITY_FIELDS[path][2]:
+                if family != fields_for_spec[path][2]:
                     raise PipelineError("%s 的人工确认单位族错误" % path, 2)
             elif not isinstance(value, str) or not value.strip():
                 raise PipelineError("%s 的人工确认值必须是非空字符串" % path, 2)
             if path in MODEL_FIELDS:
                 confirmed.setdefault("model", {})[path.split(".", 1)[1]] = value
             else:
-                section, field, _family = QUANTITY_FIELDS[path]
+                section, field, _family = fields_for_spec[path]
                 item = confirmed.setdefault(section, {}).setdefault(field, {})
                 item["value"] = value
                 item["unit"] = unit
@@ -698,7 +716,7 @@ def apply_confirmation(candidate_spec, candidate_sha, confirmation, task_dir):
         else:
             unresolved.append(path)
             continue
-        if path in QUANTITY_FIELDS:
+        if path in fields_for_spec:
             set_path(confirmed, path + ".confirmed", True)
 
     if unresolved:
@@ -719,7 +737,7 @@ def apply_confirmation(candidate_spec, candidate_sha, confirmation, task_dir):
 
     if groups["sweep"].get("decision") != "accept":
         raise PipelineError("sweep 组必须确认", 2)
-    for analysis in ("ac", "noise"):
+    for analysis in repro_cli.sweep_analyses(confirmed):
         confirmed["sweep"][analysis]["confirmed"] = True
     report["groups"]["sweep"] = groups["sweep"]
 
@@ -812,6 +830,8 @@ def set_stage(state, name, status, started_at=None, command=None, return_code=No
 
 
 def make_report(task_dir, state):
+    base_spec_path = Path(task_dir) / "input" / "base_spec.json"
+    base_spec = load_json(base_spec_path) if base_spec_path.is_file() else {}
     extraction_path = Path(task_dir) / "review" / "extraction_result.json"
     candidate_path = Path(task_dir) / "review" / "candidate_spec.json"
     confirmation_path = Path(task_dir) / "review" / "confirmation.json"
@@ -837,7 +857,7 @@ def make_report(task_dir, state):
         lines.extend(["## 一、候选规格与来源", ""])
         lines.append("| 字段 | 候选值 | 单位 | 来源类型 | 证据编号 | 状态 |")
         lines.append("|---|---:|---|---|---|---|")
-        for path in EXPECTED_PATHS:
+        for path in expected_paths(base_spec):
             record = extraction.get("fields", {}).get(path)
             if not record:
                 lines.append("| `%s` | 缺失 |  | missing |  | needs_review |" % path)
@@ -882,7 +902,7 @@ def make_report(task_dir, state):
         field_decisions = confirmation_report.get("fields")
         if isinstance(field_decisions, dict):
             lines.extend(["### 确认内容", "", "| 字段 | 决策 | 值 | 单位 | 来源 |", "|---|---|---:|---|---|"])
-            for path in EXPECTED_PATHS:
+            for path in expected_paths(base_spec):
                 item = field_decisions.get(path, {})
                 lines.append(
                     "| `%s` | `%s` | `%s` | `%s` | `%s` |"
@@ -923,6 +943,7 @@ def make_report(task_dir, state):
     if run_result_path.is_file():
         result = load_json(run_result_path)
         metrics = result.get("metrics", {})
+        is_stb = metrics.get("measurement") == repro_cli.STB_MEASUREMENT
         lines.extend(
             [
                 "## 四、仿真与测量",
@@ -933,9 +954,9 @@ def make_report(task_dir, state):
                 "",
                 "| 指标 | 结果 |",
                 "|---|---:|",
-                "| 低频平台增益 | %s dB |" % metrics.get("low_freq_gain_db"),
-                "| 3 dB 带宽 | %s Hz |" % metrics.get("bw_3db_hz"),
-                "| UGF | %s Hz |" % metrics.get("ugf_hz"),
+                "| %s | %s dB |" % ("1 Hz 环路增益" if is_stb else "低频平台增益", metrics.get("low_freq_gain_db")),
+                "| %s | %s Hz |" % ("环路 −3 dB 带宽" if is_stb else "3 dB 带宽", metrics.get("bw_3db_hz")),
+                "| %s | %s Hz |" % ("环路 0 dB 交越频率" if is_stb else "UGF", metrics.get("ugf_hz")),
                 "| PM | %s deg |" % metrics.get("pm_deg"),
                 "| 10 Hz 输入等效噪声 | %s V/sqrt(Hz) |" % metrics.get("noise_v_sqrt_hz"),
                 "",
@@ -1032,7 +1053,8 @@ def extract_task(args):
         )
         save_state(task_dir, state)
 
-        prompt = build_extraction_prompt(packet)
+        base_spec = load_json(task_dir / "input" / "base_spec.json")
+        prompt = build_extraction_prompt(packet, base_spec)
         (task_dir / "llm" / "prompt.txt").write_text(prompt, encoding="utf-8")
         started = utc_now()
         if args.llm_provider == "codex":
@@ -1060,10 +1082,9 @@ def extract_task(args):
 
         result = parse_llm_json(raw)
         write_json(task_dir / "llm" / "extraction_result.raw.json", result)
-        extraction = validate_extraction(result, packet, evidence_by_id)
+        extraction = validate_extraction(result, packet, evidence_by_id, base_spec)
         write_json(task_dir / "review" / "extraction_result.json", extraction)
 
-        base_spec = load_json(task_dir / "input" / "base_spec.json")
         candidate = build_candidate_spec(base_spec, extraction, packet)
         candidate_path = task_dir / "review" / "candidate_spec.json"
         write_json(candidate_path, candidate)

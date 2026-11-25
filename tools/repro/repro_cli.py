@@ -33,6 +33,41 @@ ALIASES = {
 }
 
 
+STB_MEASUREMENT = "spectre_stb_loop_gain"
+STB_METRIC_FIELDS = {
+    "gain_db": "loop_gain_db_1hz",
+    "bw_hz": "loop_bw_3db_hz",
+    "ugf_hz": "loop_ugf_hz",
+    "pm_deg": "pm_deg",
+    "noise": "irn_10hz_v_sqrt_hz",
+}
+
+
+MILLER_DIMENSIONS = tuple(
+    prefix + instance
+    for instance in ("8", "9", "10", "11", "12", "13", "14", "15")
+    for prefix in ("W", "L")
+)
+
+
+def required_fields(spec):
+    if spec.get("case_id") == "miller_4_3_2":
+        return {**REQUIRED_FIELDS, "dimensions": MILLER_DIMENSIONS}
+    return REQUIRED_FIELDS
+
+
+def sweep_analyses(spec):
+    if spec.get("measurement", {}).get("mode") == STB_MEASUREMENT:
+        return ("stb", "noise")
+    return ("ac", "noise")
+
+
+def fixed_stb_netlist(spec):
+    return (spec.get("case_id") == "miller_4_3_2"
+            and sweep_analyses(spec)[0] == "stb"
+            and spec.get("execution", {}).get("fixed_netlist") is True)
+
+
 def load_json(path):
     with open(path, "r", encoding="utf-8") as stream:
         return json.load(stream)
@@ -138,7 +173,7 @@ def validate_spec(spec, regression_mode=False):
     missing, unconfirmed, invalid, warnings = [], [], [], []
     normalized = {"dimensions": {}, "bias": {}, "test_conditions": {}}
 
-    for section, fields in REQUIRED_FIELDS.items():
+    for section, fields in required_fields(spec).items():
         values = spec.get(section)
         if not isinstance(values, dict):
             missing.append(section)
@@ -205,12 +240,15 @@ def validate_spec(spec, regression_mode=False):
     if not isinstance(sweep, dict):
         missing.append("sweep")
     else:
-        for analysis in ("ac", "noise"):
+        for analysis in sweep_analyses(spec):
             item = sweep.get(analysis)
             if not isinstance(item, dict):
                 missing.append("sweep.%s" % analysis)
                 continue
-            for key in ("start_hz", "stop_hz", "points_per_decade"):
+            sweep_keys = ("start_hz", "stop_hz")
+            if not fixed_stb_netlist(spec):
+                sweep_keys += ("points_per_decade",)
+            for key in sweep_keys:
                 if key not in item:
                     missing.append("sweep.%s.%s" % (analysis, key))
                 else:
@@ -235,9 +273,9 @@ def validate_spec(spec, regression_mode=False):
             unconfirmed.append("execution.mapping_confirmed")
         if not execution.get("bias_map"):
             missing.append("execution.bias_map")
-        if not (execution.get("element_map") or execution.get("netlist_parameter_map")):
+        if not (fixed_stb_netlist(spec) or execution.get("element_map") or execution.get("netlist_parameter_map")):
             missing.append("execution.element_map")
-        if not execution.get("sweep_map"):
+        if not fixed_stb_netlist(spec) and not execution.get("sweep_map"):
             missing.append("execution.sweep_map")
 
     return {
@@ -443,6 +481,16 @@ def extract_metrics(data, spec):
     }
 
 
+def validate_stb_metrics(document):
+    if document.get("measurement") != STB_MEASUREMENT:
+        raise ValueError("runner metrics are missing the STB measurement identifier")
+    metrics = document["metrics"]
+    result = {field: number(metrics[field]) for field in STB_METRIC_FIELDS.values()}
+    if not all(math.isfinite(value) for value in result.values()):
+        raise ValueError("STB metrics must be finite")
+    return result
+
+
 def _metric_from_doc(doc, key):
     raw = doc.get("metrics", doc) if isinstance(doc, dict) else {}
     for name in ALIASES[key]:
@@ -456,9 +504,17 @@ def _metric_from_doc(doc, key):
 def compare_metrics(spec, baseline, candidate):
     tolerances = spec.get("tolerance", {})
     rows = []
+    stb = spec.get("measurement", {}).get("mode") == STB_MEASUREMENT
+    if stb and any(doc.get("measurement") != STB_MEASUREMENT for doc in (baseline, candidate)):
+        raise ValueError("STB baseline and candidate must both identify the STB loop measurement")
     for key in TOLERANCE_KEYS:
-        base = _metric_from_doc(baseline, key)
-        new = _metric_from_doc(candidate, key)
+        if stb:
+            name = STB_METRIC_FIELDS[key]
+            base = baseline.get("metrics", {}).get(name)
+            new = candidate.get("metrics", {}).get(name)
+        else:
+            base = _metric_from_doc(baseline, key)
+            new = _metric_from_doc(candidate, key)
         tolerance = tolerances.get(key, {})
         row = {"metric": key, "baseline": base, "candidate": new, "tolerance": tolerance}
         if base is None or new is None:
@@ -504,6 +560,8 @@ def comparison_markdown(report):
 
 def apply_execution_spec(spec, workdir):
     execution = spec.get("execution", {})
+    if isinstance(execution, dict) and fixed_stb_netlist(spec):
+        return {"applied": False, "reason": "confirmed fixed netlist validated by builder"}
     if not isinstance(execution, dict) or not execution:
         return {"applied": False, "reason": "no execution section"}
     if execution.get("require_netlist_parameters") and execution.get("mapping_confirmed") is not True:
@@ -741,18 +799,37 @@ def run_spec(spec_path, runner, workdir, baseline=None, regression_mode=False):
         actual = design.get(net_name)
         if actual is None or not math.isclose(float(actual), expected, rel_tol=1e-6, abs_tol=1e-18):
             return 3, {"status": "failed", "error": "metrics.design_variables.%s does not match spec" % net_name, "metrics": metrics_doc}
-    data = metrics_doc
-    require_psf = spec.get("execution", {}).get("require_psf_curves", False)
-    if require_psf and len(_points(metrics_doc)) < 2:
+    if spec.get("measurement", {}).get("mode") == STB_MEASUREMENT:
         try:
-            data = dict(metrics_doc)
-            data.update(export_spectre_curves(workdir))
-        except ValueError as exc:
-            return 3, {"status": "unmeasurable", "error": str(exc), "stale_outputs_backup": str(backup) if backup else None}
-    extracted = extract_metrics(data, spec)
+            values = validate_stb_metrics(metrics_doc)
+        except (KeyError, TypeError, ValueError) as exc:
+            return 3, {"status": "unmeasurable", "error": str(exc)}
+        extracted = {
+            "status": "ok",
+            "measurement": STB_MEASUREMENT,
+            "metrics": values,
+            "low_freq_gain_db": values["loop_gain_db_1hz"],
+            "bw_3db_hz": values["loop_bw_3db_hz"],
+            "ugf_hz": values["loop_ugf_hz"],
+            "pm_deg": values["pm_deg"],
+            "noise_v_sqrt_hz": values["irn_10hz_v_sqrt_hz"],
+        }
+    else:
+        data = metrics_doc
+        require_psf = spec.get("execution", {}).get("require_psf_curves", False)
+        if require_psf and len(_points(metrics_doc)) < 2:
+            try:
+                data = dict(metrics_doc)
+                data.update(export_spectre_curves(workdir))
+            except ValueError as exc:
+                return 3, {"status": "unmeasurable", "error": str(exc), "stale_outputs_backup": str(backup) if backup else None}
+        extracted = extract_metrics(data, spec)
     output = {"status": extracted["status"], "workflow_mode": "regression" if regression_mode else "standard", "design_suitability_status": "needs_review" if regression_mode else "not_marked", "metrics": extracted, "runner_return_code": result.returncode, "execution": execution_context, "manifest": manifest, "stale_outputs_backup": str(backup) if backup else None}
     if baseline:
-        output["comparison"] = compare_metrics(spec, load_json(baseline), extracted)
+        try:
+            output["comparison"] = compare_metrics(spec, load_json(baseline), extracted)
+        except ValueError as exc:
+            return 3, {**output, "status": "failed", "error": str(exc)}
     return (0 if extracted["status"] == "ok" and output.get("comparison", {}).get("overall_pass", True) else 3), output
 
 
