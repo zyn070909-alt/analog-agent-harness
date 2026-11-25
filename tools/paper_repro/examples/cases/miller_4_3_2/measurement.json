@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "case_id": "miller_4_3_2",
+  "mode": "spectre_stb_loop_gain",
+  "differential": false,
+  "normalization": "native Spectre loopGain from IPRB0, referenced at 1 Hz",
+  "phase_unwrap": "Spectre stb.margin output",
+  "noise_unit": "V/sqrt(Hz)"
+}

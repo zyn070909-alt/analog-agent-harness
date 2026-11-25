@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-11-25",
+  "source": "VM terminal outputs collected during real integration",
+  "tasks": [
+    {
+      "task_id": "v02-normal-real11",
+      "case_id": "tc2_stage",
+      "status": "completed",
+      "stop_reason": "completed",
+      "workflow_mode": "regression",
+      "llm_provider": "openai_compatible",
+      "fixture_used": false,
+      "builder": "tools/paper_repro/build_tc2_template.py",
+      "real_spectre": true,
+      "budget_usage": {
+        "diagnosis_rounds": 0,
+        "repair_attempts": 0,
+        "simulations": 1
+      },
+      "metrics": {
+        "gain_db": 111.58646998099722,
+        "bw_hz": 43.427437437229216,
+        "ugf_hz": 13666578.533096895,
+        "pm_deg": 44.745805116538946,
+        "noise_v_sqrt_hz": 1.78929e-06
+      },
+      "comparison": {
+        "overall_pass": true,
+        "status": "PASS",
+        "metric_statuses": {
+          "gain_db": "PASS",
+          "bw_hz": "PASS",
+          "ugf_hz": "PASS",
+          "pm_deg": "PASS",
+          "noise": "PASS"
+        }
+      },
+      "vm_evidence_path": "/home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/v02-normal-real11"
+    },
+    {
+      "task_id": "v02-cc-error-real1",
+      "case_id": "tc2_stage_cc_error",
+      "status": "completed",
+      "stop_reason": "completed",
+      "workflow_mode": "regression",
+      "llm_provider": "openai_compatible",
+      "fixture_used": false,
+      "builder": "tools/paper_repro/build_tc2_template.py",
+      "real_spectre": true,
+      "diagnosis": {
+        "provider": "openai_compatible",
+        "action": "restore_confirmed_field",
+        "field": "bias.Cc",
+        "injected_value": "1.2",
+        "confirmation_value": "1.2",
+        "confirmation_unit": "pF",
+        "restored_si_value_f": 1.2e-12,
+        "checkpoint_id": "20261125T040635Z"
+      },
+      "budget_usage": {
+        "diagnosis_rounds": 1,
+        "repair_attempts": 1,
+        "simulations": 1
+      },
+      "metrics": {
+        "gain_db": 111.58646998099722,
+        "bw_hz": 43.427437437229216,
+        "ugf_hz": 13666578.533096895,
+        "pm_deg": 44.745805116538946,
+        "noise_v_sqrt_hz": 1.78929e-06
+      },
+      "comparison": {
+        "overall_pass": true,
+        "status": "PASS",
+        "metric_statuses": {
+          "gain_db": "PASS",
+          "bw_hz": "PASS",
+          "ugf_hz": "PASS",
+          "pm_deg": "PASS",
+          "noise": "PASS"
+        }
+      },
+      "vm_evidence_path": "/home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/v02-cc-error-real1"
+    },
+    {
+      "task_id": "miller-20261125-134104",
+      "case_id": "miller_4_3_2",
+      "status": "completed",
+      "stop_reason": "completed",
+      "workflow_mode": "regression",
+      "llm_provider": "openai_compatible",
+      "fixture_used": false,
+      "builder": "tools/paper_repro/examples/cases/miller_4_3_2/build_miller_template.py",
+      "real_spectre": true,
+      "model": {
+        "name": "SMIC110 p33_mis_ckt/n33_mis_ckt",
+        "corner": "tt + mos_tt"
+      },
+      "budget_usage": {
+        "diagnosis_rounds": 0,
+        "repair_attempts": 0,
+        "simulations": 1
+      },
+      "metrics": {
+        "loop_gain_db_1hz": 93.18529149383316,
+        "loop_bw_3db_hz": 349.73542906084214,
+        "loop_ugf_hz": 8984190.0,
+        "pm_deg": 60.9048,
+        "irn_10hz_v_sqrt_hz": 7.33869e-08
+      },
+      "comparison": {
+        "overall_pass": true,
+        "status": "PASS",
+        "metric_statuses": {
+          "gain_db": "PASS",
+          "bw_hz": "PASS",
+          "ugf_hz": "PASS",
+          "pm_deg": "PASS",
+          "noise": "PASS"
+        }
+      },
+      "vm_evidence_path": "/home/DataTransfer/RFRL39_YeLiu/miller-harness-runs/miller-20261125-134104"
+    }
+  ],
+  "unverified": [
+    "Miller baseline is provisional",
+    "Miller paper figure 4-15 mapping remains to be confirmed",
+    "Miller M10 model range and scale warnings remain"
+  ],
+  "notes": [
+    "This file contains summaries only; restricted netlists, PSF files, keys and full logs stay on the VM."
+  ]
+}

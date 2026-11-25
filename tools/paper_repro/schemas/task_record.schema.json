@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.2",
+  "type": "object",
+  "required": ["task_id", "case_id", "status", "current_stage", "spec_version", "model", "builder", "baseline", "budgets", "budget_usage", "stages", "checkpoints", "diagnosis"],
+  "properties": {
+    "task_id": {"type": "string"},
+    "case_id": {"type": "string"},
+    "status": {"type": "string"},
+    "current_stage": {"type": "string"},
+    "spec_version": {"type": "string"},
+    "model": {"type": "object"},
+    "builder": {"type": "object"},
+    "baseline": {"type": "string"},
+    "budgets": {"type": "object"},
+    "budget_usage": {"type": "object"},
+    "stages": {"type": "object"},
+    "checkpoints": {"type": "array"},
+    "diagnosis": {"type": "object"}
+  }
+}

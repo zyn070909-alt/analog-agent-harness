@@ -212,6 +212,41 @@ class PaperReproTests(unittest.TestCase):
         self.assertEqual(extraction["fields"]["bias.Ib"]["source_type"], "direct")
         self.assertEqual(extraction["fields"]["bias.Ib"]["status"], "extracted")
 
+    def test_extraction_prompt_contains_response_schema(self):
+        packet = paper_repro.load_json(EVIDENCE)
+        prompt = paper_repro.build_extraction_prompt(packet)
+        self.assertIn('"response_schema"', prompt)
+        self.assertIn('"fields"', prompt)
+        self.assertIn('"schema_version"', prompt)
+        self.assertIn('"needs_review"', prompt)
+        self.assertIn('"extracted"', prompt)
+        self.assertIn(packet["package_id"], prompt)
+
+    def test_records_top_level_alias_is_normalized(self):
+        fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        fixture["records"] = fixture.pop("fields")
+        fixture_path = self.root / "records-alias.fixture.json"
+        fixture_path.write_text(json.dumps(fixture, ensure_ascii=False, indent=2), encoding="utf-8")
+        task_dir = self.root / "task_records_alias"
+        code = quiet_extract(self, task_dir, EVIDENCE, fixture_path)
+        self.assertEqual(code, 2)
+        extraction = json.loads((task_dir / "review" / "extraction_result.json").read_text(encoding="utf-8"))
+        self.assertEqual(extraction["status"], "ok")
+
+    def test_confirmed_status_alias_is_normalized(self):
+        fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        for item in fixture["fields"]:
+            if item["path"] in ("bias.Ib", "bias.Cc"):
+                item["status"] = "confirmed"
+        fixture_path = self.root / "confirmed-status.fixture.json"
+        fixture_path.write_text(json.dumps(fixture, ensure_ascii=False, indent=2), encoding="utf-8")
+        task_dir = self.root / "task_confirmed_status"
+        code = quiet_extract(self, task_dir, EVIDENCE, fixture_path)
+        self.assertEqual(code, 2)
+        extraction = json.loads((task_dir / "review" / "extraction_result.json").read_text(encoding="utf-8"))
+        self.assertEqual(extraction["fields"]["bias.Ib"]["status"], "extracted")
+        self.assertEqual(extraction["fields"]["bias.Cc"]["status"], "extracted")
+
     def test_unsupported_template_field_is_rejected(self):
         task_dir = self.extract_full()
         confirmation = fill_confirmation(task_dir)

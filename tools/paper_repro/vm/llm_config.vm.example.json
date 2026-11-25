@@ -1,6 +1,7 @@
 {
-  "endpoint": "https://example.com/v1/chat/completions",
-  "model": "model-name",
-  "api_key_env": "MODEL_API_KEY",
-  "timeout_s": 600
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "model": "deepseek-flash",
+  "api_key_file": "/home/DataTransfer/RFRL39_AgentHarness/restricted/deepseek.key",
+  "ca_bundle": "/home/DataTransfer/RFRL39_AgentHarness/restricted/lab-ca.pem",
+  "timeout_s": 120
 }

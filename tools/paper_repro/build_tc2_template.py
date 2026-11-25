@@ -141,9 +141,16 @@ def verify_built_template(workdir, template_root, spec, lab_config):
     declarations = "\n".join(re.findall(r"^[ \t]*parameters[ \t]+.*$", text, re.M))
     parameters = json.loads((workdir / "parameters.json").read_text(encoding="utf-8"))
 
-    for key in ("Ib", "Cc", "Rz"):
+    # parameters.json stores normalized SI values, so validate under SI units.
+    for key, actual_unit in (("Ib", "A"), ("Cc", "F"), ("Rz", "ohm")):
         item = spec["bias"][key]
-        check(key, parameters[key], item["value"], item["unit"])
+        check(
+            key,
+            parameters[key],
+            item["value"],
+            item["unit"],
+            actual_unit=actual_unit,
+        )
 
     for key in ("W1", "W2", "L1", "L2"):
         item = spec["dimensions"][key]
@@ -157,14 +164,20 @@ def verify_built_template(workdir, template_root, spec, lab_config):
     def statement(name):
         return "\n".join(re.findall(r"^[ \t]*" + re.escape(name) + r"\b.*$", text, re.M))
 
-    for field, instance, parameter in (
-        ("vdd_v", "V0", "dc"),
-        ("input_amplitude_v", "V1", "mag"),
-        ("load_capacitance_f", "C1", "c"),
+    for field, instance, parameter, actual_unit in (
+        ("vdd_v", "V0", "dc", "V"),
+        ("input_amplitude_v", "V1", "mag", "V"),
+        ("load_capacitance_f", "C1", "c", "F"),
     ):
         item = spec["test_conditions"][field]
         value = read_value(statement(instance), parameter)
-        check(instance + "." + parameter, value, item["value"], item["unit"])
+        check(
+            instance + "." + parameter,
+            value,
+            item["value"],
+            item["unit"],
+            actual_unit=actual_unit,
+        )
 
     for analysis in ("ac", "noise"):
         line = statement(analysis)

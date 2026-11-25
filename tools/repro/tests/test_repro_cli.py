@@ -129,11 +129,26 @@ class ReproToolTests(unittest.TestCase):
             text = netlist.read_text(encoding='utf-8')
             self.assertIn('temperature=27', text)
             self.assertIn('dc=1.2', text)
-            self.assertIn('c=3p', text)
+            self.assertIn('c=3e-12', text)
             self.assertIn('start=0.01', text)
             self.assertIn('dec=100', text)
             self.assertIn('V0.dc', context['netlist_patched'])
             self.assertIn('C1.c', context['netlist_patched'])
+
+    def test_capacitance_with_pf_unit_writes_si(self):
+        spec = repro_cli.load_json(ROOT / 'examples' / 'repro_spec.example.json')
+        spec['execution']['require_netlist_parameters'] = True
+        spec['execution']['mapping_confirmed'] = True
+        spec['execution']['netlist'] = 'netlist/input.scs'
+        spec['test_conditions']['load_capacitance_f'] = {'value': '4', 'unit': 'pF', 'confirmed': True}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / 'netlist').mkdir()
+            netlist = tmp / 'netlist' / 'input.scs'
+            netlist.write_text('parameters temperature=27 Ib=1u Cc=1p Rz=100\nV0 (VDD 0) vsource dc=1.0 type=dc\nV1 (ip 0) vsource dc=2.2 mag=1 type=dc\nC1 (Vout 0) capacitor c=2p\nac ac start=1 stop=1G dec=10\nnoise ( Vout 0 ) noise start=1 stop=1G dec=10 iprobe=V1\n', encoding='utf-8')
+            repro_cli.apply_execution_spec(spec, tmp)
+            text = netlist.read_text(encoding='utf-8')
+            self.assertIn('c=4e-12', text)
 
     def test_circuit_spec_converter(self):
         source = repro_cli.load_json(ROOT / 'examples' / 'circuit_spec.example.json')

@@ -1,0 +1,260 @@
+{
+  "schema_version": "1.1",
+  "case_id": "miller_4_3_2",
+  "paper": {
+    "title": "基于多目标优化的CMOS运算放大器尺寸综合研究",
+    "section": "4.3.2",
+    "source_file": "毕业论文_20250325_105745.docx"
+  },
+  "circuit": {
+    "name": "FBH_2024/TB_2stageOTA_SMC",
+    "topology": "two_stage_miller",
+    "confirmed": false
+  },
+  "model": {
+    "name": "SMIC110 p33_mis_ckt/n33_mis_ckt",
+    "corner": "tt + mos_tt",
+    "confirmed": false
+  },
+  "dimensions": {
+    "W8": {
+      "value": 20,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "L8": {
+      "value": 20,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "W9": {
+      "value": 20,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "L9": {
+      "value": 20,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "W10": {
+      "value": 4,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "L10": {
+      "value": 0.35,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "W11": {
+      "value": 10,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "L11": {
+      "value": 5,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "W12": {
+      "value": 10,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "L12": {
+      "value": 5,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "W13": {
+      "value": 3,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "L13": {
+      "value": 1,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "W14": {
+      "value": 3,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "L14": {
+      "value": 1,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "W15": {
+      "value": 3,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "L15": {
+      "value": 1,
+      "unit": "um",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    }
+  },
+  "bias": {
+    "Ib": {
+      "value": 2,
+      "unit": "uA",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "Cc": {
+      "value": 7,
+      "unit": "pF",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "Rz": {
+      "value": 3,
+      "unit": "kohm",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    }
+  },
+  "test_conditions": {
+    "temperature_c": {
+      "value": 27,
+      "unit": "degC",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "vdd_v": {
+      "value": 3.3,
+      "unit": "V",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "input_amplitude_v": {
+      "value": 1,
+      "unit": "V",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    },
+    "load_capacitance_f": {
+      "value": 10,
+      "unit": "pF",
+      "confirmed": false,
+      "evidence_ids": [
+        "M002"
+      ]
+    }
+  },
+  "measurement": {
+    "mode": "spectre_stb_loop_gain",
+    "differential": false,
+    "normalization": "native Spectre loopGain from IPRB0, referenced at 1 Hz",
+    "phase_unwrap": "Spectre stb.margin output",
+    "noise_unit": "V/sqrt(Hz)"
+  },
+  "sweep": {
+    "stb": {
+      "start_hz": 1,
+      "stop_hz": 1000000000.0,
+      "confirmed": false
+    },
+    "noise": {
+      "start_hz": 0.1,
+      "stop_hz": 1000000000.0,
+      "confirmed": false
+    }
+  },
+  "execution": {
+    "fixed_netlist": true,
+    "mapping_confirmed": false,
+    "bias_map": {
+      "Ib": "Ib",
+      "Cc": "Cc",
+      "Rz": "Rz"
+    }
+  },
+  "baseline_suitability_confirmed": false,
+  "tolerance": {
+    "gain_db": {
+      "abs": 0.01,
+      "rel": 0
+    },
+    "bw_hz": {
+      "abs": 0.001,
+      "rel": 0
+    },
+    "ugf_hz": {
+      "abs": 50,
+      "rel": 0
+    },
+    "pm_deg": {
+      "abs": 0.0001,
+      "rel": 0
+    },
+    "noise": {
+      "abs": 1e-13,
+      "rel": 0
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "type": "object",
+  "required": ["action", "reason"],
+  "properties": {
+    "action": {"type": "string"},
+    "field": {"type": "string"},
+    "value": {"type": "string"},
+    "unit": {"type": "string"},
+    "evidence_ids": {"type": "array", "items": {"type": "string"}},
+    "reason": {"type": "string"}
+  }
+}

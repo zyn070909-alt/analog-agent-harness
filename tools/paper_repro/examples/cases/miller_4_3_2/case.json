@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "case_id": "miller_4_3_2",
+  "workflow_mode": "regression",
+  "evidence_package": "evidence.json",
+  "base_spec": "base_spec.json",
+  "measurement_definition": "measurement.json",
+  "baseline": "baseline.miller.stb.json",
+  "lab_config": "lab_config.miller.json",
+  "template_builder": {
+    "path": "build_miller_template.py",
+    "template_root": "/home/DataTransfer/RFRL39_YeLiu"
+  },
+  "budgets": {
+    "max_diagnosis_rounds": 0,
+    "max_repair_attempts": 0,
+    "max_total_simulations": 1
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "package_id": "miller-4.3.2-paper-evidence-20261125",
+  "paper": {
+    "title": "基于多目标优化的CMOS运算放大器尺寸综合研究",
+    "author": "房博海",
+    "date": "2025-02-22",
+    "section": "4.3.2 Miller补偿二级运放测试与结果分析",
+    "source_file": "毕业论文_20250325_105745.docx",
+    "source_sha256": "b654448398f65674728efb524b1356c5f4eb0c91cba1cd3f8c209ad097b76b2f"
+  },
+  "evidence": [
+    {
+      "evidence_id": "E001",
+      "locator": "4.3.2 节正文",
+      "kind": "paper_direct",
+      "field_hint": "circuit.topology; design_variables",
+      "text": "Miller补偿二级运放电路图如图4-14所示，其中省略负载电容。选取12个互相独立的参数作为设计变量，包括MOS管的L、gm/ID、ID以及电阻电容等。"
+    },
+    {
+      "evidence_id": "E002",
+      "locator": "表4-17 Miller补偿二级运放设计变量及取值范围表",
+      "kind": "paper_direct",
+      "field_hint": "design_variable_ranges",
+      "text": "12个设计变量及范围：L1=1~20 μm；(gm/ID)1=12~20 S/A；L3=1~20 μm；(gm/ID)3=5~10 S/A；L6=0.35~1 μm；(gm/ID)6=12~20 S/A；(gm/ID)8=5~10 S/A；Ib=1~10 μA；ID1/Ib=1~20；ID6/Ib=1~100；Rz=1~10 K；Cc/CL=0.22~1。"
+    },
+    {
+      "evidence_id": "E003",
+      "locator": "表4-18 Miller补偿二级运放电路参数取值表",
+      "kind": "paper_direct",
+      "field_hint": "test_conditions.vdd_v; test_conditions.load_capacitance_f; device_dimensions; bias",
+      "text": "表4-18列出器件参数：M1/M2为W1/L1，M3/M4为W3/L3，M5为W5/1 μm，M6为W6/L6，M7为W7/1 μm，M8为W8/1 μm；Rz=Rz，Cc=Cc，Ib=Ib；VDD=3.3 V，CL=10 pF。表内没有给出W/L、Ib、Rz、Cc的数值。"
+    },
+    {
+      "evidence_id": "E004",
+      "locator": "表4-19 Miller补偿二级运放符号化性能评估与Cadence仿真误差对比表",
+      "kind": "paper_direct",
+      "field_hint": "measurement.reference_envelope",
+      "text": "符号化性能评估与Cadence仿真结果的性能范围：符号化增益84.8~117 dB、带宽1.79~1.12K Hz、相位裕度-99.1~114°、等效输入噪声35.1~377 nV/sqrt(Hz)；Cadence增益84.7~116 dB、带宽1.75~1.12K Hz、相位裕度-98.8~115°、噪声33.2~368 nV/sqrt(Hz)。相对误差均值分别为0.16%、1.9%、3.2%、2.5%。该表是性能统计，不是本电路的确定工作点。"
+    },
+    {
+      "evidence_id": "M001",
+      "locator": "4.3.2 表4-17/4-18 缺项审计",
+      "kind": "manual",
+      "field_hint": "missing.model; missing.dimensions; missing.bias; missing.measurement",
+      "text": "4.3.2 节未给出PDK/模型库、模型名或corner；未给出任何器件的数值W/L；未给出选定的Ib、Rz、Cc数值，只给出范围和比值；未给出温度、AC输入幅度、相位解缠方式或AC/noise扫描范围。不得用TC2_stage或实验室默认值补齐。"
+    }
+  ],
+  "manual_additions": [
+    {
+      "evidence_id": "M002",
+      "kind": "manual",
+      "locator": "Reviewed Spectre export FBH_2024/TB_2stageOTA_SMC",
+      "text": "Dimensions are literal w/l from the exported netlist before simulator scale. dimensions.W8=20 um; dimensions.L8=20 um; dimensions.W9=20 um; dimensions.L9=20 um; dimensions.W10=4 um; dimensions.L10=0.35 um; dimensions.W11=10 um; dimensions.L11=5 um; dimensions.W12=10 um; dimensions.L12=5 um; dimensions.W13=3 um; dimensions.L13=1 um; dimensions.W14=3 um; dimensions.L14=1 um; dimensions.W15=3 um; dimensions.L15=1 um; bias.Ib=2 uA; bias.Cc=7 pF; bias.Rz=3 kohm; test_conditions.temperature_c=27 degC; test_conditions.vdd_v=3.3 V; test_conditions.load_capacitance_f=10 pF; test_conditions.input_amplitude_v=1 V (V1.mag, STB uses IPRB0). model.name=SMIC110 p33_mis_ckt/n33_mis_ckt; model.corner=tt + mos_tt. This is laboratory-export evidence; Figure 4-15 provenance is unverified."
+    }
+  ]
+}
