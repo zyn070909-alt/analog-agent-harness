@@ -1,8 +1,10 @@
 # Harness v0.2 统一入口与案例接口
 
 - 日期：2026-11-25
-- 目标基线：最新 `codex/harness-v01`，必须包含 `a5d7731`
-- 状态：本地实现中
+- 目标基线：`codex/harness-v01`，必须包含 `a5d7731`
+- 交付分支：`feat/harness-v0.2-20261125`
+- 状态：主体完成，待最终整合验收和推送；尚未推送远端
+- 测试目标：`paper_repro 27/27`、`repro 18/18`、`harness 9/9`
 
 ## 一、固定阶段
 
@@ -23,33 +25,30 @@ report
 ### 启动
 
 ```bash
-python tools/paper_repro/paper_repro.py start \
-  --case-config tools/paper_repro/examples/cases/tc2_stage/case.vm.example.json \
+python3 tools/paper_repro/paper_repro.py start \
+  --case-config <case-config.json> \
   --runs-dir /home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs \
+  --task-dir /home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/<task-id> \
   --llm-provider openai \
   --llm-config /home/DataTransfer/RFRL39_AgentHarness/restricted/llm_config.json
 ```
 
-没有确认文件时，任务停在 `needs_review`。
-
 ### 人工确认后继续
 
 ```bash
-python tools/paper_repro/paper_repro.py continue \
-  --task-dir /home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/<task-id> \
-  --confirmation /home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/<task-id>/review/confirmation.json
+python3 tools/paper_repro/paper_repro.py continue \
+  --task-dir <task-dir> \
+  --confirmation <task-dir>/review/confirmation.json \
+  --run-timeout-s 3600
 ```
 
 ### 查看状态
 
 ```bash
-python tools/paper_repro/paper_repro.py status \
-  --task-dir /home/DataTransfer/RFRL39_AgentHarness/paper_repro_runs/<task-id>
+python3 tools/paper_repro/paper_repro.py status --task-dir <task-dir>
 ```
 
 ## 三、案例接口
-
-核心输入字段：
 
 ```text
 case_id
@@ -58,93 +57,69 @@ base_spec
 measurement_definition
 lab_config
 baseline
-template_builder
+template_builder.path
+template_builder.template_root
 budgets
-diagnosis
+diagnosis（可选）
 ```
 
-示例：
+核心流程不再按 `TC2_stage` 写死；builder、baseline 和 measurement 都来自案例配置。案例配置中的路径必须存在，否则在 LLM 调用和仿真之前停止。
 
-- `tools/paper_repro/examples/cases/tc2_stage/case.json`
-- `tools/paper_repro/examples/cases/tc2_stage/case.vm.example.json`
-- `tools/paper_repro/examples/cases/tc2_stage/case_cc_error.vm.example.json`
-
-核心流程根据案例配置加载构建器、基准和测量定义，不判断具体是否是 TC2_stage。
-
-## 四、任务记录
-
-每个任务生成：
+## 四、任务目录
 
 ```text
 input/case_config.json
 state.json
 task_record.json
+review/candidate_spec.json
+review/confirmation.template.json
+review/confirmation.json
+review/confirmed_spec.json
+build/build_manifest.json
+build/build_check.json
+run/run_result.json
+output/comparison.json
+diagnosis/error.json
+diagnosis/action.json
+diagnosis/checkpoints/<checkpoint>/circuit-interface/
+report/final_report.md
 ```
 
-`task_record.json` 是 v0.2 的正式任务记录，包含：
+## 五、真实演示
 
-- case_id
-- spec_version
-- model
-- builder
-- baseline
-- budgets
-- budget_usage
-- checkpoints
-- diagnosis
-- stages
-- stop_reason
+- [正常 TC2 real LLM + 真实 Spectre](demo_normal_tc2.md)
+- [Cc 单位错误恢复](demo_cc_error.md)
+- [Miller 4.3.2 真实 STB 回归](demo_miller.md)
+- [跨案例检查](cross_case_check.md)
+- [案例接口清单](case_interfaces.md)
+- [模板与来源表](template_sources.md)
+- [演示证据摘要 JSON](demo_evidence_summary.json)
+- [未完成项](unfinished_items.md)
+- [PR 描述草稿](pr_description.md)
 
-## 五、Cc 单位错误恢复
+## 六、测试
 
-错误案例配置：
+```bash
+export PYTHONUTF8=1
+export PYTHONIOENCODING=utf-8
+
+python3 -m unittest discover -s tools/paper_repro/tests -q
+python3 -m unittest discover -s tools/repro/tests -q
+python3 -m unittest discover -s harness/tests -q
+```
+
+目标结果：
 
 ```text
-tools/paper_repro/examples/cases/tc2_stage/case_cc_error.json
+paper_repro: 27/27 PASS
+repro:       18/18 PASS
+harness:      9/9 PASS
 ```
 
-本地测试使用 fixture 诊断响应：
+## 七、已知限制
 
-```text
-tools/paper_repro/examples/cases/tc2_stage/response_cc_restore.json
-```
-
-真实 VM 案例：
-
-```text
-tools/paper_repro/examples/cases/tc2_stage/case_cc_error.vm.example.json
-```
-
-允许的动作：
-
-```text
-restore_confirmed_field
-request_human
-stop
-```
-
-执行规则：
-
-- 只允许恢复案例配置指定的字段。
-- 恢复值必须与冻结确认规格完全一致。
-- 不接受未授权字段。
-- 不接受没有证据编号的修复建议。
-- 修复前保存 checkpoint。
-- 失败不覆盖上一次有效结果。
-- 诊断、修复和总仿真次数受 `budgets` 限制。
-
-## 六、当前本地验证
-
-```text
-paper_repro tests: 22/22 PASS
-repro tests:       17/17 PASS
-harness tests:      9/9 PASS
-```
-
-## 七、仍需完成
-
-- 在包含 `a5d7731` 的最新基线上重新应用并验证。
-- 接入真实 LLM 诊断配置并完成 Cc 错误恢复演示。
-- 叶柳正式 TC2 构建器已在 `a5d7731` 中提供；Miller 4.3.2 第二案例仍待补充。
-- 完成真实正常任务演示、真实错误任务演示和跨案例检查。
-- 将受限文件和运行目录排除在 Git 之外。
+- TC2 任务继续采用回归模式，保留 M8、M10、scale=0.9 等已知限制。
+- Miller 4.3.2 使用导出网表和 STB loop-gain 回归；baseline 标记为 `provisional`，论文图 4-15 的对应关系仍待确认。
+- Miller 运行使用叶柳分支 `29cbb88` 的专用 builder 和 baseline；不得串用 TC2 的 4 pF 负载、拓扑或 baseline。
+- 真实运行目录、受限网表、PSF、密钥和实验室配置不得提交 Git。
+- 远端推送、PR 创建和合并需在最终联调及授权后执行。

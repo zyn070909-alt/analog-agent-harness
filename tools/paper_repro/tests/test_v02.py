@@ -106,6 +106,51 @@ class V02Tests(unittest.TestCase):
         with self.assertRaises(v02.CaseConfigError):
             v02.load_case_config(path)
 
+    def test_second_case_config_is_independent(self):
+        case_dir = self.root / "miller_second_case"
+        case_dir.mkdir()
+        for name in (
+            "evidence.json",
+            "base_spec.json",
+            "measurement.json",
+            "lab_config.json",
+            "baseline.json",
+            "build_miller_template.py",
+        ):
+            (case_dir / name).write_text("{}", encoding="utf-8")
+        template_root = case_dir / "template"
+        template_root.mkdir()
+
+        config = {
+            "schema_version": "1.0",
+            "case_id": "miller_4_3_2",
+            "evidence_package": "evidence.json",
+            "base_spec": "base_spec.json",
+            "measurement_definition": "measurement.json",
+            "lab_config": "lab_config.json",
+            "baseline": "baseline.json",
+            "template_builder": {
+                "path": "build_miller_template.py",
+                "template_root": "template",
+            },
+            "budgets": {
+                "max_diagnosis_rounds": 0,
+                "max_repair_attempts": 0,
+                "max_total_simulations": 1,
+            },
+        }
+        path = case_dir / "case.json"
+        path.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        case = v02.load_case_config(path)
+        self.assertEqual(case["case_id"], "miller_4_3_2")
+        self.assertTrue(case["_resolved"]["template_builder"].endswith("build_miller_template.py"))
+        self.assertTrue(case["_resolved"]["baseline"].endswith("baseline.json"))
+        self.assertNotEqual(
+            case["_resolved"]["template_builder"],
+            str(ROOT / "build_tc2_template.py"),
+        )
+
     def test_diagnosis_rejects_unauthorized_field(self):
         spec = paper_repro.load_json(ROOT / "examples" / "tc2_stage.base_spec.json")
         spec["bias"]["Cc"] = {"value": "1.2p", "unit": "F", "confirmed": True}

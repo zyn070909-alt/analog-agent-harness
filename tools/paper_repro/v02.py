@@ -62,9 +62,14 @@ def load_case_config(path):
         resolved["diagnosis_llm_config"] = _resolve_path(base_dir, diagnosis["llm_config"])
     if diagnosis.get("response_file"):
         resolved["diagnosis_response_file"] = _resolve_path(base_dir, diagnosis["response_file"])
+    missing_files = []
     for key in ("evidence_package", "base_spec", "measurement_definition", "lab_config", "baseline", "template_builder"):
         if not resolved[key].is_file():
-            raise CaseConfigError("case file not found: %s=%s" % (key, resolved[key]), 2)
+            missing_files.append("%s=%s" % (key, resolved[key]))
+    if resolved.get("template_root") and not resolved["template_root"].is_dir():
+        missing_files.append("template_root=%s" % resolved["template_root"])
+    if missing_files:
+        raise CaseConfigError("case files not found: " + "; ".join(missing_files), 2)
     measurement = core.load_json(resolved["measurement_definition"])
     base_spec = core.load_json(resolved["base_spec"])
     budgets = data["budgets"]
