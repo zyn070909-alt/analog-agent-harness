@@ -136,7 +136,7 @@ stop
 ## 六、当前本地验证
 
 ```text
-paper_repro tests: 21/21 PASS
+paper_repro tests: 22/22 PASS
 repro tests:       17/17 PASS
 harness tests:      9/9 PASS
 ```

@@ -282,11 +282,21 @@ def openai_content(config, prompt, timeout_s):
     endpoint = config.get("endpoint")
     model = config.get("model")
     key_env = config.get("api_key_env")
+    key_file = config.get("api_key_file")
     if not isinstance(endpoint, str) or not endpoint.startswith("https://"):
         raise PipelineError("LLM 配置需要 HTTPS endpoint", 2)
     if not isinstance(model, str) or not model:
         raise PipelineError("LLM 配置缺少 model", 2)
-    if not isinstance(key_env, str) or not os.environ.get(key_env):
+    if key_file:
+        key_path = Path(key_file)
+        if not key_path.is_file():
+            raise PipelineError("LLM API key file not found: %s" % key_path, 2)
+        api_key = key_path.read_text(encoding="utf-8").strip()
+        if not api_key or any(ch.isspace() for ch in api_key):
+            raise PipelineError("LLM API key file has invalid content", 2)
+    elif isinstance(key_env, str) and os.environ.get(key_env):
+        api_key = os.environ[key_env]
+    else:
         raise PipelineError("缺少 LLM API key 环境变量: %s" % key_env, 2)
     payload = {
         "model": model,
@@ -298,7 +308,7 @@ def openai_content(config, prompt, timeout_s):
         endpoint,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         headers={
-            "Authorization": "Bearer %s" % os.environ[key_env],
+            "Authorization": "Bearer %s" % api_key,
             "Content-Type": "application/json",
         },
         method="POST",
