@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "type": "object",
+  "required": ["schema_version", "case_id", "evidence_package", "base_spec", "measurement_definition", "lab_config", "baseline", "template_builder", "budgets"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "case_id": {"type": "string", "minLength": 1},
+    "display_name": {"type": "string"},
+    "workflow_mode": {"type": "string"},
+    "evidence_package": {"type": "string"},
+    "base_spec": {"type": "string"},
+    "measurement_definition": {"type": "string"},
+    "lab_config": {"type": "string"},
+    "baseline": {"type": "string"},
+    "template_builder": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {"path": {"type": "string"}, "template_root": {"type": "string"}}
+    },
+    "budgets": {
+      "type": "object",
+      "required": ["max_diagnosis_rounds", "max_repair_attempts", "max_total_simulations"],
+      "properties": {
+        "max_diagnosis_rounds": {"type": "integer", "minimum": 0},
+        "max_repair_attempts": {"type": "integer", "minimum": 0},
+        "max_total_simulations": {"type": "integer", "minimum": 1}
+      }
+    },
+    "diagnosis": {
+      "type": "object",
+      "properties": {
+        "allowed_fields": {"type": "array", "items": {"type": "string"}},
+        "real_llm_required": {"type": "boolean"}
+      }
+    }
+  }
+}

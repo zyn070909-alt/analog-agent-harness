@@ -759,6 +759,8 @@ def init_task(task_dir, evidence_path, template_path):
 def save_state(task_dir, state):
     state["updated_at"] = utc_now()
     write_json(Path(task_dir) / "state.json", state)
+    if state.get("task_record_version") == "0.2":
+        write_json(Path(task_dir) / "task_record.json", state)
 
 
 def set_stage(state, name, status, started_at=None, command=None, return_code=None, artifacts=None, error=None):
@@ -766,6 +768,9 @@ def set_stage(state, name, status, started_at=None, command=None, return_code=No
     record["status"] = status
     record["started_at"] = started_at or utc_now()
     record["finished_at"] = utc_now()
+    if state.get("task_record_version") == "0.2":
+        state["current_stage"] = name
+        state["status"] = state.get("overall_status", state.get("status"))
     record["command"] = command
     record["return_code"] = return_code
     if artifacts:
@@ -789,6 +794,10 @@ def make_report(task_dir, state):
         "- 总体状态：`%s`" % state.get("overall_status"),
         "- 停止原因：`%s`" % state.get("stop_reason"),
         "- 工作模式：`%s`" % state.get("workflow_mode"),
+        "- 案例：`%s`" % (state.get("case") or {}).get("case_id", ""),
+        "- 规格版本：`%s`" % state.get("spec_version", ""),
+        "- 构建器：`%s`" % ((state.get("builder") or {}).get("path") or ""),
+        "- 基准：`%s`" % (state.get("baseline") or ""),
         "",
     ]
 
@@ -1151,7 +1160,7 @@ def validate_build_manifest(build_root, task_dir, spec_path):
     }
 
 
-def continue_task(args):
+def continue_task(args, post_build_hook=None):
     task_dir = Path(args.task_dir).resolve()
     state_path = task_dir / "state.json"
     if not state_path.is_file():
@@ -1237,6 +1246,10 @@ def continue_task(args):
             ],
         )
         save_state(task_dir, state)
+
+        if post_build_hook is not None:
+            post_build_hook(task_dir, state, Path(confirmed_path), build_info)
+            save_state(task_dir, state)
 
         regression_mode = confirmed.get("workflow_mode") == "regression"
         run_code, run_result = repro_cli.run_spec(
@@ -1325,7 +1338,8 @@ def continue_task(args):
     except PipelineError as exc:
         set_stage(state, "continue", "failed", error=str(exc))
         state["overall_status"] = "needs_review" if exc.exit_code == 2 else "failed"
-        state["stop_reason"] = "confirmation_or_build_error"
+        if not str(state.get("stop_reason", "")).startswith("diagnosis_"):
+            state["stop_reason"] = "confirmation_or_build_error"
         save_state(task_dir, state)
         report_path = write_report(task_dir, state)
         print(json.dumps({
@@ -1364,12 +1378,26 @@ def build_parser():
     extract.add_argument("--llm-config")
     extract.add_argument("--llm-timeout-s", type=float, default=600)
 
+    start = sub.add_parser("start", help="Start a case-driven v0.2 task")
+    start.add_argument("--case-config", required=True)
+    start.add_argument("--runs-dir", default=str(HERE / "runs"))
+    start.add_argument("--task-dir")
+    start.add_argument("--confirmation")
+    start.add_argument("--llm-provider", choices=("codex", "fixture", "openai"), default="codex")
+    start.add_argument("--llm-fixture")
+    start.add_argument("--llm-config")
+    start.add_argument("--llm-timeout-s", type=float, default=600)
+    start.add_argument("--run-timeout-s", type=float, default=3600)
+
+    status = sub.add_parser("status", help="Show v0.2 task status")
+    status.add_argument("--task-dir", required=True)
+
     cont = sub.add_parser("continue", help="Apply human confirmation and run the confirmed case")
     cont.add_argument("--task-dir", required=True)
     cont.add_argument("--confirmation", required=True)
-    cont.add_argument("--builder", required=True)
-    cont.add_argument("--lab-config", required=True)
-    cont.add_argument("--baseline", required=True)
+    cont.add_argument("--builder")
+    cont.add_argument("--lab-config")
+    cont.add_argument("--baseline")
     cont.add_argument("--run-timeout-s", type=float, default=3600)
     return parser
 
@@ -1378,6 +1406,15 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     if args.command == "extract":
         return extract_task(args)
+    if args.command == "start":
+        from v02 import start_case
+        return start_case(args)
+    if args.command == "status":
+        from v02 import status_case
+        return status_case(args)
+    if args.command == "continue" and not all((args.builder, args.lab_config, args.baseline)):
+        from v02 import continue_case
+        return continue_case(args)
     return continue_task(args)
 
 

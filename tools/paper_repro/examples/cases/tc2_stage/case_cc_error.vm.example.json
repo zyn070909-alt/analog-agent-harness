@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "case_id": "tc2_stage_cc_error",
+  "display_name": "TC2_stage Cc unit error recovery",
+  "workflow_mode": "regression",
+  "evidence_package": "../../tc2_stage.evidence.json",
+  "base_spec": "../../tc2_stage.base_spec.json",
+  "measurement_definition": "measurement.json",
+  "lab_config": "/home/DataTransfer/RFRL39_AgentHarness/restricted/lab_config.json",
+  "baseline": "/home/DataTransfer/RFRL39_AgentHarness/evidence_1123/real_curve_bundle/direct_run_1_metrics.json",
+  "template_builder": {"path": "../../../build_tc2_template.py"},
+  "budgets": {"max_diagnosis_rounds": 1, "max_repair_attempts": 1, "max_total_simulations": 3},
+  "diagnosis": {
+    "provider": "openai",
+    "llm_config": "/home/DataTransfer/RFRL39_AgentHarness/restricted/llm_config.json",
+    "allowed_fields": ["bias.Cc"],
+    "real_llm_required": true,
+    "fault_injection": {
+      "field": "bias.Cc",
+      "file": "parameters.json",
+      "parameter": "Cc",
+      "value": "1.2"
+    }
+  }
+}

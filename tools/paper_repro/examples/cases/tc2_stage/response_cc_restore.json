@@ -1,0 +1,8 @@
+{
+  "action": "restore_confirmed_field",
+  "field": "bias.Cc",
+  "value": "1.2p",
+  "unit": "F",
+  "evidence_ids": ["M001"],
+  "reason": "冻结确认规格和 M001 证据均要求 Cc=1.2p；检测值 1.2 缺少 p 单位，恢复为已确认值。"
+}

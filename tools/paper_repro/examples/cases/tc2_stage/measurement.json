@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "case_id": "tc2_stage",
+  "analysis": {
+    "ac": {"start_hz": 0.01, "stop_hz": 1000000000, "points_per_decade": 100},
+    "noise": {"start_hz": 0.01, "stop_hz": 1000000000, "points_per_decade": 100}
+  },
+  "metrics": [
+    {"key": "gain_db", "source": "low_freq_gain_db", "unit": "dB"},
+    {"key": "bw_hz", "source": "bw_3db_hz", "unit": "Hz"},
+    {"key": "ugf_hz", "source": "ugf_hz", "unit": "Hz"},
+    {"key": "pm_deg", "source": "pm_deg", "unit": "deg"},
+    {"key": "noise", "source": "noise_v_sqrt_hz", "unit": "V/sqrt(Hz)"}
+  ]
+}

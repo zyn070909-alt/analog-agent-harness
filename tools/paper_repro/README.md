@@ -252,3 +252,12 @@ Windows PowerShell 建议设置：
 $env:PYTHONUTF8 = "1"
 $env:PYTHONIOENCODING = "utf-8"
 ```
+## Harness v0.2 case-driven commands
+
+```bash
+python tools/paper_repro/paper_repro.py start --case-config tools/paper_repro/examples/cases/tc2_stage/case.json
+python tools/paper_repro/paper_repro.py continue --task-dir tools/paper_repro/runs/<task-id> --confirmation tools/paper_repro/runs/<task-id>/review/confirmation.json
+python tools/paper_repro/paper_repro.py status --task-dir tools/paper_repro/runs/<task-id>
+```
+
+Case-driven v0.2 details are in `docs/reproduction/harness-v0.2-20261125/README.md`.
