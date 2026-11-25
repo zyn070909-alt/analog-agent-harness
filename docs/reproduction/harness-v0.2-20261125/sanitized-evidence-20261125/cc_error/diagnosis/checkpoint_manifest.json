@@ -1,0 +1,86 @@
+{
+  "checkpoint_id": "20261125T040635Z",
+  "exists": true,
+  "files": [
+    {
+      "path": "extract_metrics.py",
+      "sha256": "584156a6069027372f8f58d284ec723cb2c1c162499f19ce503167386639b460",
+      "size": 10283
+    },
+    {
+      "path": "netlist/ade_e.scs",
+      "sha256": "7678f5503e84283f438222ac1cd522442d3e5576f767efe055caf1c8a38073c4",
+      "size": 589
+    },
+    {
+      "path": "netlist/input.ahdlSimDB/.1654f6ccd7a71fbba9deca9864ba2c2d.Linux-64.dep",
+      "sha256": "3690284dd94120b1f2ee03b9073be5524d368ba08a8415a5d0f700aeabd77ea6",
+      "size": 1143
+    },
+    {
+      "path": "netlist/input.ahdlSimDB/.740fe8441d5124c2a4b0e3772e9b06a8.Linux-64.dep",
+      "sha256": "a11e69a72632d4aa57457b48b1d06dc81bc70d92faf67d2fdb828f0a72a06f76",
+      "size": 1806
+    },
+    {
+      "path": "netlist/input.ahdlSimDB/.f4d66a2dc2cc66541ca630bd6b72239b.Linux-64.dep",
+      "sha256": "5ffcad98216a8491d933122271638179cda49f164ee5e3737b6facd58721230d",
+      "size": 406
+    },
+    {
+      "path": "netlist/input.scs",
+      "sha256": "4d318b00a50ee766f872e8619881b44e11f460f5146e23a2359021c688536bd0",
+      "size": 44952
+    },
+    {
+      "path": "netlist/input.scs.bak",
+      "sha256": "5e19eef9ae8fc261ff73abcb522425774ec0a88efdec412c62097d8517031a1c",
+      "size": 44912
+    },
+    {
+      "path": "netlist/input_before_joint_20260911.scs",
+      "sha256": "5e19eef9ae8fc261ff73abcb522425774ec0a88efdec412c62097d8517031a1c",
+      "size": 44912
+    },
+    {
+      "path": "netlist/input_wp_20261121.scs",
+      "sha256": "a3ccd79f1f9c7e6bf430f93688e848a81c5d3596dd393558790317b5f202213c",
+      "size": 44912
+    },
+    {
+      "path": "netlist/spectre.dc",
+      "sha256": "31731e5616c767a24a5e45ad3cc3369ffa7cf96f895ec43164decc7d238f5d24",
+      "size": 708
+    },
+    {
+      "path": "parameters.json",
+      "sha256": "0338e3cd56bcd59ea68ff5201e3ffc7c5b6ee5d1f27f9df9ef688c279a3601c9",
+      "size": 50
+    },
+    {
+      "path": "repro_runtime_spec.json",
+      "sha256": "c325dbc341eb7f8ae703fc8091e35490f0c471c617122c589baf8fc1408adf92",
+      "size": 1564
+    },
+    {
+      "path": "run_once.py",
+      "sha256": "215ca6503292fd70f7ab7b340bb26591b4a01e7dcb3e4dea9325a57c5c352b7f",
+      "size": 10691
+    },
+    {
+      "path": "run_simulation.py",
+      "sha256": "f5176b2b05a94e46548aa48ab433ff1fc6034f865edc0c9a499fe7344ab37f04",
+      "size": 2679
+    },
+    {
+      "path": "tc2_stage.integration_spec.json",
+      "sha256": "66b5a228d1dccef4eaaaaba103475236a79b8f7e6bbf44ecf66e880eea4e4ede",
+      "size": 2904
+    },
+    {
+      "path": "update_params.py",
+      "sha256": "68d2a4af38672adad1f45093ce1234938c0a02dab9dcd5d8f84682bffab7e0e4",
+      "size": 10377
+    }
+  ]
+}
