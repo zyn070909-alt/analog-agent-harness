@@ -510,7 +510,9 @@ def apply_execution_spec(spec, workdir):
         raise ValueError("netlist parameter mapping is not confirmed")
     bias_map = execution.get("bias_map", {})
     parameters = {}
-    normalized_bias = validate_spec(spec).get("normalized", {}).get("bias", {})
+    validation = validate_spec(spec)
+    normalized_bias = validation.get("normalized", {}).get("bias", {})
+    normalized_test_conditions = validation.get("normalized", {}).get("test_conditions", {})
     for spec_name, net_name in bias_map.items():
         item = spec.get("bias", {}).get(spec_name)
         if not isinstance(item, dict) or item.get("confirmed") is not True:
@@ -541,7 +543,11 @@ def apply_execution_spec(spec, workdir):
                 pattern = re.compile(r"(?<![A-Za-z0-9_])(" + re.escape(net_name) + r"\s*=\s*)([^\s\\]+)")
                 if not pattern.search(text):
                     raise ValueError("netlist parameter %s not found" % net_name)
-                text = pattern.sub(lambda m: m.group(1) + str(item["value"]), text)
+                normalized = normalized_test_conditions.get(spec_name)
+                if not normalized:
+                    raise ValueError("test condition %s has no normalized value" % spec_name)
+                value = "{:.12g}".format(normalized["value_si"])
+                text = pattern.sub(lambda m: m.group(1) + value, text)
                 netlist_patched.append(net_name)
 
             for spec_name, element in execution.get("element_map", {}).items():
@@ -560,7 +566,10 @@ def apply_execution_spec(spec, workdir):
                 )
                 if not pattern.search(text):
                     raise ValueError("netlist element %s.%s not found" % (instance, parameter))
-                value = str(item["value"])
+                normalized = normalized_test_conditions.get(spec_name)
+                if not normalized:
+                    raise ValueError("test condition %s has no normalized value" % spec_name)
+                value = "{:.12g}".format(normalized["value_si"])
                 text = pattern.sub(lambda m: m.group(1) + value, text)
                 netlist_patched.append("%s.%s" % (instance, parameter))
 
