@@ -20,7 +20,7 @@ SPEC = REPO / "docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example
 class DiodeCsRepeatRunTest(unittest.TestCase):
     def test_second_run_reads_only_its_own_psf(self):
         with tempfile.TemporaryDirectory() as temporary:
-            workdir = Path(temporary)
+            workdir = Path(temporary).resolve()
             binaries = workdir / "bin"
             binaries.mkdir()
             scripts = {
