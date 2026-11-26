@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.1",
+  "case_id": "diode_load_cs_4_3_1",
+  "paper": {
+    "title": "基于多目标优化的CMOS运算放大器尺寸综合研究",
+    "section": "4.3.1",
+    "source_file": "毕业论文_20250325_105745.docx"
+  },
+  "circuit": {
+    "topology": "diode_loaded_common_source",
+    "confirmed": true
+  },
+  "model": {
+    "name": "smic11mmrf_1233",
+    "corner": "tt",
+    "confirmed": true
+  },
+  "dimensions": {
+    "W0": {
+      "unit": "um",
+      "confirmed": true,
+      "value": 2
+    },
+    "L0": {
+      "unit": "um",
+      "confirmed": true,
+      "value": 1
+    },
+    "W1": {
+      "unit": "um",
+      "confirmed": true,
+      "value": 2
+    },
+    "L1": {
+      "unit": "um",
+      "confirmed": true,
+      "value": 1
+    }
+  },
+  "bias": {
+    "vin_dc_v": {
+      "unit": "V",
+      "confirmed": true,
+      "value": 0.9
+    }
+  },
+  "test_conditions": {
+    "vdd_v": {
+      "value": 3.3,
+      "unit": "V",
+      "confirmed": true,
+      "evidence_ids": [
+        "E003"
+      ]
+    },
+    "load_capacitance_f": {
+      "value": 4,
+      "unit": "pF",
+      "confirmed": true,
+      "evidence_ids": [
+        "E003"
+      ]
+    },
+    "temperature_c": {
+      "unit": "degC",
+      "confirmed": true,
+      "value": 27
+    },
+    "input_amplitude_v": {
+      "unit": "V",
+      "confirmed": true,
+      "value": 1
+    }
+  },
+  "execution": {
+    "mapping_confirmed": true,
+    "bias_map": {
+      "vin_dc_v": "VGS1"
+    },
+    "netlist_parameter_map": {
+      "temperature_c": "temperature"
+    },
+    "element_map": {
+      "vdd_v": {
+        "instance": "V0",
+        "parameter": "dc"
+      },
+      "load_capacitance_f": {
+        "instance": "C0",
+        "parameter": "c"
+      },
+      "input_amplitude_v": {
+        "instance": "V1",
+        "parameter": "mag"
+      }
+    },
+    "sweep_map": {
+      "ac": {
+        "keyword": "ac"
+      }
+    }
+  },
+  "baseline_suitability_confirmed": false,
+  "measurement": {
+    "mode": "spectre_ac_voltage_transfer",
+    "differential": false,
+    "input_node": "net2",
+    "output_node": "net1",
+    "transfer_function": "Vout/Vin",
+    "gain_definition": "20*log10(abs(Vout/Vin))",
+    "phase_definition": "phase(Vout/Vin) in degrees",
+    "phase_margin_applicable": false,
+    "reference_frequency_hz": 1.0,
+    "normalization": "Vout/Vin",
+    "phase_unwrap": false,
+    "noise_unit": null
+  },
+  "workflow_mode": "regression",
+  "sweep": {
+    "ac": {
+      "start_hz": 1,
+      "stop_hz": 1000000000.0,
+      "points_per_decade": 10,
+      "confirmed": true
+    }
+  },
+  "tolerance": {
+    "gain_db": {
+      "abs": 0.0001
+    }
+  }
+}

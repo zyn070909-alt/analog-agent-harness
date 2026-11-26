@@ -1,0 +1,12 @@
+{
+  "case_id": "diode_load_cs_4_3_1",
+  "measurement": "spectre_ac_voltage_transfer",
+  "source": "Direct Spectre run from the author's EDA_OP_test/CS_diodeload netlist",
+  "frequency_hz": 1.0,
+  "input_node": "net2",
+  "output_node": "net1",
+  "metrics": {
+    "gain_db_1hz": 5.031109796210523,
+    "phase_deg_1hz": 179.99995558875605
+  }
+}

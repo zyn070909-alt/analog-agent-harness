@@ -66,5 +66,16 @@
   "execution": {
     "mapping_confirmed": false
   },
-  "baseline_suitability_confirmed": false
+  "baseline_suitability_confirmed": false,
+  "measurement": {
+    "mode": "spectre_ac_voltage_transfer",
+    "differential": false,
+    "input_node": "Vin",
+    "output_node": "Vout",
+    "transfer_function": "Vout/Vin",
+    "gain_definition": "20*log10(abs(Vout/Vin))",
+    "phase_definition": "phase(Vout/Vin) in degrees",
+    "phase_margin_applicable": false,
+    "reference_frequency_hz": 1.0
+  }
 }

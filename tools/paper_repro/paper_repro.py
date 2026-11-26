@@ -32,6 +32,7 @@ import repro_cli  # noqa: E402
 PIPELINE_VERSION = "1.0"
 MODEL_FIELDS = ("model.name", "model.corner")
 QUANTITY_FIELDS = {
+    "bias.vin_dc_v": ("bias", "vin_dc_v", "voltage"),
     "dimensions.W1": ("dimensions", "W1", "length"),
     "dimensions.W2": ("dimensions", "W2", "length"),
     "dimensions.L1": ("dimensions", "L1", "length"),

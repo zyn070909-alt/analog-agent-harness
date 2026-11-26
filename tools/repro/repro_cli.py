@@ -34,6 +34,7 @@ ALIASES = {
 
 
 STB_MEASUREMENT = "spectre_stb_loop_gain"
+AC_TRANSFER_MEASUREMENT = "spectre_ac_voltage_transfer"
 STB_METRIC_FIELDS = {
     "gain_db": "loop_gain_db_1hz",
     "bw_hz": "loop_bw_3db_hz",
@@ -51,12 +52,26 @@ MILLER_DIMENSIONS = tuple(
 
 
 def required_fields(spec):
+    if spec.get("case_id") == "diode_load_cs_4_3_1":
+        return {
+            **REQUIRED_FIELDS,
+            "dimensions": ("W0", "L0", "W1", "L1"),
+            "bias": ("vin_dc_v",),
+        }
     if spec.get("case_id") == "miller_4_3_2":
         return {**REQUIRED_FIELDS, "dimensions": MILLER_DIMENSIONS}
     return REQUIRED_FIELDS
 
 
+def comparison_keys(spec):
+    if spec.get("measurement", {}).get("mode") == AC_TRANSFER_MEASUREMENT:
+        return ("gain_db",)
+    return TOLERANCE_KEYS
+
+
 def sweep_analyses(spec):
+    if spec.get("measurement", {}).get("mode") == AC_TRANSFER_MEASUREMENT:
+        return ("ac",)
     if spec.get("measurement", {}).get("mode") == STB_MEASUREMENT:
         return ("stb", "noise")
     return ("ac", "noise")
@@ -232,7 +247,7 @@ def validate_spec(spec, regression_mode=False):
     if not isinstance(tolerance, dict):
         missing.append("tolerance")
     else:
-        for key in TOLERANCE_KEYS:
+        for key in comparison_keys(spec):
             if key not in tolerance:
                 missing.append("tolerance.%s" % key)
 
@@ -481,6 +496,27 @@ def extract_metrics(data, spec):
     }
 
 
+def extract_ac_voltage_transfer(data):
+    for freq, gain, phase in _points(data):
+        if not math.isclose(freq, 1.0, rel_tol=1e-9, abs_tol=0.0):
+            continue
+        if gain is not None and phase is not None and all(
+            math.isfinite(value) for value in (gain, phase)
+        ):
+            return {
+                "status": "ok",
+                "measurement": AC_TRANSFER_MEASUREMENT,
+                "gain_db_1hz": gain,
+                "phase_deg_1hz": phase,
+                "phase_error_from_inversion_deg": abs((phase % 360.0) - 180.0),
+            }
+    return {
+        "status": "unmeasurable",
+        "measurement": AC_TRANSFER_MEASUREMENT,
+        "reasons": ["AC transfer requires a finite gain and phase sample at 1 Hz"],
+    }
+
+
 def validate_stb_metrics(document):
     if document.get("measurement") != STB_MEASUREMENT:
         raise ValueError("runner metrics are missing the STB measurement identifier")
@@ -507,7 +543,12 @@ def compare_metrics(spec, baseline, candidate):
     stb = spec.get("measurement", {}).get("mode") == STB_MEASUREMENT
     if stb and any(doc.get("measurement") != STB_MEASUREMENT for doc in (baseline, candidate)):
         raise ValueError("STB baseline and candidate must both identify the STB loop measurement")
-    for key in TOLERANCE_KEYS:
+    ac_transfer = spec.get("measurement", {}).get("mode") == AC_TRANSFER_MEASUREMENT
+    if ac_transfer and any(
+        doc.get("measurement") != AC_TRANSFER_MEASUREMENT for doc in (baseline, candidate)
+    ):
+        raise ValueError("baseline and candidate must identify the AC voltage transfer measurement")
+    for key in comparison_keys(spec):
         if stb:
             name = STB_METRIC_FIELDS[key]
             base = baseline.get("metrics", {}).get(name)
@@ -677,18 +718,77 @@ def backup_old_outputs(workdir):
     return backup, moved
 
 
-def export_spectre_curves(workdir):
+def ac_voltage_transfer_points(ac_text, input_node, output_node):
+    """Read complex node voltages grouped by frequency in a PSF text export."""
+    numeric = r"[Ee0-9+\-.]+"
+    frequency_pattern = re.compile(r'^"freq"\s+(' + numeric + r')\s*$')
+    voltage_pattern = re.compile(
+        r'^"([^"]+)"\s+\(\s*(' + numeric + r')\s+(' + numeric + r')\s*\)\s*$'
+    )
+    samples = []
+    sample = None
+    nodes = (input_node, output_node)
+    for line in ac_text.splitlines():
+        line = line.strip()
+        frequency = frequency_pattern.match(line)
+        if frequency:
+            sample = (float(frequency.group(1)), {})
+            samples.append(sample)
+            continue
+        voltage = voltage_pattern.match(line)
+        if sample is not None and voltage and voltage.group(1) in nodes:
+            node, real, imag = voltage.groups()
+            if node in sample[1]:
+                raise ValueError("duplicate AC node %s at %g Hz" % (node, sample[0]))
+            sample[1][node] = complex(float(real), float(imag))
+
+    if not samples:
+        raise ValueError("PSF export produced no AC frequency points")
+
+    points = []
+    for frequency, voltages in samples:
+        for node in nodes:
+            if node not in voltages:
+                raise ValueError("AC node %s missing at %g Hz" % (node, frequency))
+        vin = voltages[input_node]
+        if vin == 0:
+            raise ValueError("AC input %s is zero at %g Hz" % (input_node, frequency))
+        transfer = voltages[output_node] / vin
+        magnitude = abs(transfer)
+        points.append({
+            "freq_hz": frequency,
+            "gain_db": 20.0 * math.log10(magnitude) if magnitude > 0 else None,
+            "phase_deg": math.degrees(math.atan2(transfer.imag, transfer.real)),
+        })
+    return points
+
+
+def export_spectre_curves(workdir, measurement=None):
     psf_dir = workdir / "psf_python"
     ac_path = psf_dir / "ac.ac"
     noise_path = psf_dir / "noise.noise"
-    if not ac_path.is_file() or not noise_path.is_file():
-        raise ValueError("psf_python/ac.ac or noise.noise missing")
 
     def psf_text(path):
         proc = subprocess.run(["psf", "-i", str(path)], capture_output=True, text=True)
         if proc.returncode != 0:
             raise ValueError("psf export failed for %s" % path)
         return proc.stdout
+
+    measurement = measurement or {}
+    if measurement.get("mode") == AC_TRANSFER_MEASUREMENT:
+        input_node = measurement.get("input_node")
+        output_node = measurement.get("output_node")
+        if not input_node or not output_node or input_node == output_node:
+            raise ValueError("AC transfer requires distinct input and output nodes")
+        if not ac_path.is_file():
+            raise ValueError("psf_python/ac.ac missing")
+        return {
+            "ac": ac_voltage_transfer_points(psf_text(ac_path), input_node, output_node),
+            "ac_already_normalized": True,
+        }
+
+    if not ac_path.is_file() or not noise_path.is_file():
+        raise ValueError("psf_python/ac.ac or noise.noise missing")
 
     ac_text = psf_text(ac_path)
     noise_text = psf_text(noise_path)
@@ -799,7 +899,16 @@ def run_spec(spec_path, runner, workdir, baseline=None, regression_mode=False):
         actual = design.get(net_name)
         if actual is None or not math.isclose(float(actual), expected, rel_tol=1e-6, abs_tol=1e-18):
             return 3, {"status": "failed", "error": "metrics.design_variables.%s does not match spec" % net_name, "metrics": metrics_doc}
-    if spec.get("measurement", {}).get("mode") == STB_MEASUREMENT:
+    measurement = spec.get("measurement", {})
+    if measurement.get("mode") == AC_TRANSFER_MEASUREMENT:
+        try:
+            curves = export_spectre_curves(workdir, measurement)
+        except ValueError as exc:
+            return 3, {"status": "unmeasurable", "error": str(exc)}
+        extracted = extract_ac_voltage_transfer(curves)
+        if extracted["status"] != "ok":
+            return 3, extracted
+    elif measurement.get("mode") == STB_MEASUREMENT:
         try:
             values = validate_stb_metrics(metrics_doc)
         except (KeyError, TypeError, ValueError) as exc:
