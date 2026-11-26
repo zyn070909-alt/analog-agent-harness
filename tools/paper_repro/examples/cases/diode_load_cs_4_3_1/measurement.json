@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "case_id": "diode_load_cs_4_3_1",
+  "mode": "spectre_ac_voltage_transfer",
+  "differential": false,
+  "input_node": "Vin",
+  "output_node": "Vout",
+  "transfer_function": "Vout/Vin",
+  "gain_definition": "20*log10(abs(Vout/Vin))",
+  "phase_definition": "phase(Vout/Vin) in degrees",
+  "phase_margin_applicable": false
+}

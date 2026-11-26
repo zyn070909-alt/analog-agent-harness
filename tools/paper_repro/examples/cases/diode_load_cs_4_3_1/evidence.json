@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "package_id": "diode-load-cs-4.3.1-paper-evidence-20261126",
+  "paper": {
+    "title": "基于多目标优化的CMOS运算放大器尺寸综合研究",
+    "section": "4.3.1 单级放大器测试与结果分析",
+    "source_file": "毕业论文_20250325_105745.docx"
+  },
+  "evidence": [
+    {
+      "evidence_id": "E001",
+      "locator": "第4.3.1节，图4-8(a)",
+      "kind": "paper_direct",
+      "field_hint": "circuit.topology",
+      "text": "M0 为 NMOS 共源管，栅接 Vin，源接地，漏接 Vout。M1 为 PMOS 二极管连接负载，源接 VDD，栅和漏接 Vout。图中的 ID 箭头标记支路电流。"
+    },
+    {
+      "evidence_id": "E002",
+      "locator": "表4-1",
+      "kind": "paper_direct",
+      "field_hint": "design_variable_ranges",
+      "text": "L0、L1 各为 0.35–5 µm；M0 的 gm/ID 为 12–20 S/A；M1 的 gm/ID 为 5–10 S/A；ID 为 1–10 µA。这些是设计变量范围。"
+    },
+    {
+      "evidence_id": "E003",
+      "locator": "表4-2",
+      "kind": "paper_direct",
+      "field_hint": "test_conditions.vdd_v; test_conditions.load_capacitance_f",
+      "text": "VDD = 3.3 V，CL = 4 pF。M0 和 M1 的尺寸分别用 W0/L0 和 W1/L1 表示，表内未给出具体单点尺寸。"
+    },
+    {
+      "evidence_id": "E004",
+      "locator": "第4.3节、第4.3.1节及表4-3",
+      "kind": "paper_direct",
+      "field_hint": "process_context; measurement.reference_envelope",
+      "text": "实验采用 110 nm CMOS 工艺。共源级试验使用 100 组随机设计变量，表4-3 汇总符号化评估与 Cadence 仿真的结果。"
+    }
+  ],
+  "manual_additions": []
+}

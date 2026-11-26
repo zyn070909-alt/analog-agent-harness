@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.1",
+  "case_id": "diode_load_cs_4_3_1",
+  "paper": {
+    "title": "基于多目标优化的CMOS运算放大器尺寸综合研究",
+    "section": "4.3.1",
+    "source_file": "毕业论文_20250325_105745.docx"
+  },
+  "circuit": {
+    "topology": "diode_loaded_common_source",
+    "confirmed": false
+  },
+  "model": {
+    "confirmed": false
+  },
+  "dimensions": {
+    "W0": {
+      "unit": "um",
+      "confirmed": false
+    },
+    "L0": {
+      "unit": "um",
+      "confirmed": false
+    },
+    "W1": {
+      "unit": "um",
+      "confirmed": false
+    },
+    "L1": {
+      "unit": "um",
+      "confirmed": false
+    }
+  },
+  "bias": {
+    "vin_dc_v": {
+      "unit": "V",
+      "confirmed": false
+    }
+  },
+  "test_conditions": {
+    "vdd_v": {
+      "value": 3.3,
+      "unit": "V",
+      "confirmed": false,
+      "evidence_ids": [
+        "E003"
+      ]
+    },
+    "load_capacitance_f": {
+      "value": 4,
+      "unit": "pF",
+      "confirmed": false,
+      "evidence_ids": [
+        "E003"
+      ]
+    },
+    "temperature_c": {
+      "unit": "degC",
+      "confirmed": false
+    },
+    "input_amplitude_v": {
+      "unit": "V",
+      "confirmed": false
+    }
+  },
+  "execution": {
+    "mapping_confirmed": false
+  },
+  "baseline_suitability_confirmed": false
+}
