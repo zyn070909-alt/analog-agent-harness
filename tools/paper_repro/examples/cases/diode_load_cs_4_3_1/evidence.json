@@ -36,5 +36,16 @@
       "text": "实验采用 110 nm CMOS 工艺。共源级试验使用 100 组随机设计变量，表4-3 汇总符号化评估与 Cadence 仿真的结果。"
     }
   ],
-  "manual_additions": []
+  "manual_additions": [],
+  "unavailable_fields": [
+    "dimensions.W0",
+    "dimensions.L0",
+    "dimensions.W1",
+    "dimensions.L1",
+    "bias.vin_dc_v",
+    "model.name",
+    "model.corner",
+    "test_conditions.temperature_c",
+    "test_conditions.input_amplitude_v"
+  ]
 }

@@ -171,6 +171,10 @@ def validate_evidence_package(packet):
     if not isinstance(package_id, str) or not package_id.strip():
         raise PipelineError("证据包缺少 package_id", 2)
 
+    unavailable = packet.get("unavailable_fields", [])
+    if not isinstance(unavailable, list) or any(not isinstance(path, str) for path in unavailable):
+        raise PipelineError("unavailable_fields 必须是字段路径数组", 2)
+
     records = []
     for key in ("evidence", "manual_additions"):
         values = packet.get(key, [])
@@ -212,6 +216,7 @@ def build_extraction_prompt(packet, base_spec=None):
             "只使用证据包中的数据，不调用外部知识，不根据常见电路参数补齐。",
             "每个规定字段必须输出一条记录，路径必须来自 expected_paths。",
             "证据中没有的字段输出 value=""、unit=""、evidence_ids=[]、source_type=missing、status=needs_review。",
+            "unavailable_fields 列出的字段没有可提取的单点值，必须留空并等待人工补充。",
             "直接证据只能引用 kind=paper_direct 的证据编号。",
             "人工补充来源只能引用 kind=manual 的证据编号。",
             "推断值必须引用证据编号，并在 note 中说明推断依据；不得把推断标成 direct。",
@@ -488,6 +493,10 @@ def validate_extraction(result, packet, evidence_by_id, base_spec=None):
                 "note": note,
                 "conflicts": conflicts,
             }
+            continue
+
+        if path in packet.get("unavailable_fields", []):
+            invalid.append("%s: 证据包明确缺少此字段的单点值，不允许自动补齐" % path)
             continue
 
         if source_type == "missing":
