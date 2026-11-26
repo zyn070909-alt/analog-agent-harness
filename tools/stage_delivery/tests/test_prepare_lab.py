@@ -6,6 +6,8 @@ import tempfile
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'prepare_lab.py'
+import sys
+sys.path.insert(0, str(SCRIPT.parent))
 module_spec = importlib.util.spec_from_file_location('prepare_lab', SCRIPT)
 module = importlib.util.module_from_spec(module_spec)
 module_spec.loader.exec_module(module)

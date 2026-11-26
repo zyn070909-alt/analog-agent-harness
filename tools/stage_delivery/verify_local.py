@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from source_version import source_version
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -14,7 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
-    results = {'code_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip(),
+    results = {'code_commit': source_version(),
                'scope': 'local tests and archived evidence integrity; no real LLM or Spectre rerun',
                'tests': [], 'hash_manifests': []}
     for directory in ('tools/paper_repro/tests', 'tools/repro/tests', 'harness/tests', 'tools/stage_delivery/tests'):

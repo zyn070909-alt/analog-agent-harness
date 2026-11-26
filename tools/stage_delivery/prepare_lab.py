@@ -6,6 +6,7 @@ import json
 import shlex
 import subprocess
 import sys
+from source_version import source_version
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -105,7 +106,7 @@ def prepare(config_path, selected):
     output.mkdir(parents=True, exist_ok=False)
     lines = ['# 实验室运行命令', '', '在仓库根目录执行。每个案例先启动，再人工审核，最后继续运行。',
              'start 返回 2 且产生确认模板是预期暂停；其他错误先处理，禁止自动确认。', '']
-    version = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip()
+    version = source_version()
     for name, case in configs.items():
         path = output / f'{name}.json'
         if name == 'diode_load_cs_4_3_1':
