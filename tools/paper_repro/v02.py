@@ -68,6 +68,17 @@ def load_case_config(path):
             missing_files.append("%s=%s" % (key, resolved[key]))
     if resolved.get("template_root") and not resolved["template_root"].is_dir():
         missing_files.append("template_root=%s" % resolved["template_root"])
+    if data.get("review_only") is True:
+        review_missing = data.get("review_missing")
+        if not isinstance(review_missing, list) or not review_missing or any(
+            not isinstance(item, str) or not item.strip() for item in review_missing
+        ):
+            raise CaseConfigError("review_only requires a non-empty review_missing list", 2)
+        missing_files = [
+            "%s=%s" % (key, resolved[key])
+            for key in ("evidence_package", "base_spec", "measurement_definition")
+            if not resolved[key].is_file()
+        ]
     if missing_files:
         raise CaseConfigError("case files not found: " + "; ".join(missing_files), 2)
     measurement = core.load_json(resolved["measurement_definition"])
@@ -150,6 +161,20 @@ def attach_case(task_dir, case):
 def start_case(args):
     case = load_case_config(args.case_config)
     task_dir = Path(args.task_dir).resolve() if args.task_dir else Path(args.runs_dir).resolve() / core.task_identifier()
+    if case.get("review_only") is True:
+        task_dir.mkdir(parents=True, exist_ok=False)
+        state = {
+            "case_id": case["case_id"],
+            "status": "needs_review",
+            "overall_status": "needs_review",
+            "current_stage": "needs_review_or_confirmation",
+            "stop_reason": "case_review_only",
+            "review_missing": case["review_missing"],
+            "budget_usage": {"simulations": 0},
+        }
+        core.save_state(task_dir, state)
+        print(json.dumps({**state, "task_dir": str(task_dir)}, ensure_ascii=False, indent=2))
+        return 2
     extract_args = SimpleNamespace(
         evidence=case["_resolved"]["evidence_package"],
         spec_template=case["_resolved"]["base_spec"],
@@ -319,6 +344,9 @@ def _build_diagnosis_hook(case):
 def continue_case(args):
     task_dir = Path(args.task_dir).resolve()
     state = load_task_state(task_dir)
+    if state.get("stop_reason") == "case_review_only":
+        print(json.dumps({**state, "task_dir": str(task_dir)}, ensure_ascii=False, indent=2))
+        return 2
     case = state.get("case")
     if not case:
         raise CaseConfigError("task has no v0.2 case record", 2)

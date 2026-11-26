@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "status": "success",
+  "spec_sha256": "7480f3ed5a91a2c31f17574aa526eb6b9283ad2d3597ba26c4c3097de9c74481",
+  "template_id": "EDA_OP_test/CS_diodeload",
+  "input_netlist_sha256": "e7b80e566e872546a1edcae70f8aa726830eff38a440f01d534941cee729f900",
+  "parameter_readback": {
+    "path": "parameter_readback.json",
+    "sha256": "bb6da484f9bffd8fdb661732bc1d825f748a84cda2244ff6c4b3dc76609a8c58"
+  },
+  "run": {
+    "workdir": "circuit-interface",
+    "runner": "circuit-interface/run_once.py"
+  },
+  "generated_files": [
+    {
+      "path": "circuit-interface/diode_cs_runtime.json",
+      "sha256": "fd509ef606c9f9f2fb765166b1ad40ecd284fdd8878ec7b905470665e917b76c"
+    },
+    {
+      "path": "circuit-interface/netlist/input.scs",
+      "sha256": "e7b80e566e872546a1edcae70f8aa726830eff38a440f01d534941cee729f900"
+    },
+    {
+      "path": "circuit-interface/parameters.json",
+      "sha256": "2f726c75c6bae2cf151a541cdf62b1a701cdf33e60c02027128976bf6ad07a0d"
+    },
+    {
+      "path": "circuit-interface/run_once.py",
+      "sha256": "5d8b65a2af951207ff52455742302b75baa1909f02657bcd2538391387b00f81"
+    }
+  ]
+}

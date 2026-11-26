@@ -1,0 +1,47 @@
+{
+  "status": "success",
+  "netlist_sha256": "e7b80e566e872546a1edcae70f8aa726830eff38a440f01d534941cee729f900",
+  "dimension_basis": "declared instance dimensions before simulator scale",
+  "fields": {
+    "dimensions.W0": {
+      "expected_si": 2e-06,
+      "actual_si": 2e-06,
+      "status": "success"
+    },
+    "dimensions.L0": {
+      "expected_si": 1e-06,
+      "actual_si": 1e-06,
+      "status": "success"
+    },
+    "dimensions.W1": {
+      "expected_si": 2e-06,
+      "actual_si": 2e-06,
+      "status": "success"
+    },
+    "dimensions.L1": {
+      "expected_si": 1e-06,
+      "actual_si": 1e-06,
+      "status": "success"
+    },
+    "bias.vin_dc_v": {
+      "expected_si": 0.9,
+      "actual_si": 0.9,
+      "status": "success"
+    },
+    "test_conditions.vdd_v": {
+      "expected_si": 3.3,
+      "actual_si": 3.3,
+      "status": "success"
+    },
+    "test_conditions.load_capacitance_f": {
+      "expected_si": 4e-12,
+      "actual_si": 4e-12,
+      "status": "success"
+    },
+    "test_conditions.input_amplitude_v": {
+      "expected_si": 1,
+      "actual_si": 1.0,
+      "status": "success"
+    }
+  }
+}

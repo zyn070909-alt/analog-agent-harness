@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "case_id": "diode_load_cs_4_3_1",
+  "workflow_mode": "regression",
+  "review_only": true,
+  "review_missing": [
+    "同一设计点的 W0、L0、W1、L1 和 Vin 直流偏置",
+    "实验室模型、corner 和人工核对过的 Testbench",
+    "AC 电压传递提取和比较接口",
+    "直接 Spectre 运行建立的本地基准"
+  ],
+  "evidence_package": "evidence.json",
+  "base_spec": "base_spec.json",
+  "measurement_definition": "measurement.json",
+  "lab_config": "lab_config.diode_load_cs.json",
+  "baseline": "baseline.diode_load_cs.json",
+  "template_builder": {
+    "path": "build_diode_load_cs_template.py"
+  },
+  "budgets": {
+    "max_diagnosis_rounds": 0,
+    "max_repair_attempts": 0,
+    "max_total_simulations": 1
+  }
+}

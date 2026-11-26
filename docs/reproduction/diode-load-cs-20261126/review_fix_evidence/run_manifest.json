@@ -1,0 +1,18 @@
+{
+  "status": "success",
+  "requested_parameters": {
+    "VGS1": 0.9
+  },
+  "simulated_parameters": {
+    "VGS1": 0.9
+  },
+  "parameter_provenance": "Fixed netlist parameters read back by builder; SHA256 verified before simulation",
+  "netlist_sha256": "e7b80e566e872546a1edcae70f8aa726830eff38a440f01d534941cee729f900",
+  "result_freshness": {
+    "status": "success",
+    "directory": "spectre-run.gg1orvr5"
+  },
+  "parameter_consistency": {
+    "status": "success"
+  }
+}
