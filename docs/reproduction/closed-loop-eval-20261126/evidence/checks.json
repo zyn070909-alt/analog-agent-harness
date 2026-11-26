@@ -1,0 +1,10 @@
+{
+  "six_tasks_present": true,
+  "same_input_hashes": true,
+  "all_real_llm": true,
+  "normal_pair_completed": true,
+  "faulty_fail_closed_stopped": true,
+  "faulty_repair_completed": true,
+  "all_call_return_codes_present": true,
+  "no_human_intervention": true
+}

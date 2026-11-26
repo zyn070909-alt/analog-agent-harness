@@ -261,3 +261,28 @@ python tools/paper_repro/paper_repro.py status --task-dir tools/paper_repro/runs
 ```
 
 Case-driven v0.2 details are in `docs/reproduction/harness-v0.2-20261125/README.md`.
+
+## Closed-loop repair comparison (2026-11-26)
+
+The TC2_stage closed-loop experiment is implemented in `closed_loop_eval.py`.
+It prepares six independent case configurations, drives the existing
+`start / continue` commands, records every real LLM and Spectre call, and
+exports a sanitized case-level result package.
+
+```bash
+python3 tools/paper_repro/closed_loop_eval.py prepare \
+  --runs-dir /home/DataTransfer/RFRL39_AgentHarness/closed_loop_eval_20261126 \
+  --lab-config /home/DataTransfer/RFRL39_AgentHarness/restricted/lab_config.json \
+  --baseline /home/DataTransfer/RFRL39_AgentHarness/evidence_1123/real_curve_bundle/direct_run_1_metrics.json \
+  --llm-config /home/DataTransfer/RFRL39_AgentHarness/restricted/llm_config.json
+
+python3 tools/paper_repro/closed_loop_eval.py run \
+  --runs-dir /home/DataTransfer/RFRL39_AgentHarness/closed_loop_eval_20261126
+
+python3 tools/paper_repro/closed_loop_eval.py report \
+  --runs-dir /home/DataTransfer/RFRL39_AgentHarness/closed_loop_eval_20261126 \
+  --export-dir /home/DataTransfer/RFRL39_AgentHarness/closed_loop_eval_20261126_sanitized
+```
+
+See `docs/reproduction/closed-loop-eval-20261126/README.md` for the matrix,
+budgets, checks and limitations.

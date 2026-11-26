@@ -27,13 +27,18 @@ def is_absolute_path(value):
     )
 
 
+_EMBEDDED_PATH = re.compile(
+    r"(?<![\w>])(?:[A-Za-z]:[\\/][^\s\"'<>]+|\\\\[^\s\"'<>]+|/(?:home|project|opt|tmp|var|data|Users|root|mnt|usr|workspace|invalid)/[^\s\"'<>]+)"
+)
+
+
 def sanitize_string(value):
     if not isinstance(value, str):
         return value
-    if not is_absolute_path(value):
-        return value
-    name = re.split(r"[\\/]", value.rstrip("\\/"))[-1] or "path"
-    return "<REDACTED_PATH>/" + name
+    if is_absolute_path(value):
+        name = re.split(r"[\\/]", value.rstrip("\\/"))[-1] or "path"
+        return "<REDACTED_PATH>/" + name
+    return _EMBEDDED_PATH.sub("<REDACTED_PATH>", value)
 
 
 def sanitize_json(value):

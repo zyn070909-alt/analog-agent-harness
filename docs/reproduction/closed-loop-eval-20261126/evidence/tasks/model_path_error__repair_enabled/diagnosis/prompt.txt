@@ -1,0 +1,42 @@
+你是模拟电路复现诊断器。只允许从实验室提供的模型路径允许列表中选择正确路径，或请求人工/停止。不得猜造路径，不得修改未授权内容。
+输出 JSON，字段为 action、path_id、evidence_ids、reason。
+action 只能是 restore_model_reference、request_human、stop。
+allowed_model_paths: [{"id": "lab_template_model_smic11mmrf_1233", "path": "<REDACTED_PATH>", "resolved_path": "<REDACTED_PATH>", "source": "lab_template"}]
+错误信息:
+{
+  "kind": "model_reference_path",
+  "field": "model_reference",
+  "before": "<REDACTED_PATH>",
+  "injected_value": "/invalid/lab_model_path/ms011_ms013s_io33_v1p24_spe.lib",
+  "target": "<REDACTED_PATH>",
+  "validation": {
+    "status": "FAIL",
+    "model_library": "smic11mmrf_1233",
+    "corner_section": "tt",
+    "model_root": "<REDACTED_PATH>",
+    "allowed_paths": [
+      {
+        "id": "lab_template_model_smic11mmrf_1233",
+        "path": "<REDACTED_PATH>",
+        "resolved_path": "<REDACTED_PATH>",
+        "source": "lab_template"
+      }
+    ],
+    "checks": [
+      {
+        "index": 1,
+        "reference": "/invalid/lab_model_path/ms011_ms013s_io33_v1p24_spe.lib",
+        "resolved_reference": "/invalid/lab_model_path/ms011_ms013s_io33_v1p24_spe.lib",
+        "path_id": null,
+        "allowed": false,
+        "exists": false,
+        "within_model_root": false
+      }
+    ],
+    "errors": [
+      "model include is not in allowed_model_paths",
+      "model include does not exist: /invalid/lab_model_path/ms011_ms013s_io33_v1p24_spe.lib",
+      "model include does not resolve under model_root: /invalid/lab_model_path/ms011_ms013s_io33_v1p24_spe.lib"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "action": "restore_model_reference",
+  "path_id": "lab_template_model_smic11mmrf_1233",
+  "evidence_ids": [
+    "validation.checks[0].reference",
+    "validation.checks[0].allowed",
+    "validation.checks[0].exists",
+    "validation.errors[0]",
+    "validation.errors[1]",
+    "validation.errors[2]",
+    "validation.allowed_paths[0].resolved_path"
+  ],
+  "reason": "The current model_reference '<REDACTED_PATH>' failed validation: it is not in allowed_model_paths, does not exist, and does not resolve under model_root '<REDACTED_PATH>'. The only permitted reference is the lab template include with path_id 'lab_template_model_smic11mmrf_1233' (resolved to <REDACTED_PATH> model_library smic11mmrf_1233, corner tt). Restoring this allowed reference repairs the model include in the task netlist input.scs without inventing any new path."
+}

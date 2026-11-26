@@ -27,6 +27,7 @@ REPRO_DIR = REPO_ROOT / "tools" / "repro"
 SCHEMA_PATH = HERE / "schemas" / "extraction_result.schema.json"
 sys.path.insert(0, str(REPRO_DIR))
 import repro_cli  # noqa: E402
+import experiment_support  # noqa: E402
 
 
 PIPELINE_VERSION = "1.0"
@@ -68,9 +69,11 @@ def expected_paths(spec):
 
 
 class PipelineError(RuntimeError):
-    def __init__(self, message, exit_code=3):
+    def __init__(self, message, exit_code=3, return_code=None, attempted=True):
         super().__init__(message)
         self.exit_code = exit_code
+        self.return_code = return_code
+        self.attempted = attempted
 
 
 def utc_now():
@@ -295,7 +298,10 @@ def run_codex_llm(prompt, task_dir, timeout_s):
         "output": str(output_path.relative_to(task_dir)),
     }
     if completed.returncode != 0:
-        raise PipelineError("codex LLM 调用失败，返回码 %s" % completed.returncode)
+        raise PipelineError(
+            "codex LLM 调用失败，返回码 %s" % completed.returncode,
+            return_code=completed.returncode,
+        )
     if not output_path.is_file():
         raise PipelineError("codex 未生成 output-last-message")
     return output_path.read_text(encoding="utf-8"), record
@@ -307,20 +313,20 @@ def openai_content(config, prompt, timeout_s):
     key_env = config.get("api_key_env")
     key_file = config.get("api_key_file")
     if not isinstance(endpoint, str) or not endpoint.startswith("https://"):
-        raise PipelineError("LLM 配置需要 HTTPS endpoint", 2)
+        raise PipelineError("LLM 配置需要 HTTPS endpoint", 2, attempted=False)
     if not isinstance(model, str) or not model:
-        raise PipelineError("LLM 配置缺少 model", 2)
+        raise PipelineError("LLM 配置缺少 model", 2, attempted=False)
     if key_file:
         key_path = Path(key_file)
         if not key_path.is_file():
-            raise PipelineError("LLM API key file not found: %s" % key_path, 2)
+            raise PipelineError("LLM API key file not found: %s" % key_path, 2, attempted=False)
         api_key = key_path.read_text(encoding="utf-8").strip()
         if not api_key or any(ch.isspace() for ch in api_key):
-            raise PipelineError("LLM API key file has invalid content", 2)
+            raise PipelineError("LLM API key file has invalid content", 2, attempted=False)
     elif isinstance(key_env, str) and os.environ.get(key_env):
         api_key = os.environ[key_env]
     else:
-        raise PipelineError("缺少 LLM API key 环境变量: %s" % key_env, 2)
+        raise PipelineError("缺少 LLM API key 环境变量: %s" % key_env, 2, attempted=False)
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
@@ -340,7 +346,7 @@ def openai_content(config, prompt, timeout_s):
     if ca_bundle:
         ca_path = Path(ca_bundle)
         if not ca_path.is_file():
-            raise PipelineError("LLM CA bundle not found: %s" % ca_path, 2)
+            raise PipelineError("LLM CA bundle not found: %s" % ca_path, 2, attempted=False)
         ssl_context = ssl.create_default_context(cafile=str(ca_path))
     else:
         ssl_context = None
@@ -352,9 +358,15 @@ def openai_content(config, prompt, timeout_s):
         with response_context as response:
             body = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        raise PipelineError("LLM API HTTP %s" % exc.code) from exc
-    except (urllib.error.URLError, TimeoutError) as exc:
-        raise PipelineError("LLM API 网络错误: %s" % exc) from exc
+        raise PipelineError(
+            "LLM API HTTP %s" % exc.code,
+            return_code=exc.code,
+        ) from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise PipelineError(
+            "LLM API 网络错误: %s" % exc,
+            return_code=1,
+        ) from exc
     try:
         content = body["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError) as exc:
@@ -1057,14 +1069,40 @@ def extract_task(args):
         prompt = build_extraction_prompt(packet, base_spec)
         (task_dir / "llm" / "prompt.txt").write_text(prompt, encoding="utf-8")
         started = utc_now()
-        if args.llm_provider == "codex":
-            raw, llm_record = run_codex_llm(prompt, task_dir, args.llm_timeout_s)
-        elif args.llm_provider == "fixture":
-            raw, llm_record = run_fixture_llm(args.llm_fixture, task_dir)
-        else:
-            if not args.llm_config:
-                raise PipelineError("openai provider 需要 --llm-config", 2)
-            raw, llm_record = run_openai_llm(prompt, args.llm_config, task_dir, args.llm_timeout_s)
+        provider = "openai_compatible" if args.llm_provider == "openai" else args.llm_provider
+        try:
+            if args.llm_provider == "codex":
+                raw, llm_record = run_codex_llm(prompt, task_dir, args.llm_timeout_s)
+            elif args.llm_provider == "fixture":
+                raw, llm_record = run_fixture_llm(args.llm_fixture, task_dir)
+            else:
+                if not args.llm_config:
+                    raise PipelineError("openai provider 需要 --llm-config", 2, attempted=False)
+                raw, llm_record = run_openai_llm(prompt, args.llm_config, task_dir, args.llm_timeout_s)
+        except Exception as exc:
+            if getattr(exc, "attempted", True):
+                experiment_support.append_call(
+                    task_dir,
+                    kind="llm",
+                    phase="extraction",
+                    provider=provider,
+                    return_code=getattr(exc, "return_code", 1),
+                    success=False,
+                    error=str(exc),
+                    fixture_used=provider == "fixture",
+                )
+            raise
+        experiment_support.append_call(
+            task_dir,
+            kind="llm",
+            phase="extraction",
+            provider=provider,
+            return_code=llm_record.get("return_code", 0),
+            success=True,
+            command=llm_record.get("command"),
+            output=llm_record.get("output"),
+            fixture_used=provider == "fixture",
+        )
         set_stage(
             state,
             "llm_extraction",

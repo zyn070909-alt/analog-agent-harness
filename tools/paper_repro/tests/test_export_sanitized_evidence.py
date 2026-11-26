@@ -94,6 +94,13 @@ class SanitizedEvidenceTests(unittest.TestCase):
             self.assertFalse((output / "cc_error" / "diagnosis" / "netlist" / "input.scs").exists())
             self.assertTrue((output / "SHA256SUMS.txt").is_file())
 
+    def test_embedded_absolute_paths_are_redacted(self):
+        value = "failed under /home/project/SMIC/model.lib and C:\\lab\\run.py"
+        redacted = exporter.sanitize_string(value)
+        self.assertNotIn("/home/project", redacted)
+        self.assertNotIn("C:\\lab", redacted)
+        self.assertEqual(redacted.count("<REDACTED_PATH>"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

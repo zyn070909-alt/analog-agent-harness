@@ -1,0 +1,15 @@
+[
+  {
+    "command": null,
+    "error": null,
+    "fixture_used": false,
+    "kind": "llm",
+    "output": "llm/openai_last_message.json",
+    "phase": "extraction",
+    "provider": "openai_compatible",
+    "recorded_at": "2026-11-26T00:53:44+00:00",
+    "return_code": 0,
+    "seq": 1,
+    "success": true
+  }
+]

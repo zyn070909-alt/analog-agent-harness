@@ -1,0 +1,84 @@
+{
+  "kind": "parameter_value",
+  "decision": "PASS",
+  "before": null,
+  "after": {
+    "status": "PASS",
+    "parameter": "Cc",
+    "expected_si": 1.2e-12,
+    "actual_si": 1.2e-12,
+    "readback_ok": true,
+    "spec_validation": {
+      "status": "needs_review",
+      "missing": [],
+      "unconfirmed": [
+        "baseline_suitability_confirmed"
+      ],
+      "invalid": [],
+      "warnings": [],
+      "normalized": {
+        "dimensions": {
+          "W1": {
+            "value_si": 2.48e-05,
+            "unit_si": "m",
+            "family": "length"
+          },
+          "W2": {
+            "value_si": 0.000124,
+            "unit_si": "m",
+            "family": "length"
+          },
+          "L1": {
+            "value_si": 1e-06,
+            "unit_si": "m",
+            "family": "length"
+          },
+          "L2": {
+            "value_si": 1e-06,
+            "unit_si": "m",
+            "family": "length"
+          }
+        },
+        "bias": {
+          "Ib": {
+            "value_si": 1e-06,
+            "unit_si": "A",
+            "family": "current"
+          },
+          "Cc": {
+            "value_si": 1.2e-12,
+            "unit_si": "F",
+            "family": "capacitance"
+          },
+          "Rz": {
+            "value_si": 650.0,
+            "unit_si": "ohm",
+            "family": "resistance"
+          }
+        },
+        "test_conditions": {
+          "temperature_c": {
+            "value_si": 27.0,
+            "unit_si": "degC",
+            "family": "temperature"
+          },
+          "vdd_v": {
+            "value_si": 3.3,
+            "unit_si": "V",
+            "family": "voltage"
+          },
+          "input_amplitude_v": {
+            "value_si": 1.0,
+            "unit_si": "V",
+            "family": "voltage"
+          },
+          "load_capacitance_f": {
+            "value_si": 4e-12,
+            "unit_si": "F",
+            "family": "capacitance"
+          }
+        }
+      }
+    }
+  }
+}
