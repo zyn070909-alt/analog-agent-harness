@@ -243,3 +243,7 @@ harness/harness_config.2round.json
 # Reviewable paper-repro evidence attachments
 !docs/reproduction/paper-to-repro-20261124/evidence/
 !docs/reproduction/paper-to-repro-20261124/evidence/**
+
+# Reviewable closed-loop experiment evidence
+!docs/reproduction/closed-loop-eval-20261126/evidence/
+!docs/reproduction/closed-loop-eval-20261126/evidence/**

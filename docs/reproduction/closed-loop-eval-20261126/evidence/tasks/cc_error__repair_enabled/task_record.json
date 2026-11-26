@@ -1,0 +1,478 @@
+{
+  "schema_version": "1.0",
+  "pipeline_version": "1.0",
+  "task_id": "cc_error__repair_enabled",
+  "created_at": "2026-11-26T00:53:46+00:00",
+  "updated_at": "2026-11-26T00:54:08+00:00",
+  "overall_status": "completed",
+  "stop_reason": "completed",
+  "workflow_mode": "regression",
+  "inputs": {
+    "evidence": {
+      "path": "input/evidence_package.json",
+      "sha256": "4aff5f7f8f50387941a7a98ad7b370ad1d3bc34e45c9cd927493ac60b46e778a",
+      "size": 3538
+    },
+    "base_spec": {
+      "path": "input/base_spec.json",
+      "sha256": "17599312cfcd6fa337be90e13ae1b3b07662f2904d3d8ea34e8ef272e95bd2f7",
+      "size": 3388
+    }
+  },
+  "stages": {
+    "evidence_validation": {
+      "status": "success",
+      "started_at": "2026-11-26T00:53:46+00:00",
+      "finished_at": "2026-11-26T00:53:46+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "input/evidence_package.json",
+          "sha256": "4aff5f7f8f50387941a7a98ad7b370ad1d3bc34e45c9cd927493ac60b46e778a",
+          "size": 3538
+        },
+        {
+          "path": "input/base_spec.json",
+          "sha256": "17599312cfcd6fa337be90e13ae1b3b07662f2904d3d8ea34e8ef272e95bd2f7",
+          "size": 3388
+        }
+      ]
+    },
+    "llm_extraction": {
+      "status": "success",
+      "started_at": "2026-11-26T00:53:46+00:00",
+      "finished_at": "2026-11-26T00:54:02+00:00",
+      "command": null,
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "llm/prompt.txt",
+          "sha256": "1f6ebbb8231f650c4469046ab9a8a1562d20b4bd2affe84662bf1f1d0e386b11",
+          "size": 8721
+        },
+        {
+          "path": "llm/openai_last_message.json",
+          "sha256": "888a0e9ab3464509ff630c8a69265234d4cff6a11fac5504d8709c92d5bec81e",
+          "size": 3005
+        }
+      ]
+    },
+    "rule_validation": {
+      "status": "needs_review",
+      "started_at": "2026-11-26T00:54:02+00:00",
+      "finished_at": "2026-11-26T00:54:02+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review/candidate_spec.json",
+          "sha256": "ec7f64b8652888552ff6c0a0f60d8fb7ea81580a9c233dec54c48c0a8fac496c",
+          "size": 7699
+        },
+        {
+          "path": "review/confirmation.template.json",
+          "sha256": "d31e0b55668717c475e5253180fb892797c4c76a7c224da1f510d75c9f171e0f",
+          "size": 1716
+        },
+        {
+          "path": "review/rule_report.json",
+          "sha256": "9afb2e8bbb8abe80ad97a1f92d9efe28742571d7d9a3041640775c39b2429a38",
+          "size": 7926
+        }
+      ]
+    },
+    "report": {
+      "status": "success",
+      "started_at": "2026-11-26T00:54:08+00:00",
+      "finished_at": "2026-11-26T00:54:08+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "report/final_report.md",
+          "sha256": "48eb6527baefa52002489cbc4598c16a64905f3c6cb726a123b413856708d661",
+          "size": 8638
+        },
+        {
+          "path": "report/summary.json",
+          "sha256": "44f12485ab5d59eb035ee46e5956eef21281d25c703a81d90730f71c53afef5d",
+          "size": 178
+        }
+      ]
+    },
+    "confirmation": {
+      "status": "success",
+      "started_at": "2026-11-26T00:54:02+00:00",
+      "finished_at": "2026-11-26T00:54:02+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review/confirmed_spec.json",
+          "sha256": "fcc915ced37250aa0a2893930d89c9db96990a84fe821731744b8892d004bb42",
+          "size": 11311
+        },
+        {
+          "path": "review/confirmation.json",
+          "sha256": "6821aa4cdc615cd5f468f9a6125cc40db034fd6b49cc17def77587413501610c",
+          "size": 2781
+        },
+        {
+          "path": "review/confirmation_report.json",
+          "sha256": "c580a2973a54e40df5bcd1ec492d48a713eaeb99ecf76e61666dfe900fcae7cd",
+          "size": 4763
+        }
+      ]
+    },
+    "template_build": {
+      "status": "success",
+      "started_at": "2026-11-26T00:54:03+00:00",
+      "finished_at": "2026-11-26T00:54:03+00:00",
+      "command": [
+        "<REDACTED_PATH>/python3",
+        "<REDACTED_PATH>/build_tc2_template.py",
+        "--spec",
+        "<REDACTED_PATH>/confirmed_spec.json",
+        "--task-dir",
+        "<REDACTED_PATH>/task",
+        "--lab-config",
+        "<REDACTED_PATH>/lab_config.json"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "build/task/build_manifest.json",
+          "sha256": "88661f9ea7cb98af8bd61fa220be13d698fa166f6fe17fdae4d4055ed942a65e",
+          "size": 7595
+        },
+        {
+          "path": "build/build_check.json",
+          "sha256": "faf335f5887e92f00ff6892001ab306d836dacd7742b4beecb3489c70f89797a",
+          "size": 9436
+        },
+        {
+          "path": "build/builder.stdout.log",
+          "sha256": "cb663052d883c16d75d37856e28331f815ea98eb8c193cc5548fd29c743ebb8a",
+          "size": 138
+        },
+        {
+          "path": "build/builder.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        }
+      ]
+    },
+    "diagnosis_or_finish": {
+      "status": "success",
+      "started_at": "2026-11-26T00:54:05+00:00",
+      "finished_at": "2026-11-26T00:54:05+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "diagnosis/action.json",
+          "sha256": "a4c77485cc759218c2b6607c2249bd444d6bd32b3eea7ec4e582504800190ce3",
+          "size": 278
+        },
+        {
+          "path": "diagnosis/validation_result.json",
+          "sha256": "12b61f72d8d2fc8371e7a8bb31660cd8206cf21e1f30b00ed77def9f6509ed21",
+          "size": 1950
+        }
+      ]
+    },
+    "simulation": {
+      "status": "success",
+      "started_at": "2026-11-26T00:54:08+00:00",
+      "finished_at": "2026-11-26T00:54:08+00:00",
+      "command": [
+        "<REDACTED_PATH>/python3",
+        "<REDACTED_PATH>/run_once.py"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "run/run_result.json",
+          "sha256": "a831f9be819255054b589d6bf63a1de06b83cb93fb4d2ca2a55029b2ee98e071",
+          "size": 6761
+        },
+        {
+          "path": "build/task/circuit-interface/metrics.json",
+          "sha256": "d59814c54b4086b89e8568d5085a9e38eb5005d059778b12ef3b49bafe01ae3e",
+          "size": 318
+        },
+        {
+          "path": "build/task/circuit-interface/run_manifest.json",
+          "sha256": "f047f221ea7a482a0dfe87bd68d0f8c9a6b26fb24e50cdad0ef337c664fd9728",
+          "size": 2159
+        }
+      ]
+    },
+    "measurement": {
+      "status": "success",
+      "started_at": "2026-11-26T00:54:08+00:00",
+      "finished_at": "2026-11-26T00:54:08+00:00",
+      "command": null,
+      "return_code": 0
+    },
+    "comparison": {
+      "status": "success",
+      "started_at": "2026-11-26T00:54:08+00:00",
+      "finished_at": "2026-11-26T00:54:08+00:00",
+      "command": null,
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "output/comparison.json",
+          "sha256": "8e4365a0d13f58fc837a44345523d6c9f9b5842a555433dd560af6bd2bf698d3",
+          "size": 1649
+        },
+        {
+          "path": "output/comparison.md",
+          "sha256": "10078a9eb6332dacbf647b1383ea3f5b1f8b004a02efaf37d2b8f07922e578db",
+          "size": 708
+        }
+      ]
+    }
+  },
+  "artifacts": [],
+  "llm": {
+    "provider": "openai_compatible",
+    "command": null,
+    "return_code": 0,
+    "endpoint": "https://api.deepseek.com/chat/completions",
+    "model": "deepseek-flash",
+    "output": "llm/openai_last_message.json"
+  },
+  "task_record_version": "0.2",
+  "case_id": "tc2_closed_loop_cc_error__repair_enabled",
+  "status": "completed",
+  "spec_version": "1.1",
+  "model": {
+    "name": "smic11mmrf_1233",
+    "corner": "tt",
+    "confirmed": true
+  },
+  "builder": {
+    "path": "<REDACTED_PATH>/build_tc2_template.py",
+    "template_root": null,
+    "case_config": "input/case_config.json"
+  },
+  "baseline": "<REDACTED_PATH>/direct_run_1_metrics.json",
+  "measurement_definition": "<REDACTED_PATH>/measurement.json",
+  "budgets": {
+    "max_diagnosis_rounds": 1,
+    "max_repair_attempts": 1,
+    "max_total_simulations": 1,
+    "max_llm_calls": 3
+  },
+  "budget_usage": {
+    "diagnosis_rounds": 1,
+    "repair_attempts": 1,
+    "simulations": 1,
+    "llm_calls": 2,
+    "llm_failures": 0
+  },
+  "checkpoints": [
+    {
+      "checkpoint_id": "20261126T005405Z",
+      "path": "diagnosis/checkpoints/20261126T005405Z/circuit-interface",
+      "reason": "before diagnosis repair"
+    }
+  ],
+  "diagnosis": {
+    "status": "success",
+    "mode": "repair_enabled",
+    "kind": "parameter_value",
+    "action": {
+      "action": "restore_confirmed_field",
+      "field": "bias.Cc",
+      "value": "1.2",
+      "unit": "pF",
+      "evidence_ids": [
+        "M001"
+      ],
+      "reason": "冻结确认规格指定 bias.Cc 为 1.2 pF；检测值 1.2e-12 表示单位/缩放不一致，需恢复为已确认字段值。"
+    },
+    "llm": {
+      "provider": "openai",
+      "return_code": 0,
+      "raw_output": "{\"action\":\"restore_confirmed_field\",\"field\":\"bias.Cc\",\"value\":\"1.2\",\"unit\":\"pF\",\"evidence_ids\":[\"M001\"],\"reason\":\"冻结确认规格指定 bias.Cc 为 1.2 pF；检测值 1.2e-12 表示单位/缩放不一致，需恢复为已确认字段值。\"}",
+      "call": {
+        "seq": 2,
+        "recorded_at": "2026-11-26T00:54:05+00:00",
+        "kind": "llm",
+        "phase": "diagnosis",
+        "provider": "openai_compatible",
+        "return_code": 0,
+        "success": true,
+        "fixture_used": false,
+        "command": null,
+        "output": "diagnosis/response.json",
+        "error": null
+      }
+    },
+    "error": {
+      "kind": "parameter_value",
+      "field": "bias.Cc",
+      "parameter": "Cc",
+      "expected": {
+        "value": "1.2",
+        "unit": "pF",
+        "confirmed": true,
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual"
+      },
+      "detected_value": "1.2e-12",
+      "injected_value": "1.2",
+      "target": "<REDACTED_PATH>/parameters.json"
+    },
+    "checkpoint_id": "20261126T005405Z",
+    "validation_after": {
+      "status": "PASS",
+      "parameter": "Cc",
+      "expected_si": 1.2e-12,
+      "actual_si": 1.2e-12,
+      "readback_ok": true,
+      "spec_validation": {
+        "status": "needs_review",
+        "missing": [],
+        "unconfirmed": [
+          "baseline_suitability_confirmed"
+        ],
+        "invalid": [],
+        "warnings": [],
+        "normalized": {
+          "dimensions": {
+            "W1": {
+              "value_si": 2.48e-05,
+              "unit_si": "m",
+              "family": "length"
+            },
+            "W2": {
+              "value_si": 0.000124,
+              "unit_si": "m",
+              "family": "length"
+            },
+            "L1": {
+              "value_si": 1e-06,
+              "unit_si": "m",
+              "family": "length"
+            },
+            "L2": {
+              "value_si": 1e-06,
+              "unit_si": "m",
+              "family": "length"
+            }
+          },
+          "bias": {
+            "Ib": {
+              "value_si": 1e-06,
+              "unit_si": "A",
+              "family": "current"
+            },
+            "Cc": {
+              "value_si": 1.2e-12,
+              "unit_si": "F",
+              "family": "capacitance"
+            },
+            "Rz": {
+              "value_si": 650.0,
+              "unit_si": "ohm",
+              "family": "resistance"
+            }
+          },
+          "test_conditions": {
+            "temperature_c": {
+              "value_si": 27.0,
+              "unit_si": "degC",
+              "family": "temperature"
+            },
+            "vdd_v": {
+              "value_si": 3.3,
+              "unit_si": "V",
+              "family": "voltage"
+            },
+            "input_amplitude_v": {
+              "value_si": 1.0,
+              "unit_si": "V",
+              "family": "voltage"
+            },
+            "load_capacitance_f": {
+              "value_si": 4e-12,
+              "unit_si": "F",
+              "family": "capacitance"
+            }
+          }
+        }
+      }
+    },
+    "diff": {
+      "before": {
+        "Cc": "1.2"
+      },
+      "after": {
+        "parameter": "1.2",
+        "si_value": 1.2e-12
+      }
+    }
+  },
+  "case": {
+    "case_id": "tc2_closed_loop_cc_error__repair_enabled",
+    "display_name": "Cc 单位错误 - 闭环",
+    "case_config": "input/case_config.json",
+    "case_config_sha256": "ace51148f503f4255e69f01aad290802794bea12823cdb9a2854f1c21d3889cf",
+    "workflow_mode": "regression",
+    "spec_version": "1.1",
+    "model": {
+      "name": "smic11mmrf_1233",
+      "corner": "tt",
+      "confirmed": false
+    },
+    "builder": {
+      "path": "<REDACTED_PATH>/build_tc2_template.py",
+      "template_root": null,
+      "case_config": "input/case_config.json"
+    },
+    "lab_config": "<REDACTED_PATH>/lab_config.json",
+    "baseline": "<REDACTED_PATH>/direct_run_1_metrics.json",
+    "measurement_definition": "<REDACTED_PATH>/measurement.json",
+    "budgets": {
+      "max_diagnosis_rounds": 1,
+      "max_repair_attempts": 1,
+      "max_total_simulations": 1,
+      "max_llm_calls": 3
+    },
+    "diagnosis": {
+      "mode": "repair_enabled",
+      "provider": "openai",
+      "allowed_fields": [
+        "bias.Cc"
+      ],
+      "real_llm_required": true,
+      "llm_config": "<REDACTED_PATH>/llm_config.json",
+      "timeout_s": 600,
+      "fault_injection": {
+        "kind": "parameter_value",
+        "field": "bias.Cc",
+        "file": "parameters.json",
+        "parameter": "Cc",
+        "value": "1.2"
+      }
+    },
+    "_resolved": {
+      "evidence_package": "<REDACTED_PATH>/tc2_stage.evidence.json",
+      "base_spec": "<REDACTED_PATH>/tc2_stage.base_spec.json",
+      "measurement_definition": "<REDACTED_PATH>/measurement.json",
+      "lab_config": "<REDACTED_PATH>/lab_config.json",
+      "baseline": "<REDACTED_PATH>/direct_run_1_metrics.json",
+      "template_builder": "<REDACTED_PATH>/build_tc2_template.py",
+      "diagnosis_llm_config": "<REDACTED_PATH>/llm_config.json"
+    },
+    "_path": "<REDACTED_PATH>/cc_error__repair_enabled.json"
+  },
+  "current_stage": "report"
+}

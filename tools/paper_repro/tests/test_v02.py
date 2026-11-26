@@ -89,6 +89,11 @@ class V02Tests(unittest.TestCase):
         self.assertTrue(record["checkpoints"])
         self.assertTrue((task / "diagnosis" / "error.json").is_file())
         self.assertTrue((task / "diagnosis" / "action.json").is_file())
+        validation = json.loads(
+            (task / "diagnosis" / "validation_result.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(validation["decision"], "PASS")
+        self.assertTrue(validation["after"]["readback_ok"])
 
     def test_missing_case_input_stops_before_execution(self):
         data = json.loads(self.case.read_text(encoding="utf-8"))
