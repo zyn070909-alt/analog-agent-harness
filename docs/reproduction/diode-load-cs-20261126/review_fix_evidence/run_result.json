@@ -1,0 +1,9 @@
+{
+  "task_id": "task-review-queued-20261126-165742",
+  "status": "ok",
+  "measurement": "spectre_ac_voltage_transfer",
+  "frequency_hz": 1,
+  "gain_db_1hz": 5.031109796210523,
+  "gain_source": "comparison.json candidate metric",
+  "ac_psf_sha256": "fe94018aa504e5b500fe1f158fd8151fde9697110efe49d0e72c1d5a5996d462"
+}

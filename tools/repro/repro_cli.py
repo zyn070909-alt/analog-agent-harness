@@ -902,7 +902,20 @@ def run_spec(spec_path, runner, workdir, baseline=None, regression_mode=False):
     measurement = spec.get("measurement", {})
     if measurement.get("mode") == AC_TRANSFER_MEASUREMENT:
         try:
-            curves = export_spectre_curves(workdir, measurement)
+            freshness = manifest.get("result_freshness")
+            directory = freshness.get("directory") if isinstance(freshness, dict) else None
+            if (not isinstance(directory, str)
+                    or not re.fullmatch(r"spectre-run\.[A-Za-z0-9_-]+", directory)):
+                raise ValueError("AC transfer requires a per-run PSF directory in the manifest")
+            result_dir = workdir / directory
+            ac_path = result_dir / "psf_python" / "ac.ac"
+            if (not result_dir.is_dir() or not ac_path.is_file()
+                    or workdir.resolve() not in result_dir.resolve().parents
+                    or result_dir.resolve() not in ac_path.resolve().parents):
+                raise ValueError("AC transfer PSF is missing or outside the current run directory")
+            if ac_path.stat().st_mtime < start_epoch - 1:
+                raise ValueError("AC transfer PSF predates the current run")
+            curves = export_spectre_curves(result_dir, measurement)
         except ValueError as exc:
             return 3, {"status": "unmeasurable", "error": str(exc)}
         extracted = extract_ac_voltage_transfer(curves)

@@ -20,7 +20,7 @@ spectre -64 input.scs +escchars -format psfxl -raw "$scratch/psf" \
 cp "$scratch/spectre.log" "$2/spectre.log"
 if [ "$rc" -eq 0 ]; then
     test -s "$scratch/psf/ac.ac"
-    cp -R "$scratch/psf" "$3/psf_python"
+    cp -R "$scratch/psf" "$2/psf_python"
 fi
 exit "$rc"
 """
@@ -42,23 +42,24 @@ def main():
     result = Path(tempfile.mkdtemp(prefix="spectre-run.", dir=root))
     print(f"Spectre logs and PSF: {result}", flush=True)
     subprocess.run(
-        ["srun", "--immediate=20", "--nodelist=" + runtime["slurm_node"],
+        ["srun", "--nodelist=" + runtime["slurm_node"],
          "--cpus-per-task=3", "--mem=3GB", "--chdir=/tmp", "bash", "-c",
-         COMPUTE_JOB, "diode-cs", str(source), str(result), str(root)],
+         COMPUTE_JOB, "diode-cs", str(source), str(result)],
         check=True,
     )
     log = (result / "spectre.log").read_text(encoding="utf-8", errors="replace")
     if "spectre completes with 0 errors" not in log:
         raise ValueError("Spectre did not report a successful completion")
-    if not (root / "psf_python" / "ac.ac").is_file():
+    if not (result / "psf_python" / "ac.ac").is_file():
         raise ValueError("Spectre did not produce ac.ac")
-    bias = runtime["bias_si"]
+    requested_bias = runtime["bias_si"]
+    simulated_bias = runtime["simulated_bias_si"]
     write_output(root / "metrics.json", {
-        "measurement": "spectre_ac_voltage_transfer", "design_variables": bias,
+        "measurement": "spectre_ac_voltage_transfer", "design_variables": simulated_bias,
     })
     write_output(root / "run_manifest.json", {
-        "status": "success", "requested_parameters": bias, "simulated_parameters": bias,
-        "parameter_provenance": "SHA256-verified fixed netlist, copied byte-for-byte on the compute node",
+        "status": "success", "requested_parameters": requested_bias, "simulated_parameters": simulated_bias,
+        "parameter_provenance": "Fixed netlist parameters read back by builder; SHA256 verified before simulation",
         "netlist_sha256": digest,
         "result_freshness": {"status": "success", "directory": result.name},
         "parameter_consistency": {"status": "success"},
