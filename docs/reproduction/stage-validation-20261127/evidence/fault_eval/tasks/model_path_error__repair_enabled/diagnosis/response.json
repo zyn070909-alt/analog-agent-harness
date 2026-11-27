@@ -1,0 +1,11 @@
+{
+  "action": "restore_model_reference",
+  "path_id": "lab_template_model_smic11mmrf_1233",
+  "evidence_ids": [
+    "model_include_not_in_allowed_paths",
+    "model_include_not_exist",
+    "model_include_not_under_model_root",
+    "allowed_paths[0]"
+  ],
+  "reason": "当前 model_reference 指向非法路径 <REDACTED_PATH> allowed_model_paths 内、文件不存在且未解析到 model_root 之下，验证结果为 FAIL。应将 model_reference 恢复为实验室模板允许列表中唯一匹配项 lab_template_model_smic11mmrf_1233，其解析路径为 <REDACTED_PATH> smic11mmrf_1233，corner tt，位于 model_root <REDACTED_PATH> 之内）。"
+}

@@ -1,0 +1,24 @@
+{
+  "archives": [
+    {
+      "filename": "stage_delivery_20261127_delivery_final.zip",
+      "bytes": 134066,
+      "sha256": "f513d6234b60467a0d526ac5b775e23ef9d25c03a6fd473764f61522f72a004b"
+    },
+    {
+      "filename": "feng_jiaxuan_covered_ye_liu_tasks_20261127_final.zip",
+      "bytes": 49189,
+      "sha256": "6645ac1098c76d30dcb73062d0226ff13f1ea0cf771582df70a1ecd61bd7e4ad"
+    }
+  ],
+  "source_code_commit": "92790934a75c6ba16a0268704711f63aa8a5f52e",
+  "archive_processing": [
+    "Text normalized to LF and private paths redacted",
+    "Duplicate task copies omitted",
+    "calls-full.json retained as calls.json; legacy summary dictionary omitted",
+    "Canonical run/run_result.json and output/comparison.json retained",
+    "SHA256SUMS.txt describes the final Git files, not the source ZIP byte representation",
+    "Trailing blank lines removed from Markdown files"
+  ],
+  "metadata_correction": "The source report lists stale main ZIP size/hash/count. These archive hashes and the external checksum list are authoritative for received ZIP files."
+}

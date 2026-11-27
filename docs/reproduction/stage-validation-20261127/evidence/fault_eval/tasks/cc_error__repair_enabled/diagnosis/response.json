@@ -1,0 +1,10 @@
+{
+  "action": "restore_confirmed_field",
+  "field": "bias.Cc",
+  "value": "1.2",
+  "unit": "pF",
+  "evidence_ids": [
+    "M001"
+  ],
+  "reason": "冻结确认规格中 bias.Cc 为 1.2 pF（confirmed=true，来源 manual，证据 M001）；检测值 1.2e-12 是单位表示偏差，按确认值恢复。"
+}

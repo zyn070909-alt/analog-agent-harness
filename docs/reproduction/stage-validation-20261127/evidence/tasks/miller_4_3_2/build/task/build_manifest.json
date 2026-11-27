@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "status": "success",
+  "spec_sha256": "94979d19cdb2b5d0af50ced7f55b479ac60105aeb0c4269e63c23676c2aa6b16",
+  "template_id": "FBH_2024/TB_2stageOTA_SMC",
+  "input_netlist_sha256": "7b80d3c95a6c55a69587f866e6b0bedcda48842217c85227d67ce383db2e4b54",
+  "run": {
+    "workdir": "circuit-interface",
+    "runner": "circuit-interface/run_once.py"
+  },
+  "generated_files": [
+    {
+      "path": "circuit-interface/extract_miller_stb.py",
+      "sha256": "1be99b4104e62da63c73db7094b7d9c4e6f8d3a1cc3f0284172df204e8f98881"
+    },
+    {
+      "path": "circuit-interface/netlist/input.scs",
+      "sha256": "7b80d3c95a6c55a69587f866e6b0bedcda48842217c85227d67ce383db2e4b54"
+    },
+    {
+      "path": "circuit-interface/parameters.json",
+      "sha256": "9494818d8ccc3404069c332670a26a7c608f391c9db6ea54929b743f3cbd3cff"
+    },
+    {
+      "path": "circuit-interface/repro_runtime_spec.json",
+      "sha256": "f2a5276082b42bf7b072d50c61b9b6a6507ef1700a26bb58dee53211acee3edd"
+    },
+    {
+      "path": "circuit-interface/run_once.py",
+      "sha256": "5b8c72d65ee397a74e8eb1669fffee61c3548a46aec443b28bae08c9168cad55"
+    }
+  ],
+  "warnings": [
+    "Provisional STB reference; Figure 4-15 correspondence is unverified.",
+    "Original run reported CMI-2441 for I2.M10 and repeated scale definitions."
+  ]
+}

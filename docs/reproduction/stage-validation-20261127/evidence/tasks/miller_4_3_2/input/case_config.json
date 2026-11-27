@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "case_id": "miller_4_3_2",
+  "workflow_mode": "regression",
+  "evidence_package": "<REDACTED_PATH>/evidence.json",
+  "base_spec": "<REDACTED_PATH>/base_spec.json",
+  "measurement_definition": "<REDACTED_PATH>/measurement.json",
+  "baseline": "<REDACTED_PATH>/baseline.miller.stb.json",
+  "lab_config": "<REDACTED_PATH>/lab_config.miller.json",
+  "template_builder": {
+    "path": "<REDACTED_PATH>/build_miller_template.py",
+    "template_root": "<REDACTED_PATH>/RFRL39_YeLiu"
+  },
+  "budgets": {
+    "max_diagnosis_rounds": 0,
+    "max_repair_attempts": 0,
+    "max_total_simulations": 1,
+    "max_llm_calls": 1
+  }
+}

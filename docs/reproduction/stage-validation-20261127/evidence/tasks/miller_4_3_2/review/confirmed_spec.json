@@ -1,0 +1,676 @@
+{
+  "schema_version": "1.1",
+  "case_id": "miller_4_3_2",
+  "paper": {
+    "title": "基于多目标优化的CMOS运算放大器尺寸综合研究",
+    "section": "4.3.2",
+    "source_file": "毕业论文_20250325_105745.docx"
+  },
+  "circuit": {
+    "name": "FBH_2024/TB_2stageOTA_SMC",
+    "topology": "two_stage_miller",
+    "confirmed": true
+  },
+  "model": {
+    "name": "SMIC110 p33_mis_ckt/n33_mis_ckt",
+    "corner": "tt + mos_tt",
+    "confirmed": true
+  },
+  "dimensions": {
+    "W8": {
+      "value": "20",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "L8": {
+      "value": "20",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "W9": {
+      "value": "20",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "L9": {
+      "value": "20",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "W10": {
+      "value": "4",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "L10": {
+      "value": "0.35",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "W11": {
+      "value": "10",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "L11": {
+      "value": "5",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "W12": {
+      "value": "10",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "L12": {
+      "value": "5",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "W13": {
+      "value": "3",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "L13": {
+      "value": "1",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "W14": {
+      "value": "3",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "L14": {
+      "value": "1",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "W15": {
+      "value": "3",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "L15": {
+      "value": "1",
+      "unit": "um",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    }
+  },
+  "bias": {
+    "Ib": {
+      "value": "2",
+      "unit": "uA",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "Cc": {
+      "value": "7",
+      "unit": "pF",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "Rz": {
+      "value": "3",
+      "unit": "kohm",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    }
+  },
+  "test_conditions": {
+    "temperature_c": {
+      "value": "27",
+      "unit": "degC",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "vdd_v": {
+      "value": "3.3",
+      "unit": "V",
+      "confirmed": true,
+      "evidence_ids": [
+        "E003"
+      ],
+      "source_type": "direct"
+    },
+    "input_amplitude_v": {
+      "value": "1",
+      "unit": "V",
+      "confirmed": true,
+      "evidence_ids": [
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "load_capacitance_f": {
+      "value": "10",
+      "unit": "pF",
+      "confirmed": true,
+      "evidence_ids": [
+        "E003"
+      ],
+      "source_type": "direct"
+    }
+  },
+  "measurement": {
+    "mode": "spectre_stb_loop_gain",
+    "differential": false,
+    "normalization": "native Spectre loopGain from IPRB0, referenced at 1 Hz",
+    "phase_unwrap": "Spectre stb.margin output",
+    "noise_unit": "V/sqrt(Hz)"
+  },
+  "sweep": {
+    "stb": {
+      "start_hz": 1,
+      "stop_hz": 1000000000.0,
+      "confirmed": true
+    },
+    "noise": {
+      "start_hz": 0.1,
+      "stop_hz": 1000000000.0,
+      "confirmed": true
+    }
+  },
+  "execution": {
+    "fixed_netlist": true,
+    "mapping_confirmed": true,
+    "bias_map": {
+      "Ib": "Ib",
+      "Cc": "Cc",
+      "Rz": "Rz"
+    }
+  },
+  "baseline_suitability_confirmed": false,
+  "tolerance": {
+    "gain_db": {
+      "abs": 0.01,
+      "rel": 0
+    },
+    "bw_hz": {
+      "abs": 0.001,
+      "rel": 0
+    },
+    "ugf_hz": {
+      "abs": 50,
+      "rel": 0
+    },
+    "pm_deg": {
+      "abs": 0.0001,
+      "rel": 0
+    },
+    "noise": {
+      "abs": 1e-13,
+      "rel": 0
+    }
+  },
+  "_paper_repro": {
+    "pipeline_version": "1.0",
+    "package_id": "miller-4.3.2-paper-evidence-20261125",
+    "package_sha256": "cc984b58d6be9da77dbd22cc2480d4ed6692885b16c70a634ecf65c22f1b09fe",
+    "field_provenance": {
+      "model.name": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自人工补充的Spectre导出网表证据；论文4.3.2未给出模型名。"
+      },
+      "model.corner": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自人工补充的Spectre导出网表证据；论文4.3.2未给出corner。"
+      },
+      "dimensions.W8": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.L8": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.W9": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.L9": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.W10": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.L10": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.W11": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.L11": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.W12": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.L12": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.W13": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.L13": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.W14": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.L14": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.W15": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "dimensions.L15": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。"
+      },
+      "bias.Ib": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的Spectre导出网表证据；论文只给Ib范围。"
+      },
+      "bias.Cc": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的Spectre导出网表证据；论文只给Cc/CL比值范围。"
+      },
+      "bias.Rz": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的Spectre导出网表证据；论文只给Rz范围。"
+      },
+      "test_conditions.temperature_c": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自人工补充的Spectre导出网表证据；论文未给出温度。"
+      },
+      "test_conditions.vdd_v": {
+        "evidence_ids": [
+          "E003"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "表4-18直接给出VDD=3.3 V。"
+      },
+      "test_conditions.input_amplitude_v": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自人工补充的Spectre导出网表证据V1.mag；论文未给出AC输入幅度。"
+      },
+      "test_conditions.load_capacitance_f": {
+        "evidence_ids": [
+          "E003"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "表4-18直接给出CL=10 pF。"
+      }
+    }
+  },
+  "workflow_mode": "regression",
+  "_confirmation": {
+    "schema_version": "1.0",
+    "confirmer": "冯嘉轩",
+    "confirmed_at": "2026-11-26T19:18:47+08:00",
+    "source": "2026-11-27 Miller 4.3.2统一版本新任务；固定网表、M002实验室补充；baseline为provisional且仅用于回归比较。",
+    "candidate_spec_sha256": "a447d3280d667006e5b50723ad097695a392f1834e8ca56f01793d5853759f3c",
+    "field_decisions": {
+      "model.name": {
+        "decision": "accept",
+        "value": "SMIC110 p33_mis_ckt/n33_mis_ckt",
+        "unit": null,
+        "source": "M002; manual"
+      },
+      "model.corner": {
+        "decision": "accept",
+        "value": "tt + mos_tt",
+        "unit": null,
+        "source": "M002; manual"
+      },
+      "dimensions.W8": {
+        "decision": "accept",
+        "value": "20",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.L8": {
+        "decision": "accept",
+        "value": "20",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.W9": {
+        "decision": "accept",
+        "value": "20",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.L9": {
+        "decision": "accept",
+        "value": "20",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.W10": {
+        "decision": "accept",
+        "value": "4",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.L10": {
+        "decision": "accept",
+        "value": "0.35",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.W11": {
+        "decision": "accept",
+        "value": "10",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.L11": {
+        "decision": "accept",
+        "value": "5",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.W12": {
+        "decision": "accept",
+        "value": "10",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.L12": {
+        "decision": "accept",
+        "value": "5",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.W13": {
+        "decision": "accept",
+        "value": "3",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.L13": {
+        "decision": "accept",
+        "value": "1",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.W14": {
+        "decision": "accept",
+        "value": "3",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.L14": {
+        "decision": "accept",
+        "value": "1",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.W15": {
+        "decision": "accept",
+        "value": "3",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "dimensions.L15": {
+        "decision": "accept",
+        "value": "1",
+        "unit": "um",
+        "source": "M002; manual"
+      },
+      "bias.Ib": {
+        "decision": "accept",
+        "value": "2",
+        "unit": "uA",
+        "source": "M002; manual"
+      },
+      "bias.Cc": {
+        "decision": "accept",
+        "value": "7",
+        "unit": "pF",
+        "source": "M002; manual"
+      },
+      "bias.Rz": {
+        "decision": "accept",
+        "value": "3",
+        "unit": "kohm",
+        "source": "M002; manual"
+      },
+      "test_conditions.temperature_c": {
+        "decision": "accept",
+        "value": "27",
+        "unit": "degC",
+        "source": "M002; manual"
+      },
+      "test_conditions.vdd_v": {
+        "decision": "accept",
+        "value": "3.3",
+        "unit": "V",
+        "source": "E003; direct"
+      },
+      "test_conditions.input_amplitude_v": {
+        "decision": "accept",
+        "value": "1",
+        "unit": "V",
+        "source": "M002; manual"
+      },
+      "test_conditions.load_capacitance_f": {
+        "decision": "accept",
+        "value": "10",
+        "unit": "pF",
+        "source": "E003; direct"
+      }
+    },
+    "group_decisions": {
+      "circuit": {
+        "decision": "accept",
+        "source": "FBH_2024/TB_2stageOTA_SMC fixed reviewed netlist"
+      },
+      "measurement": {
+        "decision": "accept",
+        "source": "miller_4_3_2/measurement.json; STB loop gain and noise reviewed"
+      },
+      "tolerance": {
+        "decision": "accept",
+        "source": "Reviewed Miller tolerances; baseline remains provisional"
+      },
+      "sweep": {
+        "decision": "accept",
+        "source": "Fixed Miller netlist STB/noise sweep; reviewed"
+      },
+      "execution": {
+        "decision": "accept",
+        "source": "Fixed netlist and reviewed bias mapping"
+      },
+      "baseline_suitability": {
+        "decision": "regression_mode",
+        "source": "Miller baseline is provisional; paper figure 4-15 correspondence remains unconfirmed"
+      }
+    }
+  }
+}

@@ -1,0 +1,523 @@
+{
+  "status": "ok",
+  "extraction": {
+    "schema_version": "1.0",
+    "package_id": "miller-4.3.2-paper-evidence-20261125",
+    "status": "ok",
+    "missing": [],
+    "invalid": [],
+    "unresolved": [],
+    "fields": {
+      "model.name": {
+        "path": "model.name",
+        "value": "SMIC110 p33_mis_ckt/n33_mis_ckt",
+        "unit": "",
+        "normalized_value": "SMIC110 p33_mis_ckt/n33_mis_ckt",
+        "normalized_unit": "",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自人工补充的Spectre导出网表证据；论文4.3.2未给出模型名。",
+        "conflicts": []
+      },
+      "model.corner": {
+        "path": "model.corner",
+        "value": "tt + mos_tt",
+        "unit": "",
+        "normalized_value": "tt + mos_tt",
+        "normalized_unit": "",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自人工补充的Spectre导出网表证据；论文4.3.2未给出corner。",
+        "conflicts": []
+      },
+      "dimensions.W8": {
+        "path": "dimensions.W8",
+        "value": "20",
+        "unit": "um",
+        "normalized_value": 1.9999999999999998e-05,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.L8": {
+        "path": "dimensions.L8",
+        "value": "20",
+        "unit": "um",
+        "normalized_value": 1.9999999999999998e-05,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.W9": {
+        "path": "dimensions.W9",
+        "value": "20",
+        "unit": "um",
+        "normalized_value": 1.9999999999999998e-05,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.L9": {
+        "path": "dimensions.L9",
+        "value": "20",
+        "unit": "um",
+        "normalized_value": 1.9999999999999998e-05,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.W10": {
+        "path": "dimensions.W10",
+        "value": "4",
+        "unit": "um",
+        "normalized_value": 4e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.L10": {
+        "path": "dimensions.L10",
+        "value": "0.35",
+        "unit": "um",
+        "normalized_value": 3.5e-07,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.W11": {
+        "path": "dimensions.W11",
+        "value": "10",
+        "unit": "um",
+        "normalized_value": 9.999999999999999e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.L11": {
+        "path": "dimensions.L11",
+        "value": "5",
+        "unit": "um",
+        "normalized_value": 4.9999999999999996e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.W12": {
+        "path": "dimensions.W12",
+        "value": "10",
+        "unit": "um",
+        "normalized_value": 9.999999999999999e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.L12": {
+        "path": "dimensions.L12",
+        "value": "5",
+        "unit": "um",
+        "normalized_value": 4.9999999999999996e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.W13": {
+        "path": "dimensions.W13",
+        "value": "3",
+        "unit": "um",
+        "normalized_value": 3e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.L13": {
+        "path": "dimensions.L13",
+        "value": "1",
+        "unit": "um",
+        "normalized_value": 1e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.W14": {
+        "path": "dimensions.W14",
+        "value": "3",
+        "unit": "um",
+        "normalized_value": 3e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.L14": {
+        "path": "dimensions.L14",
+        "value": "1",
+        "unit": "um",
+        "normalized_value": 1e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.W15": {
+        "path": "dimensions.W15",
+        "value": "3",
+        "unit": "um",
+        "normalized_value": 3e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "dimensions.L15": {
+        "path": "dimensions.L15",
+        "value": "1",
+        "unit": "um",
+        "normalized_value": 1e-06,
+        "normalized_unit": "m",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的导出网表字面W/L值；论文表4-18未给数值。",
+        "conflicts": []
+      },
+      "bias.Ib": {
+        "path": "bias.Ib",
+        "value": "2",
+        "unit": "uA",
+        "normalized_value": 2e-06,
+        "normalized_unit": "A",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的Spectre导出网表证据；论文只给Ib范围。",
+        "conflicts": []
+      },
+      "bias.Cc": {
+        "path": "bias.Cc",
+        "value": "7",
+        "unit": "pF",
+        "normalized_value": 7e-12,
+        "normalized_unit": "F",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的Spectre导出网表证据；论文只给Cc/CL比值范围。",
+        "conflicts": []
+      },
+      "bias.Rz": {
+        "path": "bias.Rz",
+        "value": "3",
+        "unit": "kohm",
+        "normalized_value": 3000.0,
+        "normalized_unit": "ohm",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "人工补充的Spectre导出网表证据；论文只给Rz范围。",
+        "conflicts": []
+      },
+      "test_conditions.temperature_c": {
+        "path": "test_conditions.temperature_c",
+        "value": "27",
+        "unit": "degC",
+        "normalized_value": 27.0,
+        "normalized_unit": "degC",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自人工补充的Spectre导出网表证据；论文未给出温度。",
+        "conflicts": []
+      },
+      "test_conditions.vdd_v": {
+        "path": "test_conditions.vdd_v",
+        "value": "3.3",
+        "unit": "V",
+        "normalized_value": 3.3,
+        "normalized_unit": "V",
+        "evidence_ids": [
+          "E003"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "表4-18直接给出VDD=3.3 V。",
+        "conflicts": []
+      },
+      "test_conditions.input_amplitude_v": {
+        "path": "test_conditions.input_amplitude_v",
+        "value": "1",
+        "unit": "V",
+        "normalized_value": 1.0,
+        "normalized_unit": "V",
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "来自人工补充的Spectre导出网表证据V1.mag；论文未给出AC输入幅度。",
+        "conflicts": []
+      },
+      "test_conditions.load_capacitance_f": {
+        "path": "test_conditions.load_capacitance_f",
+        "value": "10",
+        "unit": "pF",
+        "normalized_value": 1e-11,
+        "normalized_unit": "F",
+        "evidence_ids": [
+          "E003"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "表4-18直接给出CL=10 pF。",
+        "conflicts": []
+      }
+    }
+  },
+  "repro_validation": {
+    "status": "needs_review",
+    "missing": [],
+    "unconfirmed": [
+      "baseline_suitability_confirmed",
+      "bias.Cc.confirmed",
+      "bias.Ib.confirmed",
+      "bias.Rz.confirmed",
+      "dimensions.L10.confirmed",
+      "dimensions.L11.confirmed",
+      "dimensions.L12.confirmed",
+      "dimensions.L13.confirmed",
+      "dimensions.L14.confirmed",
+      "dimensions.L15.confirmed",
+      "dimensions.L8.confirmed",
+      "dimensions.L9.confirmed",
+      "dimensions.W10.confirmed",
+      "dimensions.W11.confirmed",
+      "dimensions.W12.confirmed",
+      "dimensions.W13.confirmed",
+      "dimensions.W14.confirmed",
+      "dimensions.W15.confirmed",
+      "dimensions.W8.confirmed",
+      "dimensions.W9.confirmed",
+      "model.confirmed",
+      "sweep.noise.confirmed",
+      "sweep.stb.confirmed",
+      "test_conditions.input_amplitude_v.confirmed",
+      "test_conditions.load_capacitance_f.confirmed",
+      "test_conditions.temperature_c.confirmed",
+      "test_conditions.vdd_v.confirmed"
+    ],
+    "invalid": [],
+    "warnings": [],
+    "normalized": {
+      "dimensions": {
+        "W8": {
+          "value_si": 1.9999999999999998e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L8": {
+          "value_si": 1.9999999999999998e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W9": {
+          "value_si": 1.9999999999999998e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L9": {
+          "value_si": 1.9999999999999998e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W10": {
+          "value_si": 4e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L10": {
+          "value_si": 3.5e-07,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W11": {
+          "value_si": 9.999999999999999e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L11": {
+          "value_si": 4.9999999999999996e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W12": {
+          "value_si": 9.999999999999999e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L12": {
+          "value_si": 4.9999999999999996e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W13": {
+          "value_si": 3e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L13": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W14": {
+          "value_si": 3e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L14": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W15": {
+          "value_si": 3e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L15": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "Ib": {
+          "value_si": 2e-06,
+          "unit_si": "A",
+          "family": "current"
+        },
+        "Cc": {
+          "value_si": 7e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        },
+        "Rz": {
+          "value_si": 3000.0,
+          "unit_si": "ohm",
+          "family": "resistance"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 3.3,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 1e-11,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    }
+  },
+  "candidate_spec_sha256": "a447d3280d667006e5b50723ad097695a392f1834e8ca56f01793d5853759f3c",
+  "requires_human_confirmation": true
+}

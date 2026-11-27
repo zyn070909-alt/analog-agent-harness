@@ -1,0 +1,21 @@
+{
+  "case_id": "miller_4_3_2",
+  "source_cell": "FBH_2024/TB_2stageOTA_SMC",
+  "source_run": "miller-retry.0vwmOE",
+  "measurement": "spectre_stb_loop_gain",
+  "status": "provisional",
+  "metrics": {
+    "loop_gain_db_1hz": 93.19,
+    "loop_bw_3db_hz": 349.735,
+    "loop_ugf_hz": 8984190,
+    "pm_deg": 60.9048,
+    "irn_10hz_v_sqrt_hz": 7.33869e-08
+  },
+  "verification_abs_tolerance": {
+    "loop_gain_db_1hz": 0.01,
+    "loop_bw_3db_hz": 0.001,
+    "loop_ugf_hz": 50,
+    "pm_deg": 0.0001,
+    "irn_10hz_v_sqrt_hz": 1e-13
+  }
+}

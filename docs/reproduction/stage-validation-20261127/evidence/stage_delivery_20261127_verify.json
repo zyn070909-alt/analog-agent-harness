@@ -1,0 +1,53 @@
+{
+  "code_commit": "92790934a75c6ba16a0268704711f63aa8a5f52e",
+  "scope": "local tests and archived evidence integrity; no real LLM or Spectre rerun",
+  "tests": [
+    {
+      "suite": "tools/paper_repro/tests",
+      "return_code": 0,
+      "output": ".............................................\n----------------------------------------------------------------------\nRan 45 tests in 5.097s\n\nOK\n"
+    },
+    {
+      "suite": "tools/repro/tests",
+      "return_code": 0,
+      "output": "...................\n----------------------------------------------------------------------\nRan 19 tests in 0.779s\n\nOK\n"
+    },
+    {
+      "suite": "harness/tests",
+      "return_code": 0,
+      "output": ".........\n----------------------------------------------------------------------\nRan 9 tests in 11.849s\n\nOK\n"
+    },
+    {
+      "suite": "tools/stage_delivery/tests",
+      "return_code": 0,
+      "output": "..................\n----------------------------------------------------------------------\nRan 18 tests in 0.112s\n\nOK\n"
+    }
+  ],
+  "hash_manifests": [
+    {
+      "manifest": "docs/reproduction/paper-to-repro-20261124/evidence/SHA256SUMS.txt",
+      "files": 25,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "manifest": "docs/reproduction/harness-v0.2-20261125/sanitized-evidence-20261125/SHA256SUMS.txt",
+      "files": 17,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "manifest": "docs/reproduction/closed-loop-eval-20261126/evidence/SHA256SUMS.txt",
+      "files": 39,
+      "pass": true,
+      "failures": []
+    },
+    {
+      "manifest": "docs/reproduction/diode-load-cs-20261126/review_fix_evidence/SHA256SUMS",
+      "files": 7,
+      "pass": true,
+      "failures": []
+    }
+  ],
+  "pass": true
+}

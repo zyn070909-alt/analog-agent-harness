@@ -247,3 +247,7 @@ harness/harness_config.2round.json
 # Reviewable closed-loop experiment evidence
 !docs/reproduction/closed-loop-eval-20261126/evidence/
 !docs/reproduction/closed-loop-eval-20261126/evidence/**
+
+# Accepted, sanitized three-case stage evidence
+!docs/reproduction/stage-validation-20261127/evidence/
+!docs/reproduction/stage-validation-20261127/evidence/**

@@ -1,0 +1,7 @@
+case_id,scope,verdict,task_status,real_ai_extraction_recorded,llm_calls,simulation_calls,failed_calls,fixture_calls,metric_pass_count,metric_required_count
+tc2_stage,new_run,PASS,completed,True,1,1,0,0,5,5
+miller_4_3_2,new_run,PASS,completed,True,1,1,0,0,5,5
+diode_load_cs_4_3_1,new_run,PASS,completed,True,1,1,0,0,1,1
+tc2_stage,archived,ARCHIVED_PASS,completed,True,1,1,0,0,5,5
+miller_4_3_2,archived,ARCHIVED_UNVERIFIED,completed,False,0,0,0,0,5,5
+diode_load_cs_4_3_1,archived,ARCHIVED_UNVERIFIED,NOT_RUN,False,0,0,0,0,1,1

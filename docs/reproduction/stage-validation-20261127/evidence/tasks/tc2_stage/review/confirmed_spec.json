@@ -1,0 +1,440 @@
+{
+  "schema_version": "1.1",
+  "case_id": "tc2-stage-paper-4.3.3",
+  "circuit": {
+    "name": "TC2_stage",
+    "topology": "telescopic_cascode_two_stage",
+    "confirmed": true
+  },
+  "model": {
+    "name": "smic11mmrf_1233",
+    "corner": "tt",
+    "confirmed": true
+  },
+  "dimensions": {
+    "W1": {
+      "value": "24.8",
+      "unit": "μm",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    },
+    "W2": {
+      "value": "124",
+      "unit": "μm",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    },
+    "L1": {
+      "value": "1",
+      "unit": "μm",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    },
+    "L2": {
+      "value": "1",
+      "unit": "μm",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    }
+  },
+  "bias": {
+    "Ib": {
+      "value": "1",
+      "unit": "μA",
+      "confirmed": true,
+      "evidence_ids": [
+        "E004"
+      ],
+      "source_type": "direct"
+    },
+    "Cc": {
+      "value": "1.2",
+      "unit": "pF",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    },
+    "Rz": {
+      "value": "650",
+      "unit": "Ω",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001"
+      ],
+      "source_type": "manual"
+    }
+  },
+  "test_conditions": {
+    "temperature_c": {
+      "value": "27",
+      "unit": "°C",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001",
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "vdd_v": {
+      "value": "3.3",
+      "unit": "V",
+      "confirmed": true,
+      "evidence_ids": [
+        "E004"
+      ],
+      "source_type": "direct"
+    },
+    "input_amplitude_v": {
+      "value": "1",
+      "unit": "V",
+      "confirmed": true,
+      "evidence_ids": [
+        "M001",
+        "M002"
+      ],
+      "source_type": "manual"
+    },
+    "load_capacitance_f": {
+      "value": "4",
+      "unit": "pF",
+      "confirmed": true,
+      "evidence_ids": [
+        "E004"
+      ],
+      "source_type": "direct"
+    }
+  },
+  "measurement": {
+    "differential": true,
+    "normalization": "per_input_volt",
+    "phase_unwrap": true,
+    "noise_unit": "V/sqrt(Hz)",
+    "plateau_max_dev_db": 0.5
+  },
+  "tolerance": {
+    "gain_db": {
+      "abs": 0.5
+    },
+    "bw_hz": {
+      "rel": 0.05
+    },
+    "ugf_hz": {
+      "rel": 0.05
+    },
+    "pm_deg": {
+      "abs": 2.0
+    },
+    "noise": {
+      "rel": 0.1
+    }
+  },
+  "execution": {
+    "bias_map": {
+      "Ib": "Ib",
+      "Cc": "Cc",
+      "Rz": "Rz"
+    },
+    "netlist": "netlist/input.scs",
+    "netlist_parameter_map": {
+      "temperature_c": "temperature"
+    },
+    "require_netlist_parameters": true,
+    "require_psf_curves": true,
+    "mapping_confirmed": true,
+    "element_map": {
+      "vdd_v": {
+        "instance": "V0",
+        "parameter": "dc"
+      },
+      "input_amplitude_v": {
+        "instance": "V1",
+        "parameter": "mag"
+      },
+      "load_capacitance_f": {
+        "instance": "C1",
+        "parameter": "c"
+      }
+    },
+    "sweep_map": {
+      "ac": {
+        "keyword": "ac"
+      },
+      "noise": {
+        "keyword": "noise"
+      }
+    },
+    "dimension_map": {
+      "W1": "W1",
+      "W2": "W2",
+      "L1": "L1",
+      "L2": "L2"
+    }
+  },
+  "sweep": {
+    "ac": {
+      "start_hz": 0.01,
+      "stop_hz": 1000000000,
+      "points_per_decade": 100,
+      "confirmed": true
+    },
+    "noise": {
+      "start_hz": 0.01,
+      "stop_hz": 1000000000,
+      "points_per_decade": 100,
+      "confirmed": true
+    }
+  },
+  "baseline_suitability_confirmed": false,
+  "archive_metadata": {
+    "purpose": "workflow_regression_only",
+    "paper_numeric_reproduction": "not_verified",
+    "known_limitations": [
+      "M8 饱和余量约为 -62.3157 mV",
+      "M10 存在几何/模型范围告警，scale=0.9 的影响尚未确认",
+      "论文未直接给出逐管具体尺寸、模型版本、温度和完整测量口径",
+      "当前案例只用于流程回归，不能据此宣称设计适用性通过"
+    ],
+    "note": "由证据包抽取并人工确认后，才允许进入模板构建。"
+  },
+  "_paper_repro": {
+    "pipeline_version": "1.0",
+    "package_id": "tc2-stage-paper-4.3.3-20261124",
+    "package_sha256": "eac8b4dbf6e76334c0e7a6310bf46edad50b360875b814d4920656c494bfcafa",
+    "field_provenance": {
+      "model.name": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M002 人工补充：模型名为 smic11mmrf_1233；非论文直接给出。"
+      },
+      "model.corner": {
+        "evidence_ids": [
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M002 人工补充：corner 为 tt；非论文直接给出。"
+      },
+      "dimensions.W1": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M001 人工补充写作 W1=24.8u；此处按 24.8 μm 记录，不声明为论文逐管直接值。"
+      },
+      "dimensions.W2": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M001 人工补充写作 W2=124u；此处按 124 μm 记录，不声明为论文逐管直接值。"
+      },
+      "dimensions.L1": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M001 人工补充写作 L1=1u；此处按 1 μm 记录，不声明为论文逐管直接值。"
+      },
+      "dimensions.L2": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M001 人工补充写作 L2=1u；此处按 1 μm 记录，不声明为论文逐管直接值。"
+      },
+      "bias.Ib": {
+        "evidence_ids": [
+          "E004"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "表 4-22 直接给出 Ib=1 μA；M001 人工补充也一致。"
+      },
+      "bias.Cc": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M001 人工补充 Cc=1.2p；论文直接证据只给出 Cc/CL 范围，未给出 Cc 单点值。"
+      },
+      "bias.Rz": {
+        "evidence_ids": [
+          "M001"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M001 人工补充 Rz=650 ohm；论文直接证据只给出 Rz 范围，未给出 Rz 单点值。"
+      },
+      "test_conditions.temperature_c": {
+        "evidence_ids": [
+          "M001",
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M001 与 M002 人工补充当前 Testbench 温度为 27 degC；论文直接证据未给出该测试温度。"
+      },
+      "test_conditions.vdd_v": {
+        "evidence_ids": [
+          "E004"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "表 4-22 直接给出 VDD=3.3 V；M001 人工补充也一致。"
+      },
+      "test_conditions.input_amplitude_v": {
+        "evidence_ids": [
+          "M001",
+          "M002"
+        ],
+        "source_type": "manual",
+        "status": "extracted",
+        "note": "M001/M002 人工补充输入幅度为 1 V，M002 进一步说明为 AC 差模输入。"
+      },
+      "test_conditions.load_capacitance_f": {
+        "evidence_ids": [
+          "E004"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "表 4-22 直接给出 CL=4 pF；M001 人工补充也一致。"
+      }
+    }
+  },
+  "workflow_mode": "regression",
+  "_confirmation": {
+    "schema_version": "1.0",
+    "confirmer": "冯嘉轩",
+    "confirmed_at": "2026-11-26T19:13:35+08:00",
+    "source": "2026-11-27 TC2_stage统一版本新任务；E004为论文直接值，M001/M002为实验室审核补充；baseline仅用于流程回归。",
+    "candidate_spec_sha256": "74c51395a7705571e9043230b38be0fcb8189200cddaef413b7e169b81881c15",
+    "field_decisions": {
+      "model.name": {
+        "decision": "accept",
+        "value": "smic11mmrf_1233",
+        "unit": null,
+        "source": "M002; manual"
+      },
+      "model.corner": {
+        "decision": "accept",
+        "value": "tt",
+        "unit": null,
+        "source": "M002; manual"
+      },
+      "dimensions.W1": {
+        "decision": "accept",
+        "value": "24.8",
+        "unit": "μm",
+        "source": "M001; manual"
+      },
+      "dimensions.W2": {
+        "decision": "accept",
+        "value": "124",
+        "unit": "μm",
+        "source": "M001; manual"
+      },
+      "dimensions.L1": {
+        "decision": "accept",
+        "value": "1",
+        "unit": "μm",
+        "source": "M001; manual"
+      },
+      "dimensions.L2": {
+        "decision": "accept",
+        "value": "1",
+        "unit": "μm",
+        "source": "M001; manual"
+      },
+      "bias.Ib": {
+        "decision": "accept",
+        "value": "1",
+        "unit": "μA",
+        "source": "E004; direct"
+      },
+      "bias.Cc": {
+        "decision": "accept",
+        "value": "1.2",
+        "unit": "pF",
+        "source": "M001; manual"
+      },
+      "bias.Rz": {
+        "decision": "accept",
+        "value": "650",
+        "unit": "Ω",
+        "source": "M001; manual"
+      },
+      "test_conditions.temperature_c": {
+        "decision": "accept",
+        "value": "27",
+        "unit": "°C",
+        "source": "M001,M002; manual"
+      },
+      "test_conditions.vdd_v": {
+        "decision": "accept",
+        "value": "3.3",
+        "unit": "V",
+        "source": "E004; direct"
+      },
+      "test_conditions.input_amplitude_v": {
+        "decision": "accept",
+        "value": "1",
+        "unit": "V",
+        "source": "M001,M002; manual"
+      },
+      "test_conditions.load_capacitance_f": {
+        "decision": "accept",
+        "value": "4",
+        "unit": "pF",
+        "source": "E004; direct"
+      }
+    },
+    "group_decisions": {
+      "circuit": {
+        "decision": "accept",
+        "source": "TC2_stage fixed reviewed template; circuit confirmed"
+      },
+      "measurement": {
+        "decision": "accept",
+        "source": "tc2_stage/measurement.json; reviewed"
+      },
+      "tolerance": {
+        "decision": "accept",
+        "source": "TC2 regression comparison tolerances; reviewed"
+      },
+      "sweep": {
+        "decision": "accept",
+        "source": "M001/M002 reviewed Testbench: 0.01 Hz to 1 GHz, dec=100"
+      },
+      "execution": {
+        "decision": "accept",
+        "source": "build_tc2_template.py execution mapping; reviewed"
+      },
+      "baseline_suitability": {
+        "decision": "regression_mode",
+        "source": "TC2 regression baseline only; design suitability remains needs_review"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "parameter_value",
+  "field": "bias.Cc",
+  "parameter": "Cc",
+  "expected": {
+    "value": "1.2",
+    "unit": "pF",
+    "confirmed": true,
+    "evidence_ids": [
+      "M001"
+    ],
+    "source_type": "manual"
+  },
+  "detected_value": "1.2e-12",
+  "injected_value": "1.2",
+  "target": "<REDACTED_PATH>/parameters.json"
+}

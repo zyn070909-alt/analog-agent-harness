@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "candidate_spec_sha256": "74c51395a7705571e9043230b38be0fcb8189200cddaef413b7e169b81881c15",
+  "confirmer": "冯嘉轩",
+  "confirmed_at": "2026-11-26T19:13:35+08:00",
+  "source": "2026-11-27 TC2_stage统一版本新任务；E004为论文直接值，M001/M002为实验室审核补充；baseline仅用于流程回归。",
+  "fields": {
+    "model.name": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "model.corner": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.W1": {
+      "decision": "accept",
+      "source": "M001; manual"
+    },
+    "dimensions.W2": {
+      "decision": "accept",
+      "source": "M001; manual"
+    },
+    "dimensions.L1": {
+      "decision": "accept",
+      "source": "M001; manual"
+    },
+    "dimensions.L2": {
+      "decision": "accept",
+      "source": "M001; manual"
+    },
+    "bias.Ib": {
+      "decision": "accept",
+      "source": "E004; direct"
+    },
+    "bias.Cc": {
+      "decision": "accept",
+      "source": "M001; manual"
+    },
+    "bias.Rz": {
+      "decision": "accept",
+      "source": "M001; manual"
+    },
+    "test_conditions.temperature_c": {
+      "decision": "accept",
+      "source": "M001,M002; manual"
+    },
+    "test_conditions.vdd_v": {
+      "decision": "accept",
+      "source": "E004; direct"
+    },
+    "test_conditions.input_amplitude_v": {
+      "decision": "accept",
+      "source": "M001,M002; manual"
+    },
+    "test_conditions.load_capacitance_f": {
+      "decision": "accept",
+      "source": "E004; direct"
+    }
+  },
+  "groups": {
+    "circuit": {
+      "decision": "accept",
+      "source": "TC2_stage fixed reviewed template; circuit confirmed"
+    },
+    "measurement": {
+      "decision": "accept",
+      "source": "tc2_stage/measurement.json; reviewed"
+    },
+    "tolerance": {
+      "decision": "accept",
+      "source": "TC2 regression comparison tolerances; reviewed"
+    },
+    "sweep": {
+      "decision": "accept",
+      "source": "M001/M002 reviewed Testbench: 0.01 Hz to 1 GHz, dec=100"
+    },
+    "execution": {
+      "decision": "accept",
+      "source": "build_tc2_template.py execution mapping; reviewed"
+    },
+    "baseline_suitability": {
+      "decision": "regression_mode",
+      "source": "TC2 regression baseline only; design suitability remains needs_review"
+    }
+  }
+}
