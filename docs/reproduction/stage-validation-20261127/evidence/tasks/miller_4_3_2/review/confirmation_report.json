@@ -1,0 +1,313 @@
+{
+  "fields": {
+    "model.name": {
+      "decision": "accept",
+      "value": "SMIC110 p33_mis_ckt/n33_mis_ckt",
+      "unit": null,
+      "source": "M002; manual"
+    },
+    "model.corner": {
+      "decision": "accept",
+      "value": "tt + mos_tt",
+      "unit": null,
+      "source": "M002; manual"
+    },
+    "dimensions.W8": {
+      "decision": "accept",
+      "value": "20",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.L8": {
+      "decision": "accept",
+      "value": "20",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.W9": {
+      "decision": "accept",
+      "value": "20",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.L9": {
+      "decision": "accept",
+      "value": "20",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.W10": {
+      "decision": "accept",
+      "value": "4",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.L10": {
+      "decision": "accept",
+      "value": "0.35",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.W11": {
+      "decision": "accept",
+      "value": "10",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.L11": {
+      "decision": "accept",
+      "value": "5",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.W12": {
+      "decision": "accept",
+      "value": "10",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.L12": {
+      "decision": "accept",
+      "value": "5",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.W13": {
+      "decision": "accept",
+      "value": "3",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.L13": {
+      "decision": "accept",
+      "value": "1",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.W14": {
+      "decision": "accept",
+      "value": "3",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.L14": {
+      "decision": "accept",
+      "value": "1",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.W15": {
+      "decision": "accept",
+      "value": "3",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "dimensions.L15": {
+      "decision": "accept",
+      "value": "1",
+      "unit": "um",
+      "source": "M002; manual"
+    },
+    "bias.Ib": {
+      "decision": "accept",
+      "value": "2",
+      "unit": "uA",
+      "source": "M002; manual"
+    },
+    "bias.Cc": {
+      "decision": "accept",
+      "value": "7",
+      "unit": "pF",
+      "source": "M002; manual"
+    },
+    "bias.Rz": {
+      "decision": "accept",
+      "value": "3",
+      "unit": "kohm",
+      "source": "M002; manual"
+    },
+    "test_conditions.temperature_c": {
+      "decision": "accept",
+      "value": "27",
+      "unit": "degC",
+      "source": "M002; manual"
+    },
+    "test_conditions.vdd_v": {
+      "decision": "accept",
+      "value": "3.3",
+      "unit": "V",
+      "source": "E003; direct"
+    },
+    "test_conditions.input_amplitude_v": {
+      "decision": "accept",
+      "value": "1",
+      "unit": "V",
+      "source": "M002; manual"
+    },
+    "test_conditions.load_capacitance_f": {
+      "decision": "accept",
+      "value": "10",
+      "unit": "pF",
+      "source": "E003; direct"
+    }
+  },
+  "groups": {
+    "circuit": {
+      "decision": "accept",
+      "source": "FBH_2024/TB_2stageOTA_SMC fixed reviewed netlist"
+    },
+    "measurement": {
+      "decision": "accept",
+      "source": "miller_4_3_2/measurement.json; STB loop gain and noise reviewed"
+    },
+    "tolerance": {
+      "decision": "accept",
+      "source": "Reviewed Miller tolerances; baseline remains provisional"
+    },
+    "sweep": {
+      "decision": "accept",
+      "source": "Fixed Miller netlist STB/noise sweep; reviewed"
+    },
+    "execution": {
+      "decision": "accept",
+      "source": "Fixed netlist and reviewed bias mapping"
+    },
+    "baseline_suitability": {
+      "decision": "regression_mode",
+      "source": "Miller baseline is provisional; paper figure 4-15 correspondence remains unconfirmed"
+    }
+  },
+  "validation": {
+    "status": "ok",
+    "missing": [],
+    "unconfirmed": [],
+    "invalid": [],
+    "warnings": [
+      "baseline_suitability_confirmed=false: regression workflow only"
+    ],
+    "normalized": {
+      "dimensions": {
+        "W8": {
+          "value_si": 1.9999999999999998e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L8": {
+          "value_si": 1.9999999999999998e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W9": {
+          "value_si": 1.9999999999999998e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L9": {
+          "value_si": 1.9999999999999998e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W10": {
+          "value_si": 4e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L10": {
+          "value_si": 3.5e-07,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W11": {
+          "value_si": 9.999999999999999e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L11": {
+          "value_si": 4.9999999999999996e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W12": {
+          "value_si": 9.999999999999999e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L12": {
+          "value_si": 4.9999999999999996e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W13": {
+          "value_si": 3e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L13": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W14": {
+          "value_si": 3e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L14": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W15": {
+          "value_si": 3e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L15": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "Ib": {
+          "value_si": 2e-06,
+          "unit_si": "A",
+          "family": "current"
+        },
+        "Cc": {
+          "value_si": 7e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        },
+        "Rz": {
+          "value_si": 3000.0,
+          "unit_si": "ohm",
+          "family": "resistance"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 3.3,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 1e-11,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    }
+  },
+  "confirmed_spec_sha256": "9788e9ab445cd60751ba515e77f16148b325dbaaff1077d6b7954ec493a3fb2f"
+}

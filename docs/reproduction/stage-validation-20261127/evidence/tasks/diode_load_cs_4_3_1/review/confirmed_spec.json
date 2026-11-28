@@ -1,0 +1,312 @@
+{
+  "schema_version": "1.1",
+  "case_id": "diode_load_cs_4_3_1",
+  "paper": {
+    "title": "基于多目标优化的CMOS运算放大器尺寸综合研究",
+    "section": "4.3.1",
+    "source_file": "毕业论文_20250325_105745.docx"
+  },
+  "circuit": {
+    "topology": "diode_loaded_common_source",
+    "confirmed": true
+  },
+  "model": {
+    "name": "smic11mmrf_1233",
+    "corner": "tt",
+    "confirmed": true
+  },
+  "dimensions": {
+    "W0": {
+      "unit": "um",
+      "confirmed": true,
+      "value": 2
+    },
+    "L0": {
+      "unit": "um",
+      "confirmed": true,
+      "value": 1
+    },
+    "W1": {
+      "unit": "um",
+      "confirmed": true,
+      "value": 2
+    },
+    "L1": {
+      "unit": "um",
+      "confirmed": true,
+      "value": 1
+    }
+  },
+  "bias": {
+    "vin_dc_v": {
+      "unit": "V",
+      "confirmed": true,
+      "value": 0.9
+    }
+  },
+  "test_conditions": {
+    "vdd_v": {
+      "value": "3.3",
+      "unit": "V",
+      "confirmed": true,
+      "evidence_ids": [
+        "E003"
+      ],
+      "source_type": "direct"
+    },
+    "load_capacitance_f": {
+      "value": "4e-12",
+      "unit": "F",
+      "confirmed": true,
+      "evidence_ids": [
+        "E003"
+      ],
+      "source_type": "direct"
+    },
+    "temperature_c": {
+      "unit": "degC",
+      "confirmed": true,
+      "value": 27
+    },
+    "input_amplitude_v": {
+      "unit": "V",
+      "confirmed": true,
+      "value": 1
+    }
+  },
+  "execution": {
+    "mapping_confirmed": true,
+    "bias_map": {
+      "vin_dc_v": "VGS1"
+    },
+    "netlist_parameter_map": {
+      "temperature_c": "temperature"
+    },
+    "element_map": {
+      "vdd_v": {
+        "instance": "V0",
+        "parameter": "dc"
+      },
+      "load_capacitance_f": {
+        "instance": "C0",
+        "parameter": "c"
+      },
+      "input_amplitude_v": {
+        "instance": "V1",
+        "parameter": "mag"
+      }
+    },
+    "sweep_map": {
+      "ac": {
+        "keyword": "ac"
+      }
+    }
+  },
+  "baseline_suitability_confirmed": false,
+  "measurement": {
+    "mode": "spectre_ac_voltage_transfer",
+    "differential": false,
+    "input_node": "net2",
+    "output_node": "net1",
+    "transfer_function": "Vout/Vin",
+    "gain_definition": "20*log10(abs(Vout/Vin))",
+    "phase_definition": "phase(Vout/Vin) in degrees",
+    "phase_margin_applicable": false,
+    "reference_frequency_hz": 1.0,
+    "normalization": "Vout/Vin",
+    "phase_unwrap": false,
+    "noise_unit": null
+  },
+  "workflow_mode": "regression",
+  "sweep": {
+    "ac": {
+      "start_hz": 1,
+      "stop_hz": 1000000000.0,
+      "points_per_decade": 10,
+      "confirmed": true
+    }
+  },
+  "tolerance": {
+    "gain_db": {
+      "abs": 0.0001
+    }
+  },
+  "_paper_repro": {
+    "pipeline_version": "1.0",
+    "package_id": "diode-load-cs-4.3.1-paper-evidence-20261126",
+    "package_sha256": "b546c2eb9babcb700cad568fe2f04608fe48b350c11c483d7880c62488c99b3b",
+    "field_provenance": {
+      "test_conditions.vdd_v": {
+        "evidence_ids": [
+          "E003"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "E003 表4-2 直接给出 VDD = 3.3 V。"
+      },
+      "test_conditions.load_capacitance_f": {
+        "evidence_ids": [
+          "E003"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "E003 表4-2 直接给出 CL = 4 pF，按单位换算为 4e-12 F。"
+      },
+      "model.name": {
+        "evidence_ids": [],
+        "source_type": "manual",
+        "status": "confirmed",
+        "note": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "model.corner": {
+        "evidence_ids": [],
+        "source_type": "manual",
+        "status": "confirmed",
+        "note": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "dimensions.W0": {
+        "evidence_ids": [],
+        "source_type": "manual",
+        "status": "confirmed",
+        "note": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "dimensions.L0": {
+        "evidence_ids": [],
+        "source_type": "manual",
+        "status": "confirmed",
+        "note": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "dimensions.W1": {
+        "evidence_ids": [],
+        "source_type": "manual",
+        "status": "confirmed",
+        "note": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "dimensions.L1": {
+        "evidence_ids": [],
+        "source_type": "manual",
+        "status": "confirmed",
+        "note": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "bias.vin_dc_v": {
+        "evidence_ids": [],
+        "source_type": "manual",
+        "status": "confirmed",
+        "note": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "test_conditions.temperature_c": {
+        "evidence_ids": [],
+        "source_type": "manual",
+        "status": "confirmed",
+        "note": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "test_conditions.input_amplitude_v": {
+        "evidence_ids": [],
+        "source_type": "manual",
+        "status": "confirmed",
+        "note": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      }
+    }
+  },
+  "_confirmation": {
+    "schema_version": "1.0",
+    "confirmer": "冯嘉轩",
+    "confirmed_at": "2026-11-26T19:23:33+08:00",
+    "source": "2026-11-27 共源级4.3.1统一版本新任务；VDD/CL来自E003论文直接证据；尺寸、Vin和温度来自已审核固定设计点；仅比较1 Hz增益。",
+    "candidate_spec_sha256": "694e0cbd1805140159a271e5d1116a9ca30ee07ad443579211525de11834b574",
+    "field_decisions": {
+      "model.name": {
+        "decision": "set",
+        "value": "smic11mmrf_1233",
+        "unit": null,
+        "source": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "model.corner": {
+        "decision": "set",
+        "value": "tt",
+        "unit": null,
+        "source": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "dimensions.W0": {
+        "decision": "set",
+        "value": 2,
+        "unit": "um",
+        "source": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "dimensions.L0": {
+        "decision": "set",
+        "value": 1,
+        "unit": "um",
+        "source": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "dimensions.W1": {
+        "decision": "set",
+        "value": 2,
+        "unit": "um",
+        "source": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "dimensions.L1": {
+        "decision": "set",
+        "value": 1,
+        "unit": "um",
+        "source": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "bias.vin_dc_v": {
+        "decision": "set",
+        "value": 0.9,
+        "unit": "V",
+        "source": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "test_conditions.temperature_c": {
+        "decision": "set",
+        "value": 27,
+        "unit": "degC",
+        "source": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "test_conditions.vdd_v": {
+        "decision": "accept",
+        "value": "3.3",
+        "unit": "V",
+        "source": "E003; paper_direct"
+      },
+      "test_conditions.input_amplitude_v": {
+        "decision": "set",
+        "value": 1,
+        "unit": "V",
+        "source": "已审核共源级固定设计点：docs/reproduction/diode-load-cs-20261126/fixed_point_spec.example.json"
+      },
+      "test_conditions.load_capacitance_f": {
+        "decision": "accept",
+        "value": "4e-12",
+        "unit": "F",
+        "source": "E003; paper_direct"
+      }
+    },
+    "group_decisions": {
+      "circuit": {
+        "decision": "accept",
+        "source": "Reviewed diode-loaded common-source fixed topology"
+      },
+      "measurement": {
+        "decision": "accept",
+        "source": "spectre_ac_voltage_transfer: 1 Hz gain_db only; phase margin not required"
+      },
+      "tolerance": {
+        "decision": "accept",
+        "source": "1 Hz gain absolute tolerance 0.0001 dB"
+      },
+      "sweep": {
+        "decision": "accept",
+        "source": "Reviewed AC sweep 1 Hz to 1 GHz, 10 points/decade"
+      },
+      "execution": {
+        "decision": "accept",
+        "source": "Reviewed fixed netlist mapping: W0/L0/W1/L1, VGS1, V0.dc, C0.c, V1.mag"
+      },
+      "baseline_suitability": {
+        "decision": "regression_mode",
+        "source": "Fixed-point regression only; design suitability remains needs_review"
+      }
+    }
+  }
+}

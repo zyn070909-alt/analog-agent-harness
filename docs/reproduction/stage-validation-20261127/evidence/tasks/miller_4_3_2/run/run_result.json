@@ -1,0 +1,125 @@
+{
+  "status": "ok",
+  "workflow_mode": "regression",
+  "design_suitability_status": "needs_review",
+  "metrics": {
+    "status": "ok",
+    "measurement": "spectre_stb_loop_gain",
+    "metrics": {
+      "loop_gain_db_1hz": 93.18529149383316,
+      "loop_bw_3db_hz": 349.73542906084214,
+      "loop_ugf_hz": 8984190.0,
+      "pm_deg": 60.9048,
+      "irn_10hz_v_sqrt_hz": 7.33869e-08
+    },
+    "low_freq_gain_db": 93.18529149383316,
+    "bw_3db_hz": 349.73542906084214,
+    "ugf_hz": 8984190.0,
+    "pm_deg": 60.9048,
+    "noise_v_sqrt_hz": 7.33869e-08
+  },
+  "runner_return_code": 0,
+  "execution": {
+    "applied": false,
+    "reason": "confirmed fixed netlist validated by builder"
+  },
+  "manifest": {
+    "status": "success",
+    "requested_parameters": {
+      "Ib": 2e-06,
+      "Cc": 7e-12,
+      "Rz": 3000.0
+    },
+    "simulated_parameters": {
+      "Ib": 2e-06,
+      "Cc": 7e-12,
+      "Rz": 3000.0
+    },
+    "parameter_provenance": "SHA256-verified fixed netlist, copied byte-for-byte on the compute node",
+    "netlist_sha256": "7b80d3c95a6c55a69587f866e6b0bedcda48842217c85227d67ce383db2e4b54",
+    "result_freshness": {
+      "status": "success",
+      "directory": "spectre-run.yuhy56xw"
+    },
+    "parameter_consistency": {
+      "status": "success"
+    }
+  },
+  "stale_outputs_backup": null,
+  "comparison": {
+    "status": "PASS",
+    "overall_pass": true,
+    "metrics": [
+      {
+        "metric": "gain_db",
+        "baseline": 93.19,
+        "candidate": 93.18529149383316,
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": -0.004708506166835491,
+        "rel_error": 5.052587366493713e-05,
+        "allowed_error": 0.01
+      },
+      {
+        "metric": "bw_hz",
+        "baseline": 349.735,
+        "candidate": 349.73542906084214,
+        "tolerance": {
+          "abs": 0.001,
+          "rel": 0
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.00042906084212290807,
+        "rel_error": 1.2268169960767669e-06,
+        "allowed_error": 0.001
+      },
+      {
+        "metric": "ugf_hz",
+        "baseline": 8984190,
+        "candidate": 8984190.0,
+        "tolerance": {
+          "abs": 50,
+          "rel": 0
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 50.0
+      },
+      {
+        "metric": "pm_deg",
+        "baseline": 60.9048,
+        "candidate": 60.9048,
+        "tolerance": {
+          "abs": 0.0001,
+          "rel": 0
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 0.0001
+      },
+      {
+        "metric": "noise",
+        "baseline": 7.33869e-08,
+        "candidate": 7.33869e-08,
+        "tolerance": {
+          "abs": 1e-13,
+          "rel": 0
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 1e-13
+      }
+    ]
+  }
+}

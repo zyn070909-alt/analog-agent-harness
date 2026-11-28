@@ -1,0 +1,274 @@
+{
+  "status": "ok",
+  "workflow_mode": "regression",
+  "design_suitability_status": "needs_review",
+  "metrics": {
+    "status": "ok",
+    "reasons": [],
+    "low_freq_gain_db": 111.58646998099722,
+    "plateau_start_hz": 0.0169824,
+    "plateau_end_hz": 9.54993,
+    "plateau_points": 276,
+    "bw_3db_hz": 43.427437437229216,
+    "ugf_hz": 13666578.533096895,
+    "phase_at_ugf_deg": -135.25419488346105,
+    "pm_deg": 44.745805116538946,
+    "noise_v_sqrt_hz": 1.78929e-06,
+    "noise_unit": "V/sqrt(Hz)",
+    "phase_unwrapped": true,
+    "differential": true,
+    "normalization": "per_input_volt",
+    "normalization_applied": true,
+    "normalization_input_amplitude_v": 1.0,
+    "phase_source": "ac_curve",
+    "pm_source": "ac_curve",
+    "ugf_source": "ac_curve"
+  },
+  "runner_return_code": 0,
+  "execution": {
+    "applied": true,
+    "normalized": {
+      "dimensions": {
+        "W1": {
+          "value_si": 2.48e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W2": {
+          "value_si": 0.000124,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L1": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L2": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "Ib": {
+          "value_si": 1e-06,
+          "unit_si": "A",
+          "family": "current"
+        },
+        "Cc": {
+          "value_si": 1.2e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        },
+        "Rz": {
+          "value_si": 650.0,
+          "unit_si": "ohm",
+          "family": "resistance"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 3.3,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 4e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    },
+    "bias_parameters_written": {
+      "Ib": "1e-06",
+      "Cc": "1.2e-12",
+      "Rz": "650"
+    },
+    "netlist_patched": [
+      "temperature",
+      "V0.dc",
+      "V1.mag",
+      "C1.c",
+      "ac.start",
+      "ac.stop",
+      "ac.dec",
+      "noise.start",
+      "noise.stop",
+      "noise.dec"
+    ]
+  },
+  "manifest": {
+    "status": "success",
+    "started_at": "2026-11-26T19:35:38+08:00",
+    "finished_at": "2026-11-26T19:35:40+08:00",
+    "duration_s": 2.183378,
+    "requested_parameters": {
+      "Ib": 1e-06,
+      "Cc": 1.2e-12,
+      "Rz": 650.0
+    },
+    "simulated_parameters": {
+      "Ib": 1e-06,
+      "Cc": 1.2e-12,
+      "Rz": 650.0
+    },
+    "metrics": {
+      "gain_db_1hz": 111.58410894538852,
+      "ugf_hz": 13667467.474444136,
+      "phase_at_ugf_deg": -135.25669754748722,
+      "pm_deg": 44.74330245251278,
+      "irn_10hz_v_sqrt_hz": 1.78929e-06
+    },
+    "steps": {
+      "update_params": {
+        "status": "success",
+        "started_at": "2026-11-26T19:35:38+08:00",
+        "finished_at": "2026-11-26T19:35:38+08:00",
+        "duration_s": 0.402647,
+        "return_code": 0
+      },
+      "simulation": {
+        "status": "success",
+        "started_at": "2026-11-26T19:35:38+08:00",
+        "finished_at": "2026-11-26T19:35:39+08:00",
+        "duration_s": 1.16229,
+        "return_code": 0
+      },
+      "extract_metrics": {
+        "status": "success",
+        "started_at": "2026-11-26T19:35:39+08:00",
+        "finished_at": "2026-11-26T19:35:40+08:00",
+        "duration_s": 0.611952,
+        "return_code": 0
+      }
+    },
+    "parameter_consistency": {
+      "status": "success",
+      "detail": {
+        "Ib": {
+          "requested": 1e-06,
+          "simulated": 1e-06,
+          "match": true
+        },
+        "Cc": {
+          "requested": 1.2e-12,
+          "simulated": 1.2e-12,
+          "match": true
+        },
+        "Rz": {
+          "requested": 650.0,
+          "simulated": 650.0,
+          "match": true
+        }
+      }
+    },
+    "result_freshness": {
+      "status": "success",
+      "detail": {
+        "psf_python/designParamVals.info": {
+          "exists": true,
+          "mtime": "2026-11-26T19:35:39+08:00",
+          "fresh": true
+        },
+        "psf_python/ac.ac": {
+          "exists": true,
+          "mtime": "2026-11-26T19:35:39+08:00",
+          "fresh": true
+        },
+        "psf_python/noise.noise": {
+          "exists": true,
+          "mtime": "2026-11-26T19:35:39+08:00",
+          "fresh": true
+        },
+        "metrics.json": {
+          "exists": true,
+          "mtime": "2026-11-26T19:35:40+08:00",
+          "fresh": true
+        }
+      }
+    }
+  },
+  "stale_outputs_backup": null,
+  "comparison": {
+    "status": "PASS",
+    "overall_pass": true,
+    "metrics": [
+      {
+        "metric": "gain_db",
+        "baseline": 111.5634724442971,
+        "candidate": 111.58646998099722,
+        "tolerance": {
+          "abs": 0.5
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.022997536700117394,
+        "rel_error": 0.0002061385881619982,
+        "allowed_error": 0.5
+      },
+      {
+        "metric": "bw_hz",
+        "baseline": 43.390505988123834,
+        "candidate": 43.427437437229216,
+        "tolerance": {
+          "rel": 0.05
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.036931449105381375,
+        "rel_error": 0.0008511412407933125,
+        "allowed_error": 2.169525299406192
+      },
+      {
+        "metric": "ugf_hz",
+        "baseline": 13636067.385137005,
+        "candidate": 13666578.533096895,
+        "tolerance": {
+          "rel": 0.05
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 30511.147959889844,
+        "rel_error": 0.0022375327943264848,
+        "allowed_error": 681803.3692568503
+      },
+      {
+        "metric": "pm_deg",
+        "baseline": 44.69974673585827,
+        "candidate": 44.745805116538946,
+        "tolerance": {
+          "abs": 2.0
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.04605838068067669,
+        "rel_error": 0.0010303946676218753,
+        "allowed_error": 2.0
+      },
+      {
+        "metric": "noise",
+        "baseline": 1.78929e-06,
+        "candidate": 1.78929e-06,
+        "tolerance": {
+          "rel": 0.1
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 1.78929e-07
+      }
+    ]
+  }
+}

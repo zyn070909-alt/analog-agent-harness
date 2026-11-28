@@ -1,0 +1,111 @@
+{
+  "status": "ok",
+  "workflow_mode": "regression",
+  "design_suitability_status": "needs_review",
+  "metrics": {
+    "status": "ok",
+    "measurement": "spectre_ac_voltage_transfer",
+    "gain_db_1hz": 5.031109796210523,
+    "phase_deg_1hz": 179.99995558875605,
+    "phase_error_from_inversion_deg": 4.441124394816143e-05
+  },
+  "runner_return_code": 0,
+  "execution": {
+    "applied": true,
+    "normalized": {
+      "dimensions": {
+        "W0": {
+          "value_si": 2e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L0": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W1": {
+          "value_si": 2e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L1": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "vin_dc_v": {
+          "value_si": 0.9,
+          "unit_si": "V",
+          "family": "voltage"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 3.3,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 4e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    },
+    "bias_parameters_written": {
+      "VGS1": "0.9"
+    },
+    "netlist_patched": []
+  },
+  "manifest": {
+    "status": "success",
+    "requested_parameters": {
+      "VGS1": 0.9
+    },
+    "simulated_parameters": {
+      "VGS1": 0.9
+    },
+    "parameter_provenance": "Fixed netlist parameters read back by builder; SHA256 verified before simulation",
+    "netlist_sha256": "e7b80e566e872546a1edcae70f8aa726830eff38a440f01d534941cee729f900",
+    "result_freshness": {
+      "status": "success",
+      "directory": "spectre-run.f0tlqjsi"
+    },
+    "parameter_consistency": {
+      "status": "success"
+    }
+  },
+  "stale_outputs_backup": null,
+  "comparison": {
+    "status": "PASS",
+    "overall_pass": true,
+    "metrics": [
+      {
+        "metric": "gain_db",
+        "baseline": 5.031109796210523,
+        "candidate": 5.031109796210523,
+        "tolerance": {
+          "abs": 0.0001
+        },
+        "status": "PASS",
+        "error": null,
+        "abs_error": 0.0,
+        "rel_error": 0.0,
+        "allowed_error": 0.0001
+      }
+    ]
+  }
+}

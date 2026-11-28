@@ -1,0 +1,35 @@
+{
+  "kind": "model_reference_path",
+  "decision": "FAIL",
+  "before": {
+    "status": "FAIL",
+    "model_library": "smic11mmrf_1233",
+    "corner_section": "tt",
+    "model_root": "<REDACTED_PATH>/FBH",
+    "allowed_paths": [
+      {
+        "id": "lab_template_model_smic11mmrf_1233",
+        "path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+        "resolved_path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+        "source": "lab_template"
+      }
+    ],
+    "checks": [
+      {
+        "index": 1,
+        "reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+        "resolved_reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+        "path_id": null,
+        "allowed": false,
+        "exists": false,
+        "within_model_root": false
+      }
+    ],
+    "errors": [
+      "model include is not in allowed_model_paths",
+      "model include does not exist: <REDACTED_PATH>",
+      "model include does not resolve under model_root: <REDACTED_PATH>"
+    ]
+  },
+  "after": null
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "case_id": "tc2_stage",
+  "display_name": "TC2_stage workflow regression",
+  "workflow_mode": "regression",
+  "evidence_package": "<REDACTED_PATH>/tc2_stage.evidence.json",
+  "base_spec": "<REDACTED_PATH>/tc2_stage.base_spec.json",
+  "measurement_definition": "<REDACTED_PATH>/measurement.json",
+  "lab_config": "<REDACTED_PATH>/lab_config.json",
+  "baseline": "<REDACTED_PATH>/direct_run_1_metrics.json",
+  "template_builder": {
+    "path": "<REDACTED_PATH>/build_tc2_template.py"
+  },
+  "budgets": {
+    "max_diagnosis_rounds": 0,
+    "max_repair_attempts": 0,
+    "max_total_simulations": 1,
+    "max_llm_calls": 1
+  }
+}

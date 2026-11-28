@@ -1,0 +1,44 @@
+[
+  {
+    "command": null,
+    "error": null,
+    "fixture_used": false,
+    "kind": "llm",
+    "output": "llm/openai_last_message.json",
+    "phase": "extraction",
+    "provider": "openai_compatible",
+    "recorded_at": "2026-11-26T11:31:59+00:00",
+    "return_code": 0,
+    "seq": 1,
+    "success": true
+  },
+  {
+    "command": null,
+    "error": null,
+    "fixture_used": false,
+    "kind": "llm",
+    "output": "diagnosis/response.json",
+    "phase": "diagnosis",
+    "provider": "openai_compatible",
+    "recorded_at": "2026-11-26T11:32:02+00:00",
+    "return_code": 0,
+    "seq": 2,
+    "success": true
+  },
+  {
+    "command": [
+      "<REDACTED_PATH>/python3",
+      "<REDACTED_PATH>/run_once.py"
+    ],
+    "error": null,
+    "fixture_used": false,
+    "kind": "simulation",
+    "output": null,
+    "phase": "simulation",
+    "provider": "spectre",
+    "recorded_at": "2026-11-26T11:32:06+00:00",
+    "return_code": 0,
+    "seq": 3,
+    "success": true
+  }
+]

@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "overall_pass": true,
+  "metrics": [
+    {
+      "metric": "gain_db",
+      "baseline": 111.5634724442971,
+      "candidate": 111.58646998099722,
+      "tolerance": {
+        "abs": 0.5
+      },
+      "status": "PASS",
+      "error": null,
+      "abs_error": 0.022997536700117394,
+      "rel_error": 0.0002061385881619982,
+      "allowed_error": 0.5
+    },
+    {
+      "metric": "bw_hz",
+      "baseline": 43.390505988123834,
+      "candidate": 43.427437437229216,
+      "tolerance": {
+        "rel": 0.05
+      },
+      "status": "PASS",
+      "error": null,
+      "abs_error": 0.036931449105381375,
+      "rel_error": 0.0008511412407933125,
+      "allowed_error": 2.169525299406192
+    },
+    {
+      "metric": "ugf_hz",
+      "baseline": 13636067.385137005,
+      "candidate": 13666578.533096895,
+      "tolerance": {
+        "rel": 0.05
+      },
+      "status": "PASS",
+      "error": null,
+      "abs_error": 30511.147959889844,
+      "rel_error": 0.0022375327943264848,
+      "allowed_error": 681803.3692568503
+    },
+    {
+      "metric": "pm_deg",
+      "baseline": 44.69974673585827,
+      "candidate": 44.745805116538946,
+      "tolerance": {
+        "abs": 2.0
+      },
+      "status": "PASS",
+      "error": null,
+      "abs_error": 0.04605838068067669,
+      "rel_error": 0.0010303946676218753,
+      "allowed_error": 2.0
+    },
+    {
+      "metric": "noise",
+      "baseline": 1.78929e-06,
+      "candidate": 1.78929e-06,
+      "tolerance": {
+        "rel": 0.1
+      },
+      "status": "PASS",
+      "error": null,
+      "abs_error": 0.0,
+      "rel_error": 0.0,
+      "allowed_error": 1.78929e-07
+    }
+  ]
+}

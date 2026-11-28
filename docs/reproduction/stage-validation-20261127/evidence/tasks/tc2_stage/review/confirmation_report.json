@@ -1,0 +1,181 @@
+{
+  "fields": {
+    "model.name": {
+      "decision": "accept",
+      "value": "smic11mmrf_1233",
+      "unit": null,
+      "source": "M002; manual"
+    },
+    "model.corner": {
+      "decision": "accept",
+      "value": "tt",
+      "unit": null,
+      "source": "M002; manual"
+    },
+    "dimensions.W1": {
+      "decision": "accept",
+      "value": "24.8",
+      "unit": "μm",
+      "source": "M001; manual"
+    },
+    "dimensions.W2": {
+      "decision": "accept",
+      "value": "124",
+      "unit": "μm",
+      "source": "M001; manual"
+    },
+    "dimensions.L1": {
+      "decision": "accept",
+      "value": "1",
+      "unit": "μm",
+      "source": "M001; manual"
+    },
+    "dimensions.L2": {
+      "decision": "accept",
+      "value": "1",
+      "unit": "μm",
+      "source": "M001; manual"
+    },
+    "bias.Ib": {
+      "decision": "accept",
+      "value": "1",
+      "unit": "μA",
+      "source": "E004; direct"
+    },
+    "bias.Cc": {
+      "decision": "accept",
+      "value": "1.2",
+      "unit": "pF",
+      "source": "M001; manual"
+    },
+    "bias.Rz": {
+      "decision": "accept",
+      "value": "650",
+      "unit": "Ω",
+      "source": "M001; manual"
+    },
+    "test_conditions.temperature_c": {
+      "decision": "accept",
+      "value": "27",
+      "unit": "°C",
+      "source": "M001,M002; manual"
+    },
+    "test_conditions.vdd_v": {
+      "decision": "accept",
+      "value": "3.3",
+      "unit": "V",
+      "source": "E004; direct"
+    },
+    "test_conditions.input_amplitude_v": {
+      "decision": "accept",
+      "value": "1",
+      "unit": "V",
+      "source": "M001,M002; manual"
+    },
+    "test_conditions.load_capacitance_f": {
+      "decision": "accept",
+      "value": "4",
+      "unit": "pF",
+      "source": "E004; direct"
+    }
+  },
+  "groups": {
+    "circuit": {
+      "decision": "accept",
+      "source": "TC2_stage fixed reviewed template; circuit confirmed"
+    },
+    "measurement": {
+      "decision": "accept",
+      "source": "tc2_stage/measurement.json; reviewed"
+    },
+    "tolerance": {
+      "decision": "accept",
+      "source": "TC2 regression comparison tolerances; reviewed"
+    },
+    "sweep": {
+      "decision": "accept",
+      "source": "M001/M002 reviewed Testbench: 0.01 Hz to 1 GHz, dec=100"
+    },
+    "execution": {
+      "decision": "accept",
+      "source": "build_tc2_template.py execution mapping; reviewed"
+    },
+    "baseline_suitability": {
+      "decision": "regression_mode",
+      "source": "TC2 regression baseline only; design suitability remains needs_review"
+    }
+  },
+  "validation": {
+    "status": "ok",
+    "missing": [],
+    "unconfirmed": [],
+    "invalid": [],
+    "warnings": [
+      "baseline_suitability_confirmed=false: regression workflow only"
+    ],
+    "normalized": {
+      "dimensions": {
+        "W1": {
+          "value_si": 2.48e-05,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W2": {
+          "value_si": 0.000124,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L1": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L2": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "Ib": {
+          "value_si": 1e-06,
+          "unit_si": "A",
+          "family": "current"
+        },
+        "Cc": {
+          "value_si": 1.2e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        },
+        "Rz": {
+          "value_si": 650.0,
+          "unit_si": "ohm",
+          "family": "resistance"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 3.3,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 4e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    }
+  },
+  "confirmed_spec_sha256": "5949f73adab942fd02d7ad74f91c4cf604cdd02d7217c2d5bb8e13c348d4f021"
+}

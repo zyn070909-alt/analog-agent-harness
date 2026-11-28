@@ -1,0 +1,22 @@
+{
+  "status": "success",
+  "requested_parameters": {
+    "Ib": 2e-06,
+    "Cc": 7e-12,
+    "Rz": 3000.0
+  },
+  "simulated_parameters": {
+    "Ib": 2e-06,
+    "Cc": 7e-12,
+    "Rz": 3000.0
+  },
+  "parameter_provenance": "SHA256-verified fixed netlist, copied byte-for-byte on the compute node",
+  "netlist_sha256": "7b80d3c95a6c55a69587f866e6b0bedcda48842217c85227d67ce383db2e4b54",
+  "result_freshness": {
+    "status": "success",
+    "directory": "spectre-run.yuhy56xw"
+  },
+  "parameter_consistency": {
+    "status": "success"
+  }
+}

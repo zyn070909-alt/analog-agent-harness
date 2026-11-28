@@ -1,0 +1,208 @@
+{
+  "status": "needs_review",
+  "extraction": {
+    "schema_version": "1.0",
+    "package_id": "diode-load-cs-4.3.1-paper-evidence-20261126",
+    "status": "needs_review",
+    "missing": [
+      "bias.vin_dc_v",
+      "dimensions.L0",
+      "dimensions.L1",
+      "dimensions.W0",
+      "dimensions.W1",
+      "model.corner",
+      "model.name",
+      "test_conditions.input_amplitude_v",
+      "test_conditions.temperature_c"
+    ],
+    "invalid": [],
+    "unresolved": [],
+    "fields": {
+      "model.name": {
+        "path": "model.name",
+        "value": null,
+        "unit": null,
+        "evidence_ids": [],
+        "source_type": "missing",
+        "status": "needs_review",
+        "note": "证据包未提供该字段的可提取单点值，且列入 unavailable_fields。",
+        "conflicts": []
+      },
+      "model.corner": {
+        "path": "model.corner",
+        "value": null,
+        "unit": null,
+        "evidence_ids": [],
+        "source_type": "missing",
+        "status": "needs_review",
+        "note": "证据包未提供该字段的可提取单点值，且列入 unavailable_fields。",
+        "conflicts": []
+      },
+      "dimensions.W0": {
+        "path": "dimensions.W0",
+        "value": null,
+        "unit": null,
+        "evidence_ids": [],
+        "source_type": "missing",
+        "status": "needs_review",
+        "note": "表4-2仅说明使用 W0/L0 表示尺寸，未给出具体单点值；该字段列入 unavailable_fields。",
+        "conflicts": []
+      },
+      "dimensions.L0": {
+        "path": "dimensions.L0",
+        "value": null,
+        "unit": null,
+        "evidence_ids": [],
+        "source_type": "missing",
+        "status": "needs_review",
+        "note": "表4-2仅说明使用 W0/L0 表示尺寸，未给出具体单点值；该字段列入 unavailable_fields。",
+        "conflicts": []
+      },
+      "dimensions.W1": {
+        "path": "dimensions.W1",
+        "value": null,
+        "unit": null,
+        "evidence_ids": [],
+        "source_type": "missing",
+        "status": "needs_review",
+        "note": "表4-2仅说明使用 W1/L1 表示尺寸，未给出具体单点值；该字段列入 unavailable_fields。",
+        "conflicts": []
+      },
+      "dimensions.L1": {
+        "path": "dimensions.L1",
+        "value": null,
+        "unit": null,
+        "evidence_ids": [],
+        "source_type": "missing",
+        "status": "needs_review",
+        "note": "表4-2仅说明使用 W1/L1 表示尺寸，未给出具体单点值；该字段列入 unavailable_fields。",
+        "conflicts": []
+      },
+      "bias.vin_dc_v": {
+        "path": "bias.vin_dc_v",
+        "value": null,
+        "unit": null,
+        "evidence_ids": [],
+        "source_type": "missing",
+        "status": "needs_review",
+        "note": "证据包未提供该字段的可提取单点值，且列入 unavailable_fields。",
+        "conflicts": []
+      },
+      "test_conditions.temperature_c": {
+        "path": "test_conditions.temperature_c",
+        "value": null,
+        "unit": null,
+        "evidence_ids": [],
+        "source_type": "missing",
+        "status": "needs_review",
+        "note": "证据包未提供该字段的可提取单点值，且列入 unavailable_fields。",
+        "conflicts": []
+      },
+      "test_conditions.vdd_v": {
+        "path": "test_conditions.vdd_v",
+        "value": "3.3",
+        "unit": "V",
+        "normalized_value": 3.3,
+        "normalized_unit": "V",
+        "evidence_ids": [
+          "E003"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "E003 表4-2 直接给出 VDD = 3.3 V。",
+        "conflicts": []
+      },
+      "test_conditions.input_amplitude_v": {
+        "path": "test_conditions.input_amplitude_v",
+        "value": null,
+        "unit": null,
+        "evidence_ids": [],
+        "source_type": "missing",
+        "status": "needs_review",
+        "note": "证据包未提供该字段的可提取单点值，且列入 unavailable_fields。",
+        "conflicts": []
+      },
+      "test_conditions.load_capacitance_f": {
+        "path": "test_conditions.load_capacitance_f",
+        "value": "4e-12",
+        "unit": "F",
+        "normalized_value": 4e-12,
+        "normalized_unit": "F",
+        "evidence_ids": [
+          "E003"
+        ],
+        "source_type": "direct",
+        "status": "extracted",
+        "note": "E003 表4-2 直接给出 CL = 4 pF，按单位换算为 4e-12 F。",
+        "conflicts": []
+      }
+    }
+  },
+  "repro_validation": {
+    "status": "needs_review",
+    "missing": [],
+    "unconfirmed": [
+      "baseline_suitability_confirmed",
+      "model.confirmed",
+      "test_conditions.load_capacitance_f.confirmed",
+      "test_conditions.vdd_v.confirmed"
+    ],
+    "invalid": [],
+    "warnings": [],
+    "normalized": {
+      "dimensions": {
+        "W0": {
+          "value_si": 2e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L0": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "W1": {
+          "value_si": 2e-06,
+          "unit_si": "m",
+          "family": "length"
+        },
+        "L1": {
+          "value_si": 1e-06,
+          "unit_si": "m",
+          "family": "length"
+        }
+      },
+      "bias": {
+        "vin_dc_v": {
+          "value_si": 0.9,
+          "unit_si": "V",
+          "family": "voltage"
+        }
+      },
+      "test_conditions": {
+        "temperature_c": {
+          "value_si": 27.0,
+          "unit_si": "degC",
+          "family": "temperature"
+        },
+        "vdd_v": {
+          "value_si": 3.3,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "input_amplitude_v": {
+          "value_si": 1.0,
+          "unit_si": "V",
+          "family": "voltage"
+        },
+        "load_capacitance_f": {
+          "value_si": 4e-12,
+          "unit_si": "F",
+          "family": "capacitance"
+        }
+      }
+    }
+  },
+  "candidate_spec_sha256": "694e0cbd1805140159a271e5d1116a9ca30ee07ad443579211525de11834b574",
+  "requires_human_confirmation": true
+}

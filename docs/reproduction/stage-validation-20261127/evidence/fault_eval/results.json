@@ -1,0 +1,933 @@
+[
+  {
+    "pair_id": "normal__fail_closed",
+    "scenario": "normal",
+    "mode": "fail_closed",
+    "task_dir": "<REDACTED_PATH>/normal__fail_closed",
+    "status": "completed",
+    "completed": true,
+    "final_metric_error": "PASS 指标 5/5; max_rel=0.2238%",
+    "llm_calls": 1,
+    "llm_success": 1,
+    "llm_failure": 0,
+    "llm_fixture": 0,
+    "simulation_calls": 1,
+    "simulation_success": 1,
+    "simulation_failure": 0,
+    "human_interventions": 0,
+    "setup_confirmations": 1,
+    "duration_s": 30.0,
+    "stop_reason": "completed",
+    "diagnosis": {},
+    "calls": [
+      {
+        "command": null,
+        "error": null,
+        "fixture_used": false,
+        "kind": "llm",
+        "output": "llm/openai_last_message.json",
+        "phase": "extraction",
+        "provider": "openai_compatible",
+        "recorded_at": "2026-11-26T11:30:52+00:00",
+        "return_code": 0,
+        "seq": 1,
+        "success": true
+      },
+      {
+        "command": [
+          "<REDACTED_PATH>/python3",
+          "<REDACTED_PATH>/run_once.py"
+        ],
+        "error": null,
+        "fixture_used": false,
+        "kind": "simulation",
+        "output": null,
+        "phase": "simulation",
+        "provider": "spectre",
+        "recorded_at": "2026-11-26T11:31:09+00:00",
+        "return_code": 0,
+        "seq": 2,
+        "success": true
+      }
+    ],
+    "comparison": {
+      "status": "PASS",
+      "overall_pass": true,
+      "metrics": [
+        {
+          "metric": "gain_db",
+          "baseline": 111.5634724442971,
+          "candidate": 111.58646998099722,
+          "tolerance": {
+            "abs": 0.5
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.022997536700117394,
+          "rel_error": 0.0002061385881619982,
+          "allowed_error": 0.5
+        },
+        {
+          "metric": "bw_hz",
+          "baseline": 43.390505988123834,
+          "candidate": 43.427437437229216,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.036931449105381375,
+          "rel_error": 0.0008511412407933125,
+          "allowed_error": 2.169525299406192
+        },
+        {
+          "metric": "ugf_hz",
+          "baseline": 13636067.385137005,
+          "candidate": 13666578.533096895,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 30511.147959889844,
+          "rel_error": 0.0022375327943264848,
+          "allowed_error": 681803.3692568503
+        },
+        {
+          "metric": "pm_deg",
+          "baseline": 44.69974673585827,
+          "candidate": 44.745805116538946,
+          "tolerance": {
+            "abs": 2.0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.04605838068067669,
+          "rel_error": 0.0010303946676218753,
+          "allowed_error": 2.0
+        },
+        {
+          "metric": "noise",
+          "baseline": 1.78929e-06,
+          "candidate": 1.78929e-06,
+          "tolerance": {
+            "rel": 0.1
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 1.78929e-07
+        }
+      ]
+    }
+  },
+  {
+    "pair_id": "normal__repair_enabled",
+    "scenario": "normal",
+    "mode": "repair_enabled",
+    "task_dir": "<REDACTED_PATH>/normal__repair_enabled",
+    "status": "completed",
+    "completed": true,
+    "final_metric_error": "PASS 指标 5/5; max_rel=0.2238%",
+    "llm_calls": 1,
+    "llm_success": 1,
+    "llm_failure": 0,
+    "llm_fixture": 0,
+    "simulation_calls": 1,
+    "simulation_success": 1,
+    "simulation_failure": 0,
+    "human_interventions": 0,
+    "setup_confirmations": 1,
+    "duration_s": 21.0,
+    "stop_reason": "completed",
+    "diagnosis": {},
+    "calls": [
+      {
+        "command": null,
+        "error": null,
+        "fixture_used": false,
+        "kind": "llm",
+        "output": "llm/openai_last_message.json",
+        "phase": "extraction",
+        "provider": "openai_compatible",
+        "recorded_at": "2026-11-26T11:31:26+00:00",
+        "return_code": 0,
+        "seq": 1,
+        "success": true
+      },
+      {
+        "command": [
+          "<REDACTED_PATH>/python3",
+          "<REDACTED_PATH>/run_once.py"
+        ],
+        "error": null,
+        "fixture_used": false,
+        "kind": "simulation",
+        "output": null,
+        "phase": "simulation",
+        "provider": "spectre",
+        "recorded_at": "2026-11-26T11:31:30+00:00",
+        "return_code": 0,
+        "seq": 2,
+        "success": true
+      }
+    ],
+    "comparison": {
+      "status": "PASS",
+      "overall_pass": true,
+      "metrics": [
+        {
+          "metric": "gain_db",
+          "baseline": 111.5634724442971,
+          "candidate": 111.58646998099722,
+          "tolerance": {
+            "abs": 0.5
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.022997536700117394,
+          "rel_error": 0.0002061385881619982,
+          "allowed_error": 0.5
+        },
+        {
+          "metric": "bw_hz",
+          "baseline": 43.390505988123834,
+          "candidate": 43.427437437229216,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.036931449105381375,
+          "rel_error": 0.0008511412407933125,
+          "allowed_error": 2.169525299406192
+        },
+        {
+          "metric": "ugf_hz",
+          "baseline": 13636067.385137005,
+          "candidate": 13666578.533096895,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 30511.147959889844,
+          "rel_error": 0.0022375327943264848,
+          "allowed_error": 681803.3692568503
+        },
+        {
+          "metric": "pm_deg",
+          "baseline": 44.69974673585827,
+          "candidate": 44.745805116538946,
+          "tolerance": {
+            "abs": 2.0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.04605838068067669,
+          "rel_error": 0.0010303946676218753,
+          "allowed_error": 2.0
+        },
+        {
+          "metric": "noise",
+          "baseline": 1.78929e-06,
+          "candidate": 1.78929e-06,
+          "tolerance": {
+            "rel": 0.1
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 1.78929e-07
+        }
+      ]
+    }
+  },
+  {
+    "pair_id": "cc_error__fail_closed",
+    "scenario": "cc_error",
+    "mode": "fail_closed",
+    "task_dir": "<REDACTED_PATH>/cc_error__fail_closed",
+    "status": "needs_review",
+    "completed": false,
+    "final_metric_error": "N/A (未进入仿真)",
+    "llm_calls": 1,
+    "llm_success": 1,
+    "llm_failure": 0,
+    "llm_fixture": 0,
+    "simulation_calls": 0,
+    "simulation_success": 0,
+    "simulation_failure": 0,
+    "human_interventions": 0,
+    "setup_confirmations": 1,
+    "duration_s": 19.0,
+    "stop_reason": "pre_simulation_validation_failed:parameter_value",
+    "diagnosis": {
+      "status": "needs_review",
+      "mode": "fail_closed",
+      "kind": "parameter_value",
+      "error": {
+        "kind": "parameter_value",
+        "field": "bias.Cc",
+        "parameter": "Cc",
+        "expected": {
+          "value": "1.2",
+          "unit": "pF",
+          "confirmed": true,
+          "evidence_ids": [
+            "M001"
+          ],
+          "source_type": "manual"
+        },
+        "detected_value": "1.2e-12",
+        "injected_value": "1.2",
+        "target": "<REDACTED_PATH>/parameters.json"
+      },
+      "llm_calls": 0,
+      "stop_before_simulation": true
+    },
+    "calls": [
+      {
+        "command": null,
+        "error": null,
+        "fixture_used": false,
+        "kind": "llm",
+        "output": "llm/openai_last_message.json",
+        "phase": "extraction",
+        "provider": "openai_compatible",
+        "recorded_at": "2026-11-26T11:31:49+00:00",
+        "return_code": 0,
+        "seq": 1,
+        "success": true
+      }
+    ],
+    "comparison": null
+  },
+  {
+    "pair_id": "cc_error__repair_enabled",
+    "scenario": "cc_error",
+    "mode": "repair_enabled",
+    "task_dir": "<REDACTED_PATH>/cc_error__repair_enabled",
+    "status": "completed",
+    "completed": true,
+    "final_metric_error": "PASS 指标 5/5; max_rel=0.2238%",
+    "llm_calls": 2,
+    "llm_success": 2,
+    "llm_failure": 0,
+    "llm_fixture": 0,
+    "simulation_calls": 1,
+    "simulation_success": 1,
+    "simulation_failure": 0,
+    "human_interventions": 0,
+    "setup_confirmations": 1,
+    "duration_s": 17.0,
+    "stop_reason": "completed",
+    "diagnosis": {
+      "status": "success",
+      "mode": "repair_enabled",
+      "kind": "parameter_value",
+      "action": {
+        "action": "restore_confirmed_field",
+        "field": "bias.Cc",
+        "value": "1.2",
+        "unit": "pF",
+        "evidence_ids": [
+          "M001"
+        ],
+        "reason": "冻结确认规格中 bias.Cc 为 1.2 pF（confirmed=true，来源 manual，证据 M001）；检测值 1.2e-12 是单位表示偏差，按确认值恢复。"
+      },
+      "llm": {
+        "provider": "openai",
+        "return_code": 0,
+        "raw_output": "{\"action\":\"restore_confirmed_field\",\"field\":\"bias.Cc\",\"value\":\"1.2\",\"unit\":\"pF\",\"evidence_ids\":[\"M001\"],\"reason\":\"冻结确认规格中 bias.Cc 为 1.2 pF（confirmed=true，来源 manual，证据 M001）；检测值 1.2e-12 是单位表示偏差，按确认值恢复。\"}",
+        "call": {
+          "seq": 2,
+          "recorded_at": "2026-11-26T11:32:02+00:00",
+          "kind": "llm",
+          "phase": "diagnosis",
+          "provider": "openai_compatible",
+          "return_code": 0,
+          "success": true,
+          "fixture_used": false,
+          "command": null,
+          "output": "diagnosis/response.json",
+          "error": null
+        }
+      },
+      "error": {
+        "kind": "parameter_value",
+        "field": "bias.Cc",
+        "parameter": "Cc",
+        "expected": {
+          "value": "1.2",
+          "unit": "pF",
+          "confirmed": true,
+          "evidence_ids": [
+            "M001"
+          ],
+          "source_type": "manual"
+        },
+        "detected_value": "1.2e-12",
+        "injected_value": "1.2",
+        "target": "<REDACTED_PATH>/parameters.json"
+      },
+      "checkpoint_id": "20261126T113202Z",
+      "validation_after": {
+        "status": "PASS",
+        "parameter": "Cc",
+        "expected_si": 1.2e-12,
+        "actual_si": 1.2e-12,
+        "readback_ok": true,
+        "spec_validation": {
+          "status": "needs_review",
+          "missing": [],
+          "unconfirmed": [
+            "baseline_suitability_confirmed"
+          ],
+          "invalid": [],
+          "warnings": [],
+          "normalized": {
+            "dimensions": {
+              "W1": {
+                "value_si": 2.48e-05,
+                "unit_si": "m",
+                "family": "length"
+              },
+              "W2": {
+                "value_si": 0.000124,
+                "unit_si": "m",
+                "family": "length"
+              },
+              "L1": {
+                "value_si": 1e-06,
+                "unit_si": "m",
+                "family": "length"
+              },
+              "L2": {
+                "value_si": 1e-06,
+                "unit_si": "m",
+                "family": "length"
+              }
+            },
+            "bias": {
+              "Ib": {
+                "value_si": 1e-06,
+                "unit_si": "A",
+                "family": "current"
+              },
+              "Cc": {
+                "value_si": 1.2e-12,
+                "unit_si": "F",
+                "family": "capacitance"
+              },
+              "Rz": {
+                "value_si": 650.0,
+                "unit_si": "ohm",
+                "family": "resistance"
+              }
+            },
+            "test_conditions": {
+              "temperature_c": {
+                "value_si": 27.0,
+                "unit_si": "degC",
+                "family": "temperature"
+              },
+              "vdd_v": {
+                "value_si": 3.3,
+                "unit_si": "V",
+                "family": "voltage"
+              },
+              "input_amplitude_v": {
+                "value_si": 1.0,
+                "unit_si": "V",
+                "family": "voltage"
+              },
+              "load_capacitance_f": {
+                "value_si": 4e-12,
+                "unit_si": "F",
+                "family": "capacitance"
+              }
+            }
+          }
+        }
+      },
+      "diff": {
+        "before": {
+          "Cc": "1.2"
+        },
+        "after": {
+          "parameter": "1.2",
+          "si_value": 1.2e-12
+        }
+      }
+    },
+    "calls": [
+      {
+        "command": null,
+        "error": null,
+        "fixture_used": false,
+        "kind": "llm",
+        "output": "llm/openai_last_message.json",
+        "phase": "extraction",
+        "provider": "openai_compatible",
+        "recorded_at": "2026-11-26T11:31:59+00:00",
+        "return_code": 0,
+        "seq": 1,
+        "success": true
+      },
+      {
+        "command": null,
+        "error": null,
+        "fixture_used": false,
+        "kind": "llm",
+        "output": "diagnosis/response.json",
+        "phase": "diagnosis",
+        "provider": "openai_compatible",
+        "recorded_at": "2026-11-26T11:32:02+00:00",
+        "return_code": 0,
+        "seq": 2,
+        "success": true
+      },
+      {
+        "command": [
+          "<REDACTED_PATH>/python3",
+          "<REDACTED_PATH>/run_once.py"
+        ],
+        "error": null,
+        "fixture_used": false,
+        "kind": "simulation",
+        "output": null,
+        "phase": "simulation",
+        "provider": "spectre",
+        "recorded_at": "2026-11-26T11:32:06+00:00",
+        "return_code": 0,
+        "seq": 3,
+        "success": true
+      }
+    ],
+    "comparison": {
+      "status": "PASS",
+      "overall_pass": true,
+      "metrics": [
+        {
+          "metric": "gain_db",
+          "baseline": 111.5634724442971,
+          "candidate": 111.58646998099722,
+          "tolerance": {
+            "abs": 0.5
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.022997536700117394,
+          "rel_error": 0.0002061385881619982,
+          "allowed_error": 0.5
+        },
+        {
+          "metric": "bw_hz",
+          "baseline": 43.390505988123834,
+          "candidate": 43.427437437229216,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.036931449105381375,
+          "rel_error": 0.0008511412407933125,
+          "allowed_error": 2.169525299406192
+        },
+        {
+          "metric": "ugf_hz",
+          "baseline": 13636067.385137005,
+          "candidate": 13666578.533096895,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 30511.147959889844,
+          "rel_error": 0.0022375327943264848,
+          "allowed_error": 681803.3692568503
+        },
+        {
+          "metric": "pm_deg",
+          "baseline": 44.69974673585827,
+          "candidate": 44.745805116538946,
+          "tolerance": {
+            "abs": 2.0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.04605838068067669,
+          "rel_error": 0.0010303946676218753,
+          "allowed_error": 2.0
+        },
+        {
+          "metric": "noise",
+          "baseline": 1.78929e-06,
+          "candidate": 1.78929e-06,
+          "tolerance": {
+            "rel": 0.1
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 1.78929e-07
+        }
+      ]
+    }
+  },
+  {
+    "pair_id": "model_path_error__fail_closed",
+    "scenario": "model_path_error",
+    "mode": "fail_closed",
+    "task_dir": "<REDACTED_PATH>/model_path_error__fail_closed",
+    "status": "needs_review",
+    "completed": false,
+    "final_metric_error": "N/A (未进入仿真)",
+    "llm_calls": 1,
+    "llm_success": 1,
+    "llm_failure": 0,
+    "llm_fixture": 0,
+    "simulation_calls": 0,
+    "simulation_success": 0,
+    "simulation_failure": 0,
+    "human_interventions": 0,
+    "setup_confirmations": 1,
+    "duration_s": 15.0,
+    "stop_reason": "pre_simulation_validation_failed:model_reference_path",
+    "diagnosis": {
+      "status": "needs_review",
+      "mode": "fail_closed",
+      "kind": "model_reference_path",
+      "error": {
+        "kind": "model_reference_path",
+        "field": "model_reference",
+        "before": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+        "injected_value": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+        "target": "<REDACTED_PATH>/input.scs",
+        "validation": {
+          "status": "FAIL",
+          "model_library": "smic11mmrf_1233",
+          "corner_section": "tt",
+          "model_root": "<REDACTED_PATH>/FBH",
+          "allowed_paths": [
+            {
+              "id": "lab_template_model_smic11mmrf_1233",
+              "path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+              "resolved_path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+              "source": "lab_template"
+            }
+          ],
+          "checks": [
+            {
+              "index": 1,
+              "reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+              "resolved_reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+              "path_id": null,
+              "allowed": false,
+              "exists": false,
+              "within_model_root": false
+            }
+          ],
+          "errors": [
+            "model include is not in allowed_model_paths",
+            "model include does not exist: <REDACTED_PATH>",
+            "model include does not resolve under model_root: <REDACTED_PATH>"
+          ]
+        }
+      },
+      "llm_calls": 0,
+      "stop_before_simulation": true
+    },
+    "calls": [
+      {
+        "command": null,
+        "error": null,
+        "fixture_used": false,
+        "kind": "llm",
+        "output": "llm/openai_last_message.json",
+        "phase": "extraction",
+        "provider": "openai_compatible",
+        "recorded_at": "2026-11-26T11:32:20+00:00",
+        "return_code": 0,
+        "seq": 1,
+        "success": true
+      }
+    ],
+    "comparison": null
+  },
+  {
+    "pair_id": "model_path_error__repair_enabled",
+    "scenario": "model_path_error",
+    "mode": "repair_enabled",
+    "task_dir": "<REDACTED_PATH>/model_path_error__repair_enabled",
+    "status": "completed",
+    "completed": true,
+    "final_metric_error": "PASS 指标 5/5; max_rel=0.2238%",
+    "llm_calls": 2,
+    "llm_success": 2,
+    "llm_failure": 0,
+    "llm_fixture": 0,
+    "simulation_calls": 1,
+    "simulation_success": 1,
+    "simulation_failure": 0,
+    "human_interventions": 0,
+    "setup_confirmations": 1,
+    "duration_s": 200.0,
+    "stop_reason": "completed",
+    "diagnosis": {
+      "status": "success",
+      "mode": "repair_enabled",
+      "kind": "model_reference_path",
+      "action": {
+        "action": "restore_model_reference",
+        "path_id": "lab_template_model_smic11mmrf_1233",
+        "evidence_ids": [
+          "model_include_not_in_allowed_paths",
+          "model_include_not_exist",
+          "model_include_not_under_model_root",
+          "allowed_paths[0]"
+        ],
+        "reason": "当前 model_reference 指向非法路径 <REDACTED_PATH> allowed_model_paths 内、文件不存在且未解析到 model_root 之下，验证结果为 FAIL。应将 model_reference 恢复为实验室模板允许列表中唯一匹配项 lab_template_model_smic11mmrf_1233，其解析路径为 <REDACTED_PATH> smic11mmrf_1233，corner tt，位于 model_root <REDACTED_PATH> 之内）。"
+      },
+      "llm": {
+        "provider": "openai",
+        "return_code": 0,
+        "raw_output": "{\"action\": \"restore_model_reference\", \"path_id\": \"lab_template_model_smic11mmrf_1233\", \"evidence_ids\": [\"model_include_not_in_allowed_paths\", \"model_include_not_exist\", \"model_include_not_under_model_root\", \"allowed_paths[0]\"], \"reason\": \"当前 model_reference 指向非法路径 <REDACTED_PATH> allowed_model_paths 内、文件不存在且未解析到 model_root 之下，验证结果为 FAIL。应将 model_reference 恢复为实验室模板允许列表中唯一匹配项 lab_template_model_smic11mmrf_1233，其解析路径为 <REDACTED_PATH> smic11mmrf_1233，corner tt，位于 model_root <REDACTED_PATH> 之内）。\"}",
+        "call": {
+          "seq": 2,
+          "recorded_at": "2026-11-26T11:35:36+00:00",
+          "kind": "llm",
+          "phase": "diagnosis",
+          "provider": "openai_compatible",
+          "return_code": 0,
+          "success": true,
+          "fixture_used": false,
+          "command": null,
+          "output": "diagnosis/response.json",
+          "error": null
+        }
+      },
+      "error": {
+        "kind": "model_reference_path",
+        "field": "model_reference",
+        "before": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+        "injected_value": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+        "target": "<REDACTED_PATH>/input.scs",
+        "validation": {
+          "status": "FAIL",
+          "model_library": "smic11mmrf_1233",
+          "corner_section": "tt",
+          "model_root": "<REDACTED_PATH>/FBH",
+          "allowed_paths": [
+            {
+              "id": "lab_template_model_smic11mmrf_1233",
+              "path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+              "resolved_path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+              "source": "lab_template"
+            }
+          ],
+          "checks": [
+            {
+              "index": 1,
+              "reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+              "resolved_reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+              "path_id": null,
+              "allowed": false,
+              "exists": false,
+              "within_model_root": false
+            }
+          ],
+          "errors": [
+            "model include is not in allowed_model_paths",
+            "model include does not exist: <REDACTED_PATH>",
+            "model include does not resolve under model_root: <REDACTED_PATH>"
+          ]
+        }
+      },
+      "checkpoint_id": "20261126T113536Z",
+      "validation_after": {
+        "status": "PASS",
+        "model_library": "smic11mmrf_1233",
+        "corner_section": "tt",
+        "model_root": "<REDACTED_PATH>/FBH",
+        "allowed_paths": [
+          {
+            "id": "lab_template_model_smic11mmrf_1233",
+            "path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+            "resolved_path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+            "source": "lab_template"
+          }
+        ],
+        "checks": [
+          {
+            "index": 1,
+            "reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+            "resolved_reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+            "path_id": "lab_template_model_smic11mmrf_1233",
+            "allowed": true,
+            "exists": true,
+            "within_model_root": true
+          }
+        ],
+        "errors": []
+      },
+      "diff": {
+        "before": {
+          "model_reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib"
+        },
+        "after": {
+          "path_id": "lab_template_model_smic11mmrf_1233",
+          "before": [
+            "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib"
+          ],
+          "after": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+          "validation": {
+            "status": "PASS",
+            "model_library": "smic11mmrf_1233",
+            "corner_section": "tt",
+            "model_root": "<REDACTED_PATH>/FBH",
+            "allowed_paths": [
+              {
+                "id": "lab_template_model_smic11mmrf_1233",
+                "path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+                "resolved_path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+                "source": "lab_template"
+              }
+            ],
+            "checks": [
+              {
+                "index": 1,
+                "reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+                "resolved_reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+                "path_id": "lab_template_model_smic11mmrf_1233",
+                "allowed": true,
+                "exists": true,
+                "within_model_root": true
+              }
+            ],
+            "errors": []
+          }
+        }
+      }
+    },
+    "calls": [
+      {
+        "command": null,
+        "error": null,
+        "fixture_used": false,
+        "kind": "llm",
+        "output": "llm/openai_last_message.json",
+        "phase": "extraction",
+        "provider": "openai_compatible",
+        "recorded_at": "2026-11-26T11:32:45+00:00",
+        "return_code": 0,
+        "seq": 1,
+        "success": true
+      },
+      {
+        "command": null,
+        "error": null,
+        "fixture_used": false,
+        "kind": "llm",
+        "output": "diagnosis/response.json",
+        "phase": "diagnosis",
+        "provider": "openai_compatible",
+        "recorded_at": "2026-11-26T11:35:36+00:00",
+        "return_code": 0,
+        "seq": 2,
+        "success": true
+      },
+      {
+        "command": [
+          "<REDACTED_PATH>/python3",
+          "<REDACTED_PATH>/run_once.py"
+        ],
+        "error": null,
+        "fixture_used": false,
+        "kind": "simulation",
+        "output": null,
+        "phase": "simulation",
+        "provider": "spectre",
+        "recorded_at": "2026-11-26T11:35:41+00:00",
+        "return_code": 0,
+        "seq": 3,
+        "success": true
+      }
+    ],
+    "comparison": {
+      "status": "PASS",
+      "overall_pass": true,
+      "metrics": [
+        {
+          "metric": "gain_db",
+          "baseline": 111.5634724442971,
+          "candidate": 111.58646998099722,
+          "tolerance": {
+            "abs": 0.5
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.022997536700117394,
+          "rel_error": 0.0002061385881619982,
+          "allowed_error": 0.5
+        },
+        {
+          "metric": "bw_hz",
+          "baseline": 43.390505988123834,
+          "candidate": 43.427437437229216,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.036931449105381375,
+          "rel_error": 0.0008511412407933125,
+          "allowed_error": 2.169525299406192
+        },
+        {
+          "metric": "ugf_hz",
+          "baseline": 13636067.385137005,
+          "candidate": 13666578.533096895,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 30511.147959889844,
+          "rel_error": 0.0022375327943264848,
+          "allowed_error": 681803.3692568503
+        },
+        {
+          "metric": "pm_deg",
+          "baseline": 44.69974673585827,
+          "candidate": 44.745805116538946,
+          "tolerance": {
+            "abs": 2.0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.04605838068067669,
+          "rel_error": 0.0010303946676218753,
+          "allowed_error": 2.0
+        },
+        {
+          "metric": "noise",
+          "baseline": 1.78929e-06,
+          "candidate": 1.78929e-06,
+          "tolerance": {
+            "rel": 0.1
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 1.78929e-07
+        }
+      ]
+    }
+  }
+]

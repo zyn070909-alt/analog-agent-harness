@@ -1,0 +1,14 @@
+{
+  "mode": "spectre_ac_voltage_transfer",
+  "differential": false,
+  "input_node": "net2",
+  "output_node": "net1",
+  "transfer_function": "Vout/Vin",
+  "gain_definition": "20*log10(abs(Vout/Vin))",
+  "phase_definition": "phase(Vout/Vin) in degrees",
+  "phase_margin_applicable": false,
+  "reference_frequency_hz": 1.0,
+  "normalization": "Vout/Vin",
+  "phase_unwrap": false,
+  "noise_unit": null
+}

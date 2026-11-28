@@ -1,0 +1,324 @@
+{
+  "schema_version": "1.0",
+  "pipeline_version": "1.0",
+  "task_id": "model_path_error__fail_closed",
+  "created_at": "2026-11-26T11:32:06+00:00",
+  "updated_at": "2026-11-26T11:32:21+00:00",
+  "overall_status": "needs_review",
+  "stop_reason": "pre_simulation_validation_failed:model_reference_path",
+  "workflow_mode": "regression",
+  "inputs": {
+    "evidence": {
+      "path": "input/evidence_package.json",
+      "sha256": "4aff5f7f8f50387941a7a98ad7b370ad1d3bc34e45c9cd927493ac60b46e778a",
+      "size": 3538
+    },
+    "base_spec": {
+      "path": "input/base_spec.json",
+      "sha256": "17599312cfcd6fa337be90e13ae1b3b07662f2904d3d8ea34e8ef272e95bd2f7",
+      "size": 3388
+    }
+  },
+  "stages": {
+    "evidence_validation": {
+      "status": "success",
+      "started_at": "2026-11-26T11:32:06+00:00",
+      "finished_at": "2026-11-26T11:32:06+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "input/evidence_package.json",
+          "sha256": "4aff5f7f8f50387941a7a98ad7b370ad1d3bc34e45c9cd927493ac60b46e778a",
+          "size": 3538
+        },
+        {
+          "path": "input/base_spec.json",
+          "sha256": "17599312cfcd6fa337be90e13ae1b3b07662f2904d3d8ea34e8ef272e95bd2f7",
+          "size": 3388
+        }
+      ]
+    },
+    "llm_extraction": {
+      "status": "success",
+      "started_at": "2026-11-26T11:32:06+00:00",
+      "finished_at": "2026-11-26T11:32:20+00:00",
+      "command": null,
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "llm/prompt.txt",
+          "sha256": "d33b14baa09d8953539195654613a171c145450bf0ccd72772d61d24c20370be",
+          "size": 8829
+        },
+        {
+          "path": "llm/openai_last_message.json",
+          "sha256": "ad34936757e96572334503faf4f03153017a368d4863c04f56bddaa95b788215",
+          "size": 2983
+        }
+      ]
+    },
+    "rule_validation": {
+      "status": "needs_review",
+      "started_at": "2026-11-26T11:32:20+00:00",
+      "finished_at": "2026-11-26T11:32:20+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review/candidate_spec.json",
+          "sha256": "5847c321c17bc3ea5870831214f22d55909a6161ecb9891ab50ab2cba6e52720",
+          "size": 7549
+        },
+        {
+          "path": "review/confirmation.template.json",
+          "sha256": "e9c182b8b92fa2daf12537ab171a4d1dcde996cb8e871f9a97ac781004742a6d",
+          "size": 1716
+        },
+        {
+          "path": "review/rule_report.json",
+          "sha256": "8a0e7b51918a7da6ba33aaebcd5d0136a4903ee36b32885e0d0159f7dd899abd",
+          "size": 7808
+        }
+      ]
+    },
+    "report": {
+      "status": "success",
+      "started_at": "2026-11-26T11:32:21+00:00",
+      "finished_at": "2026-11-26T11:32:21+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "report/final_report.md",
+          "sha256": "cc7d3e7784d8b9b96b6cb356450fd4a41eac1ecba0d605b30c602c7ed74e181e",
+          "size": 7470
+        },
+        {
+          "path": "report/summary.json",
+          "sha256": "27aa74cdeba30ee1206ed5f69ed5018e57e1adefb8a688ca7bd5300f62a79615",
+          "size": 204
+        }
+      ]
+    },
+    "confirmation": {
+      "status": "success",
+      "started_at": "2026-11-26T11:32:20+00:00",
+      "finished_at": "2026-11-26T11:32:20+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "review/confirmed_spec.json",
+          "sha256": "3b41e0d31abb08b6ee39138587474e737f3580d95072769afcea034c6c7de010",
+          "size": 11157
+        },
+        {
+          "path": "review/confirmation.json",
+          "sha256": "2aec6aa9ebcc6fe8ce4be69441d8927e4442f1a8210ba356ae050ebb8a5c0a6d",
+          "size": 2781
+        },
+        {
+          "path": "review/confirmation_report.json",
+          "sha256": "7f1b54b69cd0bd122ab3638cea69206e404da0430277b9aadbb114c56e3bcb03",
+          "size": 4759
+        }
+      ]
+    },
+    "template_build": {
+      "status": "success",
+      "started_at": "2026-11-26T11:32:21+00:00",
+      "finished_at": "2026-11-26T11:32:21+00:00",
+      "command": [
+        "<REDACTED_PATH>/python3",
+        "<REDACTED_PATH>/build_tc2_template.py",
+        "--spec",
+        "<REDACTED_PATH>/confirmed_spec.json",
+        "--task-dir",
+        "<REDACTED_PATH>/task",
+        "--lab-config",
+        "<REDACTED_PATH>/lab_config.json"
+      ],
+      "return_code": 0,
+      "artifacts": [
+        {
+          "path": "build/task/build_manifest.json",
+          "sha256": "0315d1f152bf5d5e5f4081aacc3a32254d38367c232eaa7841d4808ca978d5ab",
+          "size": 7563
+        },
+        {
+          "path": "build/build_check.json",
+          "sha256": "fd900d2755a755f9849f53a20f4da24c7e178344419929dff998da5ce4910257",
+          "size": 9454
+        },
+        {
+          "path": "build/builder.stdout.log",
+          "sha256": "975f9ebdeb4e351b288d48066943901bc7cc7f0c6a80b4adda2a1a52305383aa",
+          "size": 149
+        },
+        {
+          "path": "build/builder.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        }
+      ]
+    },
+    "diagnosis_or_finish": {
+      "status": "needs_review",
+      "started_at": "2026-11-26T11:32:21+00:00",
+      "finished_at": "2026-11-26T11:32:21+00:00",
+      "command": null,
+      "return_code": null,
+      "artifacts": [
+        {
+          "path": "diagnosis/error.json",
+          "sha256": "72d920417b2a28662fc1744a3ecc7cae8f4a5144ea3d1edf644e972386913c9d",
+          "size": 1566
+        }
+      ],
+      "error": "pre_simulation_validation_failed:model_reference_path"
+    },
+    "continue": {
+      "status": "failed",
+      "started_at": "2026-11-26T11:32:21+00:00",
+      "finished_at": "2026-11-26T11:32:21+00:00",
+      "command": null,
+      "return_code": null,
+      "error": "pre_simulation_validation_failed:model_reference_path"
+    }
+  },
+  "artifacts": [],
+  "llm": {
+    "provider": "openai_compatible",
+    "command": null,
+    "return_code": 0,
+    "endpoint": "https://api.deepseek.com/chat/completions",
+    "model": "deepseek-flash",
+    "output": "llm/openai_last_message.json"
+  },
+  "task_record_version": "0.2",
+  "case_id": "tc2_closed_loop_model_path_error__fail_closed",
+  "status": "needs_review",
+  "spec_version": "1.1",
+  "model": {
+    "name": "smic11mmrf_1233",
+    "corner": "tt",
+    "confirmed": true
+  },
+  "builder": {
+    "path": "<REDACTED_PATH>/build_tc2_template.py",
+    "template_root": null,
+    "case_config": "input/case_config.json"
+  },
+  "baseline": "<REDACTED_PATH>/direct_run_1_metrics.json",
+  "measurement_definition": "<REDACTED_PATH>/measurement.json",
+  "budgets": {
+    "max_diagnosis_rounds": 1,
+    "max_repair_attempts": 1,
+    "max_total_simulations": 1,
+    "max_llm_calls": 3
+  },
+  "budget_usage": {
+    "diagnosis_rounds": 0,
+    "repair_attempts": 0,
+    "simulations": 0,
+    "llm_calls": 1,
+    "llm_failures": 0
+  },
+  "checkpoints": [],
+  "diagnosis": {
+    "status": "needs_review",
+    "mode": "fail_closed",
+    "kind": "model_reference_path",
+    "error": {
+      "kind": "model_reference_path",
+      "field": "model_reference",
+      "before": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+      "injected_value": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+      "target": "<REDACTED_PATH>/input.scs",
+      "validation": {
+        "status": "FAIL",
+        "model_library": "smic11mmrf_1233",
+        "corner_section": "tt",
+        "model_root": "<REDACTED_PATH>/FBH",
+        "allowed_paths": [
+          {
+            "id": "lab_template_model_smic11mmrf_1233",
+            "path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+            "resolved_path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+            "source": "lab_template"
+          }
+        ],
+        "checks": [
+          {
+            "index": 1,
+            "reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+            "resolved_reference": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib",
+            "path_id": null,
+            "allowed": false,
+            "exists": false,
+            "within_model_root": false
+          }
+        ],
+        "errors": [
+          "model include is not in allowed_model_paths",
+          "model include does not exist: <REDACTED_PATH>",
+          "model include does not resolve under model_root: <REDACTED_PATH>"
+        ]
+      }
+    },
+    "llm_calls": 0,
+    "stop_before_simulation": true
+  },
+  "case": {
+    "case_id": "tc2_closed_loop_model_path_error__fail_closed",
+    "display_name": "模型引用路径错误 - 无修正",
+    "case_config": "input/case_config.json",
+    "case_config_sha256": "95887163b109f5eda9c4b4a5c300b11d22e83e5115420e46ca5f4c250fd2333c",
+    "workflow_mode": "regression",
+    "spec_version": "1.1",
+    "model": {
+      "name": "smic11mmrf_1233",
+      "corner": "tt",
+      "confirmed": false
+    },
+    "builder": {
+      "path": "<REDACTED_PATH>/build_tc2_template.py",
+      "template_root": null,
+      "case_config": "input/case_config.json"
+    },
+    "lab_config": "<REDACTED_PATH>/lab_config.json",
+    "baseline": "<REDACTED_PATH>/direct_run_1_metrics.json",
+    "measurement_definition": "<REDACTED_PATH>/measurement.json",
+    "budgets": {
+      "max_diagnosis_rounds": 1,
+      "max_repair_attempts": 1,
+      "max_total_simulations": 1,
+      "max_llm_calls": 3
+    },
+    "diagnosis": {
+      "mode": "fail_closed",
+      "provider": "openai",
+      "allowed_fields": [],
+      "real_llm_required": true,
+      "llm_config": "<REDACTED_PATH>/llm_config.json",
+      "timeout_s": 600,
+      "fault_injection": {
+        "kind": "model_reference_path",
+        "file": "netlist/input.scs",
+        "invalid_path": "<REDACTED_PATH>/ms011_ms013s_io33_v1p24_spe.lib"
+      }
+    },
+    "_resolved": {
+      "evidence_package": "<REDACTED_PATH>/tc2_stage.evidence.json",
+      "base_spec": "<REDACTED_PATH>/tc2_stage.base_spec.json",
+      "measurement_definition": "<REDACTED_PATH>/measurement.json",
+      "lab_config": "<REDACTED_PATH>/lab_config.json",
+      "baseline": "<REDACTED_PATH>/direct_run_1_metrics.json",
+      "template_builder": "<REDACTED_PATH>/build_tc2_template.py",
+      "diagnosis_llm_config": "<REDACTED_PATH>/llm_config.json"
+    },
+    "_path": "<REDACTED_PATH>/model_path_error__fail_closed.json"
+  },
+  "current_stage": "report"
+}

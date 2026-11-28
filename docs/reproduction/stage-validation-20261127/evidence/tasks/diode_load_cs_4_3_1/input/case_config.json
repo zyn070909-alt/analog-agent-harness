@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "case_id": "diode_load_cs_4_3_1",
+  "workflow_mode": "regression",
+  "evidence_package": "<REDACTED_PATH>/evidence.json",
+  "base_spec": "<REDACTED_PATH>/fixed_point_spec.example.json",
+  "measurement_definition": "<REDACTED_PATH>/cs_measurement.json",
+  "lab_config": "<REDACTED_PATH>/lab_config.json",
+  "baseline": "<REDACTED_PATH>/manual_baseline.example.json",
+  "template_builder": {
+    "path": "<REDACTED_PATH>/build_diode_cs_template.py"
+  },
+  "budgets": {
+    "max_diagnosis_rounds": 0,
+    "max_repair_attempts": 0,
+    "max_total_simulations": 1,
+    "max_llm_calls": 1
+  }
+}

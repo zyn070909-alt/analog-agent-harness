@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "candidate_spec_sha256": "a447d3280d667006e5b50723ad097695a392f1834e8ca56f01793d5853759f3c",
+  "confirmer": "冯嘉轩",
+  "confirmed_at": "2026-11-26T19:18:47+08:00",
+  "source": "2026-11-27 Miller 4.3.2统一版本新任务；固定网表、M002实验室补充；baseline为provisional且仅用于回归比较。",
+  "fields": {
+    "model.name": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "model.corner": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.W8": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.L8": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.W9": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.L9": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.W10": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.L10": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.W11": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.L11": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.W12": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.L12": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.W13": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.L13": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.W14": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.L14": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.W15": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "dimensions.L15": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "bias.Ib": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "bias.Cc": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "bias.Rz": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "test_conditions.temperature_c": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "test_conditions.vdd_v": {
+      "decision": "accept",
+      "source": "E003; direct"
+    },
+    "test_conditions.input_amplitude_v": {
+      "decision": "accept",
+      "source": "M002; manual"
+    },
+    "test_conditions.load_capacitance_f": {
+      "decision": "accept",
+      "source": "E003; direct"
+    }
+  },
+  "groups": {
+    "circuit": {
+      "decision": "accept",
+      "source": "FBH_2024/TB_2stageOTA_SMC fixed reviewed netlist"
+    },
+    "measurement": {
+      "decision": "accept",
+      "source": "miller_4_3_2/measurement.json; STB loop gain and noise reviewed"
+    },
+    "tolerance": {
+      "decision": "accept",
+      "source": "Reviewed Miller tolerances; baseline remains provisional"
+    },
+    "sweep": {
+      "decision": "accept",
+      "source": "Fixed Miller netlist STB/noise sweep; reviewed"
+    },
+    "execution": {
+      "decision": "accept",
+      "source": "Fixed netlist and reviewed bias mapping"
+    },
+    "baseline_suitability": {
+      "decision": "regression_mode",
+      "source": "Miller baseline is provisional; paper figure 4-15 correspondence remains unconfirmed"
+    }
+  }
+}

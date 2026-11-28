@@ -1,0 +1,430 @@
+{
+  "expected_commit": "92790934a75c6ba16a0268704711f63aa8a5f52e",
+  "scope": "artifact review; not independent simulator execution",
+  "three_current_regressions_pass": true,
+  "at_least_one_real_ai_pipeline_recorded": true,
+  "all_three_real_ai_recorded": true,
+  "current_case_counts": {
+    "tc2_stage": 1,
+    "miller_4_3_2": 1,
+    "diode_load_cs_4_3_1": 1
+  },
+  "tasks": [
+    {
+      "case_id": "tc2_stage",
+      "path": "<REDACTED_PATH>/tc2_stage",
+      "scope": "new_run",
+      "recorded_commit": "92790934a75c6ba16a0268704711f63aa8a5f52e",
+      "task_status": "completed",
+      "verdict": "PASS",
+      "issues": [],
+      "real_ai_extraction_recorded": true,
+      "llm_calls": 1,
+      "simulation_calls": 1,
+      "failed_calls": 0,
+      "fixture_calls": 0,
+      "metric_pass_count": 5,
+      "metric_required_count": 5,
+      "stop_reason": "completed",
+      "metrics": [
+        {
+          "metric": "gain_db",
+          "baseline": 111.5634724442971,
+          "candidate": 111.58646998099722,
+          "tolerance": {
+            "abs": 0.5
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.022997536700117394,
+          "rel_error": 0.0002061385881619982,
+          "allowed_error": 0.5
+        },
+        {
+          "metric": "bw_hz",
+          "baseline": 43.390505988123834,
+          "candidate": 43.427437437229216,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.036931449105381375,
+          "rel_error": 0.0008511412407933125,
+          "allowed_error": 2.169525299406192
+        },
+        {
+          "metric": "ugf_hz",
+          "baseline": 13636067.385137005,
+          "candidate": 13666578.533096895,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 30511.147959889844,
+          "rel_error": 0.0022375327943264848,
+          "allowed_error": 681803.3692568503
+        },
+        {
+          "metric": "pm_deg",
+          "baseline": 44.69974673585827,
+          "candidate": 44.745805116538946,
+          "tolerance": {
+            "abs": 2.0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.04605838068067669,
+          "rel_error": 0.0010303946676218753,
+          "allowed_error": 2.0
+        },
+        {
+          "metric": "noise",
+          "baseline": 1.78929e-06,
+          "candidate": 1.78929e-06,
+          "tolerance": {
+            "rel": 0.1
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 1.78929e-07
+        }
+      ]
+    },
+    {
+      "case_id": "miller_4_3_2",
+      "path": "<REDACTED_PATH>/miller_4_3_2",
+      "scope": "new_run",
+      "recorded_commit": "92790934a75c6ba16a0268704711f63aa8a5f52e",
+      "task_status": "completed",
+      "verdict": "PASS",
+      "issues": [],
+      "real_ai_extraction_recorded": true,
+      "llm_calls": 1,
+      "simulation_calls": 1,
+      "failed_calls": 0,
+      "fixture_calls": 0,
+      "metric_pass_count": 5,
+      "metric_required_count": 5,
+      "stop_reason": "completed",
+      "metrics": [
+        {
+          "metric": "gain_db",
+          "baseline": 93.19,
+          "candidate": 93.18529149383316,
+          "tolerance": {
+            "abs": 0.01,
+            "rel": 0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": -0.004708506166835491,
+          "rel_error": 5.052587366493713e-05,
+          "allowed_error": 0.01
+        },
+        {
+          "metric": "bw_hz",
+          "baseline": 349.735,
+          "candidate": 349.73542906084214,
+          "tolerance": {
+            "abs": 0.001,
+            "rel": 0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.00042906084212290807,
+          "rel_error": 1.2268169960767669e-06,
+          "allowed_error": 0.001
+        },
+        {
+          "metric": "ugf_hz",
+          "baseline": 8984190,
+          "candidate": 8984190.0,
+          "tolerance": {
+            "abs": 50,
+            "rel": 0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 50.0
+        },
+        {
+          "metric": "pm_deg",
+          "baseline": 60.9048,
+          "candidate": 60.9048,
+          "tolerance": {
+            "abs": 0.0001,
+            "rel": 0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 0.0001
+        },
+        {
+          "metric": "noise",
+          "baseline": 7.33869e-08,
+          "candidate": 7.33869e-08,
+          "tolerance": {
+            "abs": 1e-13,
+            "rel": 0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 1e-13
+        }
+      ]
+    },
+    {
+      "case_id": "diode_load_cs_4_3_1",
+      "path": "<REDACTED_PATH>/diode_load_cs_4_3_1",
+      "scope": "new_run",
+      "recorded_commit": "92790934a75c6ba16a0268704711f63aa8a5f52e",
+      "task_status": "completed",
+      "verdict": "PASS",
+      "issues": [],
+      "real_ai_extraction_recorded": true,
+      "llm_calls": 1,
+      "simulation_calls": 1,
+      "failed_calls": 0,
+      "fixture_calls": 0,
+      "metric_pass_count": 1,
+      "metric_required_count": 1,
+      "stop_reason": "completed",
+      "metrics": [
+        {
+          "metric": "gain_db",
+          "baseline": 5.031109796210523,
+          "candidate": 5.031109796210523,
+          "tolerance": {
+            "abs": 0.0001
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 0.0001
+        }
+      ]
+    },
+    {
+      "case_id": "tc2_stage",
+      "path": "<REDACTED_PATH>/normal__fail_closed",
+      "scope": "archived",
+      "recorded_commit": "619849f",
+      "task_status": "completed",
+      "verdict": "ARCHIVED_PASS",
+      "issues": [],
+      "real_ai_extraction_recorded": true,
+      "llm_calls": 1,
+      "simulation_calls": 1,
+      "failed_calls": 0,
+      "fixture_calls": 0,
+      "metric_pass_count": 5,
+      "metric_required_count": 5,
+      "stop_reason": "completed",
+      "metrics": [
+        {
+          "metric": "gain_db",
+          "baseline": 111.5634724442971,
+          "candidate": 111.58646998099722,
+          "tolerance": {
+            "abs": 0.5
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.022997536700117394,
+          "rel_error": 0.0002061385881619982,
+          "allowed_error": 0.5
+        },
+        {
+          "metric": "bw_hz",
+          "baseline": 43.390505988123834,
+          "candidate": 43.427437437229216,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.036931449105381375,
+          "rel_error": 0.0008511412407933125,
+          "allowed_error": 2.169525299406192
+        },
+        {
+          "metric": "ugf_hz",
+          "baseline": 13636067.385137005,
+          "candidate": 13666578.533096895,
+          "tolerance": {
+            "rel": 0.05
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 30511.147959889844,
+          "rel_error": 0.0022375327943264848,
+          "allowed_error": 681803.3692568503
+        },
+        {
+          "metric": "pm_deg",
+          "baseline": 44.69974673585827,
+          "candidate": 44.745805116538946,
+          "tolerance": {
+            "abs": 2.0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.04605838068067669,
+          "rel_error": 0.0010303946676218753,
+          "allowed_error": 2.0
+        },
+        {
+          "metric": "noise",
+          "baseline": 1.78929e-06,
+          "candidate": 1.78929e-06,
+          "tolerance": {
+            "rel": 0.1
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 1.78929e-07
+        }
+      ]
+    },
+    {
+      "case_id": "miller_4_3_2",
+      "path": "<REDACTED_PATH>/miller_4_3_2",
+      "scope": "archived",
+      "recorded_commit": "29cbb88",
+      "task_status": "completed",
+      "verdict": "ARCHIVED_UNVERIFIED",
+      "issues": [
+        "invalid:call_ledger",
+        "missing:successful_spectre_call"
+      ],
+      "real_ai_extraction_recorded": false,
+      "llm_calls": 0,
+      "simulation_calls": 0,
+      "failed_calls": 0,
+      "fixture_calls": 0,
+      "metric_pass_count": 5,
+      "metric_required_count": 5,
+      "stop_reason": "completed",
+      "metrics": [
+        {
+          "metric": "gain_db",
+          "baseline": 93.19,
+          "candidate": 93.18529149383316,
+          "tolerance": {
+            "abs": 0.01,
+            "rel": 0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": -0.004708506166835491,
+          "rel_error": 5.052587366493713e-05,
+          "allowed_error": 0.01
+        },
+        {
+          "metric": "bw_hz",
+          "baseline": 349.735,
+          "candidate": 349.73542906084214,
+          "tolerance": {
+            "abs": 0.001,
+            "rel": 0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.00042906084212290807,
+          "rel_error": 1.2268169960767669e-06,
+          "allowed_error": 0.001
+        },
+        {
+          "metric": "ugf_hz",
+          "baseline": 8984190,
+          "candidate": 8984190.0,
+          "tolerance": {
+            "abs": 50,
+            "rel": 0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 50.0
+        },
+        {
+          "metric": "pm_deg",
+          "baseline": 60.9048,
+          "candidate": 60.9048,
+          "tolerance": {
+            "abs": 0.0001,
+            "rel": 0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 0.0001
+        },
+        {
+          "metric": "noise",
+          "baseline": 7.33869e-08,
+          "candidate": 7.33869e-08,
+          "tolerance": {
+            "abs": 1e-13,
+            "rel": 0
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 1e-13
+        }
+      ]
+    },
+    {
+      "case_id": "diode_load_cs_4_3_1",
+      "path": "<REDACTED_PATH>/review_fix_evidence",
+      "scope": "archived",
+      "recorded_commit": "4b9460e",
+      "task_status": "NOT_RUN",
+      "verdict": "ARCHIVED_UNVERIFIED",
+      "issues": [
+        "missing:task_record.json",
+        "missing:call_ledger"
+      ],
+      "real_ai_extraction_recorded": false,
+      "llm_calls": 0,
+      "simulation_calls": 0,
+      "failed_calls": 0,
+      "fixture_calls": 0,
+      "metric_pass_count": 1,
+      "metric_required_count": 1,
+      "stop_reason": null,
+      "metrics": [
+        {
+          "metric": "gain_db",
+          "baseline": 5.031109796210523,
+          "candidate": 5.031109796210523,
+          "tolerance": {
+            "abs": 0.0001
+          },
+          "status": "PASS",
+          "error": null,
+          "abs_error": 0.0,
+          "rel_error": 0.0,
+          "allowed_error": 0.0001
+        }
+      ]
+    }
+  ]
+}

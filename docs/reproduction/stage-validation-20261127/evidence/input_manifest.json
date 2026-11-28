@@ -1,0 +1,88 @@
+{
+  "code_commit": "92790934a75c6ba16a0268704711f63aa8a5f52e",
+  "inputs": {
+    "llm_config": {
+      "sha256": "e8bf91e29b79ef1bc50c8e54abbe19946ce717a6613c050ac04d7e4b656424c2"
+    },
+    "tc2_lab_config": {
+      "sha256": "d996f303ca38eea450484787354e19c8df2cf6c9813720329423674ce846f106"
+    },
+    "miller_lab_config": {
+      "sha256": "3c84fd8c750cb1ef3ff1ac3d4fef4a6c8a8cb9538de8bd56af7ee82caafd428c"
+    },
+    "cs_lab_config": {
+      "sha256": "4b16061ebf872c457fb6e44ca29e3d796848bd738c4240e1b7e6965908955a94"
+    },
+    "tc2_stage": {
+      "evidence_package": {
+        "sha256": "4aff5f7f8f50387941a7a98ad7b370ad1d3bc34e45c9cd927493ac60b46e778a"
+      },
+      "base_spec": {
+        "sha256": "17599312cfcd6fa337be90e13ae1b3b07662f2904d3d8ea34e8ef272e95bd2f7"
+      },
+      "measurement_definition": {
+        "sha256": "b15f5d1233ccfe4604dedebeb161d2c8819d4c4de62762e35f8c27a95b1aa8b5"
+      },
+      "baseline": {
+        "sha256": "ead32db1be991124e2750811c65c55dbdcec93ce15370b87971fdce6aaebf4ef"
+      },
+      "lab_config": {
+        "sha256": "d996f303ca38eea450484787354e19c8df2cf6c9813720329423674ce846f106"
+      },
+      "builder": {
+        "sha256": "cd1900fcc68d7c28290b577e46cd1b8fd25fd638fc3530fa931ca8325bf73557"
+      },
+      "case_config": {
+        "sha256": "3f1c78e1037253f9211cb8cade6ba790499b96b93d29eacd75588aad7dcb4280"
+      }
+    },
+    "miller_4_3_2": {
+      "evidence_package": {
+        "sha256": "3148787a896db3b156551af1eec2357ee6471f4474dc1b9519683143351b5257"
+      },
+      "base_spec": {
+        "sha256": "82507224e588d4050ed330ec68785fac09be83ded469480f2186b21443ab965b"
+      },
+      "measurement_definition": {
+        "sha256": "3562f3908957fcb467720fa6f52bdfc3681d343e31a16a6e4a5a994f1e3fc399"
+      },
+      "baseline": {
+        "sha256": "cdf4ea5eeb9214cb2bf9a4db8f5c801971274d9d040759b63499d044df25c29d"
+      },
+      "lab_config": {
+        "sha256": "3c84fd8c750cb1ef3ff1ac3d4fef4a6c8a8cb9538de8bd56af7ee82caafd428c"
+      },
+      "builder": {
+        "sha256": "46f07b24470b9cb5b99a567a4b937ed65e44195d49b360ff4d685fac78abd058"
+      },
+      "case_config": {
+        "sha256": "687a7945f1aa8049b7c27d5e96179286674a1b8f46433e434da0255effb63bd2"
+      }
+    },
+    "diode_load_cs_4_3_1": {
+      "evidence_package": {
+        "sha256": "c04a70a7d94c4b5387ec127e30d8199a696f6f1d8b978731aab8f0c988f24fa9"
+      },
+      "base_spec": {
+        "sha256": "8765b5ee570f21cafacae62c4ef7fb4c7268396202ae7b8526984bb070760068"
+      },
+      "measurement_definition": {
+        "sha256": "242df6ac18eae145f491f7583c99d3203ba39e470d43a7e11bcee245c36cbe1f"
+      },
+      "baseline": {
+        "sha256": "aaf051be735324a3c010153564783d7ea3248b69bb41d8a8c40bd0ce1f0d7b75"
+      },
+      "lab_config": {
+        "sha256": "4b16061ebf872c457fb6e44ca29e3d796848bd738c4240e1b7e6965908955a94"
+      },
+      "builder": {
+        "sha256": "0414ecdacec338452569f0fd12967a63e86eb7e6aaaf41135ae3b54e83144de4"
+      },
+      "case_config": {
+        "sha256": "30ea62aa4110dd2147d47613bfdabdcc87e20323d6eb244d80b03e787af463f3"
+      }
+    }
+  },
+  "execution_status": "NOT_RUN",
+  "llm_provider": "openai"
+}
