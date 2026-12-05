@@ -1,5 +1,5 @@
 {
-  "provenance": "User-pasted laboratory terminal output; original report/waveform bytes have not yet been received in this workspace.",
+  "provenance": "Originally transcribed from user terminal output; now corroborated against uploaded results/lab files. See lab_import_audit.json.",
   "baseline_cell": "inv_fix_KMHIBp",
   "baseline_lvs": "CORRECT",
   "baseline_drc_result_count": 52,
@@ -59,7 +59,7 @@
   "autonomous_runs": [
     {
       "session": "deepseek_ktumwy70",
-      "last_reported_step": 44,
+      "last_reported_step": 45,
       "qualified_candidate_observed": false,
       "issues": [
         "repeated inspection",
@@ -74,14 +74,10 @@
       "last_reported_step": 13,
       "qualified_candidate_observed": false,
       "last_tool_returncode": 127,
-      "stop": "budget_reached"
+      "stop": "budget_reached",
+      "failure_detail": "bash: python: command not found"
     }
   ],
-  "missing_original_files": [
-    "analog_project_results.zip",
-    "lab build.il and GDS/CDL",
-    "original DRC/LVS/PEX reports",
-    "pre/post waveform CSV",
-    "full lab session outputs"
-  ]
+  "missing_original_files": [],
+  "collection_scope": "169 members of github_lab_results.zip; collector excluded PDK/model packages and full transcripts. No claim of a complete OA environment backup."
 }

@@ -1,0 +1,12 @@
+; candidate build: copy of LVS-CORRECT inv_fix_KMHIBp into new cell
+let((src dst)
+  src=dbOpenCellViewByType("ZYN_BRIDGE_DAY1" "inv_fix_KMHIBp" "layout" "" "r")
+  unless(src error("Cannot open source layout"))
+  dst=dbOpenCellViewByType("ZYN_BRIDGE_DAY1" "inv_iter_ktumwy70a" "layout" "maskLayout" "w")
+  unless(dst error("Cannot create candidate view"))
+  dbCopyCellView(src dst)
+  printf("copied shapes=%L insts=%L\n" length(dst~>shapes) length(dst~>instances))
+  unless(dbSave(dst) error("save failed"))
+  printf("saved candidate\n")
+)
+exit()

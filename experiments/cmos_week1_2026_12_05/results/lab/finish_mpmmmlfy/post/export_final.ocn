@@ -1,0 +1,4 @@
+openResults("/home/project/SMIC110MMRF/ZYN/finish_mpmmmlfy/post/psf")
+selectResult('tran)
+ocnPrint(?output "/home/project/SMIC110MMRF/ZYN/finish_mpmmmlfy/post/waves_raw.txt" ?numberNotation 'scientific ?precision 12 ?width 24 getData("vin" ?result 'tran) getData("vout" ?result 'tran))
+exit()

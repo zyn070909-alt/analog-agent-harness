@@ -1,0 +1,27 @@
+CELL "inv_yn_day2" BBOX ((-2.18 -10.65) (5.0 5.0))
+PORT "in"
+PIN ("GT" "drawing") ((1.0 -4.5) (2.0 -3.5))
+PORT "out"
+PIN ("GT" "drawing") ((3.0 -4.5) (4.0 -3.5))
+PORT "vdd"
+PIN ("GT" "drawing") ((1.0 -6.5) (2.0 -5.5))
+PORT "gnd"
+PIN ("GT" "drawing") ((3.0 -6.5) (4.0 -5.5))
+INSTANCE "NM0" MASTER "smic11mmrf_1233"/"n12" TRANSFORM ((1.1 -10.3) "R0" 1.0) BBOX ((0.61 -10.65) (1.72 -9.67))
+  TERMINAL "S"
+  PIN ("AA" "drawing") LOCAL ((-0.33 0.0) (0.0 0.28)) GLOBAL ((0.77 -10.3) (1.1 -10.02))
+  TERMINAL "D"
+  PIN ("AA" "drawing") LOCAL ((0.13 0.0) (0.46 0.28)) GLOBAL ((1.23 -10.3) (1.56 -10.02))
+  TERMINAL "G"
+  PIN ("GT" "drawing") LOCAL ((0.0 -0.17) (0.13 -0.07)) GLOBAL ((1.1 -10.47) (1.23 -10.37))
+  PIN ("GT" "drawing") LOCAL ((0.0 0.35) (0.13 0.45)) GLOBAL ((1.1 -9.95) (1.23 -9.85))
+INSTANCE "PM0" MASTER "smic11mmrf_1233"/"p12" TRANSFORM ((1.2 -8.2) "R0" 1.0) BBOX ((0.57 -8.55) (1.96 -7.57))
+  TERMINAL "S"
+  PIN ("AA" "drawing") LOCAL ((-0.33 0.0) (0.0 0.28)) GLOBAL ((0.87 -8.2) (1.2 -7.92))
+  TERMINAL "D"
+  PIN ("AA" "drawing") LOCAL ((0.13 0.0) (0.46 0.28)) GLOBAL ((1.33 -8.2) (1.66 -7.92))
+  TERMINAL "G"
+  PIN ("GT" "drawing") LOCAL ((0.0 -0.17) (0.13 -0.07)) GLOBAL ((1.2 -8.37) (1.33 -8.27))
+  PIN ("GT" "drawing") LOCAL ((0.0 0.35) (0.13 0.45)) GLOBAL ((1.2 -7.85) (1.33 -7.75))
+  TERMINAL "B"
+  PIN ("NW" "drawing") LOCAL ((-0.63 -0.3) (0.76 0.58)) GLOBAL ((0.57 -8.5) (1.96 -7.62))

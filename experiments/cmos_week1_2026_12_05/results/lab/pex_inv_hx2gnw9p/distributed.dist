@@ -1,0 +1,25 @@
+* File: distributed.dist
+* Created: Sat Dec  5 19:46:52 2026
+* Program "Calibre xRC"
+* Version "v2023.2_16.9"
+* 
+.include "distributed.dist.pex"
+.subckt INV_FIX_KMHIBP  GND VDD IN OUT
+* 
+* OUT	OUT
+* IN	IN
+* VDD	VDD
+* GND	GND
+D0 N_GND_M1_b N_VDD_M2_b PARASITIC_NWD  AREA=3.6668e-12 PJ=9.18e-06 M=1
+M1 N_OUT_M1_d N_IN_M1_g N_GND_M1_s N_GND_M1_b N12 L=1.3e-07 W=2.8e-07
++ AD=9.24e-14 AS=9.24e-14 PD=1.22e-06 PS=1.22e-06 NRD=1.17857 NRS=1.17857 M=1
++ SA=3.3e-07 SB=3.3e-07
+M2 N_OUT_M2_d N_IN_M2_g N_VDD_M2_s N_VDD_M2_b P12 L=1.3e-07 W=2.8e-07
++ AD=9.24e-14 AS=9.24e-14 PD=1.22e-06 PS=1.22e-06 NRD=1.17857 NRS=1.17857 M=1
++ SA=3.3e-07 SB=3.3e-07
+*
+.include "distributed.dist.INV_FIX_KMHIBP.pxi"
+*
+.ends
+*
+*

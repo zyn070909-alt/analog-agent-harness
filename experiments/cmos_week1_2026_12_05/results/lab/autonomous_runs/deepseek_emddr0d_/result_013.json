@@ -1,0 +1,6 @@
+{
+  "returncode": 127,
+  "timed_out": false,
+  "log": "/home/project/SMIC110MMRF/ZYN/autonomous_runs/deepseek_emddr0d_/tool_013.log",
+  "output": "rc=0\nbash: python: command not found\n"
+}

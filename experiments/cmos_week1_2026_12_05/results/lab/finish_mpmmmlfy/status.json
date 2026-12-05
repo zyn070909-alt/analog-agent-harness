@@ -1,0 +1,25 @@
+{
+  "root": "/home/project/SMIC110MMRF/ZYN/finish_mpmmmlfy",
+  "top": "inv_fix_KMHIBp",
+  "started_at": "2026-12-05T19:56:52.637505+08:00",
+  "completed": [
+    "drc_rechecked",
+    "pex",
+    "pre_simulation",
+    "post_simulation",
+    "pre_wave_export",
+    "post_wave_export",
+    "metrics_comparison"
+  ],
+  "drc": {
+    "result_count": 52,
+    "flat_result_count": 52,
+    "pass": false
+  },
+  "pex": "/home/project/SMIC110MMRF/ZYN/pex_inv_hx2gnw9p",
+  "finished": true,
+  "finished_at": "2026-12-05T19:57:13.809787+08:00",
+  "all_metrics_measured": true,
+  "pre_post_full_swing": true,
+  "critical_model_warnings": true
+}

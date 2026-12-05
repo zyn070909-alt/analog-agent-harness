@@ -1,0 +1,24 @@
+{
+  "mode": "lvs",
+  "top": "inv_fix_KMHIBp",
+  "started_at": "2026-12-05T19:42:00.355353+08:00",
+  "run_directory": "/home/project/SMIC110MMRF/ZYN/inv_fixed_KMHIBp/checks/lvs_kfn38l8_",
+  "command": [
+    "/opt/mentor/v2023.2_16.9/aoi_cal_2023.2_16.9/bin/calibre",
+    "-lvs",
+    "-hier",
+    "/home/project/SMIC110MMRF/ZYN/inv_fixed_KMHIBp/checks/lvs_kfn38l8_/run.lvs"
+  ],
+  "gds_sha256": "94d9b7609739bdfe0b32cc33e4e00452fd3c2e349c6da59141d3a5eeaad90391",
+  "original_deck_sha256": "a26dc57f13a0bea49d0f0145ce61ff4c2917c11f4c877245ac7039df2a995cca",
+  "wrapper_sha256": "12fb856d4211f264fba900ad115f88113b8416f72d933190ec2fb48aaa5884ca",
+  "source_gds": "/home/project/SMIC110MMRF/ZYN/inv_fixed_KMHIBp/layout.gds",
+  "source_deck": "/home/project/SMIC110MMRF/ZYN/lvs_inv_b8tdl2s8/run.lvs",
+  "returncode": 0,
+  "source_cdl": "/home/project/SMIC110MMRF/ZYN/inv_fixed_KMHIBp/source.cdl",
+  "source_sha256": "f6bb4f7fbf0dc387368294f2c70e80584677346bf66c9deac524aded0d4c83b4",
+  "execution_ok": true,
+  "verification": "pass",
+  "errors": [],
+  "finished_at": "2026-12-05T19:42:05.585905+08:00"
+}

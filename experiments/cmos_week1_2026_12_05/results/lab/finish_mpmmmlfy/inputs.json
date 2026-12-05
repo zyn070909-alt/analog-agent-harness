@@ -1,0 +1,21 @@
+{
+  "testbench_source": "/home/project/SMIC110MMRF/ZYN/day2_slow_jwmgorxd/netlist",
+  "original_testbench_sha256": "0e06fcaed9bbf64228b8b2ff818fc830aa2ed6f4478c46f41b8a0e4a359404bf",
+  "layout_gds_sha256": "94d9b7609739bdfe0b32cc33e4e00452fd3c2e349c6da59141d3a5eeaad90391",
+  "source_cdl_sha256": "f6bb4f7fbf0dc387368294f2c70e80584677346bf66c9deac524aded0d4c83b4",
+  "pex_directory": "/home/project/SMIC110MMRF/ZYN/pex_inv_hx2gnw9p",
+  "pex_ports": [
+    "GND",
+    "VDD",
+    "IN",
+    "OUT"
+  ],
+  "testbench_mapping": {
+    "gnd": "0",
+    "in": "vin",
+    "out": "vout",
+    "vdd": "net3"
+  },
+  "pre_post_change": "Replace DUT with extracted subcircuit; retain original test conditions.",
+  "vdd": 1.2
+}

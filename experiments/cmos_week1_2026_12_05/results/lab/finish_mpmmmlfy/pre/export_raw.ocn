@@ -1,0 +1,6 @@
+openResults("/home/project/SMIC110MMRF/ZYN/finish_mpmmmlfy/pre/psf")
+printf("AVAILABLE_RESULTS: %L\n" results())
+selectResult('tran)
+printf("AVAILABLE_OUTPUTS: %L\n" outputs())
+ocnPrint(?output "/home/project/SMIC110MMRF/ZYN/finish_mpmmmlfy/pre/waves_raw.txt" ?numberNotation 'scientific ?precision 12 ?width 24 getData("vin" ?result 'tran) getData("vout" ?result 'tran))
+exit()

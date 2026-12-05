@@ -1,0 +1,236 @@
+{
+  "comparison": [
+    {
+      "metric": "VOH_V",
+      "pre": 1.1907496626,
+      "post": 1.19048932061,
+      "delta": -0.00026034199000002367,
+      "change_percent": -0.0218637047044437
+    },
+    {
+      "metric": "VOL_V",
+      "pre": 1.026873958435e-07,
+      "post": 1.15781435739e-07,
+      "delta": 1.3094039895499994e-08,
+      "change_percent": 12.751360367007331
+    },
+    {
+      "metric": "tpHL_s",
+      "pre": 4.690057522183847e-09,
+      "post": 4.713359085953756e-09,
+      "delta": 2.3301563769909177e-11,
+      "change_percent": 0.496828954862353
+    },
+    {
+      "metric": "tpLH_s",
+      "pre": 1.0949188091214458e-08,
+      "post": 1.098681395750452e-08,
+      "delta": 3.762586629006229e-11,
+      "change_percent": 0.3436406971604861
+    },
+    {
+      "metric": "rise_s",
+      "pre": 2.3792663573656877e-08,
+      "post": 2.388959809320942e-08,
+      "delta": 9.693451955254272e-11,
+      "change_percent": 0.40741348379282827
+    },
+    {
+      "metric": "fall_s",
+      "pre": 8.9571532165534e-09,
+      "post": 9.026227626818212e-09,
+      "delta": 6.907441026481117e-11,
+      "change_percent": 0.7711647729454619
+    }
+  ],
+  "details": {
+    "pre": {
+      "tpHL_s": 4.690057522183847e-09,
+      "tpLH_s": 1.0949188091214458e-08,
+      "rise_s": 2.3792663573656877e-08,
+      "fall_s": 8.9571532165534e-09,
+      "VOH_V": 1.1907496626,
+      "VOL_V": 1.026873958435e-07,
+      "samples": {
+        "tpHL_s": [
+          4.690057840628299e-09,
+          4.690057203739395e-09
+        ],
+        "tpLH_s": [
+          1.0949188510232102e-08,
+          1.0949187672196815e-08
+        ],
+        "rise_s": [
+          2.379266367068667e-08,
+          2.3792663476627082e-08
+        ],
+        "fall_s": [
+          8.957154260482902e-09,
+          8.9571521726239e-09
+        ],
+        "VOH_V": [
+          1.19100422703,
+          1.19049509817
+        ],
+        "VOL_V": [
+          1.02688144259e-07,
+          1.02686647428e-07
+        ]
+      },
+      "edge_windows": [
+        {
+          "input_50_s": 1.0022500000034228e-07,
+          "window_end_s": 1.5027500000006484e-07,
+          "input_rises": true,
+          "output_crossings": {
+            "0.1": 1.100769614772779e-07,
+            "0.5": 1.0491505784097058e-07,
+            "0.9": 1.01119807216795e-07
+          }
+        },
+        {
+          "input_50_s": 1.5027500000006484e-07,
+          "window_end_s": 2.0022500000025094e-07,
+          "input_rises": false,
+          "output_crossings": {
+            "0.1": 1.5232694117354335e-07,
+            "0.5": 1.6122418851029694e-07,
+            "0.9": 1.7611960484423002e-07
+          }
+        },
+        {
+          "input_50_s": 2.0022500000025094e-07,
+          "window_end_s": 2.502749999999243e-07,
+          "input_rises": true,
+          "output_crossings": {
+            "0.1": 2.1007695874457205e-07,
+            "0.5": 2.0491505720399034e-07,
+            "0.9": 2.0111980657194815e-07
+          }
+        },
+        {
+          "input_50_s": 2.502749999999243e-07,
+          "window_end_s": 3e-07,
+          "input_rises": false,
+          "output_crossings": {
+            "0.1": 2.5232694036400415e-07,
+            "0.5": 2.612241876721211e-07,
+            "0.9": 2.7611960384063123e-07
+          }
+        }
+      ],
+      "full_swing": true
+    },
+    "post": {
+      "tpHL_s": 4.713359085953756e-09,
+      "tpLH_s": 1.098681395750452e-08,
+      "rise_s": 2.388959809320942e-08,
+      "fall_s": 9.026227626818212e-09,
+      "VOH_V": 1.19048932061,
+      "VOL_V": 1.15781435739e-07,
+      "samples": {
+        "tpHL_s": [
+          4.713342832471809e-09,
+          4.713375339435703e-09
+        ],
+        "tpLH_s": [
+          1.0986819012671371e-08,
+          1.098680890233767e-08
+        ],
+        "rise_s": [
+          2.3889604264333337e-08,
+          2.3889591922085502e-08
+        ],
+        "fall_s": [
+          9.026281948296045e-09,
+          9.026173305340379e-09
+        ],
+        "VOH_V": [
+          1.19074788224,
+          1.19023075898
+        ],
+        "VOL_V": [
+          1.15317777003e-07,
+          1.16245094475e-07
+        ]
+      },
+      "edge_windows": [
+        {
+          "input_50_s": 1.0022500000006011e-07,
+          "window_end_s": 1.502749999999286e-07,
+          "input_rises": true,
+          "output_crossings": {
+            "0.1": 1.1014959410383254e-07,
+            "0.5": 1.0493834283253192e-07,
+            "0.9": 1.011233121555365e-07
+          }
+        },
+        {
+          "input_50_s": 1.502749999999286e-07,
+          "window_end_s": 2.0022499999991578e-07,
+          "input_rises": false,
+          "output_crossings": {
+            "0.1": 1.5233452664009334e-07,
+            "0.5": 1.6126181901259997e-07,
+            "0.9": 1.7622413090442668e-07
+          }
+        },
+        {
+          "input_50_s": 2.0022499999991578e-07,
+          "window_end_s": 2.502749999999061e-07,
+          "input_rises": true,
+          "output_crossings": {
+            "0.1": 2.1014952432030244e-07,
+            "0.5": 2.0493837533935148e-07,
+            "0.9": 2.0112335101496207e-07
+          }
+        },
+        {
+          "input_50_s": 2.502749999999061e-07,
+          "window_end_s": 3e-07,
+          "input_rises": false,
+          "output_crossings": {
+            "0.1": 2.523345159296754e-07,
+            "0.5": 2.6126180890224376e-07,
+            "0.9": 2.762241078517609e-07
+          }
+        }
+      ],
+      "full_swing": true
+    }
+  },
+  "critical_model_warnings": {
+    "pre": [
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `14' has also been specified at line `2817' in file `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'. As a result, the last specified value will be used for simulation.",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `2817' has also been specified at line `2361' in file `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'. As a result, the last specified value will be used for simulation.",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `2361' has also been specified at line `3174' in file `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'. As a result, the last specified value will be used for simulation.",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `3174' has also been specified at line `18' in file `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib'. As a result, the last specified value will be used for simulation.",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `18' has also been specified at line `762' in file `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib'. As a result, the last specified value will be used for simulation.",
+      "    WARNING (CMI-2441): I0.PM0: Instance length width or area does not fit the given lmax-lmin, wmax-wmin or areamax-areamin range for the model 'p12'.",
+      "    WARNING (CMI-2441): I0.NM0: Instance length width or area does not fit the given lmax-lmin, wmax-wmin or areamax-areamin range for the model 'n12'.",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'",
+      "    WARNING (CMI-2441): I0.PM0: Instance length width or area does not fit the",
+      "    WARNING (CMI-2441): I0.NM0: Instance length width or area does not fit the"
+    ],
+    "post": [
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `14' has also been specified at line `2817' in file `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'. As a result, the last specified value will be used for simulation.",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `2817' has also been specified at line `2361' in file `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'. As a result, the last specified value will be used for simulation.",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `2361' has also been specified at line `3174' in file `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'. As a result, the last specified value will be used for simulation.",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `3174' has also been specified at line `18' in file `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib'. As a result, the last specified value will be used for simulation.",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `18' has also been specified at line `762' in file `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib'. As a result, the last specified value will be used for simulation.",
+      "    WARNING (CMI-2441): I0.M2: Instance length width or area does not fit the given lmax-lmin, wmax-wmin or areamax-areamin range for the model 'p12'.",
+      "    WARNING (CMI-2441): I0.M1: Instance length width or area does not fit the given lmax-lmin, wmax-wmin or areamax-areamin range for the model 'n12'.",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'",
+      "    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'",
+      "    WARNING (CMI-2441): I0.M2: Instance length width or area does not fit the",
+      "    WARNING (CMI-2441): I0.M1: Instance length width or area does not fit the"
+    ]
+  }
+}

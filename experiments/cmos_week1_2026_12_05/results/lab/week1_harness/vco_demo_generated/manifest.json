@@ -1,0 +1,29 @@
+{
+  "schema": "vco.generated.v1",
+  "graph_hash": "c28b1b6f225e81a8cb4f9c0ec6d4d21cc9ef41b6da98d5e391c69223bd90a20d",
+  "physical_identity": "4d2a126c711794d0f337ec8b1612ca8dc9720082063125eb701f53b51ca5e7ca",
+  "model_files": {
+    "/home/RFRL39/vco-design-studio/examples/placeholder.scs": "10ef35bf656af8fb828e60c85d68058f11166c66ce0b446e659f64740b1dd12e"
+  },
+  "binding_hash": "0de0e1775ba031009bc78089321420ca3010ed6c7815ce1e8580961152626a6a",
+  "family": "class_b",
+  "variant": "nmos",
+  "output_dir": "/home/project/SMIC110MMRF/ZYN/week1_harness/vco_demo_generated",
+  "files": {
+    "project.json": "d7380cbbaa86ba388dbe6dd5dc2abf30761a7d63063a7ef975f9ec9fa28f16f8",
+    "graph.json": "7ad14b50d1fc4c81cf369171d0dd1854235edbac0aabab98593ad43be3143486",
+    "binding.json": "29849d7bd3a49f2fbcd7e2f025b34a1d2d58677d439af3cd5f05d612138cb86d",
+    "registers.json": "72d430e4b0526d1608bc7b76c4dea7c0ab22a35b984202836f96d07d9680bfb8",
+    "validation.json": "e62ebb73fec1bfe95158141e0bf6164b386b5639fe7458545afc32c2893bc7af",
+    "migration.json": "c1b86c256043bef3abbd46919a69ac7ef7844cba8e33aa63b3af06b091359d73",
+    "circuit.scs": "0b0000b4f6d4b6f2bc15f4081b599e87cef10250b2f436a792ea820e3ce1cbed",
+    "tb.scs": "16d0de5eed82209d68b3b069b8d33be5358d9880f4f7ebaf7003e6f134997b19",
+    "models.scs": "93eb9e22c61bf82e89b1f8951eb9943327f5fe0b6a6e7c020e71099ff6b48432",
+    "README.md": "ba44d217a75690a06b2cf45a6054239141e32f41b85f3be24b884ad926e9fe96"
+  },
+  "qualification": "generated_not_simulation_qualified",
+  "provenance": {
+    "kind": "synthetic_example",
+    "qualification": "Conceptual connectivity only; invented geometry and losses, no measured performance."
+  }
+}

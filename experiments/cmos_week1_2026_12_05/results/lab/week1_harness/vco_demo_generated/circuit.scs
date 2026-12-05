@@ -1,0 +1,44 @@
+subckt inv IN OUT VDD VSS
+M0 (OUT IN VDD VDD) demo_pmos l=4e-07 w=3e-06 nf=6 m=1
+M1 (OUT IN VSS VSS) demo_nmos l=4e-07 w=3e-06 nf=6 m=1
+ends inv
+
+subckt CT_R3U_main N P SW VDD VSS
+M0 (net1 net06 net2 VSS) demo_nmos l=4e-07 w=3e-06 nf=6 m=1
+R1 (SW net1) demo_res l=3e-06 w=3e-06 m=1
+R0 (SW net2) demo_res l=3e-06 w=3e-06 m=1
+I0 (SW net06 VDD VSS) inv 
+C3 (N net1 VSS) demo_cap l=3e-06 w=3e-06 m=1
+C2 (P net2 VSS) demo_cap l=3e-06 w=3e-06 m=1
+ends CT_R3U_main
+
+subckt CT_R3_main N P B3 B2 B1 B0 VDD VSS
+I0_0 (N P B0 VDD VSS) CT_R3U_main 
+I1_0 (N P B1 VDD VSS) CT_R3U_main 
+I1_1 (N P B1 VDD VSS) CT_R3U_main 
+I2_0 (N P B2 VDD VSS) CT_R3U_main 
+I2_1 (N P B2 VDD VSS) CT_R3U_main 
+I2_2 (N P B2 VDD VSS) CT_R3U_main 
+I2_3 (N P B2 VDD VSS) CT_R3U_main 
+I3_0 (N P B3 VDD VSS) CT_R3U_main 
+I3_1 (N P B3 VDD VSS) CT_R3U_main 
+I3_2 (N P B3 VDD VSS) CT_R3U_main 
+I3_3 (N P B3 VDD VSS) CT_R3U_main 
+I3_4 (N P B3 VDD VSS) CT_R3U_main 
+I3_5 (N P B3 VDD VSS) CT_R3U_main 
+I3_6 (N P B3 VDD VSS) CT_R3U_main 
+I3_7 (N P B3 VDD VSS) CT_R3U_main 
+ends CT_R3_main
+
+subckt VCO_ClassB_NMOS OUTN OUTP main_B3 main_B2 main_B1 main_B0 VDC VDD VSS
+RSLDA (OUTP zLDA) resistor r=4
+LDA (zLDA VDD) inductor l=1.5e-09
+RPLDA (OUTP VDD) resistor r=1500
+RSLDB (OUTN zLDB) resistor r=4
+LDB (zLDB VDD) inductor l=1.5e-09
+RPLDB (OUTN VDD) resistor r=1500
+ICT (OUTN OUTP main_B3 main_B2 main_B1 main_B0 VDD VSS) CT_R3_main 
+C0 (OUTP OUTN) capacitor c=5e-14
+MN1 (OUTP OUTN VSS VSS) demo_nmos l=4e-07 w=3e-06 nf=6 m=1
+MN2 (OUTN OUTP VSS VSS) demo_nmos l=4e-07 w=3e-06 nf=6 m=1
+ends VCO_ClassB_NMOS

@@ -1,0 +1,8 @@
+{
+  "status": "budget_reached",
+  "steps": 45,
+  "model": "deepseek-v4.1-flash-1017",
+  "qualification": null,
+  "final": null,
+  "tool_ledger": null
+}

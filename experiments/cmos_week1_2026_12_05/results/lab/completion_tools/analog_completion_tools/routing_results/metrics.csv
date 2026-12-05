@@ -1,0 +1,9 @@
+case,method,connected,valid,length_grid,vias,elapsed_s
+open,fixed_straight_reference,True,True,16,0,6.660000053670956e-07
+open,astar,True,True,16,0,0.00018950900002323579
+detour,fixed_straight_reference,True,False,16,0,1.2300000094001007e-06
+detour,astar,True,True,30,0,0.002368541999999252
+via_required,fixed_straight_reference,True,False,16,0,5.055999992009674e-06
+via_required,astar,True,True,16,2,0.0008179060000088612
+blocked,fixed_straight_reference,True,False,16,0,1.4679999935651722e-06
+blocked,astar,False,False,,,0.0024615330000017366

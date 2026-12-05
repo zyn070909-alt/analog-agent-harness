@@ -13,10 +13,10 @@ This directory records the current implementation and the actual, incomplete exp
 ## Verified status and limitations
 
 - The user reported baseline cell `inv_fix_KMHIBp` LVS **CORRECT**, 52 DRC results, successful PEX (43 resistors, 77 capacitors), and pre/post simulation metrics.
-- `results/reported_baseline.json` and `reported_metrics.csv` are transcriptions of user terminal output, **not original laboratory reports**. Those bytes are still pending collection.
+- `results/reported_baseline.json` and `reported_metrics.csv` are transcriptions of user terminal output, **not original laboratory reports**. Original reports, waveforms and design files have now been imported under `results/lab/`; see `results/lab_import_audit.json`.
 - The current 16 controller tests pass locally using mock model/EDA executables. This verifies tested control logic, not physical-design quality or the real relay.
 - Real DeepSeek tool invocation has been demonstrated, but **no successfully verified autonomously modified candidate has been observed**.
-- Session `deepseek_ktumwy70` encountered repeated inspection, invalid SKILL calls, lock conflicts and context/runtime limits. Session `deepseek_emddr0d_` stopped after step 13 with exit 127 and a budget limit; its exact failing command is not yet known.
+- Session `deepseek_ktumwy70` encountered repeated inspection, invalid SKILL calls, lock conflicts and context/runtime limits. Session `deepseek_emddr0d_` stopped after step 13 with exit 127 and a budget limit; its original observation now confirms `bash: python: command not found`.
 - Shell execution runs with the user's ordinary account permissions; this prototype has no hard isolation sandbox. Keep it in an authorized project environment.
 - `finish_flow_legacy.py` contains known exporter/log-path issues; successful terminal fixes have not been merged into that historical file.
 
@@ -38,3 +38,7 @@ Also provide the previously downloaded `~/Downloads/analog_project_results.zip`.
 ## Ownership and references
 
 This is an integration prototype, not a claim to authorship of upstream tools. It references Virtuoso Bridge Lite, VCO Design Studio and oa-git. ALIGN, MAGICAL and SymDetect are reading/selection work, not completed integrations. See `docs/report_brief.md` for links and limitations.
+
+## Laboratory import received
+
+All 169 members of the user-provided `github_lab_results.zip` are preserved under `results/lab/`, and the original ZIP is in `archives/`. SHA-256 manifests and consistency checks are included. This is the collected artifact scope, not a full OA/PDK environment backup. No foundry installation or model library is added.

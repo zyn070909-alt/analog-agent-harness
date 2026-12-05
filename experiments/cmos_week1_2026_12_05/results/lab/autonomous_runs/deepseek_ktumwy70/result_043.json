@@ -1,0 +1,6 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "log": "/home/project/SMIC110MMRF/ZYN/autonomous_runs/deepseek_ktumwy70/tool_043.log",
+  "output": "##### GT_7\n1953:GT_7 {\n1954-@ GT pattern density is 15%\n1955-  DENSITY (GTi OR GTDUMi) < 0.15 PRINT density_report_GT.log\n1956-}\n1957-GT_8 {\n1958-@ No bent GT on AA are allowed. All GT patterns on AA have to be orthogonal to AA edge (exclude INDMY region)\n1959-  X = GT INSIDE EDGE AA\n1960-  A = INT X < 0.01 ABUT == 135 REGION\n1961-  B = EXT X < 0.01 ABUT == 135 REGION\n##### M2_6a\n3013:M2_6a {\n3014-@ Dummy pattern is required in case M2 density is less than 16%\n3015-  DENSITY (M2i OR M2DUM) < 0.16 WINDOW 200 STEP 100 PRINT density_report_M2a.log  //; Density check in each 200x200 square\n3016-}\n3017-M2_6b {\n3018-@ Max. Metal2  GDS pattern density is 82%\n3019-  DENSITY (M2i OR M2DUM) > 0.82 WINDOW 200 STEP 100 PRINT density_report_M2b.log  //; Density check in each 200x200 square\n3020-}\n3021-M2_7 {\n##### MTT_7\n##### GT_11\n2031:GT_11 {\n2032-@ GT used as MOS gate poly must be enclosed by SN or SP(except HRP resistor region)\n2033-  X = COPY HR_GT\n2034-  Z = (GT INTERACT GATE) NOT X\n2035-  (Z NOT SP) NOT SN\n2036-}\n2037-\n2038-/* GT_12 is covered by SP_12.\n2039-GT_12 {\n===BORDERDEF===\n3906:BORDER_ALL=BORDER OR (HOLES BORDER)\n"
+}

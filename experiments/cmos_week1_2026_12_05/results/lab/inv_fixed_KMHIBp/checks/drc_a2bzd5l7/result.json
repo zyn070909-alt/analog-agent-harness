@@ -1,0 +1,33 @@
+{
+  "mode": "drc",
+  "top": "inv_fix_KMHIBp",
+  "started_at": "2026-12-05T19:44:15.638818+08:00",
+  "run_directory": "/home/project/SMIC110MMRF/ZYN/inv_fixed_KMHIBp/checks/drc_a2bzd5l7",
+  "command": [
+    "/opt/mentor/v2023.2_16.9/aoi_cal_2023.2_16.9/bin/calibre",
+    "-drc",
+    "-hier",
+    "/home/project/SMIC110MMRF/ZYN/inv_fixed_KMHIBp/checks/drc_a2bzd5l7/run.drc"
+  ],
+  "gds_sha256": "94d9b7609739bdfe0b32cc33e4e00452fd3c2e349c6da59141d3a5eeaad90391",
+  "original_deck_sha256": "a6a469d061d4873263bd602aa29fc895952271f6e5500e7187462962f649c17c",
+  "wrapper_sha256": "260f65ce4c90b0318000d5124309c900d6b8da7c99247219d94fa9834131044b",
+  "source_gds": "/home/project/SMIC110MMRF/ZYN/inv_fixed_KMHIBp/layout.gds",
+  "source_deck": "/home/project/SMIC110MMRF/ZYN/drc_local_t1bnqyve/run.drc",
+  "returncode": 0,
+  "execution_ok": true,
+  "verification": "fail",
+  "result_count": 52,
+  "flat_result_count": 52,
+  "violations_by_rule": {
+    "GT_7": 1,
+    "GT_11": 2,
+    "M2_6a": 1,
+    "M3_6a": 1,
+    "M4_6a": 1,
+    "MTT_7": 1,
+    "BD_1": 1,
+    "BD_2a": 44
+  },
+  "finished_at": "2026-12-05T19:44:17.764492+08:00"
+}

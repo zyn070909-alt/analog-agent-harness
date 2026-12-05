@@ -1,0 +1,87 @@
+C: unknown locale
+Virtuoso Framework License (111) was checked out successfully. Total checkout time was 0.07s.
+INFO (DB-120008): oaSocket connection timeout value was set to 10 seconds.
+********************************************************************************
+Product   : Virtuoso(R) XStream Out
+Program   : @(#)$CDS: strmout version IC23.1-64b 04/08/2024 13:16 (cpgbld15) $
+          : sub-version  IC23.1-64b.ISR6.30 
+Started at: 05-Dec-2026  19:41:59
+User Name : RFRL39
+Host Name : RFRL39VMMACHINE
+Directory : /home/project/SMIC110MMRF/ZYN
+CADENCE Design Systems, Inc.
+********************************************************************************
+Info: Cellview Rev Num:99,  Tech Rev Num:59
+
+*WARNING* The directory: '/opt/cadence/ASSURA41/tools.lnx86/assura/etc/avtech/avTech' does not exist
+	but was defined in libFile '/home/project/SMIC110MMRF/ZYN/cds.lib' for Lib 'avTech'.
+Loading smic11mmrf_1233/libInit.il ...
+	Loading smic11mmrf_1233/loadCxt.ile ... done!
+	Loading context 'smic11mmrf_1233' from library 'smic11mmrf_1233' ... done!
+	Loading context 'pdkUtils' from library 'smic11mmrf_1233' ... done!
+	Loading smic11mmrf_1233/libInitCktPro.il ... done!
+	Loading smic11mmrf_1233/libInitCustomExit.il ... Loading libInitCustomExit.il for smic11mmrf_1233
+done!
+Loaded smic11mmrf_1233/libInit.il successfully!
+Loading emxskill
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/license.ils
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/continuum.ils
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/continuumgui.ils
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/callbacks.ils
+variable EMX_IND_RF_PGS_PSUB_N redefined
+variable EMX_IND_RF_PGS_PSUB_N_INIT redefined
+variable EMX_DIFF_IND_RF_PGS_PSUB_N redefined
+variable EMX_DIFF_IND_RF_PGS_PSUB_N_INIT redefined
+variable EMX_DIFF_IND_3T_RF_PGS_PSUB_N redefined
+variable EMX_DIFF_IND_3T_RF_PGS_PSUB_N_INIT redefined
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/../models/ind_rf_pgs_psub_n.ils
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/../models/diff_ind_rf_pgs_psub_n.ils
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/../models/diff_ind_3t_rf_pgs_psub_n.ils
+INFO (XSTRM-217): Reading the layer map file, /home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/smic11mmrf_1233.layermap
+INFO (XSTRM-427): Based on current hardware configuration, running XStream Out translation in multi-threaded mode with 4 threads.
+INFO (XSTRM-162): You have not used the '-viaMap' option. If the OpenAccess design has native oaVia instances, use the '-viaMap' option for preserving oaVia instances in a XStream Out - XStream In round trip. Using the '-viaMap' option improves performance and VM usage of applications using the Streamed-In design.
+
+Summary of Options :
+library                                 ZYN_BRIDGE_DAY1
+strmFile                                /home/project/SMIC110MMRF/ZYN/inv_fixed_KMHIBp/layout.gds
+topCell                                 inv_fix_KMHIBp
+view                                    layout
+logFile                                 /home/project/SMIC110MMRF/ZYN/inv_fixed_KMHIBp/stream.log
+layerMap                                /home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/smic11mmrf_1233.layermap
+case                                    Preserve
+convertDot                              node
+
+Express Pcell license has been checked out for the Express Pcell feature.
+WARNING (XSTRM-35): The objects in the layer-purpose pair 'instance:drawing' are ignored. This is because the layer-purpose pair used in the design is not specified in the layer map file. Specify the layer-purpose pair in the layer map file and try again.
+INFO (XSTRM-223): 1. Translating cellview smic11mmrf_1233/n12/layout as STRUCTURE n12_CDNS_796470919760.
+INFO (XSTRM-223): 2. Translating cellview smic11mmrf_1233/p12/layout as STRUCTURE p12_CDNS_796470919761.
+INFO (XSTRM-223): 3. Translating cellview ZYN_BRIDGE_DAY1/inv_fix_KMHIBp/layout as STRUCTURE inv_fix_KMHIBp.
+
+Summary of Objects Translated:
+	Scalar Instances:                       2
+	Array Instances:                        0
+	Polygons:                               0
+	Paths:                                  6
+	Rectangles:                             46
+	Lines:                                  0
+	Arcs:                                   0
+	Donuts:                                 0
+	Dots:                                   0
+	Ellipses:                               0
+	Boundaries:                             0
+	Area Blockages:                         0
+	Layer Blockages:                        0
+	Area Halos:                             0
+	Markers:                                0
+	Rows:                                   0
+	Stitch:                                 0
+	Standard Vias                           0
+	Custom Vias:                            0
+	CdsGen Vias:                            0
+	Pathsegs:                               0
+	Text:                                   10
+	TextDisplay:                            0
+	Cells:                                  3
+
+Elapsed Time: 5.9s   User Time: 0.6s   CPU Time: 0.1s   Peak VM: 47716KB
+INFO (XSTRM-234): Translation completed. '0' error(s) and '1' warning(s) found.

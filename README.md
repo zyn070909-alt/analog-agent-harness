@@ -7,4 +7,4 @@ LLM-based agent harness for automated analog circuit design.
 - [Baseline results and provenance](experiments/cmos_week1_2026_12_05/results/reported_baseline.json)
 - [Reading conclusions and presentation handoff](experiments/cmos_week1_2026_12_05/docs/report_brief.md)
 
-Existing TC2 scripts and learning notes are retained. The CMOS baseline has user-reported LVS/PEX/pre-post simulation evidence, but DRC is not clean. The autonomous-edit prototype has not yet produced a verified successful new candidate. Original laboratory report/waveform files are pending import; see the checkpoint README.
+Existing TC2 scripts and learning notes are retained. The CMOS baseline has user-reported LVS/PEX/pre-post simulation evidence, but DRC is not clean. The autonomous-edit prototype has not yet produced a verified successful new candidate. Original laboratory reports, GDS/CDL, extracted netlists, waveform CSV and failed agent sessions are now imported; see the checkpoint README and results/lab_import_audit.json.

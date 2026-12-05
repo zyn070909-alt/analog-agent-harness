@@ -1,0 +1,67 @@
+ports:
+- name: gnd
+  direction: inputOutput
+- name: in
+  direction: input
+- name: out
+  direction: output
+- name: vdd
+  direction: inputOutput
+nets:
+- name: gnd
+  is_global: false
+  num_bits: 1
+- name: in
+  is_global: false
+  num_bits: 1
+- name: out
+  is_global: false
+  num_bits: 1
+- name: vdd
+  is_global: false
+  num_bits: 1
+instances:
+- name: NM0
+  lib: smic11mmrf_1233
+  cell: n12
+  view: symbol
+  connections:
+    B: gnd
+    D: out
+    G: in
+    S: gnd
+  params: {}
+  param_types: {}
+  derived:
+    status: valid
+    values:
+      model: n12
+      nrd: 678.571m
+      nrs: 678.571m
+    input_sha256: 57a137d6f6584020b93eb69643fa4ff5aeed3feb5113619c09a0e159b612c60a
+    callback_order: []
+    source: cdf-readback
+  props: {}
+- name: PM0
+  lib: smic11mmrf_1233
+  cell: p12
+  view: symbol
+  connections:
+    B: vdd
+    D: out
+    G: in
+    S: vdd
+  params: {}
+  param_types: {}
+  derived:
+    status: valid
+    values:
+      model: p12
+      nrd: 678.571m
+      nrs: 678.571m
+    input_sha256: 9fe68d4f0f8ca7535cdc6f9b9ef7a4083b5b8395453db0cd6b54b4279667ee9f
+    callback_order: []
+    source: cdf-readback
+  props: {}
+properties: {}
+constraints: {}

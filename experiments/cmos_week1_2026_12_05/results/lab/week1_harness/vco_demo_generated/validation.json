@@ -1,0 +1,6 @@
+{
+  "valid": true,
+  "errors": [],
+  "warnings": [],
+  "scope": "graph/declared parameter domains, not startup/noise/PVT qualification"
+}

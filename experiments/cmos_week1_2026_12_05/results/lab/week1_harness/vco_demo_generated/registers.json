@@ -1,0 +1,16 @@
+[
+  {
+    "name": "main",
+    "bits": 4,
+    "role": "main_tuning",
+    "default": 0,
+    "controllable": true,
+    "active_level": "low",
+    "pins_msb_first": [
+      "main_B3",
+      "main_B2",
+      "main_B1",
+      "main_B0"
+    ]
+  }
+]

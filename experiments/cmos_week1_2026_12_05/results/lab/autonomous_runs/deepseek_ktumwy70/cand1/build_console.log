@@ -1,0 +1,127 @@
+*WARNING* file /home/RFRL39/CDS.log File is already locked by some other process.
+COPYRIGHT (C) 1992-2024  CADENCE DESIGN SYSTEMS INC.  ALL RIGHTS RESERVED.
+          (C) 1992-2024  UNIX SYSTEMS Laboratories INC.,
+                         Reproduced with permission.
+
+This Cadence Design Systems program and online documentation are
+proprietary/confidential information and may be disclosed/used only
+as authorized in a license agreement controlling such use and disclosure.
+
+          RESTRICTED RIGHTS NOTICE (SHORT FORM)
+Use/reproduction/disclosure is subject to restriction
+set forth at FAR 1252.227-19 or its equivalent.
+INFO (DB-120008): oaSocket connection timeout value was set to 10 seconds.
+Loading geView.cxt 
+Loading menuBuilder.cxt 
+Loading im.cxt 
+Loading schView.cxt 
+Loading selectSv.cxt 
+Loading wireEdit.cxt 
+Loading pte2.cxt 
+Loading xlUI.cxt 
+Loading auCore.cxt 
+Loading vhdl.cxt 
+Loading seismic.cxt 
+Loading ci.cxt 
+Loading layers.cxt 
+Loading drv.cxt 
+Loading ams.cxt 
+Loading adexlDM.cxt 
+Loading cpf.cxt 
+Loading cli.cxt 
+Loading lp.cxt 
+Loading sipLayout.cxt 
+Loading diagCenter.cxt 
+Virtuoso Framework License (111) was checked out successfully. Total checkout time was 0.02s.
+*WARNING* The directory: '/opt/cadence/ASSURA41/tools.lnx86/assura/etc/avtech/avTech' does not exist
+	but was defined in libFile '/home/project/SMIC110MMRF/ZYN/cds.lib' for Lib 'avTech'.
+*WARNING* The directory: '/opt/cadence/ASSURA41/tools.lnx86/assura/etc/avtech/avTech' does not exist
+	but was defined in libFile '/home/project/SMIC110MMRF/ZYN/cds.lib' for Lib 'avTech'.
+Loading smic11mmrf_1233/libInit.il ...
+	Loading smic11mmrf_1233/loadCxt.ile ... done!
+	Loading context 'smic11mmrf_1233' from library 'smic11mmrf_1233' ... done!
+	Loading context 'pdkUtils' from library 'smic11mmrf_1233' ... done!
+	Loading smic11mmrf_1233/display.drf ... done!
+	Loading smic11mmrf_1233/libInitCktPro.il ... done!
+	Loading smic11mmrf_1233/libInitCustomExit.il ... Loading libInitCustomExit.il for smic11mmrf_1233
+Loading oasis.cxt 
+Loading analog.cxt 
+Loading asimenv.cxt 
+Loading spectrei.cxt 
+Loading adexlCore.cxt 
+Loading dal.cxt 
+Loading awv.cxt 
+Loading socket.cxt 
+Loading par.cxt 
+Loading alvs.cxt 
+Loading caa.cxt 
+Loading amps.cxt 
+Loading adexl.cxt 
+Loading vdsil.cxt 
+Loading lx.cxt 
+Loading pe.cxt 
+Loading lce.cxt 
+Loading le.cxt 
+Loading drdEdit.cxt 
+Loading rte.cxt 
+Loading te.cxt 
+Loading schHDL.cxt 
+Loading devCheck.cxt 
+Loading relXpert.cxt 
+Loading hspiceD.cxt 
+Loading spectreinl.cxt 
+Loading UltraSim.cxt 
+Loading msgHandler.cxt 
+Loading AMSOSS.cxt 
+Loading AMS.cxt 
+done!
+Loaded smic11mmrf_1233/libInit.il successfully!
+Loading emxskill
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/license.ils
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/continuum.ils
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/continuumgui.ils
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/callbacks.ils
+variable EMX_IND_RF_PGS_PSUB_N redefined
+variable EMX_IND_RF_PGS_PSUB_N_INIT redefined
+variable EMX_DIFF_IND_RF_PGS_PSUB_N redefined
+variable EMX_DIFF_IND_RF_PGS_PSUB_N_INIT redefined
+variable EMX_DIFF_IND_3T_RF_PGS_PSUB_N redefined
+variable EMX_DIFF_IND_3T_RF_PGS_PSUB_N_INIT redefined
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/../models/ind_rf_pgs_psub_n.ils
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/../models/diff_ind_rf_pgs_psub_n.ils
+/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../emxkit/emxskill/../models/diff_ind_3t_rf_pgs_psub_n.ils
+*Error* dbCopyCellView: too few arguments (at least 4 expected, 2 given) - (db:0x2f07e11a db:0x2f07d29a)
+*Error* load: error while loading file - "/home/project/SMIC110MMRF/ZYN/autonomous_runs/deepseek_ktumwy70/cand1_build.il" at line 11
+> Loading tilp.cxt 
+Loading validator.cxt 
+Loading vrf.cxt 
+Loading multiTechPlugin.cxt 
+Loading exportDie.cxt 
+libManager Qt Warning: The X11 connection broke (error 1). Did the X11 server die?
+IO Error 11 (Resource temporarily unavailable) on Display ":8252" at UTC 2026.12.05 12:42:02.617
+Aborting due to fatal X IO error.
+*WARNING* Process was terminated with SIGABRT signal
+Local time (crash) Saturday 05 December 2026, 08:42:02 PM
+
+A panic file has been created for cellview 'ZYN_BRIDGE_DAY1/inv_iter_ktumwy70a/layout' at:
+    (/home/project/SMIC110MMRF/ZYN/ZYN_BRIDGE_DAY1/inv_iter_ktumwy70a/layout/layout.oa-)
+To open the cellview with the recovered data:
+    cellview = dbOpenPanicCellView("ZYN_BRIDGE_DAY1" "inv_iter_ktumwy70a" "layout")
+
+Panic files have been created for cellviews that were opened in edit mode.
+For details on these panic files, see
+    '/home/RFRL39/panic.log.RFRL39VMMACHINE.17973'
+INFO (DB-120006): 'virtuoso' exited unexpectedly. Panic files have been created for the cellviews that 
+were opened in edit mode. For the list of these panic files, see the panic log:
+/home/RFRL39/panic.log.RFRL39VMMACHINE.17973
+To restore a cellview using its panic file:
+1. Open the cellview with the recovered data using 'dbOpenPanicCellView'.
+   Example: 'cellview = dbOpenPanicCellView("lib" "cell" "view")'.
+   The cellview opens in read-only mode.
+2. Reopen the cellview in append mode using 'dbReopen(cellview "a")'.
+3. Restore the recovered data to the cellview using 'dbSave(cellview)'.
+   To save the recovered data to a different cellview, use
+   'dbSave(cellview "otherlib" "cell" "view")' with the desired
+   library, cell, and view information.
+4. Remove the cellview from virtual memory using 'dbPurge(cellview)'.
+   You can now open the restored cellview.

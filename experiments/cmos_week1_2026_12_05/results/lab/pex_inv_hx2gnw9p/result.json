@@ -1,0 +1,63 @@
+{
+  "top": "inv_fix_KMHIBp",
+  "run_directory": "/home/project/SMIC110MMRF/ZYN/pex_inv_hx2gnw9p",
+  "steps": [
+    {
+      "stage": "01_lvs_database",
+      "returncode": 0,
+      "command": [
+        "/opt/mentor/v2023.2_16.9/aoi_cal_2023.2_16.9/bin/calibre",
+        "-lvs",
+        "-hier",
+        "-hcell",
+        "/home/project/SMIC110MMRF/CZC/Calibre/PEX/SMIC_CalxRC_011MSRF_1233_1P5M_4Ic_1MTTc_ALPA_MIM15_V1.24_0/rulefiles/TYPICAL/hcell_list",
+        "-spice",
+        "./svdb/inv_fix_KMHIBp.sp",
+        "/home/project/SMIC110MMRF/ZYN/pex_inv_hx2gnw9p/run.svrf"
+      ]
+    },
+    {
+      "stage": "02_extract_rc",
+      "returncode": 0,
+      "command": [
+        "/opt/mentor/v2023.2_16.9/aoi_cal_2023.2_16.9/bin/calibre",
+        "-xrc",
+        "-pdb",
+        "-rcc",
+        "-xcell",
+        "/home/project/SMIC110MMRF/CZC/Calibre/PEX/SMIC_CalxRC_011MSRF_1233_1P5M_4Ic_1MTTc_ALPA_MIM15_V1.24_0/rulefiles/TYPICAL/xcell_list",
+        "/home/project/SMIC110MMRF/ZYN/pex_inv_hx2gnw9p/run.svrf"
+      ]
+    },
+    {
+      "stage": "03_write_netlist",
+      "returncode": 0,
+      "command": [
+        "/opt/mentor/v2023.2_16.9/aoi_cal_2023.2_16.9/bin/calibre",
+        "-xrc",
+        "-fmt",
+        "-all",
+        "/home/project/SMIC110MMRF/ZYN/pex_inv_hx2gnw9p/run.svrf"
+      ]
+    }
+  ],
+  "netlist_files": [
+    {
+      "name": "distributed.dist",
+      "bytes": 702
+    },
+    {
+      "name": "distributed.dist.pex",
+      "bytes": 1882
+    },
+    {
+      "name": "distributed.dist.INV_FIX_KMHIBP.pxi",
+      "bytes": 2294
+    }
+  ],
+  "parasitic_element_counts": {
+    "resistors": 43,
+    "capacitors": 77
+  },
+  "netlist_generated": true
+}

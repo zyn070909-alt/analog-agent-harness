@@ -1,0 +1,2877 @@
+{
+  "included": [
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/before_err.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/before_m1.json",
+      "bytes": 2661,
+      "sha256": "be9597367b5e36a281eb4384c3b3234ff53ce2bb90085dbca577f722f99715d9"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/ev.py",
+      "bytes": 299,
+      "sha256": "4e538e56097791e7a78d426541e26c18a6e5d23b1f083c8f5878916668daa527"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/ev_b.py",
+      "bytes": 879,
+      "sha256": "8035b0635c5d187a8a71df26802cd5cd87a0afcc9f87912553559406b2dbe0ae"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/ev_c.py",
+      "bytes": 476,
+      "sha256": "54a828fcdb1f16e34e5f51185df39cd1250d0b9a9fa44d5591b88a3390d41fe5"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/gds_ev.py",
+      "bytes": 1654,
+      "sha256": "cfe78f39a106511220c08ca0c0e87f46fccae20975ce71e0c6a7804336b52e7c"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_001.json",
+      "bytes": 3414,
+      "sha256": "1bed9a5296c3cda915cd60b90f546cd4f4a4793f4b5cb03b9ccab07567f7937c"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_002.json",
+      "bytes": 937,
+      "sha256": "1b6d0217bd3533f487c0b4f234ef8dee158f64c5409f40fdf579c70e2c7768c8"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_003.json",
+      "bytes": 3513,
+      "sha256": "e7926efce55e639b98960cf2450df611482ccd8fb2b585d1d55966e46451edc8"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_004.json",
+      "bytes": 12412,
+      "sha256": "8b52f991bdaf9f3a158604900bff84520341fedce57261c733b4934f92d77add"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_005.json",
+      "bytes": 172,
+      "sha256": "2ab7a530f4f294f1321b3718f125739f3edcbd5890f7bbdd3e9789aa0ac83d57"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_006.json",
+      "bytes": 3233,
+      "sha256": "0438d08139f799b966e577760f51956f9bd85da076c9ebaf3279fda5b4b3eb9a"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_007.json",
+      "bytes": 1186,
+      "sha256": "e7d9f740473f9e627bd90c023815759f494b246ce3c7451567584a7aa331b6e9"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_008.json",
+      "bytes": 424,
+      "sha256": "70ced755cb90467f0f19a821967d7a077320785883ebea7226d3339a24cbcd3c"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_009.json",
+      "bytes": 119,
+      "sha256": "ad5ba781ad33bca130031772394412e5070b857ac5316d825a24938694afa83d"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_010.json",
+      "bytes": 120,
+      "sha256": "478b918cfd3a8baa23c2aaae5c91a1931bfc42fbd927a3922b81a5e92cd94536"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_011.json",
+      "bytes": 122,
+      "sha256": "388d9155614fa281efbeb2471195cebdcd9d0956b650aefc77bc45038981dc29"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_012.json",
+      "bytes": 122,
+      "sha256": "46e5e57785d3003eecf3bf2c9d8c3d62a6cdce43c7f5d4190f364ec985b7e0d4"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/result_013.json",
+      "bytes": 189,
+      "sha256": "4233a199736ac668cef097560148d38e36fd4bede1e0e6abd8935c5040a1089e"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/t1.txt",
+      "bytes": 8,
+      "sha256": "924d391c158a46409fdff363063d718ea0bc00b14556f129984942af91233bbe"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/cand1/build_a.log",
+      "bytes": 2077,
+      "sha256": "ad3a218b16169033ebdf8d90b8c2f0d8179f76e8bdcadd704b2271e8554dbd6d"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/cand1/build_console.log",
+      "bytes": 5588,
+      "sha256": "683e30d6da5635772288ef4a9bb78989d39c55cc7fb03bd8411f2434945d0692"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/cand1_a.il",
+      "bytes": 2259,
+      "sha256": "18a0786fc986881826cd218d43c56d24ac8b27ba4ee3129de14149d3bde281a4"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/cand1_build.il",
+      "bytes": 546,
+      "sha256": "e019f5ac83adc033c18874023fb5fd84a216baa4125128f5d42117e608e9ca83"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/drc_blocks.txt",
+      "bytes": 1797448,
+      "sha256": "4b12fcf8f0d3cf29901be860ff564e402587e336f9667ad189a3fb78d4bdaf64"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/parse_drc.py",
+      "bytes": 462,
+      "sha256": "86d3551cb9ec1259dfb555b513d76d85d52b2c005b3bc7bf7f9dd12efd9cab40"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/parse_drc2.py",
+      "bytes": 474,
+      "sha256": "7c3c88dfc26b4001033530b066f9e9e3e58f74ad022280156d4ba5dda7d2922f"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_001.json",
+      "bytes": 3806,
+      "sha256": "179421dfda85e9db4b27dda46d7d12bfcd65dfae150a79957cecafc01c55e007"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_002.json",
+      "bytes": 6222,
+      "sha256": "d8b4ce386a95f3dfb513689bcf906a2358c74957538697ade27770dc4cbcf013"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_003.json",
+      "bytes": 9570,
+      "sha256": "b0175ab4088e0df88205a37b8a3db2e337e220d3ed5de61b35855a243e072676"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_004.json",
+      "bytes": 10945,
+      "sha256": "fa74275e6295c9b7daebc2f6c7c88b6eeb6536300b3b136ffad96ceb004d098c"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_005.json",
+      "bytes": 127,
+      "sha256": "bff0f72d496d5cd8162da6719f36a0a5787f46694d72d0716f7b5063174bacc3"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_006.json",
+      "bytes": 8682,
+      "sha256": "e33dfaf2fc0f4e2c2171838d425fcd6f6797c9566609ec22a9590886a9f9a89b"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_007.json",
+      "bytes": 160,
+      "sha256": "426c9dc485b720237db9b1ac5e162bf87fcb811248fe79dd01fdd39dae6b0339"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_008.json",
+      "bytes": 1366,
+      "sha256": "8a46b8e14ef24c7534a5a3af8b166ac65506cf155c5ee8f7c0cbe60a0ce95119"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_009.json",
+      "bytes": 128,
+      "sha256": "79eec299a88eac66509d0835c861514c7e0ae0417a2488b27a0b076e8e54a3f5"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_010.json",
+      "bytes": 9085,
+      "sha256": "6c5af88f6b07a5e528ec62db1efecfdbf1c08dcb7ddb99ecb7062979cd77b7ba"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_011.json",
+      "bytes": 2921,
+      "sha256": "c2724a4461af0b4b9c207644e23569685add73fe33c94570e4b1dfd4a8a9d170"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_012.json",
+      "bytes": 878,
+      "sha256": "67ff59578511aa2c3efb3c436520bd1d832866182a2b7103233f330a188cea69"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_013.json",
+      "bytes": 2722,
+      "sha256": "3de6267c3190ff44dee084ff97947ccea52b24bcc9cd1ba5ebb1d556bbf0c734"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_014.json",
+      "bytes": 1776,
+      "sha256": "736c257dfdffcd3e3af82967d5373684e90453e69badb88818a5cdfed88b5d1b"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_015.json",
+      "bytes": 4517,
+      "sha256": "c0add9ac20753c9b0e5346520b85c2335de234d2d0b2e345f0579caf1d35852e"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_016.json",
+      "bytes": 1813,
+      "sha256": "9f4eb19a214496e9a15d30664fbe8f926e6c3da1b40943c3d4d463f5a94295ec"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_017.json",
+      "bytes": 9816,
+      "sha256": "b2b181f0f494c08b4306dd10717bd7d181d6cfcb85d4e5ef57fb1345b11699b6"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_018.json",
+      "bytes": 1608,
+      "sha256": "9c76b104a6c65e11a461d031cb84b9ff150fc83730c41d58d7276090a0757c83"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_019.json",
+      "bytes": 2304,
+      "sha256": "32f7704f009161a9b2a37634452a24181957547d76ff04714b436aa9ff82d64a"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_020.json",
+      "bytes": 6786,
+      "sha256": "d11565ebab622387c547691dcde6f414940d288d834db246830c095c97888e4c"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_021.json",
+      "bytes": 5505,
+      "sha256": "2f48d7bfa4ad9a1b9826f2e5598020393e4877ce85bb7dc0fad93b5a2cd18b6b"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_022.json",
+      "bytes": 2443,
+      "sha256": "2b666653906aca4883268f730ff8f83cee27915e7344b77c59a4dd37c463992e"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_023.json",
+      "bytes": 4196,
+      "sha256": "c4acac98d82a1d58b67f3d0f3abe003c2d35f129d989f3471b2bcd59dbfb2e99"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_024.json",
+      "bytes": 453,
+      "sha256": "159cd319c43913ddacd8e37a41af7ea327f85e1982110372eb041b37cd962b6d"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_025.json",
+      "bytes": 2566,
+      "sha256": "9facb9d6e413bdc8bafb361da42c086237506d4c4252921ae86f4cf5641fbcc0"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_026.json",
+      "bytes": 129,
+      "sha256": "815000f09be1a809e504acd791e489889c8f54260eaa45ed1bf2c8edc298731a"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_027.json",
+      "bytes": 149,
+      "sha256": "f9898a76b277965e8bf0c6c11743392552dde8a54963f6d341ec2692f81c8999"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_028.json",
+      "bytes": 2216,
+      "sha256": "dd0e5f997fc5350b0be3eb8db085dbb464720dc975d4911d99619caae35ab240"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_029.json",
+      "bytes": 126,
+      "sha256": "b3a0ff59c3b5d3f0482036373cb447905a925eb7decbdda15b96052f6b2be67f"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_030.json",
+      "bytes": 149,
+      "sha256": "e10150226b007367fe8eeaaf3f1be1a44ae478560fe3a62e6a8607e624800ed4"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_031.json",
+      "bytes": 4859,
+      "sha256": "62f6069271fe0528a83c132c5736c12d99f04ec04c66c91e752de9fd2ad09888"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_032.json",
+      "bytes": 2548,
+      "sha256": "36155f549751f5f7a444d7bccffde031316a21f00bfa04d40e568174f015c7c7"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_033.json",
+      "bytes": 4638,
+      "sha256": "0e36bebe8e1942bacba6995a71511f548447adbab2140f0b79c18bb5aa9e6ef8"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_034.json",
+      "bytes": 12382,
+      "sha256": "89c2d0c925a256d3159dec9728b9234fb3e1f2bdb4305b9b2e8f862209225d64"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_035.json",
+      "bytes": 3024,
+      "sha256": "d535bfc5205bb4da6f39bbe790be16bc4ba8cc938490f54569a423bd0d600c4d"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_036.json",
+      "bytes": 1721,
+      "sha256": "a058d1618a29d16f8df81109530ad9d75774e6a536786c8caf74385835799b1e"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_037.json",
+      "bytes": 1624,
+      "sha256": "aa035a448fd57d63475264478001d3d2271cc5970e056f221ba69983aa6a1f12"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_038.json",
+      "bytes": 390,
+      "sha256": "bb39132dd75549dfd3123726c5acb60c0a1b72c8efc33ed2ad61620bf8e603a1"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_039.json",
+      "bytes": 1702,
+      "sha256": "c04689ee42d9501933e390bc6f7e1d59b0514a81e879ed2f9dc22f5ce741949d"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_040.json",
+      "bytes": 3414,
+      "sha256": "1bed9a5296c3cda915cd60b90f546cd4f4a4793f4b5cb03b9ccab07567f7937c"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_041.json",
+      "bytes": 1059,
+      "sha256": "56dd5b6658515bfc100522db47f618bf9cee1dc8de9dcfa848166b558ba0e9e7"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_042.json",
+      "bytes": 3059,
+      "sha256": "8aa446bcf3e426616c53acec10dee762ecbd5043510ffa9adb7d5d6e1f2e4703"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_043.json",
+      "bytes": 1315,
+      "sha256": "7f996eafcd901f86a2e5ea8a52c5e9581daa6806b74a3c792ec4193446f6f37c"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_044.json",
+      "bytes": 4607,
+      "sha256": "f9d1a688f9296314dbd1aeb73ab7f07d146be82630d80d8ac69948cd21d7b10f"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/result_045.json",
+      "bytes": 2697,
+      "sha256": "7c258435e66f1a1fceddcf883af272815b251c20f89226b68118ee50ed556157"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/run_skill.py",
+      "bytes": 1460,
+      "sha256": "466f721536c5cee119c0d5770ac4767df86b3389f29fd52f2fdd1786a2e4e266"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/README.md",
+      "bytes": 5090,
+      "sha256": "ecc8cc8c4a391f9ae7efc460a04e21030ee9fd56bfc5ab7a0ed04ad8d2b70f4e"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/audit.il",
+      "bytes": 1105,
+      "sha256": "376d7f307ca810c3d63f2e50441aa110a41d8fbb4b906238fdc02f59af792e4e"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/audit_batch.il",
+      "bytes": 1245,
+      "sha256": "e5e0bbd0416d8d07f03bb76e9d9bccf094b96a6f58f3551390cb03c0228e9b53"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/audit_run.log",
+      "bytes": 3765,
+      "sha256": "8878a558fee412361c32e680f58b3aa28caf2370a9fba8cffbe526c6815be9cc"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/eda_runner.py",
+      "bytes": 5337,
+      "sha256": "bff1156b7c8367703836a1a4ab27db783cb077b847643d1c1483294abae57565"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/inv_audit.txt",
+      "bytes": 1405,
+      "sha256": "db2848bcd9d8faa9f505786ceb5070460ae19a43613afbd0152248984bc45337"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/router_demo.py",
+      "bytes": 4807,
+      "sha256": "8e5c2fce959bf99c0db3e16be16f10f7b6021e55e04f742c892d18b9759c0af9"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/router_run.log",
+      "bytes": 1600,
+      "sha256": "05d811934d98ff1215e9ce62b2743e1f5c7c1a08205886378ac18adcf183214f"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/blocked.svg",
+      "bytes": 2984,
+      "sha256": "b13dde6f8e3ad125b0ffa4022db63cde7ede24adde4110165d21110c82f1c3c9"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/blocked_astar.json",
+      "bytes": 2093,
+      "sha256": "8f36f588abf4ef2ee4e1d22932de4c5edf30f51fe5fa925d06c9d9cc1c750215"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/blocked_fixed_straight_reference.json",
+      "bytes": 2796,
+      "sha256": "e69a36b1759a844715142338a56c1a3b90eafbe444783e7ce1dd78c2cecc9f3a"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/detour.svg",
+      "bytes": 3961,
+      "sha256": "806c8bdbaec36fffcd8b27d2f4dbbfc6b5bcb2a254b8cbb797d7807085b03af6"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/detour_astar.json",
+      "bytes": 2677,
+      "sha256": "5d32dc522c316e517e08061966bf0b4235e5ef6874efddb119442b0e4e370fec"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/detour_fixed_straight_reference.json",
+      "bytes": 2147,
+      "sha256": "c2c0b0d92163f23cf612992369469a746fb234d626049ca9a1dcf2a0480467a9"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/metrics.csv",
+      "bytes": 554,
+      "sha256": "617961c093d6371d71171c631f40a2a13e8b874b6942f6e347236aa89055fb56"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/open.svg",
+      "bytes": 1465,
+      "sha256": "4bdce18fa3f867a5b7e68b6488ffa1ae71afd38397cba167162615c878007e0c"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/open_astar.json",
+      "bytes": 1069,
+      "sha256": "49830604aaa1349e97b71512e9ee5cc6e1b80f1f814cfda1877af8831b0f5556"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/open_fixed_straight_reference.json",
+      "bytes": 1087,
+      "sha256": "d7a51c11acf6018e7db0266eba64ae6f0ca6ed3299a6f7c7641388646cae78f2"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/via_required.svg",
+      "bytes": 2935,
+      "sha256": "6f3246329ef4d74997f20df7bd3680c3851145eeeb07226e06f0f8f14f157505"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/via_required_astar.json",
+      "bytes": 2010,
+      "sha256": "7dc2bb4f4f105355a5656a22bbaed6e94ce7a3e503a9b846b726944fb74bc7b9"
+    },
+    {
+      "path": "completion_tools/analog_completion_tools/routing_results/via_required_fixed_straight_reference.json",
+      "bytes": 1949,
+      "sha256": "c0bbcca1cfab75f911772b0974e0911129b75bb57bd3d2b576f9cf92d5dbc13c"
+    },
+    {
+      "path": "finish_mpmmmlfy/comparison.csv",
+      "bytes": 575,
+      "sha256": "2250e1a6fa9bf5951606332822f6d2d588985ae6d4e24b75ff9c308496fe6277"
+    },
+    {
+      "path": "finish_mpmmmlfy/comparison.json",
+      "bytes": 10570,
+      "sha256": "65d2b2887caa6374f71aa8280f72a77aa457194315d3af54c497c571078654cb"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/drc.summary",
+      "bytes": 37467,
+      "sha256": "1eacf620ec4b803fad6da800d8ce913b013e849507db5d66f87e86ec6f48a90c"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/result.json",
+      "bytes": 68,
+      "sha256": "0c47cdf0c1216b30a9f3371290ee94d05178bf5aa3125ea141a35f3849f4d7fa"
+    },
+    {
+      "path": "finish_mpmmmlfy/inputs.json",
+      "bytes": 708,
+      "sha256": "4d940c9bd68350a59b96affdbf15ba1ac8a6b4923d142875b1f2890f774c0da2"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/ade_e.scs",
+      "bytes": 524,
+      "sha256": "846e0a6e51cace44ac422ea2cb2664462810b706190bdb062835409fe6a5786c"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/designData.json",
+      "bytes": 463,
+      "sha256": "71e4f674a9ee6b52f1ec0e469704b8395c825a36b455dd45ef0168fb218e25b9"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/distributed.dist",
+      "bytes": 702,
+      "sha256": "ec785119cc6cc9096c482bda61a82d841f2b60cae5066c956b2153db55ad29d8"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/distributed.dist.INV_FIX_KMHIBP.pxi",
+      "bytes": 2294,
+      "sha256": "c8fa3c4fa4560d32b1e5b77b075534f572c14e09c704be2900f93bbc6348d4d3"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/distributed.dist.pex",
+      "bytes": 1882,
+      "sha256": "b0dec48bb5f4993e7459d0f684ef080328417bb475c6f988a01101edb5b7df86"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/export_final.log",
+      "bytes": 1879,
+      "sha256": "011a17890c4692a852484f33a44d2935eaef24bc01b39c138175c64b2e2d46f2"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/export_final.ocn",
+      "bytes": 293,
+      "sha256": "7504c2128d992fb8ec28abd2cea07ff9f6a90c52715812b9be1eb9caa764f895"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/input.scs",
+      "bytes": 4845,
+      "sha256": "4e121567ea54ac7ae4b92cdc2afdcaeebabeeb42a79a4f294a439bb670ccfcdc"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/metrics.json",
+      "bytes": 1826,
+      "sha256": "6c605e347bab7d3840dd242ebe16a2ee04c607d2257773ce554cee9f5fed096c"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/si.foregnd.log",
+      "bytes": 86,
+      "sha256": "f11d37da5df058876cf15e7cec1b67cb33718ecd46a77cef58fb70d8042aeb15"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/simulation.log",
+      "bytes": 25371,
+      "sha256": "a46f554a77b184a1804a3ebd9575e2d5ab6d106bd6e30985fd08aba141ba63d1"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/waves.csv",
+      "bytes": 117829,
+      "sha256": "79155129b8c2234f1dc5b18a44dc70fbfe7bc2ef8dfcf1e4992a7343ddd4e498"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/waves_raw.txt",
+      "bytes": 260778,
+      "sha256": "8a6b4e919c6c25085ce20d5ab1750259bc3bdb5b8fa5177f70cad4600662aefc"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/ade_e.scs",
+      "bytes": 524,
+      "sha256": "846e0a6e51cace44ac422ea2cb2664462810b706190bdb062835409fe6a5786c"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/designData.json",
+      "bytes": 463,
+      "sha256": "71e4f674a9ee6b52f1ec0e469704b8395c825a36b455dd45ef0168fb218e25b9"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/export.ocn",
+      "bytes": 249,
+      "sha256": "d650dec53faef57541c1531ab69d50c61364e3120c989916be8b5b42f7195468"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/export_raw.log",
+      "bytes": 2044,
+      "sha256": "0b9c8c798010a99e99d51259f5237be156aee4cbd82fcc32af962b42ba560b63"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/export_raw.ocn",
+      "bytes": 379,
+      "sha256": "b808f655742e67630d196240044562bae6b8fd5af54cfcedeb94c67aa5e721e2"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/input.scs",
+      "bytes": 5105,
+      "sha256": "0d8b12e25c14f47e5abc963ac95a2b1cbde8a980e3418ef8ea4c61baa49cf14d"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/metrics.json",
+      "bytes": 1825,
+      "sha256": "107f06e5b02885bf516a44585833c3f174ea37a431a9d49b4571874f25e075ca"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/si.foregnd.log",
+      "bytes": 86,
+      "sha256": "f11d37da5df058876cf15e7cec1b67cb33718ecd46a77cef58fb70d8042aeb15"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/simulation.log",
+      "bytes": 24610,
+      "sha256": "9d9b2024b38dffdad3f94dbb617c113fcf7e24422abe6e03514731bb192367eb"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/warnings.json",
+      "bytes": 5652,
+      "sha256": "6f1e5ffbea1a03d897afcec07938060f597908e25f394b93a47c15d10ee5900b"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/wave_export.log",
+      "bytes": 2065,
+      "sha256": "6e9624310113dd287e3c725d630718609a8419a986a6f5c81b0740a4156e9bcd"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/waves.csv",
+      "bytes": 117606,
+      "sha256": "218d30a14e009151d7a75497f55a82b13c1d81a14852d84b4dff27c62961441f"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/waves_raw.txt",
+      "bytes": 260523,
+      "sha256": "2714d5ab5cf41e75449d9e44c619dcc422a7b63c378d41ceb64c436bebfa04e6"
+    },
+    {
+      "path": "finish_mpmmmlfy/report.md",
+      "bytes": 2161,
+      "sha256": "58757f5e13ba850aa13113e74cae149a8479f6fb104906d7ddcc71aafaaed25d"
+    },
+    {
+      "path": "finish_mpmmmlfy/status.json",
+      "bytes": 628,
+      "sha256": "a3019fabaaf587a74c061a62b2f69e655948e2c65ad38e8dd37def440e3edb8a"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/build.il",
+      "bytes": 3086,
+      "sha256": "5768b55c35e525c19ce855e007f34b34a6dd87df368e4fde66e588972b15117e"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/build.log",
+      "bytes": 3713,
+      "sha256": "005c91def217e09737e949a96d9fcaf1f4149dd2f4ef7e26ec8ab06bc0c7d565"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/drc.summary",
+      "bytes": 37654,
+      "sha256": "1e199b6bd6f6fc03ac0fab5492f1ad8217f5f8776353afa829e52d61da1ea854"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/result.json",
+      "bytes": 1125,
+      "sha256": "096d4e5d679b0c92d0ece53acf0d11cac2920761f1ef536c1c00a8d1a6058b03"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/lvs.report",
+      "bytes": 30753,
+      "sha256": "6f5eb94d8266e0e9e6b9a1e1b7edcaa96795e1609abefa305ffd9a513ef24bee"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/result.json",
+      "bytes": 1097,
+      "sha256": "337eaf867895162b521d1d7d338c2963c011746f398cabeb5ebb5a33e52fea74"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/layout.gds",
+      "bytes": 6144,
+      "sha256": "94d9b7609739bdfe0b32cc33e4e00452fd3c2e349c6da59141d3a5eeaad90391"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/source.cdl",
+      "bytes": 802,
+      "sha256": "f6bb4f7fbf0dc387368294f2c70e80584677346bf66c9deac524aded0d4c83b4"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/stream.log",
+      "bytes": 3459,
+      "sha256": "08ef1cfa8c4a1301a13f8a46dd3ef5a25371b91c4bcabf6c08bcd3f37cf572b9"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/stream_console.log",
+      "bytes": 5268,
+      "sha256": "4a2eec432a66f73a9d7ca17228bcbea96f5108cc2d747a080c8eab9b77d54d3a"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/top.txt",
+      "bytes": 14,
+      "sha256": "277dd1cfe2847f08456d89c126682714968625e8576420595f651363d32088ec"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/01_lvs_database.log",
+      "bytes": 1550512,
+      "sha256": "fd2f3b4d074c3a0497d844bd33855f57f25715a3c60423f255a0040d955f9ee2"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/02_extract_rc.log",
+      "bytes": 526680,
+      "sha256": "94bbde251fcba10a45820dd7e1d6b705e5cf7b2168aa28259fabe5c26d384d79"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/03_write_netlist.log",
+      "bytes": 492396,
+      "sha256": "534f0ae3a849ba1b7a9d6f58cf085cc0a90a61d4d878f5a6047555e35fbbb9d7"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/distributed.dist",
+      "bytes": 702,
+      "sha256": "ec785119cc6cc9096c482bda61a82d841f2b60cae5066c956b2153db55ad29d8"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/distributed.dist.INV_FIX_KMHIBP.pxi",
+      "bytes": 2294,
+      "sha256": "c8fa3c4fa4560d32b1e5b77b075534f572c14e09c704be2900f93bbc6348d4d3"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/distributed.dist.pex",
+      "bytes": 1882,
+      "sha256": "b0dec48bb5f4993e7459d0f684ef080328417bb475c6f988a01101edb5b7df86"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/layout.gds",
+      "bytes": 6144,
+      "sha256": "94d9b7609739bdfe0b32cc33e4e00452fd3c2e349c6da59141d3a5eeaad90391"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/result.json",
+      "bytes": 1664,
+      "sha256": "51e5a65d7760397d348e4ace4a65ca2c187534a5bde08d6c9f86b55d4f1f6c9f"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/source.cdl",
+      "bytes": 802,
+      "sha256": "f6bb4f7fbf0dc387368294f2c70e80584677346bf66c9deac524aded0d4c83b4"
+    },
+    {
+      "path": "week1_harness/oa_compare/.oagit/config.json",
+      "bytes": 888,
+      "sha256": "7c565bdb1f8cc7cab86eab29a88ec49b9cf71d8238efd5d28b5a617becfaa6c7"
+    },
+    {
+      "path": "week1_harness/oa_compare/.oagit/index.json",
+      "bytes": 1229,
+      "sha256": "f881b1b734e4f4811bc0e55bde5a4a7092575542b1569d406145f3f8357cef6f"
+    },
+    {
+      "path": "week1_harness/oa_compare/baseline/circuit.yaml",
+      "bytes": 1154,
+      "sha256": "398601286e521dc12e7dab261235f07f9e23135121037930149ec7f3a8a9efd9"
+    },
+    {
+      "path": "week1_harness/oa_compare/baseline/manifest.json",
+      "bytes": 792,
+      "sha256": "539669e44b30f7fd9f928826335b551a98f5cb3b40f4ba3f805adb4a08001c6f"
+    },
+    {
+      "path": "week1_harness/oa_compare/baseline/placement.yaml",
+      "bytes": 2972,
+      "sha256": "d1a0c530b8098a45f09a88cb0d51c801187b44b4da5c36dc82e0197550c7403f"
+    },
+    {
+      "path": "week1_harness/oa_compare/capture.log",
+      "bytes": 1387,
+      "sha256": "30f1caaca91ab4587e5a2470d132b76d8acb0c77721333a6c80df0d4a576e855"
+    },
+    {
+      "path": "week1_harness/oa_compare/capture_changed.log",
+      "bytes": 1385,
+      "sha256": "88a3ad7fc6458b34fd2e98fb06299dd8aec96de5838023ce02d3a2c5dba722e0"
+    },
+    {
+      "path": "week1_harness/oa_compare/changed/circuit.yaml",
+      "bytes": 1282,
+      "sha256": "a3a80d8227733597f0a94209568ed1a8dfe9d84eb873c216f747da1a98838e67"
+    },
+    {
+      "path": "week1_harness/oa_compare/changed/manifest.json",
+      "bytes": 792,
+      "sha256": "ae40f6b719193e4327ac36be8ac86c7d1e4bcf27b8319fc39cebb8691fe05261"
+    },
+    {
+      "path": "week1_harness/oa_compare/changed/placement.yaml",
+      "bytes": 2972,
+      "sha256": "d1a0c530b8098a45f09a88cb0d51c801187b44b4da5c36dc82e0197550c7403f"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/README.md",
+      "bytes": 517,
+      "sha256": "ba44d217a75690a06b2cf45a6054239141e32f41b85f3be24b884ad926e9fe96"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/circuit.scs",
+      "bytes": 1556,
+      "sha256": "0b0000b4f6d4b6f2bc15f4081b599e87cef10250b2f436a792ea820e3ce1cbed"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/graph.json",
+      "bytes": 19802,
+      "sha256": "7ad14b50d1fc4c81cf369171d0dd1854235edbac0aabab98593ad43be3143486"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/manifest.json",
+      "bytes": 1687,
+      "sha256": "015967d9d67a7f8f6f18c721bfee19a96b464aed0fd0f115f39ff4c446c4f7ca"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/migration.json",
+      "bytes": 3658,
+      "sha256": "c1b86c256043bef3abbd46919a69ac7ef7844cba8e33aa63b3af06b091359d73"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/project.json",
+      "bytes": 5070,
+      "sha256": "d7380cbbaa86ba388dbe6dd5dc2abf30761a7d63063a7ef975f9ec9fa28f16f8"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/registers.json",
+      "bytes": 242,
+      "sha256": "72d430e4b0526d1608bc7b76c4dea7c0ab22a35b984202836f96d07d9680bfb8"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/tb.scs",
+      "bytes": 1137,
+      "sha256": "16d0de5eed82209d68b3b069b8d33be5358d9880f4f7ebaf7003e6f134997b19"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/validation.json",
+      "bytes": 138,
+      "sha256": "e62ebb73fec1bfe95158141e0bf6164b386b5639fe7458545afc32c2893bc7af"
+    }
+  ],
+  "skipped": [
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/session.lock",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/state.json",
+      "reason": "configuration or raw transcript"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/tool_003.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/tool_004.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/tool_005.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/tool_006.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/tool_007.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/tool_008.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_emddr0d_/tool_013.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/session.lock",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/state.before_rescue_1796475831624704085.json",
+      "reason": "configuration or raw transcript"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/state.json",
+      "reason": "configuration or raw transcript"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_001.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_002.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_003.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_004.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_006.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_007.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_008.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_010.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_011.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_012.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_013.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_014.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_015.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_016.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_017.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_018.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_019.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_020.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_021.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_022.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_023.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_024.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_025.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_027.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_028.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_030.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_031.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_033.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_034.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_035.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_036.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_038.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_039.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_041.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_042.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_043.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_044.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "autonomous_runs/deepseek_ktumwy70/tool_045.log",
+      "reason": "may contain foundry rule text"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_AA_11a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_AA_11b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_AA_12a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_AA_12b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_ALPA_14.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_GT.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_M1a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_M1b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_M2a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_M2b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_M3a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_M3b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_M4a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_M4b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_MTT_7.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_MTT_7b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_SL_5_M1SLOT.rdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_SL_5_M2SLOT.rdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_SL_5_M3SLOT.rdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_SL_5_M4SLOT.rdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/density_report_SL_5_TM2.rdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/drc.results",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/run.drc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/drc/run.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.__master.optionFile",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.__master.termorder",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.control",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.controlStatements",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.definitionFiles",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.designVariables",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.ignore_dspf_blocks_used",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.includedModels",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.inv_yn_day2.parameters",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.modelFiles",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.netlistPointTimeStamp",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.specialFilesInclude",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.stimulusFile",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.thermalNode",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/.tmiParams",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/__dspf_information__.",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/__multiplefiles_amap_format__",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/__new_amap_format__",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/__nmp_amap_format__",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/__simulator_information__",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/analogLib_cap_spectre.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/analogLib_vdc_spectre.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/analogLib_vpulse_spectre.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/inv_yn_day2.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/inv_yn_day2.net",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/inv_yn_day2_tb.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/inv_yn_day2_tb.net",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/inv_yn_day2_tb.port",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/smic11mmrf_1233_n12_spectre.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/smic11mmrf_1233_p12_spectre.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/top_level_map.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/top_level_map.net",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/amap/top_level_map.port",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/artSimEnvLog",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/control",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/designInfo",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/ihnl/blockdirmap",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/ihnl/cds0/control",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/ihnl/cds0/netlist",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/ihnl/cds0/netlist.header",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/ihnl/cds1/control",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/ihnl/cds1/netlist",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/ihnl/control",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/ihnl/globalmap",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/ihnl/sameCellNamesInMultipleLibs",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/input.ahdlSimDB/.1654f6ccd7a71fbba9deca9864ba2c2d.Linux-64.dep",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/input.ahdlSimDB/.740fe8441d5124c2a4b0e3772e9b06a8.Linux-64.dep",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/input.ahdlSimDB/.f4d66a2dc2cc66541ca630bd6b72239b.Linux-64.dep",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/map/current",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/netlist",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/netlistFooter",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/netlistHeader",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/dc.dc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/designParamVals.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/element.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/finalTimeOP.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/logFile",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/modelParameter.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/outputParameter.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/primitives.info.primitives",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/subckts.info.subckts",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/tran.tran.tran",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/tran.tran.tran.psfxl",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/psf/tran.tran.tran.sig",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/si.env",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/spectre.dc",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/spectre.fc",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/spectre.ic",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/spectre.inp",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/spectre.out",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/post/spectre.sim",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.__master.optionFile",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.__master.termorder",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.control",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.controlStatements",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.definitionFiles",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.designVariables",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.ignore_dspf_blocks_used",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.includedModels",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.inv_yn_day2.parameters",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.modelFiles",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.netlistPointTimeStamp",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.specialFilesInclude",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.stimulusFile",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.thermalNode",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/.tmiParams",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/__dspf_information__.",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/__multiplefiles_amap_format__",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/__new_amap_format__",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/__nmp_amap_format__",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/__simulator_information__",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/analogLib_cap_spectre.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/analogLib_vdc_spectre.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/analogLib_vpulse_spectre.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/inv_yn_day2.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/inv_yn_day2.net",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/inv_yn_day2_tb.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/inv_yn_day2_tb.net",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/inv_yn_day2_tb.port",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/smic11mmrf_1233_n12_spectre.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/smic11mmrf_1233_p12_spectre.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/top_level_map.inst",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/top_level_map.net",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/amap/top_level_map.port",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/artSimEnvLog",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/control",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/designInfo",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/ihnl/blockdirmap",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/ihnl/cds0/control",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/ihnl/cds0/netlist",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/ihnl/cds0/netlist.header",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/ihnl/cds1/control",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/ihnl/cds1/netlist",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/ihnl/control",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/ihnl/globalmap",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/ihnl/sameCellNamesInMultipleLibs",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/input.ahdlSimDB/.1654f6ccd7a71fbba9deca9864ba2c2d.Linux-64.dep",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/input.ahdlSimDB/.740fe8441d5124c2a4b0e3772e9b06a8.Linux-64.dep",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/input.ahdlSimDB/.f4d66a2dc2cc66541ca630bd6b72239b.Linux-64.dep",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/map/current",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/netlist",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/netlistFooter",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/netlistHeader",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/dc.dc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/designParamVals.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/element.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/finalTimeOP.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/logFile",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/modelParameter.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/outputParameter.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/primitives.info.primitives",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/subckts.info.subckts",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/tran.tran.tran",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/tran.tran.tran.psfxl",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/psf/tran.tran.tran.sig",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/si.env",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/spectre.dc",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/spectre.fc",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/spectre.ic",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/spectre.inp",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/spectre.out",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "finish_mpmmmlfy/pre/spectre.sim",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_AA_11a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_AA_11b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_AA_12a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_AA_12b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_ALPA_14.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_GT.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_M1a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_M1b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_M2a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_M2b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_M3a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_M3b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_M4a.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_M4b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_MTT_7.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_MTT_7b.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_SL_5_M1SLOT.rdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_SL_5_M2SLOT.rdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_SL_5_M3SLOT.rdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_SL_5_M4SLOT.rdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/density_report_SL_5_TM2.rdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/drc.results",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/input.gds",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/original.deck",
+      "reason": "configuration or raw transcript"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/run.drc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/drc_a2bzd5l7/run.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/erc.rep",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/erc.results",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/input.gds",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/lvs.report.ext",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/original.deck",
+      "reason": "configuration or raw transcript"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/run.log",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/run.lvs",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/source.cdl",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.dv",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.extf",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.hcells",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.lvsf",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.pathchk.erc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.pathchk.rep",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/db.anno",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/db.revid",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/db.revision_history",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/0.run_info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/105.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/2.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/23.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/3.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/303.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/36.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/37.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/38.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/40.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/44.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/48.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/5.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/6.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/7.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/70.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/71.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/72.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/73.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/74.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/77.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/90.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/annotations.toc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/cell_extent.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/cell_extent.layer_ia",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/connect.warnings",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/devices.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/dfm_db.connectivity",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/dfm_db.hierarchy",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/dfm_db.ppd",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/dfm_db.rules",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/layers.toc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/version.anno",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/master/version.header",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/db/security.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/hdb.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/hdb18.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.phdb/pdb.seg",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.sp",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb10.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb11.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb12.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb13.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb14.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb15.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb16.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb17.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb2.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb22.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb23.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb24.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb25.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb3.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb38.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb39.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb4.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb5.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb6.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb7.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb8.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/hdb9.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/pdb.seg",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/svdb/inv_fix_KMHIBp.xdb/security.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "inv_fixed_KMHIBp/saved.ok",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/erc.db",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/erc.rep",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/lvs.rep",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/lvs.rep.ext",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/reference.svrf",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/run.svrf",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/PDB.closed",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/PDB.opened",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/names",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb.seg",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb.svdb",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb1.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb10.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb11.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb12.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb13.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb14.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb15.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb16.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb17.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb18.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb19.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb2.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb20.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb21.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb22.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb23.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb24.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb25.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb26.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb27.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb28.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb29.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb3.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb30.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb31.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb32.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb33.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb34.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb35.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb36.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb37.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb38.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb39.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb4.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb40.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb41.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb42.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb43.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb44.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb45.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb46.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb47.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb48.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb49.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb5.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb50.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb51.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb52.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb53.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb54.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb55.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb56.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb57.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb58.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb59.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb6.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb60.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb61.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb62.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb63.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb64.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb7.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb8.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/INV_FIX_KMHIBP.pdb/pdb9.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.dv",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.extf",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.hc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.hcells",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.lvsf",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.pathchk.erc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.pathchk.rep",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.pdsp",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.pexf",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/db.anno",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/db.revid",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/db.revision_history",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/0.run_info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/105.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/119.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/126.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/131.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/2.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/23.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/3.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/325.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/346.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/347.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/36.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/372.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/373.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/374.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/43.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/44.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/46.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/5.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/50.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/54.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/6.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/7.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/70.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/71.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/72.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/73.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/74.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/77.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/90.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/annotations.toc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/cell_extent.layer",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/cell_extent.layer_ia",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/connect.warnings",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/devices.info",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/dfm_db.connectivity",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/dfm_db.hierarchy",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/dfm_db.ppd",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/dfm_db.rules",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/layers.toc",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/version.anno",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/master/version.header",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/db/security.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/hdb.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/hdb18.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.phdb/pdb.seg",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.sp",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb10.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb11.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb12.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb13.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb14.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb15.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb16.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb17.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb2.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb22.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb23.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb24.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb25.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb3.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb38.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb39.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb4.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb5.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb6.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb7.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb8.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/hdb9.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/pdb.seg",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/inv_fix_KMHIBp.xdb/security.dat",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/pex.db/inv_fix_KMHIBp.history",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/pex.db/layermap",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "pex_inv_hx2gnw9p/svdb/template/INV_FIX_KMHIBP.stl",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/HEAD",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/config",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/description",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/applypatch-msg.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/commit-msg.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/fsmonitor-watchman.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/post-update.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/pre-applypatch.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/pre-commit.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/pre-merge-commit.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/pre-push.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/pre-rebase.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/pre-receive.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/prepare-commit-msg.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/push-to-checkout.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/sendemail-validate.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/hooks/update.sample",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.git/info/exclude",
+      "reason": "generated database or excluded directory"
+    },
+    {
+      "path": "week1_harness/oa_compare/.gitignore",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "week1_harness/oa_compare/.oagit/index.lock",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "week1_harness/oa_compare/parameter_change.diff",
+      "reason": "unselected file type"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/binding.json",
+      "reason": "configuration or raw transcript"
+    },
+    {
+      "path": "week1_harness/vco_demo_generated/models.scs",
+      "reason": "configuration or raw transcript"
+    }
+  ],
+  "notes": [
+    "Project-owned files only. Foundry decks, model libraries, PSF/SVDB binaries are not bundled.",
+    "Full model transcripts and tool stdout can embed foundry rules; replaced by session summaries.",
+    "This archive may include failed candidates; use report status, not filenames, to determine qualification."
+  ]
+}

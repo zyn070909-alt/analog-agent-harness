@@ -1,0 +1,34 @@
+************************************************************************
+* auCdl Netlist:
+* 
+* Library Name:  ZYN_BRIDGE_DAY1
+* Top Cell Name: inv_yn_day2
+* View Name:     schematic
+* Netlisted on:  Dec  5 18:39:13 2026
+************************************************************************
+
+*.BIPOLAR
+*.RESI = 2000 
+*.RESVAL
+*.CAPVAL
+*.DIOPERI
+*.DIOAREA
+*.EQUATION
+*.SCALE METER
+*.MEGA
+.PARAM
+
+
+
+************************************************************************
+* Library Name: ZYN_BRIDGE_DAY1
+* Cell Name:    inv_yn_day2
+* View Name:    schematic
+************************************************************************
+
+.SUBCKT inv_fix_KMHIBp gnd in out vdd
+*.PININFO in:I out:O gnd:B vdd:B
+MNM0 out in gnd gnd n12 W=280e-9 L=130n m=1.0
+MPM0 out in vdd vdd p12 W=280e-9 L=130n m=1.0
+.ENDS
+

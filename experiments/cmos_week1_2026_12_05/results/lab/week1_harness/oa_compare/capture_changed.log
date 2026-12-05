@@ -1,0 +1,36 @@
+{
+  "captured": [
+    {
+      "cellview": {
+        "cell": "inv_yn_day2",
+        "library": "ZYN_BRIDGE_DAY1",
+        "view": "schematic"
+      },
+      "content_sha256": "07b79a9017c982b92de637d7fa6d73ce12bd9bd84d4838202b38e9f24f881597",
+      "electrical_sha256": "a3a80d8227733597f0a94209568ed1a8dfe9d84eb873c216f747da1a98838e67",
+      "full_sha256": "0ae56f4b5607d0261b62cfb280cac8057d78d99b50893b6c4d1187ad07a7faf8",
+      "omissions_count": 0,
+      "placement_sha256": "d1a0c530b8098a45f09a88cb0d51c801187b44b4da5c36dc82e0197550c7403f",
+      "snapshot_dir": "/home/project/SMIC110MMRF/ZYN/week1_harness/oa_compare/changed",
+      "view_type": "schematic"
+    }
+  ],
+  "cellview": {
+    "cell": "inv_yn_day2",
+    "library": "ZYN_BRIDGE_DAY1",
+    "view": "schematic"
+  },
+  "content_sha256": "07b79a9017c982b92de637d7fa6d73ce12bd9bd84d4838202b38e9f24f881597",
+  "cycles": [],
+  "discovered": [],
+  "electrical_sha256": "a3a80d8227733597f0a94209568ed1a8dfe9d84eb873c216f747da1a98838e67",
+  "failed": [],
+  "full_sha256": "0ae56f4b5607d0261b62cfb280cac8057d78d99b50893b6c4d1187ad07a7faf8",
+  "ok": true,
+  "omissions_count": 0,
+  "placement_sha256": "d1a0c530b8098a45f09a88cb0d51c801187b44b4da5c36dc82e0197550c7403f",
+  "skipped": [],
+  "snapshot_dir": "/home/project/SMIC110MMRF/ZYN/week1_harness/oa_compare/changed",
+  "transport": "one_shot",
+  "view_type": "schematic"
+}

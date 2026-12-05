@@ -1,0 +1,156 @@
+[
+  {
+    "instance": "inv/M0",
+    "from_model": "demo_pmos",
+    "to_model": "demo_pmos",
+    "from_parameters": {
+      "l": 4e-07,
+      "w": 3e-06,
+      "nf": 6,
+      "m": 1
+    },
+    "to_parameters": {
+      "l": 4e-07,
+      "w": 3e-06,
+      "nf": 6,
+      "m": 1
+    },
+    "qualification": "explicit target seed; only declared limits checked, model-domain/performance equivalence not established"
+  },
+  {
+    "instance": "inv/M1",
+    "from_model": "demo_nmos",
+    "to_model": "demo_nmos",
+    "from_parameters": {
+      "l": 4e-07,
+      "w": 3e-06,
+      "nf": 6,
+      "m": 1
+    },
+    "to_parameters": {
+      "l": 4e-07,
+      "w": 3e-06,
+      "nf": 6,
+      "m": 1
+    },
+    "qualification": "explicit target seed; only declared limits checked, model-domain/performance equivalence not established"
+  },
+  {
+    "instance": "CT_R3U_main/M0",
+    "from_model": "demo_nmos",
+    "to_model": "demo_nmos",
+    "from_parameters": {
+      "l": 4e-07,
+      "w": 3e-06,
+      "nf": 6,
+      "m": 1
+    },
+    "to_parameters": {
+      "l": 4e-07,
+      "w": 3e-06,
+      "nf": 6,
+      "m": 1
+    },
+    "qualification": "explicit target seed; only declared limits checked, model-domain/performance equivalence not established"
+  },
+  {
+    "instance": "CT_R3U_main/R1",
+    "from_model": "demo_res",
+    "to_model": "demo_res",
+    "from_parameters": {
+      "l": 3e-06,
+      "w": 3e-06,
+      "m": 1
+    },
+    "to_parameters": {
+      "l": 3e-06,
+      "w": 3e-06,
+      "m": 1
+    },
+    "qualification": "explicit target seed; only declared limits checked, model-domain/performance equivalence not established"
+  },
+  {
+    "instance": "CT_R3U_main/R0",
+    "from_model": "demo_res",
+    "to_model": "demo_res",
+    "from_parameters": {
+      "l": 3e-06,
+      "w": 3e-06,
+      "m": 1
+    },
+    "to_parameters": {
+      "l": 3e-06,
+      "w": 3e-06,
+      "m": 1
+    },
+    "qualification": "explicit target seed; only declared limits checked, model-domain/performance equivalence not established"
+  },
+  {
+    "instance": "CT_R3U_main/C3",
+    "from_model": "demo_cap",
+    "to_model": "demo_cap",
+    "from_parameters": {
+      "l": 3e-06,
+      "w": 3e-06,
+      "m": 1
+    },
+    "to_parameters": {
+      "l": 3e-06,
+      "w": 3e-06,
+      "m": 1
+    },
+    "qualification": "explicit target seed; only declared limits checked, model-domain/performance equivalence not established"
+  },
+  {
+    "instance": "CT_R3U_main/C2",
+    "from_model": "demo_cap",
+    "to_model": "demo_cap",
+    "from_parameters": {
+      "l": 3e-06,
+      "w": 3e-06,
+      "m": 1
+    },
+    "to_parameters": {
+      "l": 3e-06,
+      "w": 3e-06,
+      "m": 1
+    },
+    "qualification": "explicit target seed; only declared limits checked, model-domain/performance equivalence not established"
+  },
+  {
+    "instance": "VCO_ClassB_NMOS/MN1",
+    "from_model": "demo_nmos",
+    "to_model": "demo_nmos",
+    "from_parameters": {
+      "l": 4e-07,
+      "w": 3e-06,
+      "nf": 6,
+      "m": 1
+    },
+    "to_parameters": {
+      "l": 4e-07,
+      "w": 3e-06,
+      "nf": 6,
+      "m": 1
+    },
+    "qualification": "explicit target seed; only declared limits checked, model-domain/performance equivalence not established"
+  },
+  {
+    "instance": "VCO_ClassB_NMOS/MN2",
+    "from_model": "demo_nmos",
+    "to_model": "demo_nmos",
+    "from_parameters": {
+      "l": 4e-07,
+      "w": 3e-06,
+      "nf": 6,
+      "m": 1
+    },
+    "to_parameters": {
+      "l": 4e-07,
+      "w": 3e-06,
+      "nf": 6,
+      "m": 1
+    },
+    "qualification": "explicit target seed; only declared limits checked, model-domain/performance equivalence not established"
+  }
+]

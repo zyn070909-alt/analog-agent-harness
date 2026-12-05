@@ -1,0 +1,25 @@
+{
+  "archive_sha256": "71ec470fd25d06d6b5a68328852f8f2a973b6f44fa3f797a9e81ef8de29722b4",
+  "source": "github_lab_results.zip uploaded by user",
+  "checks": {
+    "pre": {
+      "rows": 3064,
+      "time_strictly_increasing": true,
+      "metrics_match": true
+    },
+    "post": {
+      "rows": 3067,
+      "time_strictly_increasing": true,
+      "metrics_match": true
+    },
+    "lvs_correct_banner": true,
+    "layout_gds_sha256": true,
+    "source_cdl_sha256": true
+  },
+  "notes": [
+    "Metric recomputation uses the archived flow.metrics method; this is consistency checking, not independent EDA re-verification.",
+    "Both Spectre logs report 0 errors and 14 warnings. DRC is not clean and critical model warnings remain.",
+    "finish/status.json preserves a finished_at timestamp earlier than later simulation log events; retain original metadata and do not infer chronology solely from that field.",
+    "No qualified autonomously modified candidate is present. emddr0d_ step 13 failed because python was not found."
+  ]
+}

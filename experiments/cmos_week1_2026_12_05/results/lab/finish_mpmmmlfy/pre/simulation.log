@@ -1,0 +1,521 @@
+
+Spectre (R) Circuit Simulator
+Version 23.1.0.063 64bit -- 10 Jun 2023
+Copyright (C) 1989-2023 Cadence Design Systems, Inc. All rights reserved
+        worldwide. Cadence and Spectre are registered trademarks of Cadence
+        Design Systems, Inc. All others are the property of their respective
+        holders.
+
+Includes RSA BSAFE(R) Cryptographic or Security Protocol Software from RSA
+        Security, Inc.
+
+User: RFRL39   Host: DESKTOP-7LPLSGR   HostID: A10A2778   PID: 497731
+Memory  available: 26.0883 GB  physical: 26.9550 GB
+Linux   : Rocky Linux release 8.10 (Green Obsidian)
+CPU Type: Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz
+All processors running at 3000.0 MHz
+        Socket: Processors
+        0:       0,  1,  2,  3,  4,  5,  6,  7
+        
+System load averages (1min, 5min, 15min) : 1.0 %, 0.6 %, 0.8 %
+Affinity is set by user to processors:  0  1  2 
+
+Simulating `input.scs' on DESKTOP-7LPLSGR at 7:56:58 PM, Sat Dec 5, 2026
+        (process id: 497731).
+Current working directory: /home/project/SMIC110MMRF/ZYN/finish_mpmmmlfy/pre
+Command line:
+    /opt/cadence/SPECTRE231/tools.lnx86/bin/spectre -64 input.scs -raw  \
+        ./psf +log ./spectre.out
+Licensing Information:
+[19:56:58.265746] Configured Lic search path (22.01-s002):
+        5280@127.0.0.1:/opt/licenses/IC618/license618.dat
+
+Licensing Information:
+[19:56:58.079754] Periodic Lic check successful
+
+Reading file:  /home/project/SMIC110MMRF/ZYN/finish_mpmmmlfy/pre/input.scs
+Reading file: 
+        /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/configs/spectre.cfg
+Reading file:  /usr/include/stdc-predef.h
+Reading file:  /home/project/SMIC110MMRF/ZYN/finish_mpmmmlfy/pre/ade_e.scs
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_spe.lib
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_mis_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_res_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_dio_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_bjt_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_mim_spe.mdl
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_res_spe.ckt
+Reading file:  /home/project/SMIC110MMRF/ZYN/models/spectre/res.va
+Reading link: 
+        /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/constants.h
+Reading file: 
+        /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/constants.vams
+Reading link: 
+        /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/discipline.h
+Reading file: 
+        /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/disciplines.vams
+Reading file:  /home/project/SMIC110MMRF/ZYN/models/spectre/gc.va
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_mos_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_mim_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_res_v1p14_spe.ckt
+Reading file:  /home/project/SMIC110MMRF/ZYN/models/spectre/res_rf.va
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_TM2_res_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_mom_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_var_v1p14_spe.ckt
+Reading file:  /home/project/SMIC110MMRF/ZYN/models/spectre/gc_rf.va
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_spir_ind_spe_v1p14.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_diff_ind_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_3T_diff_ind_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_3Tdiff_1talpa_spe_v1p14.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_3Tdiff_1talpa_psub_spe_v1p14.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_ind_rf_pgs_n_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_ind_rf_pgs_psub_n_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_diff_ind_3t_rf_pgs_n_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_diff_ind_3t_rf_pgs_psub_n_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_diff_ind_rf_pgs_n_v1p14_spe.ckt
+Reading file: 
+        /home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_diff_ind_rf_pgs_psub_n_v1p14_spe.ckt
+Time for NDB Parsing: CPU = 2.96095 s, elapsed = 3.9848 s.
+Time accumulated: CPU = 3.13953 s, elapsed = 3.9848 s.
+Peak resident memory used = 152 Mbytes.
+
+
+Warning from spectre during circuit read-in.
+    WARNING (SFE-2654): VerilogA module `absrint_rf_hdl' override
+        primitive/(verilogA module) `absrint_rf_hdl'.
+    WARNING (SFE-2654): VerilogA module `diffres_rf_hdl' override
+        primitive/(verilogA module) `diffres_rf_hdl'.
+    WARNING (SFE-2654): VerilogA module `metalres_rf_hdl' override
+        primitive/(verilogA module) `metalres_rf_hdl'.
+    WARNING (SFE-2654): VerilogA module `polyres_rf_hdl' override
+        primitive/(verilogA module) `polyres_rf_hdl'.
+    WARNING (SFE-2654): VerilogA module `aigg_hdl' override primitive/(verilogA
+        module) `aigg_hdl'.
+        Further occurrences of this warning will be suppressed.
+Warning from spectre during hierarchy flattening.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'
+        at line `14' has also been specified at line `2817' in file
+        `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'.
+        As a result, the last specified value will be used for simulation.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'
+        at line `2817' has also been specified at line `2361' in file
+        `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'.
+        As a result, the last specified value will be used for simulation.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'
+        at line `2361' has also been specified at line `3174' in file
+        `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib'.
+        As a result, the last specified value will be used for simulation.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'
+        at line `3174' has also been specified at line `18' in file
+        `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib'.
+        As a result, the last specified value will be used for simulation.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit'
+        at line `18' has also been specified at line `762' in file
+        `/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib'.
+        As a result, the last specified value will be used for simulation.
+        Further occurrences of this warning will be suppressed.
+    WARNING (SFE-884):
+        "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib"
+        14: The option 'gmin' is deleted because it is redefined at
+        'input.scs':line '55'.
+    WARNING (SFE-884):
+        "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib"
+        18: The option 'gmin' is deleted because it is redefined at
+        'input.scs':line '55'.
+
+Time for Elaboration: CPU = 17.393 ms, elapsed = 73.869 ms.
+Time accumulated: CPU = 3.15701 s, elapsed = 4.05875 s.
+Peak resident memory used = 160 Mbytes.
+
+
+Notice from spectre during hierarchy flattening.
+    The value 'psf' specified for the 'checklimitdest' option will no longer be
+        supported in future releases. Use 'spectre -h' to see other recommended
+        values for the 'checklimitdest' option.
+
+ Start ADE Session ID: 123456
+
+Time for EDB Visiting: CPU = 669 us, elapsed = 669.956 us.
+Time accumulated: CPU = 3.15777 s, elapsed = 4.05951 s.
+Peak resident memory used = 161 Mbytes.
+
+
+Warning from spectre during initial setup.
+    WARNING (CMI-2441): I0.PM0: Instance length width or area does not fit the
+        given lmax-lmin, wmax-wmin or areamax-areamin range for the model
+        'p12'.
+    WARNING (CMI-2441): I0.NM0: Instance length width or area does not fit the
+        given lmax-lmin, wmax-wmin or areamax-areamin range for the model
+        'n12'.
+
+
+Global user options:
+         psfversion = 1.4.0
+            vabstol = 1e-06
+            iabstol = 1e-12
+               temp = 27
+               gmin = 1e-12
+             rforce = 1
+           maxnotes = 5
+           maxwarns = 5
+             digits = 5
+               cols = 80
+             pivrel = 0.001
+           sensfile = ../psf/sens.output
+     checklimitdest = psf
+               save = allpub
+             reltol = 0.001
+               tnom = 27
+             scalem = 1
+              scale = 0.9
+
+Scoped user options:
+
+Circuit inventory:
+              nodes 3
+            bsim3v3 2     
+          capacitor 1     
+            vsource 2     
+
+Analysis and control statement inventory:
+                 dc 1     
+               info 7     
+               tran 1     
+
+Output statements:
+             .probe 0     
+           .measure 0     
+               save 1     
+
+Design checks inventory:
+          paramtest 1     
+
+
+Notice from spectre during initial setup.
+    Protected devices exist and are not included in the circuit inventory.
+    2 warnings suppressed.
+
+Time for parsing: CPU = 3.055 ms, elapsed = 6.04415 ms.
+Time accumulated: CPU = 3.16093 s, elapsed = 4.06565 s.
+Peak resident memory used = 165 Mbytes.
+
+~~~~~~~~~~~~~~~~~~~~~~
+Pre-Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+
+*************************************************
+Transient Analysis `tran': time = (0 s -> 300 ns)
+*************************************************
+DC simulation time: CPU = 389 us, elapsed = 313.044 us.
+
+Opening the PSFXL file ./psf/tran.tran.tran ...
+Important parameter values:
+    start = 0 s
+    outputstart = 0 s
+    stop = 300 ns
+    step = 300 ps
+    maxstep = 100 ps
+    ic = all
+    useprevic = no
+    skipdc = no
+    reltol = 1e-03
+    abstol(V) = 1 uV
+    abstol(I) = 1 pA
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    errpreset = moderate
+    method = traponly
+    lteratio = 3.5
+    relref = sigglobal
+    cmin = 0 F
+    gmin = 1 pS
+
+
+Output and IC/nodeset summary:
+                 save   2       (current)
+                 save   3       (voltage)
+
+    tran: time = 7.559 ns    (2.52 %), step = 100 ps      (33.3 m%)
+
+Notice from spectre at time = 19.3586 ns during transient analysis `tran'.
+    Found trapezoidal ringing on node I0.NM0:int_s.
+Notice from spectre at time = 19.4586 ns during transient analysis `tran'.
+    Found trapezoidal ringing on node I0.NM0:int_s.
+Notice from spectre at time = 19.5586 ns during transient analysis `tran'.
+    Found trapezoidal ringing on node I0.NM0:int_s.
+Notice from spectre at time = 19.6586 ns during transient analysis `tran'.
+    Found trapezoidal ringing on node I0.NM0:int_s.
+Notice from spectre at time = 19.7586 ns during transient analysis `tran'.
+    Found trapezoidal ringing on node I0.NM0:int_s.
+        Further occurrences of this notice will be suppressed (except in log
+        file).
+
+    tran: time = 22.56 ns    (7.52 %), step = 100 ps      (33.3 m%)
+    tran: time = 37.56 ns    (12.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 52.51 ns    (17.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 67.51 ns    (22.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 82.51 ns    (27.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 97.51 ns    (32.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 112.6 ns    (37.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 127.6 ns    (42.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 142.6 ns    (47.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 157.5 ns    (52.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 172.5 ns    (57.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 187.5 ns    (62.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 202.6 ns    (67.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 217.6 ns    (72.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 232.6 ns    (77.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 247.6 ns    (82.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 262.5 ns    (87.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 277.5 ns    (92.5 %), step = 100 ps      (33.3 m%)
+    tran: time = 292.5 ns    (97.5 %), step = 100 ps      (33.3 m%)
+Number of accepted tran steps =             3063
+
+Notice from spectre during transient analysis `tran'.
+    Trapezoidal ringing is detected during tran analysis.
+        Please use method=trap for better results and performance.
+
+
+Maximum value achieved for any signal of each quantity: 
+V: V(I0.PM0:int_d) = 1.2 V
+I: I(V0:p) = 70.46 uA
+If your circuit contains signals of the same quantity that are vastly different
+        in size (such as high voltage circuitry combined with low voltage
+        control circuitry), you should consider specifying global option
+        `bin_relref=yes'.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Post-Transient Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   -   To further speed up simulation, consider
+          add ++aps on command line
+   -   Non-default settings that could significantly slow down simulation
+          maxstep = 100 ps, default 6 ns
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+During simulation, the CPU load for active processors is :
+         0 (68.4 %)      1 (7.3 %)       2 (5.3 %)       3 (1.4 %)
+        Total: 83.0%
+Initial condition solution time: CPU = 440 us, elapsed = 365.019 us.
+Intrinsic tran analysis time:    CPU = 93.741 ms, elapsed = 81.1141 ms.
+Total time required for tran analysis `tran': CPU = 95.694 ms, elapsed =
+        86.0012 ms, util. = 111%.
+Time accumulated: CPU = 3.26192 s, elapsed = 4.16978 s.
+Peak resident memory used = 170 Mbytes.
+
+
+Notice from spectre.
+    925 notices suppressed.
+
+finalTimeOP: writing operating point information to rawfile.
+
+Opening the PSF file ./psf/finalTimeOP.info ...
+
+****************************************
+DC Analysis `dc': V1:dc = (0 V -> 1.2 V)
+****************************************
+
+Opening the PSF file ./psf/dc.dc ...
+Important parameter values:
+    reltol = 1e-03
+    abstol(V) = 1 uV
+    abstol(I) = 1 pA
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    gmindc = 1 pS
+    dc: dc = 30 mV        (2.5 %), step = 10 mV        (833 m%)
+    dc: dc = 40 mV       (3.33 %), step = 10 mV        (833 m%)
+    dc: dc = 50 mV       (4.17 %), step = 10 mV        (833 m%)
+    dc: dc = 60 mV          (5 %), step = 10 mV        (833 m%)
+    dc: dc = 70 mV       (5.83 %), step = 10 mV        (833 m%)
+    dc: dc = 80 mV       (6.67 %), step = 10 mV        (833 m%)
+    dc: dc = 90 mV        (7.5 %), step = 10 mV        (833 m%)
+    dc: dc = 100 mV      (8.33 %), step = 10 mV        (833 m%)
+    dc: dc = 110 mV      (9.17 %), step = 10 mV        (833 m%)
+    dc: dc = 120 mV        (10 %), step = 10 mV        (833 m%)
+    dc: dc = 130 mV      (10.8 %), step = 10 mV        (833 m%)
+    dc: dc = 140 mV      (11.7 %), step = 10 mV        (833 m%)
+    dc: dc = 150 mV      (12.5 %), step = 10 mV        (833 m%)
+    dc: dc = 160 mV      (13.3 %), step = 10 mV        (833 m%)
+    dc: dc = 170 mV      (14.2 %), step = 10 mV        (833 m%)
+    dc: dc = 180 mV        (15 %), step = 10 mV        (833 m%)
+    dc: dc = 190 mV      (15.8 %), step = 10 mV        (833 m%)
+    dc: dc = 200 mV      (16.7 %), step = 10 mV        (833 m%)
+    dc: dc = 210 mV      (17.5 %), step = 10 mV        (833 m%)
+    dc: dc = 220 mV      (18.3 %), step = 10 mV        (833 m%)
+    dc: dc = 230 mV      (19.2 %), step = 10 mV        (833 m%)
+    dc: dc = 240 mV        (20 %), step = 10 mV        (833 m%)
+    dc: dc = 250 mV      (20.8 %), step = 10 mV        (833 m%)
+    dc: dc = 260 mV      (21.7 %), step = 10 mV        (833 m%)
+    dc: dc = 270 mV      (22.5 %), step = 10 mV        (833 m%)
+    dc: dc = 280 mV      (23.3 %), step = 10 mV        (833 m%)
+    dc: dc = 290 mV      (24.2 %), step = 10 mV        (833 m%)
+    dc: dc = 300 mV        (25 %), step = 10 mV        (833 m%)
+    dc: dc = 310 mV      (25.8 %), step = 10 mV        (833 m%)
+    dc: dc = 320 mV      (26.7 %), step = 10 mV        (833 m%)
+    dc: dc = 330 mV      (27.5 %), step = 10 mV        (833 m%)
+    dc: dc = 340 mV      (28.3 %), step = 10 mV        (833 m%)
+    dc: dc = 350 mV      (29.2 %), step = 10 mV        (833 m%)
+    dc: dc = 360 mV        (30 %), step = 10 mV        (833 m%)
+    dc: dc = 370 mV      (30.8 %), step = 10 mV        (833 m%)
+    dc: dc = 380 mV      (31.7 %), step = 10 mV        (833 m%)
+    dc: dc = 390 mV      (32.5 %), step = 10 mV        (833 m%)
+    dc: dc = 400 mV      (33.3 %), step = 10 mV        (833 m%)
+    dc: dc = 410 mV      (34.2 %), step = 10 mV        (833 m%)
+    dc: dc = 420 mV        (35 %), step = 10 mV        (833 m%)
+    dc: dc = 430 mV      (35.8 %), step = 10 mV        (833 m%)
+    dc: dc = 440 mV      (36.7 %), step = 10 mV        (833 m%)
+    dc: dc = 450 mV      (37.5 %), step = 10 mV        (833 m%)
+    dc: dc = 460 mV      (38.3 %), step = 10 mV        (833 m%)
+    dc: dc = 470 mV      (39.2 %), step = 10 mV        (833 m%)
+    dc: dc = 480 mV        (40 %), step = 10 mV        (833 m%)
+    dc: dc = 490 mV      (40.8 %), step = 10 mV        (833 m%)
+    dc: dc = 500 mV      (41.7 %), step = 10 mV        (833 m%)
+    dc: dc = 510 mV      (42.5 %), step = 10 mV        (833 m%)
+    dc: dc = 520 mV      (43.3 %), step = 10 mV        (833 m%)
+    dc: dc = 530 mV      (44.2 %), step = 10 mV        (833 m%)
+    dc: dc = 540 mV        (45 %), step = 10 mV        (833 m%)
+    dc: dc = 550 mV      (45.8 %), step = 10 mV        (833 m%)
+    dc: dc = 560 mV      (46.7 %), step = 10 mV        (833 m%)
+    dc: dc = 570 mV      (47.5 %), step = 10 mV        (833 m%)
+    dc: dc = 580 mV      (48.3 %), step = 10 mV        (833 m%)
+    dc: dc = 590 mV      (49.2 %), step = 10 mV        (833 m%)
+    dc: dc = 600 mV        (50 %), step = 10 mV        (833 m%)
+    dc: dc = 610 mV      (50.8 %), step = 10 mV        (833 m%)
+    dc: dc = 620 mV      (51.7 %), step = 10 mV        (833 m%)
+    dc: dc = 630 mV      (52.5 %), step = 10 mV        (833 m%)
+    dc: dc = 640 mV      (53.3 %), step = 10 mV        (833 m%)
+    dc: dc = 650 mV      (54.2 %), step = 10 mV        (833 m%)
+    dc: dc = 660 mV        (55 %), step = 10 mV        (833 m%)
+    dc: dc = 670 mV      (55.8 %), step = 10 mV        (833 m%)
+    dc: dc = 680 mV      (56.7 %), step = 10 mV        (833 m%)
+    dc: dc = 690 mV      (57.5 %), step = 10 mV        (833 m%)
+    dc: dc = 700 mV      (58.3 %), step = 10 mV        (833 m%)
+    dc: dc = 710 mV      (59.2 %), step = 10 mV        (833 m%)
+    dc: dc = 720 mV        (60 %), step = 10 mV        (833 m%)
+    dc: dc = 730 mV      (60.8 %), step = 10 mV        (833 m%)
+    dc: dc = 740 mV      (61.7 %), step = 10 mV        (833 m%)
+    dc: dc = 750 mV      (62.5 %), step = 10 mV        (833 m%)
+    dc: dc = 760 mV      (63.3 %), step = 10 mV        (833 m%)
+    dc: dc = 770 mV      (64.2 %), step = 10 mV        (833 m%)
+    dc: dc = 780 mV        (65 %), step = 10 mV        (833 m%)
+    dc: dc = 790 mV      (65.8 %), step = 10 mV        (833 m%)
+    dc: dc = 800 mV      (66.7 %), step = 10 mV        (833 m%)
+    dc: dc = 810 mV      (67.5 %), step = 10 mV        (833 m%)
+    dc: dc = 820 mV      (68.3 %), step = 10 mV        (833 m%)
+    dc: dc = 830 mV      (69.2 %), step = 10 mV        (833 m%)
+    dc: dc = 840 mV        (70 %), step = 10 mV        (833 m%)
+    dc: dc = 850 mV      (70.8 %), step = 10 mV        (833 m%)
+    dc: dc = 860 mV      (71.7 %), step = 10 mV        (833 m%)
+    dc: dc = 870 mV      (72.5 %), step = 10 mV        (833 m%)
+    dc: dc = 880 mV      (73.3 %), step = 10 mV        (833 m%)
+    dc: dc = 890 mV      (74.2 %), step = 10 mV        (833 m%)
+    dc: dc = 900 mV        (75 %), step = 10 mV        (833 m%)
+    dc: dc = 910 mV      (75.8 %), step = 10 mV        (833 m%)
+    dc: dc = 920 mV      (76.7 %), step = 10 mV        (833 m%)
+    dc: dc = 930 mV      (77.5 %), step = 10 mV        (833 m%)
+    dc: dc = 940 mV      (78.3 %), step = 10 mV        (833 m%)
+    dc: dc = 950 mV      (79.2 %), step = 10 mV        (833 m%)
+    dc: dc = 960 mV        (80 %), step = 10 mV        (833 m%)
+    dc: dc = 970 mV      (80.8 %), step = 10 mV        (833 m%)
+    dc: dc = 980 mV      (81.7 %), step = 10 mV        (833 m%)
+    dc: dc = 990 mV      (82.5 %), step = 10 mV        (833 m%)
+    dc: dc = 1 V         (83.3 %), step = 10 mV        (833 m%)
+    dc: dc = 1.01 V      (84.2 %), step = 10 mV        (833 m%)
+    dc: dc = 1.02 V        (85 %), step = 10 mV        (833 m%)
+    dc: dc = 1.03 V      (85.8 %), step = 10 mV        (833 m%)
+    dc: dc = 1.04 V      (86.7 %), step = 10 mV        (833 m%)
+    dc: dc = 1.05 V      (87.5 %), step = 10 mV        (833 m%)
+    dc: dc = 1.06 V      (88.3 %), step = 10 mV        (833 m%)
+    dc: dc = 1.07 V      (89.2 %), step = 10 mV        (833 m%)
+    dc: dc = 1.08 V        (90 %), step = 10 mV        (833 m%)
+    dc: dc = 1.09 V      (90.8 %), step = 10 mV        (833 m%)
+    dc: dc = 1.1 V       (91.7 %), step = 10 mV        (833 m%)
+    dc: dc = 1.11 V      (92.5 %), step = 10 mV        (833 m%)
+    dc: dc = 1.12 V      (93.3 %), step = 10 mV        (833 m%)
+    dc: dc = 1.13 V      (94.2 %), step = 10 mV        (833 m%)
+    dc: dc = 1.14 V        (95 %), step = 10 mV        (833 m%)
+    dc: dc = 1.15 V      (95.8 %), step = 10 mV        (833 m%)
+    dc: dc = 1.16 V      (96.7 %), step = 10 mV        (833 m%)
+    dc: dc = 1.17 V      (97.5 %), step = 10 mV        (833 m%)
+    dc: dc = 1.18 V      (98.3 %), step = 10 mV        (833 m%)
+    dc: dc = 1.19 V      (99.2 %), step = 10 mV        (833 m%)
+    dc: dc = 1.2 V        (100 %), step = 10 mV        (833 m%)
+
+Maximum value achieved for any signal of each quantity: 
+V: V(net3) = 1.2 V
+I: I(V1:p) = 41.02 pA
+DC simulation time: CPU = 9.846 ms, elapsed = 13.376 ms.
+
+Notice from spectre at dc = 1.2 V during DC analysis `dc'.
+    The value of parameter 'dc' has been reset to the original value 0.
+
+Total time required for dc analysis `dc': CPU = 9.925 ms, elapsed = 13.4552 ms,
+        util. = 73.8%.
+Time accumulated: CPU = 3.27347 s, elapsed = 4.18942 s.
+Peak resident memory used = 171 Mbytes.
+
+modelParameter: writing model parameter values to rawfile.
+
+Opening the PSF file ./psf/modelParameter.info ...
+element: writing instance parameter values to rawfile.
+
+Opening the PSF file ./psf/element.info ...
+outputParameter: writing output parameter values to rawfile.
+
+Opening the PSF file ./psf/outputParameter.info ...
+designParamVals: writing netlist parameters to rawfile.
+
+Opening the PSFASCII file ./psf/designParamVals.info ...
+primitives: writing primitives to rawfile.
+
+Opening the PSFASCII file ./psf/primitives.info.primitives ...
+subckts: writing subcircuits to rawfile.
+
+Opening the PSFASCII file ./psf/subckts.info.subckts ...
+Licensing Information:
+Lic Summary:
+[19:57:02.001408] cdslmd servers: 5280@127.0.0.1
+        /opt/licenses/IC618/license618.dat
+[19:57:02.016576] Feature usage summary:
+[19:57:02.485623]   Virtuoso_Spectre  
+
+
+Aggregate audit (7:57:02 PM, Sat Dec 5, 2026):
+Time used: CPU = 3.28 s, elapsed = 4.22 s, util. = 77.8%.
+Time spent in licensing: elapsed = 7.98 ms.
+Peak memory used = 172 Mbytes.
+Simulation started at: 7:56:58 PM, Sat Dec 5, 2026, ended at: 7:57:02 PM, Sat
+        Dec 5, 2026, with elapsed time (wall clock): 4.22 s.
+spectre completes with 0 errors, 14 warnings, and 12 notices.

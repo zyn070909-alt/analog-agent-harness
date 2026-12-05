@@ -1,0 +1,40 @@
+{
+  "entries": {
+    "ZYN_BRIDGE_DAY1/inv_yn_day2/schematic": {
+      "cellview": {
+        "cell": "inv_yn_day2",
+        "library": "ZYN_BRIDGE_DAY1",
+        "view": "schematic"
+      },
+      "dependencies": [],
+      "hierarchy_complete": false,
+      "snapshot": "changed",
+      "snapshot_full_sha256": "0ae56f4b5607d0261b62cfb280cac8057d78d99b50893b6c4d1187ad07a7faf8",
+      "source_files": [
+        {
+          "exists": true,
+          "mtime_ns": 1796468143233592267,
+          "path": "inv_yn_day2/schematic/sch.oa",
+          "sha256": "8791e46d2a313186d953aa6f988ff75d3f9f851582c8c0380afd75125aca7e05",
+          "size": 31844
+        },
+        {
+          "exists": true,
+          "mtime_ns": 1796000670380499782,
+          "path": "inv_yn_day2/symbol/symbol.oa",
+          "sha256": "8a60580b9e7b20870dbf15ad019054ecf434938b65b598adde489a1db86dce37",
+          "size": 23420
+        },
+        {
+          "exists": true,
+          "mtime_ns": 1796000669904509823,
+          "path": "inv_yn_day2/symbol/master.tag",
+          "sha256": "14f73fc67b1fd48a1d040157c35b5361471e38eaed0e71114fdc831cf4150da7",
+          "size": 38
+        }
+      ],
+      "state": "clean"
+    }
+  },
+  "schema": "oa-git-index/1"
+}

@@ -1,0 +1,6 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "log": "/home/project/SMIC110MMRF/ZYN/autonomous_runs/deepseek_emddr0d_/tool_007.log",
+  "output": "-rw-r--r--. 1 root root 263399 Aug 31  2021 /home/project/SMIC110MMRF/SPDK11MMRF_1233_OA_CDS_V1.24_3/smic11mmrf_1233_oa_cds_v1.24_3/Calibre/DRC/SMIC_CalDRC_011013LGLLMS_122533_V1.25_0_5_1TM.drc\n2811:@ M1 width is 0.16, exclude SRAM region\n2820:@ Space between M1s with one or both M1 width greater than 0.4um is 0.2, when runlength>1um\n2821:  X = M1O COIN EDGE (M1O WITH WIDTH > 0.4)\n2826:@ Space between M1s with one or both M1 width greater than 2um is 0.4\n2827:  X = M1O WITH WIDTH > 2\n2831:@ Space between M1s with one or both M1 width greater than 10um is 0.5\n2832:  X = M1O WITH WIDTH > 10\n2861:  X = M1O WITH WIDTH > 14\n2920:@ No. of via when either or both M1 and M2 width >0.9um\n2921://;  X = (M1 OR M2) WITH WIDTH > 0.9\n2924:   X1_M1 = M1O WITH WIDTH > 0.9\n4013:@ 2. Metal width >=14um for M1 and inter-metal, Metal width >=30um for top metal and MTT is >= 10%\n4015: M1_W = WITH WIDTH (M1ib INTERACT M1SLOT) >= 14\n5381:@ Fixed Metal width of die corner dummy pattern for M1 to M7 is 1\n5925:@ M1DUM width is 0.16\n"
+}

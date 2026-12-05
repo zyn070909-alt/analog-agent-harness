@@ -1,0 +1,30 @@
+{
+  "allow_libraries": [],
+  "backend": "virtuoso",
+  "cdf": {
+    "coupling_rules": {},
+    "max_passes": 3
+  },
+  "cds_lib": "/home/project/SMIC110MMRF/ZYN/cds.lib",
+  "daemon": {
+    "enabled": true,
+    "idle_timeout_s": 3600,
+    "poll_ms": 100,
+    "protocol": "oagit-spool/1",
+    "startup_timeout_s": 30
+  },
+  "oa_libs": {
+    "EDA_OP_test": "/home/project/SMIC110MMRF/FBH/EDA_OP_test",
+    "FBH_2023": "/home/project/SMIC110MMRF/FBH/FBH_2023",
+    "FBH_2024": "/home/project/SMIC110MMRF/FBH/FBH_2024",
+    "FBH_2024_IA": "/home/project/SMIC110MMRF/FBH/FBH_2024_IA",
+    "FBH_2024_IA_2": "/home/project/SMIC110MMRF/FBH/FBH_2024_IA_2",
+    "ZYN_BRIDGE_DAY1": "/home/project/SMIC110MMRF/ZYN/ZYN_BRIDGE_DAY1"
+  },
+  "remote_workdir": "/tmp/oagit",
+  "schema": "oa-git-config/2",
+  "snapshots_dir": "snapshots",
+  "ssh_host": null,
+  "timeout_s": 180,
+  "virtuoso_cmd": "virtuoso"
+}

@@ -1,0 +1,20 @@
+simulator lang=spectre
+global 0
+include "models.scs"
+include "circuit.scs"
+parameters VDD=1 VDC=0.5
+VDD_SRC (VDD 0) vsource dc=VDD
+VBIAS_SRC (VDC 0) vsource dc=VDC
+parameters MAIN_CODE=0
+V_main_0 (main_B0 0) vsource dc=VDD*(floor(MAIN_CODE/1)-2*floor(MAIN_CODE/2))
+V_main_1 (main_B1 0) vsource dc=VDD*(floor(MAIN_CODE/2)-2*floor(MAIN_CODE/4))
+V_main_2 (main_B2 0) vsource dc=VDD*(floor(MAIN_CODE/4)-2*floor(MAIN_CODE/8))
+V_main_3 (main_B3 0) vsource dc=VDD*(floor(MAIN_CODE/8)-2*floor(MAIN_CODE/16))
+DUT (OUTN OUTP main_B3 main_B2 main_B1 main_B0 VDC VDD 0) VCO_ClassB_NMOS
+opts options temp=27 tnom=27 reltol=0.0001 save=selected
+ic OUTP=1.0005 OUTN=0.9995
+dcOp dc
+dcOpInfo info what=oppoint where=rawfile
+hb (OUTP OUTN) hb oscic=lin tstab=60n saveinit=no autosteady=yes fundfreqs=[8G] maxharms=[15] errpreset=conservative oscmethod=onetier restart=yes annotate=status tstabmethod=gear2only
+hbnoise (OUTP OUTN) hbnoise sweeptype=relative relharmvec=[1] start=10k stop=10M dec=1 maxsideband=15 noiseout=[pm] annotate=status
+save OUTP OUTN VDD_SRC:p VBIAS_SRC:p main_B0 V_main_0:p main_B1 V_main_1:p main_B2 V_main_2:p main_B3 V_main_3:p

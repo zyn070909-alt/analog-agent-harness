@@ -1,0 +1,71 @@
+// Point Netlist Generated on: Nov 30 10:19:31 2026
+// Generated for: spectre
+// Design Netlist Generated on: Nov 30 10:19:31 2026
+// Design library name: ZYN_BRIDGE_DAY1
+// Design cell name: inv_yn_day2_tb
+// Design view name: schematic
+simulator lang=spectre
+include "ade_e.scs"
+global 0
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib" section=tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib" section=res_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib" section=dio_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib" section=bjt_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib" section=mim_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib" section=mom_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_spe.lib" section=var_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_v1p24_res_spe.ckt"
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=mos_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=mim_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=res_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=tm2_res_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=mom_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=var_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=spirind_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=diffind_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=3tdiffind_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=rf_3Tdiff_1talpa_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=rf_3Tdiff_1talpa_psub_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=ind_rf_pgs_n_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=ind_rf_pgs_psub_n_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=diff_ind_3t_rf_pgs_n_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=diff_ind_3t_rf_pgs_psub_n_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=diff_ind_rf_pgs_n_tt
+include "/home/project/SMIC110MMRF/ZYN/smic11mmrf_1233/../models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib" section=diff_ind_rf_pgs_psub_n_tt
+
+// Library name: ZYN_BRIDGE_DAY1
+// Cell name: inv_yn_day2
+// View name: schematic
+
+simulator lang=spice
+.include "distributed.dist"
+simulator lang=spectre
+
+// End of subcircuit definition.
+
+// Library name: ZYN_BRIDGE_DAY1
+// Cell name: inv_yn_day2_tb
+// View name: schematic
+I0 (0 net3 vin vout) INV_FIX_KMHIBP
+V0 (net3 0) vsource dc=1.2 type=dc
+V1 (vin 0) vsource dc=0 type=pulse val0=0 val1=1.2 period=100n delay=200p \
+        rise=50p fall=50p width=50n
+C0 (vout 0) capacitor c=1p
+simulatorOptions options psfversion="1.4.0" reltol=1e-3 vabstol=1e-6 \
+    iabstol=1e-12 temp=27 tnom=27 scalem=1.0 scale=0.9 gmin=1e-12 rforce=1 \
+    maxnotes=5 maxwarns=5 digits=5 cols=80 pivrel=1e-3 \
+    sensfile="../psf/sens.output" checklimitdest=psf 
+tran tran stop=300n maxstep=100p write="spectre.ic" \
+    writefinal="spectre.fc" annotate=status maxiters=5 
+finalTimeOP info what=oppoint where=rawfile
+dc dc dev=V1 param=dc start=0 stop=1.2 step=0.01 write="spectre.dc" \
+    oppoint=rawfile maxiters=150 maxsteps=10000 annotate=status 
+modelParameter info what=models where=rawfile
+element info what=inst where=rawfile
+outputParameter info what=output where=rawfile
+designParamVals info what=parameters where=rawfile
+primitives info what=primitives where=rawfile
+subckts info what=subckts where=rawfile
+saveOptions options save=allpub
+
+save vin vout

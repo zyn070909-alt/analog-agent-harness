@@ -1,0 +1,75 @@
+[
+  {
+    "case": "open",
+    "method": "fixed_straight_reference",
+    "connected": true,
+    "valid": true,
+    "length_grid": 16,
+    "vias": 0,
+    "elapsed_s": 6.660000053670956e-07
+  },
+  {
+    "case": "open",
+    "method": "astar",
+    "connected": true,
+    "valid": true,
+    "length_grid": 16,
+    "vias": 0,
+    "elapsed_s": 0.00018950900002323579
+  },
+  {
+    "case": "detour",
+    "method": "fixed_straight_reference",
+    "connected": true,
+    "valid": false,
+    "length_grid": 16,
+    "vias": 0,
+    "elapsed_s": 1.2300000094001007e-06
+  },
+  {
+    "case": "detour",
+    "method": "astar",
+    "connected": true,
+    "valid": true,
+    "length_grid": 30,
+    "vias": 0,
+    "elapsed_s": 0.002368541999999252
+  },
+  {
+    "case": "via_required",
+    "method": "fixed_straight_reference",
+    "connected": true,
+    "valid": false,
+    "length_grid": 16,
+    "vias": 0,
+    "elapsed_s": 5.055999992009674e-06
+  },
+  {
+    "case": "via_required",
+    "method": "astar",
+    "connected": true,
+    "valid": true,
+    "length_grid": 16,
+    "vias": 2,
+    "elapsed_s": 0.0008179060000088612
+  },
+  {
+    "case": "blocked",
+    "method": "fixed_straight_reference",
+    "connected": true,
+    "valid": false,
+    "length_grid": 16,
+    "vias": 0,
+    "elapsed_s": 1.4679999935651722e-06
+  },
+  {
+    "case": "blocked",
+    "method": "astar",
+    "connected": false,
+    "valid": false,
+    "length_grid": null,
+    "vias": null,
+    "elapsed_s": 0.0024615330000017366
+  }
+]
+Validated 4 cases; results: /home/project/SMIC110MMRF/ZYN/completion_tools/analog_completion_tools/routing_results
