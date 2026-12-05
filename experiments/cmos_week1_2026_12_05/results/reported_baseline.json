@@ -1,0 +1,87 @@
+{
+  "provenance": "User-pasted laboratory terminal output; original report/waveform bytes have not yet been received in this workspace.",
+  "baseline_cell": "inv_fix_KMHIBp",
+  "baseline_lvs": "CORRECT",
+  "baseline_drc_result_count": 52,
+  "pex": {
+    "steps_returncodes": [
+      0,
+      0,
+      0
+    ],
+    "lvs": "CORRECT",
+    "resistors": 43,
+    "capacitors": 77
+  },
+  "spectre": {
+    "pre_errors": 0,
+    "post_errors": 0,
+    "warnings_post": 14
+  },
+  "metrics": [
+    {
+      "metric": "VOH",
+      "unit": "V",
+      "pre": 1.19075,
+      "post": 1.19049
+    },
+    {
+      "metric": "VOL",
+      "unit": "V",
+      "pre": 1.02687e-07,
+      "post": 1.15781e-07
+    },
+    {
+      "metric": "tpHL",
+      "unit": "ns",
+      "pre": 4.69006,
+      "post": 4.71336
+    },
+    {
+      "metric": "tpLH",
+      "unit": "ns",
+      "pre": 10.9492,
+      "post": 10.9868
+    },
+    {
+      "metric": "rise",
+      "unit": "ns",
+      "pre": 23.7927,
+      "post": 23.8896
+    },
+    {
+      "metric": "fall",
+      "unit": "ns",
+      "pre": 8.95715,
+      "post": 9.02623
+    }
+  ],
+  "autonomous_runs": [
+    {
+      "session": "deepseek_ktumwy70",
+      "last_reported_step": 44,
+      "qualified_candidate_observed": false,
+      "issues": [
+        "repeated inspection",
+        "dbCopyCellView argument error",
+        "candidate lock",
+        "context budget",
+        "time/decision budget"
+      ]
+    },
+    {
+      "session": "deepseek_emddr0d_",
+      "last_reported_step": 13,
+      "qualified_candidate_observed": false,
+      "last_tool_returncode": 127,
+      "stop": "budget_reached"
+    }
+  ],
+  "missing_original_files": [
+    "analog_project_results.zip",
+    "lab build.il and GDS/CDL",
+    "original DRC/LVS/PEX reports",
+    "pre/post waveform CSV",
+    "full lab session outputs"
+  ]
+}

@@ -1,0 +1,38 @@
+test_context_archives_history_and_keeps_original_task (test_agent.AgentTests.test_context_archives_history_and_keeps_original_task) ... ok
+test_interrupted_pending_and_budget (test_agent.AgentTests.test_interrupted_pending_and_budget) ... [1] shell: 
+    exit=0
+达到本次预算，状态已保存；使用 --resume 同一路径继续。
+ok
+test_key_not_in_child_environment (test_agent.AgentTests.test_key_not_in_child_environment) ... ok
+test_malformed_then_tool_feedback_then_finish (test_agent.AgentTests.test_malformed_then_tool_feedback_then_finish) ... [1] shell: 
+    exit=0
+执行状态：model_finished
+已核验
+ok
+test_openai_compatible_http_request (test_agent.AgentTests.test_openai_compatible_http_request) ... ok
+test_path_escape_and_symlink (test_agent.AgentTests.test_path_escape_and_symlink) ... ok
+test_premature_finish_cannot_claim_workflow_complete (test_agent.AgentTests.test_premature_finish_cannot_claim_workflow_complete) ... 执行状态：incomplete
+claimed success
+ok
+test_qualification_pairs_same_gds_and_top (test_agent.AgentTests.test_qualification_pairs_same_gds_and_top) ... ok
+test_repeated_truncation_stops_with_state (test_agent.AgentTests.test_repeated_truncation_stops_with_state) ... 输出截断，自动要求模型拆分为短动作重试。
+输出截断，自动要求模型拆分为短动作重试。
+ok
+test_resume_uses_saved_observation_without_reexecuting (test_agent.AgentTests.test_resume_uses_saved_observation_without_reexecuting) ... 执行状态：model_finished
+恢复完成
+ok
+test_timeout_kills_group (test_agent.AgentTests.test_timeout_kills_group) ... ok
+test_truncation_retries_without_executing_partial_action (test_agent.AgentTests.test_truncation_retries_without_executing_partial_action) ... 输出截断，自动要求模型拆分为短动作重试。
+执行状态：model_finished
+短回答完成
+ok
+test_verify_tool_runs_wrapper_and_reads_real_receipt_format (test_agent.AgentTests.test_verify_tool_runs_wrapper_and_reads_real_receipt_format) ... ok
+test_virtuoso_exit_zero_without_load_marker_fails (test_agent.AgentTests.test_virtuoso_exit_zero_without_load_marker_fails) ... ok
+test_virtuoso_tool_guard_and_marker (test_agent.AgentTests.test_virtuoso_tool_guard_and_marker) ... ok
+test_write_read_and_failed_command (test_agent.AgentTests.test_write_read_and_failed_command) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.061s
+
+OK
+

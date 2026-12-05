@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.key
+*.pem
+psf/
+svdb/
+state.json
+state.before_*.json
+context_archive_*.json
+*.zip
