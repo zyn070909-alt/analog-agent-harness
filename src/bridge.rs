@@ -22,6 +22,7 @@ const RESPONSE_LIMIT: u64 = 8 * 1024 * 1024;
 struct Target<'a> {
     ssh: Option<&'a str>,
     deadline: Instant,
+    request_timeout_secs: u64,
 }
 
 impl Target<'_> {
@@ -29,7 +30,7 @@ impl Target<'_> {
         self.deadline
             .checked_duration_since(Instant::now())
             .filter(|duration| !duration.is_zero())
-            .ok_or_else(|| "Virtuoso Bridge probe timed out".into())
+            .ok_or_else(|| "Virtuoso Bridge request timed out".into())
     }
 
     fn ssh_args(&self) -> [&'static str; 4] {
@@ -146,7 +147,7 @@ fn run(command: &mut Command, input: &[u8]) -> BridgeResult<Vec<u8>> {
     match status.code() {
         Some(0) if written.is_ok() && output.len() as u64 <= RESPONSE_LIMIT => Ok(output),
         Some(66) => Err("The target project has no readable cds.lib".into()),
-        Some(124 | 137) => Err("Virtuoso Bridge probe timed out".into()),
+        Some(124 | 137) => Err("Virtuoso Bridge request timed out".into()),
         _ => Err(format!("Bridge transport failed ({status})")),
     }
 }
@@ -245,7 +246,10 @@ fn call(
     let n = nonce.as_bytes();
     let mut payload = json!({"proto": 1, "nonce": nonce});
     let signature = if let Some(skill) = skill {
-        let timeout = target.remaining()?.as_secs_f64().min(15.0);
+        let timeout = target
+            .remaining()?
+            .as_secs_f64()
+            .min(target.request_timeout_secs as f64);
         let formatted = format!("{timeout:.6}");
         payload["skill"] = json!(skill);
         payload["timeout"] = json!(timeout);
@@ -442,65 +446,110 @@ fn with_authenticated_ciw<T>(
     operation(&eval)
 }
 
-fn receipt(
-    target: &Target,
-    project: &Project,
-    session: &Session,
-    view: Option<&[String]>,
-    started: bool,
+fn read_cellview(
+    eval: &dyn Fn(&str) -> BridgeResult<Vec<Value>>,
+    view: &[String],
 ) -> BridgeResult<Value> {
-    with_authenticated_ciw(target, session, |eval| {
-        let (daemon, port) = session.daemon.expect("authenticated daemon");
-        let mut answer = json!({
-            "ok": true, "host": project.host, "user": project.user,
-            "project": Path::new(&project.cdslib).parent(), "cds_lib": project.cdslib,
-            "profile": session.profile, "workdir": session.workdir,
-            "setup": session.setup, "ciw_pid": session.ciw, "daemon_pid": daemon,
-            "daemon_port": port, "started": started, "ciw_eval": 3
-        });
-        if let Some(view) = view {
-            let names = view
-                .iter()
-                .map(|name| skill_string(name))
-                .collect::<Vec<_>>()
-                .join(" ");
-            let data = eval(&format!(
-                "let((cv result) cv=dbOpenCellViewByType({names} nil \"r\") \
-             when(cv result=list(cv~>libName cv~>cellName cv~>viewName \
-             mapcar(lambda((i) list(i~>name i~>libName i~>cellName)) cv~>instances) \
-             mapcar(lambda((term) term~>name) cv~>terminals)) dbClose(cv) result))"
-            ))
-            .map_err(|error| format!("Could not read the requested cellview: {error}"))?;
-            let [library, cell, name, instances, ports] = data.as_slice() else {
-                return Err("Incomplete CIW cellview result".into());
-            };
-            if [&library, &cell, &name]
-                .iter()
-                .zip(view)
-                .any(|(a, b)| a.as_str() != Some(b))
-            {
-                return Err("The CIW returned a different cellview".into());
-            }
-            let mut rows = Vec::new();
-            for row in oa_list(instances)? {
-                let Some([name, library, cell]) = row.as_array().map(Vec::as_slice) else {
-                    return Err("Malformed instance in OA readback".into());
-                };
-                if ![name, library, cell].iter().all(|value| value.is_string()) {
-                    return Err("Malformed instance name or master in OA readback".into());
-                }
-                rows.push(json!({"name": name, "library": library, "cell": cell}));
-            }
-            let ports = oa_list(ports)?;
-            if !ports.iter().all(Value::is_string) {
-                return Err("Malformed terminal in OA readback".into());
-            }
-            answer["cellview"] = json!({"library": library, "cell": cell, "view": name});
-            answer["instances"] = json!(rows);
-            answer["ports"] = json!(ports);
+    let names = view
+        .iter()
+        .map(|name| skill_string(name))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let data = eval(&format!(
+        "let((cv result) cv=dbOpenCellViewByType({names} nil \"r\") \
+     when(cv result=list(cv~>libName cv~>cellName cv~>viewName \
+     mapcar(lambda((i) list(i~>name i~>libName i~>cellName)) cv~>instances) \
+     mapcar(lambda((term) term~>name) cv~>terminals)) dbClose(cv) result))"
+    ))
+    .map_err(|error| format!("Could not read the requested cellview: {error}"))?;
+    let [library, cell, name, instances, ports] = data.as_slice() else {
+        return Err("Incomplete CIW cellview result".into());
+    };
+    if [&library, &cell, &name]
+        .iter()
+        .zip(view)
+        .any(|(a, b)| a.as_str() != Some(b))
+    {
+        return Err("The CIW returned a different cellview".into());
+    }
+    let mut rows = Vec::new();
+    for row in oa_list(instances)? {
+        let Some([name, library, cell]) = row.as_array().map(Vec::as_slice) else {
+            return Err("Malformed instance in OA readback".into());
+        };
+        if ![name, library, cell].iter().all(|value| value.is_string()) {
+            return Err("Malformed instance name or master in OA readback".into());
         }
-        Ok(answer)
+        rows.push(json!({"name": name, "library": library, "cell": cell}));
+    }
+    let ports = oa_list(ports)?;
+    if !ports.iter().all(Value::is_string) {
+        return Err("Malformed terminal in OA readback".into());
+    }
+    Ok(json!({
+        "cellview": {"library": library, "cell": cell, "view": name},
+        "instances": rows, "ports": ports
+    }))
+}
+
+fn ciw_receipt(project: &Project, session: &Session, started: bool) -> Value {
+    let (daemon, port) = session.daemon.expect("authenticated daemon");
+    json!({
+        "ok": true, "host": project.host, "user": project.user,
+        "project": Path::new(&project.cdslib).parent(), "cds_lib": project.cdslib,
+        "profile": session.profile, "workdir": session.workdir,
+        "setup": session.setup, "ciw_pid": session.ciw, "daemon_pid": daemon,
+        "daemon_port": port, "started": started, "ciw_eval": 3
     })
+}
+
+fn wrap_skill(code: &str) -> String {
+    // The reader can return nil for incomplete syntax or stop at the first
+    // form. Inspect a quoted form for both markers before evaluating its body.
+    let source = skill_string(&format!("'(icAgentStart (progn\n{code}\n) icAgentEnd)"))
+        .replace("\r\n", "\n")
+        .replace(['\r', '\n'], "\\n");
+    format!(
+        concat!(
+            r#"let((parsed outcome) parsed=errset(evalstring({source})) parsed=car(parsed) "#,
+            r#"if(listp(parsed) && length(parsed)==3 && car(parsed)=='icAgentStart "#,
+            r#"&& caddr(parsed)=='icAgentEnd then outcome=errset(eval(cadr(parsed))) "#,
+            r#"if(outcome then list("ok" sprintf(nil "%L" car(outcome))) "#,
+            r#"else list("error" sprintf(nil "%L" errset.errset))) "#,
+            r#"else list("error" "Invalid or incomplete SKILL syntax")))"#
+        ),
+        source = source
+    )
+}
+
+fn evaluate_and_verify(
+    eval: &dyn Fn(&str) -> BridgeResult<Vec<Value>>,
+    answer: &mut Value,
+    skill_code: &str,
+    view: Option<&[String]>,
+) -> BridgeResult<()> {
+    let values = eval(&wrap_skill(skill_code))?;
+    match values.as_slice() {
+        [kind, Value::String(result)] if kind == "ok" => {
+            answer["result"] = json!(result);
+            if let Some(view) = view {
+                match read_cellview(eval, view) {
+                    Ok(verification) => answer["verification"] = verification,
+                    Err(error) => {
+                        answer["ok"] = json!(false);
+                        answer["evaluation_ok"] = json!(true);
+                        answer["error"] = json!(error);
+                    }
+                }
+            }
+        }
+        [kind, Value::String(error)] if kind == "error" => {
+            answer["ok"] = json!(false);
+            answer["error"] = json!(error);
+        }
+        _ => return Err("Unexpected CIW evaluation result".into()),
+    }
+    Ok(())
 }
 
 /// Use the single Harness-owned CIW with the bound project table. The PID
@@ -513,6 +562,7 @@ pub(crate) fn with_opamp_ciw<T>(
     let target = Target {
         ssh,
         deadline: Instant::now() + Duration::from_secs(60),
+        request_timeout_secs: 15,
     };
     let project = inspect(&target, directory, None)?;
     if Path::new(&project.cdslib).parent() != Some(Path::new(directory)) {
@@ -552,6 +602,7 @@ pub(crate) fn opamp_host(
     let target = Target {
         ssh,
         deadline: Instant::now() + Duration::from_secs(120),
+        request_timeout_secs: 15,
     };
     String::from_utf8(target.host(script, args, input.as_bytes())?)
         .map_err(|error| format!("Invalid native Spectre output: {error}"))
@@ -788,6 +839,55 @@ exec "$3" -cdslib "$2" -log "$PWD/CIW.log" -restore "$PWD/virtuoso_setup.il"
     Ok((unit, format!("{directory}/virtuoso_setup.il")))
 }
 
+fn validate_cellview(cellview: Option<&[String]>) -> BridgeResult<()> {
+    if cellview.is_some_and(|names| {
+        names.len() != 3
+            || names.iter().any(|name| {
+                name.trim().is_empty() || !name.bytes().all(|byte| matches!(byte, 32..=126))
+            })
+    }) {
+        return Err(
+            "A cellview requires three nonblank printable ASCII names: library, cell, view".into(),
+        );
+    }
+    Ok(())
+}
+
+pub fn eval_skill(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    skill_code: &str,
+    verify_cellview: Option<&[String]>,
+    start_bridge: bool,
+    timeout_secs: u64,
+) -> BridgeResult<Value> {
+    let project = project
+        .filter(|path| !path.trim().is_empty())
+        .ok_or("SKILL evaluation requires a bound project")?;
+    if skill_code.trim().is_empty() || skill_code.len() > 64 * 1024 || skill_code.contains('\0') {
+        return Err("skill_code must be nonblank, at most 64 KiB, and contain no NUL bytes".into());
+    }
+    if !(1..=120).contains(&timeout_secs) {
+        return Err("timeout_secs must be between 1 and 120".into());
+    }
+    validate_cellview(verify_cellview)?;
+    with_project_ciw(
+        ssh,
+        Some(project),
+        None,
+        start_bridge,
+        timeout_secs,
+        timeout_secs,
+        |target, project, session, started| {
+            with_authenticated_ciw(target, session, |eval| {
+                let mut answer = ciw_receipt(project, session, started);
+                evaluate_and_verify(eval, &mut answer, skill_code, verify_cellview)?;
+                Ok(answer)
+            })
+        },
+    )
+}
+
 pub fn probe(
     ssh: Option<&str>,
     project: Option<&str>,
@@ -795,6 +895,38 @@ pub fn probe(
     cellview: Option<&[String]>,
     start: bool,
     timeout_secs: u64,
+) -> BridgeResult<Value> {
+    validate_cellview(cellview)?;
+    with_project_ciw(
+        ssh,
+        project,
+        profile,
+        start,
+        timeout_secs,
+        15,
+        |target, project, session, started| {
+            with_authenticated_ciw(target, session, |eval| {
+                let mut answer = ciw_receipt(project, session, started);
+                if let Some(view) = cellview {
+                    let verification = read_cellview(eval, view)?;
+                    for key in ["cellview", "instances", "ports"] {
+                        answer[key] = verification[key].clone();
+                    }
+                }
+                Ok(answer)
+            })
+        },
+    )
+}
+
+fn with_project_ciw(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    profile: Option<&str>,
+    start: bool,
+    timeout_secs: u64,
+    request_timeout_secs: u64,
+    operation: impl FnOnce(&Target<'_>, &Project, &Session, bool) -> BridgeResult<Value>,
 ) -> BridgeResult<Value> {
     if ssh.is_some_and(|host| {
         host.is_empty() || host.starts_with('-') || host.chars().any(char::is_whitespace)
@@ -810,14 +942,6 @@ pub fn probe(
     }) {
         return Err("Invalid Bridge profile name".into());
     }
-    if cellview.is_some_and(|names| {
-        names.len() != 3
-            || names
-                .iter()
-                .any(|name| name.is_empty() || !name.bytes().all(|byte| matches!(byte, 32..=126)))
-    }) {
-        return Err("A cellview requires three printable ASCII names: library, cell, view".into());
-    }
     let project_path = match (project, ssh) {
         (Some(path), _) if !path.is_empty() => path,
         (None, None) => ".",
@@ -826,7 +950,11 @@ pub fn probe(
     let deadline = Instant::now()
         .checked_add(Duration::from_secs(timeout_secs))
         .ok_or("Invalid Bridge probe timeout")?;
-    let target = Target { ssh, deadline };
+    let target = Target {
+        ssh,
+        deadline,
+        request_timeout_secs,
+    };
     let mut project = inspect(&target, project_path, profile)?;
     let mut launch = None;
     loop {
@@ -835,7 +963,7 @@ pub fn probe(
                 if launch.as_ref().is_some_and(|(_, setup)| setup != &session.setup) {
                     return Err("Another CIW matched the requested profile during startup".into());
                 }
-                let mut result = receipt(&target, &project, session, cellview, launch.is_some())?;
+                let mut result = operation(&target, &project, session, launch.is_some())?;
                 if let Some((unit, _)) = launch {
                     result["launch_unit"] = json!(unit);
                 }
@@ -883,6 +1011,65 @@ mod tests {
     }
 
     #[test]
+    fn rejects_invalid_skill_inputs_before_transport() {
+        let project = Some("/nonexistent");
+        for code in ["", " \n\t", "a\0b", &"a".repeat(64 * 1024 + 1)] {
+            assert!(eval_skill(None, project, code, None, false, 60)
+                .unwrap_err()
+                .contains("skill_code"));
+        }
+        for timeout in [0, 121] {
+            assert!(eval_skill(None, project, "nil", None, false, timeout)
+                .unwrap_err()
+                .contains("timeout_secs"));
+        }
+        for names in [
+            vec!["lib".into()],
+            vec!["lib".into(), " ".into(), "layout".into()],
+        ] {
+            assert!(eval_skill(None, project, "nil", Some(&names), false, 60)
+                .unwrap_err()
+                .contains("cellview"));
+        }
+        assert!(eval_skill(None, None, "nil", None, false, 60)
+            .unwrap_err()
+            .contains("bound project"));
+    }
+
+    #[test]
+    fn wraps_source_and_decodes_ciw_success_and_error() {
+        let code = "printf(\"a\\\\b\")\r\nnil ; comment";
+        let wrapper = wrap_skill(code);
+        assert!(wrapper
+            .contains(r#"errset(evalstring("'(icAgentStart (progn\nprintf(\"a\\\\b\")\nnil ; comment\n) icAgentEnd)"))"#));
+        assert!(!wrapper.contains(['\r', '\n']));
+        let view = ["lib".into(), "candidate".into(), "layout".into()];
+        let success = |request: &str| {
+            if request.contains("errset(evalstring") {
+                skill_list(br#"("ok" "nil")"#)
+            } else {
+                assert!(
+                    request.contains(r#"dbOpenCellViewByType("lib" "candidate" "layout" nil "r")"#)
+                );
+                skill_list(br#"("lib" "candidate" "layout" (("NM0" "pdk" "n12")) ("in"))"#)
+            }
+        };
+        let mut receipt = json!({"ok": true});
+        evaluate_and_verify(&success, &mut receipt, code, Some(&view)).unwrap();
+        assert_eq!(receipt["result"], "nil");
+        assert_eq!(receipt["verification"]["instances"][0]["name"], "NM0");
+        assert_eq!(receipt["verification"]["ports"], json!(["in"]));
+
+        let failure = |request: &str| {
+            assert!(request.contains("errset(evalstring"));
+            skill_list(br#"("error" "syntax error")"#)
+        };
+        let mut receipt = json!({"ok": true});
+        evaluate_and_verify(&failure, &mut receipt, code, Some(&view)).unwrap();
+        assert_eq!(receipt, json!({"ok": false, "error": "syntax error"}));
+    }
+
+    #[test]
     fn authenticates_local_tcp_responses_and_rejects_tampering() {
         use std::net::TcpListener;
 
@@ -916,6 +1103,7 @@ mod tests {
         let target = Target {
             ssh: None,
             deadline: Instant::now() + Duration::from_secs(3),
+            request_timeout_secs: 15,
         };
         assert_eq!(
             call(&target, port, token, None, None).unwrap(),

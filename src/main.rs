@@ -4,6 +4,7 @@ mod opamp;
 mod runtime;
 mod skills;
 mod web;
+mod workspace_tools;
 
 use clap::{Args, Parser, Subcommand};
 use serde_json::{json, Value};

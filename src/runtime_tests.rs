@@ -477,3 +477,176 @@ fn long_sizing_receipt_exposes_native_failure_and_preserves_candidate_evidence()
     );
     assert_eq!(load_observation(&directory, &session, 1).unwrap(), receipt);
 }
+
+#[test]
+fn model_reads_a_project_file_and_runs_a_shell_command_in_one_turn() {
+    let fixture = Fixture::new();
+    let project = fixture.0.join("workspace");
+    fs::create_dir(&project).unwrap();
+    fs::write(project.join("cds.lib"), "DEFINE mock ./mock\n").unwrap();
+    let id = create_in(&fixture.0, None, Some(project.to_str().unwrap().into())).unwrap();
+    let directory = fixture.0.join(id);
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let request = exchange(
+            listener.accept().unwrap().0,
+            json!({
+                "role": "assistant", "content": null,
+                "tool_calls": [
+                    tool_call("read-workspace", "read_file", json!({"path": "cds.lib"})),
+                    tool_call("shell-workspace", "run_shell", json!({"command": "printf 'mock simulator 1.0\\n'"})),
+                ]
+            }),
+        );
+        let tools = request["tools"].as_array().unwrap();
+        for name in [
+            "list_dir",
+            "read_file",
+            "write_file",
+            "search_files",
+            "run_shell",
+        ] {
+            let definition = tools
+                .iter()
+                .find(|tool| tool["function"]["name"] == name)
+                .unwrap();
+            assert_eq!(
+                definition["function"]["parameters"]["additionalProperties"],
+                false
+            );
+        }
+        let request = exchange(
+            listener.accept().unwrap().0,
+            reply("Read mock and verified simulator 1.0."),
+        );
+        let tool_result = |index: usize| -> Value {
+            serde_json::from_str(request["messages"][index]["content"].as_str().unwrap()).unwrap()
+        };
+        assert_eq!(
+            tool_result(3)["detail"]["receipt"]["result"]["lines"][0],
+            json!({"line": 1, "text": "DEFINE mock ./mock"})
+        );
+        assert_eq!(
+            tool_result(4)["detail"]["receipt"]["result"]["stdout"],
+            "mock simulator 1.0\n"
+        );
+        assert_eq!(
+            tool_result(4)["detail"]["receipt"]["result"]["exit_code"],
+            0
+        );
+    });
+    let model = Model::new(&base, "local-fake".into(), "fixture-model-secret".into()).unwrap();
+    let reply = run_turn(
+        &directory,
+        "Read cds.lib and check the simulator version.",
+        &model,
+    )
+    .unwrap();
+    assert_eq!(reply, "Read mock and verified simulator 1.0.");
+    server.join().unwrap();
+    let session = load(&directory).unwrap();
+    assert_eq!(session.tool_observations.len(), 2);
+    assert_eq!(session.tool_observations[0].tool, "read_file");
+    assert_eq!(session.tool_observations[1].tool, "run_shell");
+    for sequence in 1..=2 {
+        assert_eq!(
+            load_observation(&directory, &session, sequence).unwrap()["status"],
+            "ok"
+        );
+    }
+}
+
+#[test]
+fn workspace_dispatch_rejects_remote_unbound_and_unknown_arguments() {
+    let fixture = Fixture::new();
+    for ssh in [None, Some("remote.example")] {
+        let id = create_in(&fixture.0, ssh, None).unwrap();
+        let directory = fixture.0.join(id);
+        let session = load(&directory).unwrap();
+        for (name, mut args) in [
+            ("list_dir", json!({})),
+            ("read_file", json!({"path": "cds.lib"})),
+            ("write_file", json!({"path": "new", "content": ""})),
+            ("search_files", json!({"query": "test"})),
+            ("run_shell", json!({"command": "exit 0"})),
+        ] {
+            let error = execute(&directory, &session, &tool_call("test", name, args.clone()));
+            let expected = if ssh.is_some() {
+                "only for local"
+            } else {
+                "bound local project"
+            };
+            assert!(error["error"].as_str().unwrap().contains(expected));
+            args["unknown"] = json!(true);
+            let error = execute(&directory, &session, &tool_call("test", name, args));
+            assert!(error["error"].as_str().unwrap().contains("schema"));
+        }
+    }
+}
+
+#[test]
+fn model_calls_eval_skill_and_receives_validated_observations() {
+    let fixture = Fixture::new();
+    let project = fixture.0.join("project");
+    fs::create_dir(&project).unwrap();
+    fs::write(project.join("cds.lib"), "").unwrap();
+    let id = create_in(&fixture.0, None, Some(project.to_str().unwrap().into())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let request = exchange(
+            listener.accept().unwrap().0,
+            json!({
+                "role": "assistant", "content": null,
+                "tool_calls": [
+                    tool_call("timeout", "virtuoso_eval_skill", json!({"skill_code": "nil", "timeout_secs": 121})),
+                    tool_call("view", "virtuoso_eval_skill", json!({"skill_code": "nil", "verify_cellview": {"library": "lib", "cell": "\n", "view": "layout"}})),
+                    tool_call("unknown", "virtuoso_eval_skill", json!({"skill_code": "nil", "project": "/other"})),
+                    tool_call("bound", "virtuoso_eval_skill", json!({"skill_code": "nil"}))
+                ]
+            }),
+        );
+        assert!(request["tools"].as_array().unwrap().iter().any(|tool| {
+            tool["function"]["name"] == "virtuoso_eval_skill"
+                && tool["function"]["parameters"]["required"] == json!(["skill_code"])
+        }));
+        assert!(request["messages"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains("Never overwrite baseline cellviews"));
+        let request = exchange(
+            listener.accept().unwrap().0,
+            reply("Received four observations."),
+        );
+        for (index, expected) in [
+            "timeout_secs",
+            "cellview",
+            "do not match its schema",
+            "No eligible CIW",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let observation: Value =
+                serde_json::from_str(request["messages"][index + 3]["content"].as_str().unwrap())
+                    .unwrap();
+            assert_eq!(observation["status"], "error");
+            assert!(observation["detail"]["receipt"]["error"]
+                .as_str()
+                .unwrap()
+                .contains(expected));
+        }
+    });
+
+    let model = Model::new(&base, "local-fake".into(), "fixture-model-secret".into()).unwrap();
+    assert_eq!(
+        run_turn(&directory, "Evaluate SKILL", &model).unwrap(),
+        "Received four observations."
+    );
+    server.join().unwrap();
+    let session = load(&directory).unwrap();
+    assert_eq!(session.tool_observations.len(), 4);
+    assert_eq!(session.tool_observations[3].tool, "virtuoso_eval_skill");
+}

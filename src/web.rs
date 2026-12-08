@@ -181,7 +181,7 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
     }
 }
 
-fn desktop() -> Option<Value> {
+fn vnc_url() -> Option<reqwest::Url> {
     let url = reqwest::Url::parse(&std::env::var("IC_AGENT_VNC_URL").ok()?).ok()?;
     if !matches!(url.scheme(), "http" | "https")
         || url.host().is_none()
@@ -190,6 +190,11 @@ fn desktop() -> Option<Value> {
     {
         return None;
     }
+    Some(url)
+}
+
+fn desktop() -> Option<Value> {
+    let url = vnc_url()?;
     Some(json!({
         "url": url.as_str(),
         "ssh": std::env::var("IC_AGENT_VNC_SSH").ok().filter(|value| !value.is_empty()),
@@ -261,6 +266,16 @@ fn json_reply(status: u16, value: Value) -> Reply {
 }
 
 fn response(status: u16, mime: &str, body: &str) -> Reply {
+    let mut policy =
+        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+            .to_owned();
+    if mime == "text/html; charset=utf-8" {
+        if let Some(url) = vnc_url() {
+            policy.push_str("; frame-src 'self' ");
+            policy.push_str(&url.origin().ascii_serialization());
+        }
+    }
+
     Response::from_string(body)
         .with_status_code(status)
         .with_header(Header::from_bytes("Content-Type", mime).unwrap())
@@ -269,7 +284,7 @@ fn response(status: u16, mime: &str, body: &str) -> Reply {
         .with_header(
             Header::from_bytes(
                 "Content-Security-Policy",
-                "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+                policy.as_bytes(),
             )
             .unwrap(),
         )
