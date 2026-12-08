@@ -5,6 +5,9 @@ let token = "";
 let selected = "";
 let pending = false;
 let marketPending = false;
+let desktopConfig = null;
+let currentHistory = "";
+let refreshing = false;
 
 function status(message, error = false) {
   byId("status").textContent = message;
@@ -53,22 +56,42 @@ function setPending(value) {
 }
 
 function display(history) {
+  const serialized = JSON.stringify(history);
+  if (serialized === currentHistory) return;
+  currentHistory = serialized;
+  const transcript = byId("history");
+  const wasAtEnd = transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight < 48;
+  const previousScroll = transcript.scrollTop;
+  const expanded = new Map([...transcript.querySelectorAll("details[open][data-receipt]")]
+    .map(panel => [panel.dataset.receipt, panel]));
   byId("target").textContent = targetLabel(history);
+  updateDesktop(history);
   const nodes = [];
   for (const message of history.messages || []) {
     const node = element("article");
     const labels = { user: "你", assistant: "Agent", tool: "工具回执", system: "系统" };
     node.append(element("h3", labels[message.role] || message.role));
-    if (typeof message.content === "string" && message.content) {
+    if (message.role === "tool" && message.content) {
+      node.append(details("工具输出", message.content));
+    } else if (typeof message.content === "string" && message.content) {
       node.append(element("p", message.content));
     }
-    if (message.tool_calls) node.append(details("工具调用", message.tool_calls));
+    if (message.tool_calls) {
+      const names = message.tool_calls.map(call => call.function?.name).filter(Boolean);
+      node.append(details(`工具调用 · ${names.join("、")}`, message.tool_calls));
+    }
     if (message.tool_call_id) node.append(element("p", message.tool_call_id, "session-id"));
     nodes.push(node);
   }
   for (const [index, receipt] of (history.tool_observations || []).entries()) {
     const sequence = index + 1;
+    const key = history.id + ":" + sequence;
+    if (expanded.has(key)) {
+      nodes.push(expanded.get(key));
+      continue;
+    }
     const panel = element("details");
+    panel.dataset.receipt = key;
     const contents = element("pre");
     panel.append(element("summary", `回执 ${sequence} · ${receipt.tool} · ${receipt.status}`), contents);
     let loaded = false;
@@ -88,7 +111,45 @@ function display(history) {
   }
   if (nodes.length === 0) nodes.push(element("p", "此会话尚无消息。"));
   nodes.push(details("完整会话记录", history));
-  byId("history").replaceChildren(...nodes);
+  transcript.replaceChildren(...nodes);
+  transcript.scrollTop = wasAtEnd ? transcript.scrollHeight : previousScroll;
+}
+
+function updateDesktop(history) {
+  const matches = desktopConfig?.project === history.project &&
+    (desktopConfig?.ssh || null) === (history.ssh || null);
+  byId("desktop-connect").hidden = !matches;
+  if (!matches) {
+    const frame = byId("desktop-view");
+    frame.hidden = true;
+    frame.removeAttribute("src");
+    byId("desktop-status").hidden = false;
+  }
+  byId("desktop-status").textContent = matches
+    ? "此会话有对应的实时 VNC 画面。"
+    : "这个会话没有绑定 Virtuoso VNC。";
+}
+
+byId("desktop-connect").onclick = () => {
+  const frame = byId("desktop-view");
+  if (!frame.hasAttribute("src")) frame.src = desktopConfig.url;
+  frame.hidden = false;
+  byId("desktop-status").hidden = true;
+};
+
+async function refreshLive() {
+  const id = selected;
+  if (!id || refreshing || document.hidden) return;
+  refreshing = true;
+  try {
+    const history = await api("/sessions/" + encodeURIComponent(id));
+    if (selected !== id) return;
+    display(history);
+  } catch {
+    // A transient read can be retried without interrupting the turn.
+  } finally {
+    refreshing = false;
+  }
 }
 
 async function loadHistory(id) {
@@ -195,6 +256,7 @@ async function updateMarket(skill) {
 
 async function connect() {
   const defaults = await api("/defaults");
+  desktopConfig = defaults.desktop;
   byId("ssh").value = defaults.ssh || "";
   byId("project").value = defaults.project || "";
   byId("access").hidden = true;
@@ -259,3 +321,4 @@ byId("send").onsubmit = event => {
 };
 
 perform(connect);
+setInterval(refreshLive, 1000);

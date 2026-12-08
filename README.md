@@ -147,3 +147,22 @@ for the HTTP listener, since plain HTTP transmits the token in cleartext.
 - [Reading conclusions and presentation handoff](experiments/cmos_week1_2026_12_05/docs/report_brief.md)
 
 Existing TC2 scripts and learning notes are retained. The CMOS baseline has user-reported LVS/PEX/pre-post simulation evidence, but DRC is not clean. The autonomous-edit prototype has not yet produced a verified successful new candidate. Original laboratory reports, GDS/CDL, extracted netlists, waveform CSV and failed agent sessions are now imported; see the checkpoint README and results/lab_import_audit.json.
+
+### Live chat and Virtuoso view
+
+The workbench refreshes the selected transcript once a second and shows
+persisted messages, tool calls, and receipts as each step completes.
+
+To embed a noVNC client on the right, set the following environment
+variables for the Web process:
+
+- `IC_AGENT_VNC_URL` is the URL of an authenticated noVNC client.
+- `IC_AGENT_VNC_SSH` is the exact SSH alias entered for the associated session.
+  Leave it unset for a local session.
+- `IC_AGENT_VNC_PROJECT` is the exact project directory entered for that session.
+
+The panel opens for that host and project. The VNC server authenticates
+viewers separately. On UbuntuCC, the workbench reverse proxy exposes the
+noVNC client and its WebSocket under `/desktop/` on the workbench address.
+The demo streams a task-specific Virtuoso schematic window in view-only
+mode. Closing that X11 window requires rebinding VNC to another window.

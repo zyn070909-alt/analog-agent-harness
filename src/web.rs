@@ -143,7 +143,7 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
         }
         (&Method::Get, "/api/defaults") => json_reply(
             200,
-            json!({"ssh": defaults.ssh, "project": defaults.project}),
+            json!({"ssh": defaults.ssh, "project": defaults.project, "desktop": desktop()}),
         ),
         _ => {
             let Some(path) = path.strip_prefix("/api/sessions/") else {
@@ -179,6 +179,22 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
             }
         }
     }
+}
+
+fn desktop() -> Option<Value> {
+    let url = reqwest::Url::parse(&std::env::var("IC_AGENT_VNC_URL").ok()?).ok()?;
+    if !matches!(url.scheme(), "http" | "https")
+        || url.host().is_none()
+        || !url.username().is_empty()
+        || url.password().is_some()
+    {
+        return None;
+    }
+    Some(json!({
+        "url": url.as_str(),
+        "ssh": std::env::var("IC_AGENT_VNC_SSH").ok().filter(|value| !value.is_empty()),
+        "project": std::env::var("IC_AGENT_VNC_PROJECT").ok().filter(|value| !value.is_empty())?,
+    }))
 }
 
 #[derive(Deserialize)]
