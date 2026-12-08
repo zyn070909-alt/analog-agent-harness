@@ -1,0 +1,930 @@
+//! Virtuoso Bridge session selection and authenticated CIW requests.
+
+use hmac::{Hmac, Mac};
+use serde_json::{json, Value};
+use sha2::Sha256;
+use std::{
+    env, fs,
+    io::{Read, Write},
+    net::{Ipv4Addr, Shutdown, TcpStream},
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant},
+};
+
+type BridgeResult<T> = Result<T, String>;
+type Signature = Hmac<Sha256>;
+
+const INSPECT: &str = include_str!("bridge/inspect.sh");
+const RESPONSE_LIMIT: u64 = 8 * 1024 * 1024;
+
+struct Target<'a> {
+    ssh: Option<&'a str>,
+    deadline: Instant,
+}
+
+impl Target<'_> {
+    fn remaining(&self) -> BridgeResult<Duration> {
+        self.deadline
+            .checked_duration_since(Instant::now())
+            .filter(|duration| !duration.is_zero())
+            .ok_or_else(|| "Virtuoso Bridge probe timed out".into())
+    }
+
+    fn ssh_args(&self) -> [&'static str; 4] {
+        ["-o", "BatchMode=yes", "-o", "ControlPath=none"]
+    }
+
+    fn timed(&self, executable: &str) -> BridgeResult<Command> {
+        let mut command = Command::new("timeout");
+        command.args([
+            "--kill-after=1s",
+            &format!("{:.6}s", self.remaining()?.as_secs_f64()),
+            executable,
+        ]);
+        Ok(command)
+    }
+
+    fn host(&self, script: &str, args: &[&str], input: &[u8]) -> BridgeResult<Vec<u8>> {
+        let mut command;
+        if let Some(host) = self.ssh {
+            command = self.timed("ssh")?;
+            let remote = std::iter::once("sh")
+                .chain(["-c", script, "bridge"])
+                .chain(args.iter().copied())
+                .map(shell_quote)
+                .collect::<Vec<_>>()
+                .join(" ");
+            command
+                .args(self.ssh_args())
+                .args(["-T", "--", host, &remote]);
+        } else {
+            command = self.timed("sh")?;
+            command.args(["-c", script, "bridge"]).args(args);
+        }
+        run(&mut command, input)
+    }
+
+    fn exchange(&self, port: u16, request: Value) -> BridgeResult<Vec<u8>> {
+        let input = serde_json::to_vec(&request).map_err(|_| "Cannot encode Bridge request")?;
+        if let Some(host) = self.ssh {
+            let mut command = self.timed("ssh")?;
+            command.args(self.ssh_args()).args([
+                "-T",
+                "-W",
+                &format!("127.0.0.1:{port}"),
+                "--",
+                host,
+            ]);
+            return run(&mut command, &input);
+        }
+        let mut stream =
+            TcpStream::connect_timeout(&(Ipv4Addr::LOCALHOST, port).into(), self.remaining()?)
+                .map_err(|_| "Could not connect to the local Bridge daemon")?;
+        stream
+            .set_write_timeout(Some(self.remaining()?))
+            .map_err(|_| "Could not set Bridge write timeout")?;
+        stream
+            .write_all(&input)
+            .map_err(|_| "Could not send Bridge request")?;
+        stream
+            .shutdown(Shutdown::Write)
+            .map_err(|_| "Could not complete Bridge request")?;
+        let mut response = Vec::new();
+        let mut chunk = [0; 8192];
+        loop {
+            stream
+                .set_read_timeout(Some(self.remaining()?))
+                .map_err(|_| "Could not set Bridge read timeout")?;
+            let count = stream
+                .read(&mut chunk)
+                .map_err(|_| "Bridge response timed out or disconnected")?;
+            if count == 0 {
+                break;
+            }
+            response.extend_from_slice(&chunk[..count]);
+            if response.len() as u64 > RESPONSE_LIMIT {
+                return Err("Bridge reply exceeds the response limit".into());
+            }
+        }
+        Ok(response)
+    }
+}
+
+fn run(command: &mut Command, input: &[u8]) -> BridgeResult<Vec<u8>> {
+    let mut child = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| format!("Could not run Bridge transport: {error}"))?;
+    let mut stdout = child
+        .stdout
+        .take()
+        .ok_or("Bridge transport has no stdout")?;
+    let reader = thread::spawn(move || {
+        let mut output = Vec::new();
+        stdout
+            .by_ref()
+            .take(RESPONSE_LIMIT + 1)
+            .read_to_end(&mut output)?;
+        Ok::<_, std::io::Error>(output)
+    });
+    let written = child
+        .stdin
+        .take()
+        .ok_or("Bridge transport has no stdin")?
+        .write_all(input);
+    let status = child
+        .wait()
+        .map_err(|_| "Could not wait for Bridge transport")?;
+    let output = reader
+        .join()
+        .map_err(|_| "Bridge transport reader failed")?
+        .map_err(|_| "Could not read Bridge transport response")?;
+    match status.code() {
+        Some(0) if written.is_ok() && output.len() as u64 <= RESPONSE_LIMIT => Ok(output),
+        Some(66) => Err("The target project has no readable cds.lib".into()),
+        Some(124 | 137) => Err("Virtuoso Bridge probe timed out".into()),
+        _ => Err(format!("Bridge transport failed ({status})")),
+    }
+}
+
+fn shell_quote(value: &str) -> String {
+    format!("'{}'", value.replace('\'', "'\"'\"'"))
+}
+
+#[derive(Debug)]
+struct Session {
+    profile: String,
+    ciw: u32,
+    daemon: Option<(u32, u16)>,
+    workdir: String,
+    setup: String,
+}
+
+struct Project {
+    host: String,
+    user: String,
+    cdslib: String,
+    sessions: Vec<Session>,
+}
+
+fn inspect(target: &Target, project: &str, profile: Option<&str>) -> BridgeResult<Project> {
+    let output = target.host(INSPECT, &[project], &[])?;
+    let output =
+        std::str::from_utf8(&output).map_err(|_| "Bridge host returned non-UTF-8 paths")?;
+    let fields: Vec<&str> = output
+        .strip_suffix('\0')
+        .ok_or("Incomplete Bridge host inspection")?
+        .split('\0')
+        .collect();
+    let [host, user, cdslib, records @ ..] = fields.as_slice() else {
+        return Err("Incomplete Bridge host identity".into());
+    };
+    let mut sessions = Vec::new();
+    for row in records.chunks(7) {
+        let [owned, name, ciw, workdir, setup, daemon, port] = row else {
+            return Err("Incomplete Bridge process record".into());
+        };
+        // Implicit selection is limited to Harness sessions. A legacy session
+        // requires its exact, explicitly authorized profile.
+        match profile {
+            Some(profile) if profile == *name => (),
+            None if *owned == "1" => (),
+            _ => continue,
+        }
+        let ciw = ciw.parse().map_err(|_| "Invalid Bridge CIW process ID")?;
+        let daemon = daemon
+            .parse()
+            .ok()
+            .zip(port.parse::<u16>().ok().filter(|port| *port > 0));
+        sessions.push(Session {
+            profile: (*name).into(),
+            ciw,
+            daemon,
+            workdir: (*workdir).into(),
+            setup: (*setup).into(),
+        });
+    }
+    Ok(Project {
+        host: (*host).into(),
+        user: (*user).into(),
+        cdslib: (*cdslib).into(),
+        sessions,
+    })
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+fn mac(token: &[u8], fields: &[&[u8]]) -> Signature {
+    let mut signature = Signature::new_from_slice(token).expect("HMAC accepts keys of any length");
+    for field in fields {
+        signature.update(field.len().to_string().as_bytes());
+        signature.update(b":");
+        signature.update(field);
+    }
+    signature
+}
+
+fn call(
+    target: &Target,
+    port: u16,
+    token: &[u8],
+    skill: Option<&str>,
+    instance: Option<&str>,
+) -> BridgeResult<Vec<u8>> {
+    let mut random = [0; 16];
+    fs::File::open("/dev/urandom")
+        .and_then(|mut file| file.read_exact(&mut random))
+        .map_err(|_| "Could not generate a Bridge nonce")?;
+    let nonce = hex(&random);
+    let n = nonce.as_bytes();
+    let mut payload = json!({"proto": 1, "nonce": nonce});
+    let signature = if let Some(skill) = skill {
+        let timeout = target.remaining()?.as_secs_f64().min(15.0);
+        let formatted = format!("{timeout:.6}");
+        payload["skill"] = json!(skill);
+        payload["timeout"] = json!(timeout);
+        if let Some(instance) = instance {
+            payload["op"] = json!("execute");
+            payload["daemon_instance"] = json!(instance);
+            mac(
+                token,
+                &[
+                    b"vb1-execute",
+                    b"1",
+                    n,
+                    instance.as_bytes(),
+                    formatted.as_bytes(),
+                    skill.as_bytes(),
+                ],
+            )
+        } else {
+            mac(
+                token,
+                &[
+                    b"vb1-request",
+                    b"1",
+                    n,
+                    formatted.as_bytes(),
+                    skill.as_bytes(),
+                ],
+            )
+        }
+    } else {
+        payload["op"] = json!("hello");
+        mac(token, &[b"vb1-hello", b"1", n])
+    };
+    payload["mac"] = json!(hex(&signature.finalize().into_bytes()));
+    let response = target.exchange(port, payload)?;
+    let Some((status, rest)) = response.split_first() else {
+        return Err("Bridge returned an empty reply".into());
+    };
+    let (signature, body) = rest
+        .split_at_checked(64)
+        .ok_or("Bridge reply has no authentication tag")?;
+    let signature = signature
+        .chunks_exact(2)
+        .map(|chunk| {
+            std::str::from_utf8(chunk)
+                .ok()
+                .and_then(|value| u8::from_str_radix(value, 16).ok())
+        })
+        .collect::<Option<Vec<_>>>()
+        .ok_or("Bridge reply has an invalid authentication tag")?;
+    mac(token, &[b"vb1-response", n, &[*status], body])
+        .verify_slice(&signature)
+        .map_err(|_| "Bridge reply authentication failed")?;
+    if *status != 2 {
+        return Err("The authenticated Bridge reported a CIW error or busy state".into());
+    }
+    Ok(body.to_vec())
+}
+
+pub(crate) fn skill_string(value: &str) -> String {
+    format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\""))
+}
+
+fn skill_list(bytes: &[u8]) -> BridgeResult<Vec<Value>> {
+    fn read_value(input: &mut &str, depth: u8) -> Option<Value> {
+        *input = input.trim_start();
+        if depth > 8 {
+            return None;
+        }
+        match input.as_bytes().first()? {
+            b'(' => {
+                *input = &input[1..];
+                let mut values = Vec::new();
+                while !input.trim_start().starts_with(')') {
+                    values.push(read_value(input, depth + 1)?);
+                }
+                *input = &input.trim_start()[1..];
+                Some(json!(values))
+            }
+            b'"' => {
+                let mut escaped = false;
+                let end = input
+                    .as_bytes()
+                    .iter()
+                    .enumerate()
+                    .skip(1)
+                    .find_map(|(i, byte)| {
+                        let closes = !escaped && *byte == b'"';
+                        escaped = !escaped && *byte == b'\\';
+                        closes.then_some(i + 1)
+                    })?;
+                let mut value = String::new();
+                let mut chars = input[1..end - 1].chars();
+                while let Some(ch) = chars.next() {
+                    value.push(if ch == '\\' {
+                        match chars.next()? {
+                            'n' => '\n',
+                            'r' => '\r',
+                            't' => '\t',
+                            escaped => escaped,
+                        }
+                    } else {
+                        ch
+                    });
+                }
+                *input = &input[end..];
+                Some(json!(value))
+            }
+            _ => {
+                let end = input
+                    .find(|c: char| c.is_whitespace() || matches!(c, '(' | ')'))
+                    .unwrap_or(input.len());
+                let (atom, rest) = input.split_at(end);
+                *input = rest;
+                match atom {
+                    "nil" => Some(Value::Null),
+                    _ => atom.parse::<u64>().ok().map(|n| json!(n)),
+                }
+            }
+        }
+    }
+    let mut input = std::str::from_utf8(bytes).map_err(|_| "The CIW result is not UTF-8")?;
+    match read_value(&mut input, 0) {
+        Some(Value::Array(values)) if input.trim().is_empty() => Ok(values),
+        _ => Err("Unexpected CIW result; expected a SKILL list".into()),
+    }
+}
+
+const TOKEN: &str = r#"
+set -eu
+d=$HOME/.virtuoso-bridge
+f=$d/bridge_token
+uid=$(id -u)
+[ -d "$d" ] && [ ! -L "$d" ] && [ "$(stat -c '%u:%a' "$d")" = "$uid:700" ]
+[ -f "$f" ] && [ ! -L "$f" ] && [ "$(stat -c '%u:%a' "$f")" = "$uid:600" ]
+cat -- "$f"
+"#;
+
+fn with_authenticated_ciw<T>(
+    target: &Target,
+    session: &Session,
+    operation: impl FnOnce(&dyn Fn(&str) -> BridgeResult<Vec<Value>>) -> BridgeResult<T>,
+) -> BridgeResult<T> {
+    let (_, port) = session
+        .daemon
+        .ok_or("The selected CIW exists but its Bridge daemon is not ready")?;
+    let token = target
+        .host(TOKEN, &[], &[])
+        .map_err(|_| "The target Bridge token is unavailable or lacks private permissions")?;
+    let token = std::str::from_utf8(&token)
+        .map_err(|_| "Invalid target Bridge token")?
+        .trim();
+    if token.len() != 64 || !token.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err("Invalid target Bridge token".into());
+    }
+    let capabilities: Value =
+        serde_json::from_slice(&call(target, port, token.as_bytes(), None, None)?)
+            .map_err(|_| "Invalid Bridge capabilities")?;
+    if capabilities["proto"] != 1
+        || capabilities["auth"] != "on"
+        || capabilities["virtuoso_pid"]
+            .as_u64()
+            .is_some_and(|pid| pid != u64::from(session.ciw))
+    {
+        return Err("Bridge authentication capabilities conflict with the selected CIW".into());
+    }
+    let instance = match capabilities["instance_bound_requests"].as_u64() {
+        Some(1) => Some(
+            capabilities["daemon_instance"]
+                .as_str()
+                .filter(|value| {
+                    value.len() == 32 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+                })
+                .ok_or("Invalid Bridge daemon instance ID")?,
+        ),
+        None | Some(0) if capabilities["instance_record"].is_null() => None,
+        _ => return Err("Unsupported Bridge instance binding".into()),
+    };
+    let eval = |skill: &str| {
+        let response = call(target, port, token.as_bytes(), Some(skill), instance)?;
+        skill_list(&response)
+    };
+    let identity = eval("list(1+2 ipcGetPid() getWorkingDir())")?;
+    let matches = matches!(identity.as_slice(), [sum, pid, directory]
+        if sum == &json!(3) && pid == &json!(session.ciw) &&
+        directory.as_str().is_some_and(|cwd| cwd.trim_end_matches('/') == session.workdir.trim_end_matches('/')));
+    if !matches {
+        return Err(
+            "The authenticated CIW does not match the selected process and working directory"
+                .into(),
+        );
+    }
+
+    operation(&eval)
+}
+
+fn receipt(
+    target: &Target,
+    project: &Project,
+    session: &Session,
+    view: Option<&[String]>,
+    started: bool,
+) -> BridgeResult<Value> {
+    with_authenticated_ciw(target, session, |eval| {
+        let (daemon, port) = session.daemon.expect("authenticated daemon");
+        let mut answer = json!({
+            "ok": true, "host": project.host, "user": project.user,
+            "project": Path::new(&project.cdslib).parent(), "cds_lib": project.cdslib,
+            "profile": session.profile, "workdir": session.workdir,
+            "setup": session.setup, "ciw_pid": session.ciw, "daemon_pid": daemon,
+            "daemon_port": port, "started": started, "ciw_eval": 3
+        });
+        if let Some(view) = view {
+            let names = view
+                .iter()
+                .map(|name| skill_string(name))
+                .collect::<Vec<_>>()
+                .join(" ");
+            let data = eval(&format!(
+                "let((cv result) cv=dbOpenCellViewByType({names} nil \"r\") \
+             when(cv result=list(cv~>libName cv~>cellName cv~>viewName \
+             mapcar(lambda((i) list(i~>name i~>libName i~>cellName)) cv~>instances) \
+             mapcar(lambda((term) term~>name) cv~>terminals)) dbClose(cv) result))"
+            ))
+            .map_err(|error| format!("Could not read the requested cellview: {error}"))?;
+            let [library, cell, name, instances, ports] = data.as_slice() else {
+                return Err("Incomplete CIW cellview result".into());
+            };
+            if [&library, &cell, &name]
+                .iter()
+                .zip(view)
+                .any(|(a, b)| a.as_str() != Some(b))
+            {
+                return Err("The CIW returned a different cellview".into());
+            }
+            let mut rows = Vec::new();
+            for row in oa_list(instances)? {
+                let Some([name, library, cell]) = row.as_array().map(Vec::as_slice) else {
+                    return Err("Malformed instance in OA readback".into());
+                };
+                if ![name, library, cell].iter().all(|value| value.is_string()) {
+                    return Err("Malformed instance name or master in OA readback".into());
+                }
+                rows.push(json!({"name": name, "library": library, "cell": cell}));
+            }
+            let ports = oa_list(ports)?;
+            if !ports.iter().all(Value::is_string) {
+                return Err("Malformed terminal in OA readback".into());
+            }
+            answer["cellview"] = json!({"library": library, "cell": cell, "view": name});
+            answer["instances"] = json!(rows);
+            answer["ports"] = json!(ports);
+        }
+        Ok(answer)
+    })
+}
+
+/// Use the single Harness-owned CIW with the bound project table. The PID
+/// and working-directory check runs in the same CIW evaluation as each action.
+pub(crate) fn with_opamp_ciw<T>(
+    ssh: Option<&str>,
+    directory: &str,
+    operation: impl FnOnce(&dyn Fn(&str) -> BridgeResult<Vec<Value>>, Value) -> BridgeResult<T>,
+) -> BridgeResult<T> {
+    let target = Target {
+        ssh,
+        deadline: Instant::now() + Duration::from_secs(60),
+    };
+    let project = inspect(&target, directory, None)?;
+    if Path::new(&project.cdslib).parent() != Some(Path::new(directory)) {
+        return Err("The Spectre run and CIW are bound to different project directories".into());
+    }
+    let [session] = project.sessions.as_slice() else {
+        return Err(
+            "Native OA requires exactly one running Harness-owned CIW for the bound project".into(),
+        );
+    };
+    with_authenticated_ciw(&target, session, |eval| {
+        let guarded_eval = |skill: &str| {
+            eval(&format!(
+                "if(ipcGetPid() == {} && (getWorkingDir() == {} || getWorkingDir() == {}) then {} else list(\"error\" \"CIW identity changed\"))",
+                session.ciw,
+                skill_string(session.workdir.trim_end_matches('/')),
+                skill_string(&format!("{}/", session.workdir.trim_end_matches('/'))),
+                skill,
+            ))
+        };
+        operation(
+            &guarded_eval,
+            json!({
+                "host": project.host, "user": project.user, "cds_lib": project.cdslib,
+                "profile": session.profile, "ciw_pid": session.ciw, "workdir": session.workdir
+            }),
+        )
+    })
+}
+
+pub(crate) fn opamp_host(
+    ssh: Option<&str>,
+    script: &str,
+    args: &[&str],
+    input: &str,
+) -> BridgeResult<String> {
+    let target = Target {
+        ssh,
+        deadline: Instant::now() + Duration::from_secs(120),
+    };
+    String::from_utf8(target.host(script, args, input.as_bytes())?)
+        .map_err(|error| format!("Invalid native Spectre output: {error}"))
+}
+
+fn oa_list(value: &Value) -> BridgeResult<&[Value]> {
+    if value.is_null() {
+        Ok(&[])
+    } else {
+        value
+            .as_array()
+            .map(Vec::as_slice)
+            .ok_or_else(|| "Malformed collection in OA readback".into())
+    }
+}
+
+const RESOURCES: [&str; 6] = [
+    "ramic_bridge.il",
+    "ramic_bridge_daemon_3.py",
+    "ramic_owner.py",
+    "ramic_paths.py",
+    "ramic_registry.py",
+    "ramic_request_recovery.py",
+];
+const RESOURCE_SUFFIX: &str = "virtuoso_bridge/virtuoso/basic/resources";
+
+fn resources() -> BridgeResult<PathBuf> {
+    let valid = |path: &Path| RESOURCES.iter().all(|name| path.join(name).is_file());
+    if let Some(directory) = env::var_os("VB_HARNESS_RESOURCES") {
+        let directory = PathBuf::from(directory);
+        return valid(&directory).then_some(directory).ok_or_else(|| {
+            "VB_HARNESS_RESOURCES lacks the installed Bridge daemon resources".into()
+        });
+    }
+    if let Some(paths) = env::var_os("PATH") {
+        for path in env::split_paths(&paths) {
+            let Ok(executable) = fs::canonicalize(path.join("virtuoso-bridge")) else {
+                continue;
+            };
+            let Some(prefix) = executable.parent().and_then(Path::parent) else {
+                continue;
+            };
+            for python in fs::read_dir(prefix.join("lib"))
+                .into_iter()
+                .flatten()
+                .flatten()
+            {
+                let packages = python.path().join("site-packages");
+                let wheel = packages.join(RESOURCE_SUFFIX);
+                if valid(&wheel) {
+                    return Ok(wheel);
+                }
+                for entry in fs::read_dir(packages).into_iter().flatten().flatten() {
+                    let name = entry.file_name();
+                    let name = name.to_string_lossy();
+                    if !name.starts_with("__editable__.virtuoso_bridge-") || !name.ends_with(".pth")
+                    {
+                        continue;
+                    }
+                    for line in fs::read_to_string(entry.path()).unwrap_or_default().lines() {
+                        let directory = Path::new(line).join(RESOURCE_SUFFIX);
+                        if Path::new(line).is_absolute() && valid(&directory) {
+                            return Ok(directory);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Err("Could not locate the installed Virtuoso Bridge bootstrap resources; set VB_HARNESS_RESOURCES".into())
+}
+
+const PREPARE: &str = r#"
+set -eu
+umask 077
+b=$HOME/.virtuoso-bridge
+d=$b/analog-harness
+mkdir -p -- "$d"
+uid=$(id -u)
+for folder in "$b" "$d"; do
+    [ ! -L "$folder" ] && [ "$(stat -c '%u:%a' -- "$folder")" = "$uid:700" ] || exit 1
+done
+virtuoso=$(command -v virtuoso)
+python=
+for candidate in /usr/bin/python3.12 /usr/bin/python3.11 /usr/bin/python3; do
+    if [ -x "$candidate" ]; then python=$candidate; break; fi
+done
+[ -n "$python" ]
+session=$(mktemp -d "$d/ciw-XXXXXXXX")
+printf '%s' "$1" > "$session/profile"
+printf '%s\0' "$session" "$virtuoso" "$python"
+"#;
+
+fn cold_start(target: &Target, project: &Project, profile: &str) -> BridgeResult<(String, String)> {
+    let resources = resources()?;
+    let display = env::var("DISPLAY")
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or("Starting Virtuoso requires a visible X11 DISPLAY")?;
+    let preparation = String::from_utf8(target.host(PREPARE, &[profile], &[])?)
+        .map_err(|_| "Invalid Bridge session directory")?;
+    let fields: Vec<_> = preparation
+        .strip_suffix('\0')
+        .unwrap_or_default()
+        .split('\0')
+        .collect();
+    let [directory, virtuoso, python] = fields.as_slice() else {
+        return Err("Incomplete Bridge startup paths".into());
+    };
+    if fields
+        .iter()
+        .any(|path| !path.starts_with('/') || path.chars().any(char::is_control))
+    {
+        return Err("Invalid Bridge startup paths".into());
+    }
+    let mut files = Vec::new();
+    for name in RESOURCES {
+        let bytes = fs::read(resources.join(name))
+            .map_err(|_| format!("Could not read the installed {name}"))?;
+        files.push((name, bytes));
+    }
+    // These settings are the installed Bridge's loopback/auto-port setup.
+    let mut setup = String::new();
+    for (key, value) in [
+        (
+            "RB_DAEMON_PATH",
+            format!("{directory}/ramic_bridge_daemon_3.py"),
+        ),
+        ("RB_PYTHON_PATH", (*python).into()),
+        ("RB_PORT", "0".into()),
+        ("RB_AUTO_PORT", "1".into()),
+        ("RB_LISTEN_ALL", "0".into()),
+        (
+            "RB_IDENTITY_PATH",
+            format!("{directory}/daemon_identity.txt"),
+        ),
+        ("RB_SCRATCH_ROOT", format!("{directory}/registry")),
+    ] {
+        setup.push_str(&format!(
+            "setShellEnvVar(\"{key}\" {})\n",
+            skill_string(&value)
+        ));
+    }
+    setup.push_str(&format!(
+        "load({})\n",
+        skill_string(&format!("{directory}/ramic_bridge.il"))
+    ));
+    files.push(("virtuoso_setup.il", setup.into_bytes()));
+    for (name, bytes) in files {
+        target.host(
+            r#"set -eu; umask 077; set -C; cat > "$1/$2""#,
+            &[&directory, name],
+            &bytes,
+        )?;
+    }
+
+    const LAUNCH: &str = r#"
+set -eu
+cd -- "$1"
+timeout 5s xdpyinfo >/dev/null
+unset RB_ALLOW_UNAUTHENTICATED RB_TOKEN_PATH
+exec "$3" -cdslib "$2" -log "$PWD/CIW.log" -restore "$PWD/virtuoso_setup.il"
+"#;
+    // User systemd owns the persistent GUI and the remote X11 forwarding
+    // process. The transient unit name makes launch single-flight per target
+    // project/profile on this client, even during slow CIW initialization.
+    use sha2::Digest;
+    let mut key = Sha256::new();
+    for part in [
+        project.host.as_str(),
+        project.user.as_str(),
+        project.cdslib.as_str(),
+        profile,
+    ] {
+        key.update(part.as_bytes());
+        key.update([0]);
+    }
+    let unit = format!("ic-agent-bridge-{}", hex(&key.finalize()[..16]));
+    let mut command = target.timed("systemd-run")?;
+    command.args([
+        "--user",
+        "--collect",
+        "--quiet",
+        "--unit",
+        &unit,
+        "--setenv",
+        &format!("DISPLAY={display}"),
+    ]);
+    if let Some(authority) = env::var_os("XAUTHORITY") {
+        command
+            .arg("--setenv")
+            .arg(format!("XAUTHORITY={}", authority.to_string_lossy()));
+    }
+    if let Some(host) = target.ssh {
+        let remote = [
+            "sh",
+            "-c",
+            LAUNCH,
+            "bridge",
+            directory,
+            &project.cdslib,
+            virtuoso,
+        ]
+        .iter()
+        .map(|part| shell_quote(part))
+        .collect::<Vec<_>>()
+        .join(" ");
+        command.arg("ssh").args(target.ssh_args()).args([
+            "-X",
+            "-T",
+            "-o",
+            "ForwardX11Timeout=0",
+            "-o",
+            "ServerAliveInterval=20",
+            "-o",
+            "ServerAliveCountMax=3",
+            "--",
+            host,
+            &remote,
+        ]);
+    } else {
+        command.args([
+            "sh",
+            "-c",
+            LAUNCH,
+            "bridge",
+            directory,
+            &project.cdslib,
+            virtuoso,
+        ]);
+    }
+    run(&mut command, &[])
+        .map_err(|error| format!("Unable to launch Virtuoso unit {unit}: {error}"))?;
+    Ok((unit, format!("{directory}/virtuoso_setup.il")))
+}
+
+pub fn probe(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    profile: Option<&str>,
+    cellview: Option<&[String]>,
+    start: bool,
+    timeout_secs: u64,
+) -> BridgeResult<Value> {
+    if ssh.is_some_and(|host| {
+        host.is_empty() || host.starts_with('-') || host.chars().any(char::is_whitespace)
+    }) {
+        return Err("Invalid SSH destination for Bridge".into());
+    }
+    if profile.is_some_and(|name| {
+        name.is_empty()
+            || name.len() > 64
+            || !name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+    }) {
+        return Err("Invalid Bridge profile name".into());
+    }
+    if cellview.is_some_and(|names| {
+        names.len() != 3
+            || names
+                .iter()
+                .any(|name| name.is_empty() || !name.bytes().all(|byte| matches!(byte, 32..=126)))
+    }) {
+        return Err("A cellview requires three printable ASCII names: library, cell, view".into());
+    }
+    let project_path = match (project, ssh) {
+        (Some(path), _) if !path.is_empty() => path,
+        (None, None) => ".",
+        _ => return Err("Supply an explicit target project or cds.lib path for SSH Bridge".into()),
+    };
+    let deadline = Instant::now()
+        .checked_add(Duration::from_secs(timeout_secs))
+        .ok_or("Invalid Bridge probe timeout")?;
+    let target = Target { ssh, deadline };
+    let mut project = inspect(&target, project_path, profile)?;
+    let mut launch = None;
+    loop {
+        match project.sessions.as_slice() {
+            [session] if session.daemon.is_some() => {
+                if launch.as_ref().is_some_and(|(_, setup)| setup != &session.setup) {
+                    return Err("Another CIW matched the requested profile during startup".into());
+                }
+                let mut result = receipt(&target, &project, session, cellview, launch.is_some())?;
+                if let Some((unit, _)) = launch {
+                    result["launch_unit"] = json!(unit);
+                }
+                return Ok(result);
+            }
+            [_] if !start => return Err("The selected CIW exists but its Bridge daemon is not ready".into()),
+            [] if !start => {
+                return Err("No eligible CIW matches this project and profile; use explicit Bridge startup or select a task-owned profile".into());
+            }
+            [] if launch.is_none() => {
+                launch = Some(cold_start(&target, &project, profile.unwrap_or_default())?);
+            }
+            [] | [_] => (),
+            _ => return Err("Multiple eligible CIWs match; specify a unique task-owned profile before connecting".into()),
+        }
+        thread::sleep(Duration::from_millis(350).min(target.remaining()?));
+        project = inspect(&target, project_path, profile).map_err(|error| {
+            if let Some((unit, _)) = &launch {
+                format!("{error}; inspect the CIW launch unit {unit}")
+            } else {
+                error
+            }
+        })?;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn oa_lists_decode_names_and_empty_collections() {
+        let values =
+            skill_list(br#"("lib" "cell" "schematic" (("M<3:0>" "device" "nmos")) nil)"#).unwrap();
+        assert_eq!(values[3], json!([["M<3:0>", "device", "nmos"]]));
+        assert!(oa_list(&values[4]).unwrap().is_empty());
+        assert!(skill_list(br#"("lib" "cell") extra"#).is_err());
+        assert!(skill_list(br#"("lib" "cell""#).is_err());
+    }
+
+    #[test]
+    fn encodes_literal_names_for_skill_and_ssh() {
+        assert_eq!(skill_string("a\"b\\c"), r#""a\"b\\c""#);
+        assert_eq!(shell_quote("a'b"), r#"'a'"'"'b'"#);
+    }
+
+    #[test]
+    fn authenticates_local_tcp_responses_and_rejects_tampering() {
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let token = b"test-only";
+        let server = thread::spawn(move || {
+            for tamper in [false, true] {
+                let (mut stream, _) = listener.accept().unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(2)))
+                    .unwrap();
+                let mut payload = Vec::new();
+                stream.read_to_end(&mut payload).unwrap();
+                let payload: Value = serde_json::from_slice(&payload).unwrap();
+                let nonce = payload["nonce"].as_str().unwrap().as_bytes();
+                let hello_mac = mac(token, &[b"vb1-hello", b"1", nonce]);
+                assert_eq!(payload["mac"], hex(&hello_mac.finalize().into_bytes()));
+                let body = br#"{"proto":1,"auth":"on"}"#;
+                let signature = mac(token, &[b"vb1-response", nonce, b"\x02", body]);
+                stream.write_all(b"\x02").unwrap();
+                stream
+                    .write_all(hex(&signature.finalize().into_bytes()).as_bytes())
+                    .unwrap();
+                stream.write_all(body).unwrap();
+                if tamper {
+                    stream.write_all(b" ").unwrap();
+                }
+            }
+        });
+        let target = Target {
+            ssh: None,
+            deadline: Instant::now() + Duration::from_secs(3),
+        };
+        assert_eq!(
+            call(&target, port, token, None, None).unwrap(),
+            br#"{"proto":1,"auth":"on"}"#
+        );
+        assert_eq!(
+            call(&target, port, token, None, None).unwrap_err(),
+            "Bridge reply authentication failed"
+        );
+        server.join().unwrap();
+    }
+}

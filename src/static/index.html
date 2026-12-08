@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IC Agent 工作台</title>
+  <link rel="stylesheet" href="/workbench.css">
+  <script src="/workbench.js" defer></script>
+</head>
+<body>
+  <header><h1>IC Agent <span>工作台</span></h1></header>
+  <main>
+    <aside aria-label="会话">
+      <form id="access" hidden>
+        <label for="token">访问令牌</label>
+        <input id="token" type="password" autocomplete="off" required>
+        <button>连接</button>
+      </form>
+      <div class="section-heading"><h2>会话</h2><button id="refresh" type="button">刷新</button></div>
+      <nav id="sessions" aria-label="会话列表"></nav>
+      <form id="create">
+        <h2>新建会话</h2>
+        <label for="ssh">SSH 目标</label>
+        <input id="ssh" placeholder="留空使用本机" spellcheck="false">
+        <label for="project">工程目录</label>
+        <input id="project" placeholder="例如 /path/to/project" spellcheck="false">
+        <button>创建会话</button>
+      </form>
+      <section id="market" aria-labelledby="market-heading" hidden>
+        <div class="section-heading">
+          <h2 id="market-heading">技能市场</h2>
+          <button id="refresh-market" type="button">刷新</button>
+        </div>
+        <p id="market-status" role="status" aria-live="polite"></p>
+        <div id="market-skills"></div>
+      </section>
+    </aside>
+    <section class="work-area" aria-label="工作区">
+      <div class="section-heading"><h2>会话历史</h2><span id="target"></span></div>
+      <p id="status" role="status" aria-live="polite">正在加载会话</p>
+      <div id="history" aria-label="对话与回执"></div>
+      <form id="send">
+        <label for="message">消息</label>
+        <textarea id="message" rows="3" placeholder="描述电路问题或指定要读取的 cellview" required disabled></textarea>
+        <button id="send-button" disabled>发送</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

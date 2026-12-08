@@ -1,0 +1,33 @@
+{
+  "cell": "basic_opamp",
+  "topology": "Single-stage NMOS differential pair with PMOS current mirror load and NMOS tail-current mirror",
+  "pdk_library": "smic55llrf_121825",
+  "model_file_relative_to_library": "../models/spectre/l0055ll_v1p16_spe.lib",
+  "corner": "tt",
+  "ports": [
+    {"name": "vinp", "direction": "input"},
+    {"name": "vinn", "direction": "input"},
+    {"name": "ibias", "direction": "input"},
+    {"name": "vout", "direction": "output"},
+    {"name": "vdd", "direction": "inputOutput"},
+    {"name": "vss", "direction": "inputOutput"}
+  ],
+  "instances": [
+    {"name": "MN1", "cell": "n12ll", "pins": {"D": "mirror", "G": "vinp", "S": "tail", "B": "vss"}, "w_um": 8.0, "l_um": 0.5, "fingers": 1, "m": 1},
+    {"name": "MN2", "cell": "n12ll", "pins": {"D": "vout", "G": "vinn", "S": "tail", "B": "vss"}, "w_um": 8.0, "l_um": 0.5, "fingers": 1, "m": 1},
+    {"name": "MP1", "cell": "p12ll", "pins": {"D": "mirror", "G": "mirror", "S": "vdd", "B": "vdd"}, "w_um": 12.0, "l_um": 0.5, "fingers": 1, "m": 1},
+    {"name": "MP2", "cell": "p12ll", "pins": {"D": "vout", "G": "mirror", "S": "vdd", "B": "vdd"}, "w_um": 12.0, "l_um": 0.5, "fingers": 1, "m": 1},
+    {"name": "MNTAIL", "cell": "n12ll", "pins": {"D": "tail", "G": "ibias", "S": "vss", "B": "vss"}, "w_um": 8.0, "l_um": 0.5, "fingers": 1, "m": 1},
+    {"name": "MNREF", "cell": "n12ll", "pins": {"D": "ibias", "G": "ibias", "S": "vss", "B": "vss"}, "w_um": 8.0, "l_um": 0.5, "fingers": 1, "m": 1}
+  ],
+  "testbench": {
+    "vdd_v": 1.2,
+    "input_common_mode_v": 0.7,
+    "bias_reference_a": 0.00004,
+    "load_f": 1e-12,
+    "temperature_c": 27,
+    "ac_start_hz": 1,
+    "ac_stop_hz": 1e10,
+    "ac_points_per_decade": 40
+  }
+}

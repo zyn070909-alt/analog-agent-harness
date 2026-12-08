@@ -1,0 +1,192 @@
+use crate::runtime::{read_json, state_root, write_json};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+use std::fs::{self, OpenOptions};
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+use std::path::Path;
+
+pub(crate) const BASIC_OPAMP: &str = "basic-opamp";
+const BASIC_OPAMP_MARKDOWN: &str = include_str!("../skills/basic-opamp/SKILL.md");
+
+#[derive(Deserialize, Serialize)]
+pub(crate) struct Skill {
+    pub name: String,
+    pub description: String,
+    pub markdown: String,
+}
+
+pub(crate) type Installed = BTreeMap<String, Skill>;
+
+#[derive(Deserialize)]
+struct Metadata {
+    name: String,
+    description: String,
+}
+
+pub fn catalog() -> Result<Value, String> {
+    catalog_in(&state_root()?)
+}
+
+pub fn install(source: &str) -> Result<Value, String> {
+    install_in(&state_root()?, source)
+}
+
+pub fn install_bundled(name: &str) -> Result<Value, String> {
+    let skill = bundled(name)?;
+    save_install(&state_root()?, skill)
+}
+
+pub fn remove(name: &str) -> Result<Value, String> {
+    remove_in(&state_root()?, name)
+}
+
+fn catalog_in(root: &Path) -> Result<Value, String> {
+    let installed = installed(root)?;
+    let package = bundled(BASIC_OPAMP)?;
+    let mut entries = vec![entry(&package, installed.contains_key(BASIC_OPAMP))];
+    entries.extend(
+        installed
+            .values()
+            .filter(|skill| skill.name != BASIC_OPAMP)
+            .map(|skill| entry(skill, true)),
+    );
+    Ok(json!(entries))
+}
+
+fn entry(skill: &Skill, installed: bool) -> Value {
+    json!({
+        "name": skill.name,
+        "description": skill.description,
+        "source": if skill.name == BASIC_OPAMP { "bundled" } else { "local" },
+        "installed": installed
+    })
+}
+
+fn bundled(name: &str) -> Result<Skill, String> {
+    if name != BASIC_OPAMP {
+        return Err(format!("Unknown bundled skill: {name}"));
+    }
+    let skill = parse(BASIC_OPAMP_MARKDOWN.to_owned())?;
+    if skill.name != name {
+        return Err(format!("Bundled SKILL.md must have name {name}."));
+    }
+    Ok(skill)
+}
+
+pub(crate) fn install_in(root: &Path, source: &str) -> Result<Value, String> {
+    if source == BASIC_OPAMP {
+        return save_install(root, bundled(source)?);
+    }
+    let directory = Path::new(source);
+    if !directory.is_dir() {
+        return Err(format!(
+            "Skill source is neither a bundled name nor a directory: {source}"
+        ));
+    }
+    let path = directory.join("SKILL.md");
+    let markdown = fs::read_to_string(&path)
+        .map_err(|error| format!("Cannot read {}: {error}", path.display()))?;
+    let skill = parse(markdown)?;
+    if skill.name == BASIC_OPAMP {
+        return Err(format!(
+            "Skill name {BASIC_OPAMP} belongs to the bundled package."
+        ));
+    }
+    save_install(root, skill)
+}
+
+fn save_install(root: &Path, skill: Skill) -> Result<Value, String> {
+    let result = entry(&skill, true);
+    update(root, |installed| {
+        installed.insert(skill.name.clone(), skill);
+        Ok(result)
+    })
+}
+
+pub(crate) fn remove_in(root: &Path, name: &str) -> Result<Value, String> {
+    update(root, |installed| {
+        let skill = installed
+            .remove(name)
+            .ok_or_else(|| format!("Skill is not installed: {name}"))?;
+        Ok(entry(&skill, false))
+    })
+}
+
+fn update(
+    root: &Path,
+    change: impl FnOnce(&mut Installed) -> Result<Value, String>,
+) -> Result<Value, String> {
+    let directory = root.join("skills");
+    fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(&directory)
+        .map_err(storage_error)?;
+    let lock = OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .mode(0o600)
+        .open(directory.join("update.lock"))
+        .map_err(storage_error)?;
+    lock.lock().map_err(storage_error)?;
+    let mut skills = installed(root)?;
+    let result = change(&mut skills)?;
+    write_json(&directory.join("installed.json"), &skills)?;
+    Ok(result)
+}
+
+pub(crate) fn installed(root: &Path) -> Result<Installed, String> {
+    let mut installed: Installed =
+        read_json(&root.join("skills/installed.json"))?.unwrap_or_default();
+    if let Some(opamp) = installed.get_mut(BASIC_OPAMP) {
+        *opamp = bundled(BASIC_OPAMP)?;
+    }
+    Ok(installed)
+}
+
+fn storage_error(error: std::io::Error) -> String {
+    format!("Skill storage error: {error}")
+}
+
+fn parse(markdown: String) -> Result<Skill, String> {
+    let mut lines = markdown.split_inclusive('\n');
+    if lines.next().map(str::trim_end) != Some("---") {
+        return Err("SKILL.md must begin with YAML frontmatter.".into());
+    }
+    let mut header = String::new();
+    loop {
+        match lines.next() {
+            Some(line) if line.trim_end() == "---" => break,
+            Some(line) => header.push_str(line),
+            None => return Err("SKILL.md has no closing frontmatter delimiter.".into()),
+        }
+    }
+    let metadata: Metadata = yaml_serde::from_str(&header)
+        .map_err(|error| format!("Invalid SKILL.md frontmatter: {error}"))?;
+    let name = metadata.name;
+    if name.is_empty()
+        || name.len() > 64
+        || name.starts_with('-')
+        || name.ends_with('-')
+        || name.contains("--")
+        || !name
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+    {
+        return Err("SKILL.md name must contain 1–64 lowercase letters, digits or single hyphens between name segments.".into());
+    }
+    if metadata.description.trim().is_empty() {
+        return Err("SKILL.md description must not be empty.".into());
+    }
+    Ok(Skill {
+        name,
+        description: metadata.description,
+        markdown,
+    })
+}
+
+#[cfg(test)]
+#[path = "skills_tests.rs"]
+mod tests;

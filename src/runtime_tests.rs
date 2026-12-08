@@ -1,0 +1,479 @@
+use super::*;
+use std::io::{BufRead, BufReader, Read};
+use std::net::{TcpListener, TcpStream};
+use std::thread;
+
+struct Fixture(PathBuf);
+
+impl Fixture {
+    fn new() -> Self {
+        let path =
+            env::temp_dir().join(format!("ic-agent-runtime-test-{}", timestamp().as_nanos()));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+}
+
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).unwrap();
+    }
+}
+
+fn tool_call(id: &str, name: &str, args: Value) -> Value {
+    json!({
+        "id": id, "type": "function",
+        "function": { "name": name, "arguments": args.to_string() }
+    })
+}
+
+fn reply(content: &str) -> Value {
+    json!({"role": "assistant", "content": content})
+}
+
+fn exchange(mut stream: TcpStream, message: Value) -> Value {
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    let mut reader = BufReader::new(&mut stream);
+    let mut line = String::new();
+    reader.read_line(&mut line).unwrap();
+    assert_eq!(line.trim(), "POST /v1/chat/completions HTTP/1.1");
+    let mut length = None;
+    let mut authorized = false;
+    loop {
+        line.clear();
+        assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+        if line == "\r\n" {
+            break;
+        }
+        let (key, value) = line.trim().split_once(':').unwrap();
+        match key.to_ascii_lowercase().as_str() {
+            "content-length" => length = Some(value.trim().parse().unwrap()),
+            "authorization" => authorized = value.trim() == "Bearer fixture-model-secret",
+            _ => {}
+        }
+    }
+    assert!(authorized);
+    let mut body = vec![0; length.unwrap()];
+    reader.read_exact(&mut body).unwrap();
+    let request: Value = serde_json::from_slice(&body).unwrap();
+    assert!(!request.to_string().contains("fixture-model-secret"));
+    let response = json!({"choices": [{"message": message}]}).to_string();
+    write!(
+        stream,
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+        response.len(),
+        response
+    ).unwrap();
+    request
+}
+
+#[test]
+fn model_executes_tools_and_resumes_from_a_fresh_runtime() {
+    let fixture = Fixture::new();
+    let project = fixture.0.join("project");
+    fs::create_dir(&project).unwrap();
+    fs::write(project.join("cds.lib"), "DEFINE example ./example\n").unwrap();
+    let id = create_in(&fixture.0, None, Some(project.to_str().unwrap().into())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let first = exchange(
+            listener.accept().unwrap().0,
+            json!({
+                "role": "assistant", "content": null,
+                "tool_calls": [
+                    tool_call("sniff-1", "sniff", json!({})),
+                    tool_call("override-1", "sniff", json!({"ssh": "other"}))
+                ]
+            }),
+        );
+        assert_eq!(first["messages"][1]["content"], "只读探测现场");
+        let second = exchange(
+            listener.accept().unwrap().0,
+            reply("探测完成 fixture-model-secret"),
+        );
+        assert_eq!(second["messages"][3]["tool_call_id"], "sniff-1");
+        let receipt: Value =
+            serde_json::from_str(second["messages"][3]["content"].as_str().unwrap()).unwrap();
+        assert_eq!(receipt["sequence"], 1);
+        assert_eq!(
+            receipt["detail"]["receipt"]["result"]["project"]["cds_lib"]["ok"],
+            true
+        );
+        let denied: Value =
+            serde_json::from_str(second["messages"][4]["content"].as_str().unwrap()).unwrap();
+        assert_eq!(denied["status"], "error");
+        let third = exchange(
+            listener.accept().unwrap().0,
+            reply("上一轮的探测证据仍可用"),
+        );
+        assert_eq!(third["messages"][3]["tool_call_id"], "sniff-1");
+        assert_eq!(third["messages"][5]["content"], "探测完成 [REDACTED]");
+        assert_eq!(third["messages"][6]["content"], "继续解释上一轮");
+    });
+
+    let model = || Model::new(&base, "local-fake".into(), "fixture-model-secret".into()).unwrap();
+    assert_eq!(
+        run_turn(&directory, "只读探测现场", &model()).unwrap(),
+        "探测完成 [REDACTED]"
+    );
+    assert_eq!(
+        run_turn(&directory, "继续解释上一轮", &model()).unwrap(),
+        "上一轮的探测证据仍可用"
+    );
+    server.join().unwrap();
+    let session = load(&directory).unwrap();
+    assert_eq!(session.tool_observations.len(), 2);
+    assert_eq!(
+        session.user_instructions,
+        ["只读探测现场", "继续解释上一轮"]
+    );
+    assert_eq!(session.status, "complete");
+    assert!(!fs::read_to_string(directory.join("session.json"))
+        .unwrap()
+        .contains("fixture-model-secret"));
+}
+
+#[test]
+fn recovery_indexes_existing_receipt_and_marks_unknown_completion() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = fixture.0.join(id);
+    let model = Model::new("http://localhost/v1", "unused".into(), String::new()).unwrap();
+    let mut session = load(&directory).unwrap();
+    session.messages.push(json!({
+        "role": "assistant", "content": null,
+        "tool_calls": [
+            tool_call("finished", "sniff", json!({})),
+            tool_call("unknown", "sniff", json!({})),
+            tool_call("not-started", "sniff", json!({}))
+        ]
+    }));
+    session.pending = Some(Pending {
+        message: 0,
+        next: 0,
+        started: true,
+    });
+    save(&directory, &mut session).unwrap();
+    let result = json!({"status": "ok", "result": {"marker": "saved receipt"}});
+    write_json(&directory.join("observation-000001.json"), &result).unwrap();
+    assert!(load_observation(&directory, &load(&directory).unwrap(), 1).is_err());
+
+    let mut session = load(&directory).unwrap();
+    process_tool(&directory, &mut session, &model, true).unwrap();
+    session.pending.as_mut().unwrap().started = true;
+    save(&directory, &mut session).unwrap();
+    let mut session = load(&directory).unwrap();
+    while session.pending.is_some() {
+        process_tool(&directory, &mut session, &model, true).unwrap();
+    }
+    let session = load(&directory).unwrap();
+    assert!(session.pending.is_none());
+    assert_eq!(session.tool_observations.len(), 3);
+    assert_eq!(session.tool_observations[0].call_id, "finished");
+    assert_eq!(session.tool_observations[0].status, "ok");
+    assert_eq!(session.tool_observations[1].status, "interrupted");
+    assert!(session.messages[2]["content"]
+        .as_str()
+        .unwrap()
+        .contains("completion is unknown"));
+    assert!(session.messages[3]["content"]
+        .as_str()
+        .unwrap()
+        .contains("did not begin"));
+    assert_eq!(
+        read_json::<Value>(&directory.join("observation-000001.json")).unwrap(),
+        Some(result.clone())
+    );
+    assert_eq!(load_observation(&directory, &session, 1).unwrap(), result);
+    assert!(load_observation(&directory, &session, 0).is_err());
+    assert!(load_observation(&directory, &session, 4).is_err());
+    let evidence = execute(
+        &directory,
+        &session,
+        &tool_call("retrieve", "read_observation", json!({"sequence": 1})),
+    );
+    assert!(evidence["result"]["page"]
+        .as_str()
+        .unwrap()
+        .contains("saved receipt"));
+}
+
+#[test]
+fn compaction_keeps_user_constraints_and_tool_groups_and_turn_lock_is_exclusive() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = fixture.0.join(id);
+    let held = lock(&directory).unwrap();
+    assert!(lock(&directory).unwrap_err().contains("in progress"));
+    drop(held);
+    assert!(lock(&directory).is_ok());
+
+    let mut session = load(&directory).unwrap();
+    session.user_instructions.push("禁止修改原始 OA".into());
+    session
+        .messages
+        .push(json!({"role": "user", "content": "禁止修改原始 OA"}));
+    for index in 0..12 {
+        session.messages.push(json!({
+            "role": "assistant", "content": null,
+            "tool_calls": [tool_call(&index.to_string(), "sniff", json!({}))]
+        }));
+        session.messages.push(json!({
+            "role": "tool", "tool_call_id": index.to_string(), "content": "a".repeat(6000)
+        }));
+        session.tool_observations.push(Observation {
+            call_id: index.to_string(),
+            tool: "sniff".into(),
+            evidence: "test".into(),
+            status: "ok".into(),
+        });
+    }
+    let messages = context(&session, &skills::Installed::new(), "");
+    assert!(messages[0]["content"]
+        .as_str()
+        .unwrap()
+        .contains("earlier_evidence_count"));
+    assert_eq!(messages[1]["content"], "禁止修改原始 OA");
+    for pair in messages[2..].chunks_exact(2) {
+        assert_eq!(pair[0]["tool_calls"][0]["id"], pair[1]["tool_call_id"]);
+    }
+}
+
+#[test]
+fn skill_installation_changes_model_context_and_tool_access_in_the_same_session() {
+    let fixture = Fixture::new();
+    let id = create_in(
+        &fixture.0,
+        Some("bound-host"),
+        Some("/bound-project".into()),
+    )
+    .unwrap();
+    let directory = fixture.0.join(id);
+    let source = fixture.0.join("local-guide");
+    fs::create_dir(&source).unwrap();
+    fs::write(
+        source.join("SKILL.md"),
+        "---\nname: local-guide\ndescription: Fixture guidance\n---\nFollow the guide fixture-model-secret.",
+    )
+    .unwrap();
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let model = Model::new(&base, "local-fake".into(), "fixture-model-secret".into()).unwrap();
+    let server = thread::spawn(move || {
+        for installed in [false, true, false] {
+            let request = exchange(listener.accept().unwrap().0, reply("done"));
+            let context = request["messages"][0]["content"].as_str().unwrap();
+            assert!(context.contains("bound-host"));
+            assert!(context.contains("/bound-project"));
+            assert_eq!(context.contains("Installed skill basic-opamp"), installed);
+            assert_eq!(context.contains("Follow the guide [REDACTED]."), installed);
+            let tools = request["tools"].as_array().unwrap();
+            for name in ["design_opamp", "size_opamp"] {
+                assert_eq!(
+                    tools.iter().any(|tool| tool["function"]["name"] == name),
+                    installed
+                );
+            }
+        }
+    });
+
+    let call = tool_call("design", "design_opamp", json!({}));
+    let session = load(&directory).unwrap();
+    assert!(execute(&directory, &session, &call)["error"]
+        .as_str()
+        .unwrap()
+        .contains("Install basic-opamp"));
+    run_turn(&directory, "Before installation", &model).unwrap();
+
+    skills::install_in(&fixture.0, BASIC_OPAMP).unwrap();
+    skills::install_in(&fixture.0, source.to_str().unwrap()).unwrap();
+    let override_call = tool_call("override", "design_opamp", json!({"ssh": "other"}));
+    assert!(execute(&directory, &session, &override_call)["error"]
+        .as_str()
+        .unwrap()
+        .contains("schema"));
+    let missing_project = create_in(&fixture.0, Some("bound-host"), None).unwrap();
+    let missing_project = fixture.0.join(missing_project);
+    let remote_session = load(&missing_project).unwrap();
+    let dispatched = execute(&missing_project, &remote_session, &call);
+    assert_eq!(dispatched["status"], "error");
+    assert!(dispatched["error"]
+        .as_str()
+        .unwrap()
+        .contains("bound project"));
+    run_turn(&directory, "With skills installed", &model).unwrap();
+
+    skills::remove_in(&fixture.0, BASIC_OPAMP).unwrap();
+    skills::remove_in(&fixture.0, "local-guide").unwrap();
+    assert!(execute(&directory, &session, &call)["error"]
+        .as_str()
+        .unwrap()
+        .contains("Install basic-opamp"));
+    run_turn(&directory, "After uninstall", &model).unwrap();
+    server.join().unwrap();
+}
+
+fn sizing_args() -> Value {
+    json!({
+        "constraints": {
+            "min_gain_db": 38,
+            "min_ugf_hz": 45_000_000,
+            "max_idd_a": 0.000085,
+            "min_vout_v": 0.5,
+            "max_vout_v": 0.8
+        }
+    })
+}
+
+#[test]
+fn sizing_requires_installed_skill_and_valid_arguments() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, Some("bound-host"), None).unwrap();
+    let directory = fixture.0.join(id);
+    let session = load(&directory).unwrap();
+    let dispatch = |args| execute(&directory, &session, &tool_call("size", "size_opamp", args));
+
+    let args = sizing_args();
+    assert_eq!(
+        dispatch(args.clone())["error"],
+        "Install basic-opamp to use size_opamp."
+    );
+    skills::install_in(&fixture.0, BASIC_OPAMP).unwrap();
+
+    let defaults: SizeOpampArgs = parse_args(&args.to_string()).unwrap();
+    assert!(!defaults.native_oa);
+    assert_eq!(defaults.max_trials, 12);
+    assert_eq!(defaults.constraints.max_idd_a, 0.000085);
+
+    for max_trials in [0, 33] {
+        let mut invalid = args.clone();
+        invalid["max_trials"] = json!(max_trials);
+        assert_eq!(
+            dispatch(invalid)["error"],
+            "max_trials must be between 1 and 32."
+        );
+    }
+    let mut missing_limit = args.clone();
+    missing_limit["constraints"]
+        .as_object_mut()
+        .unwrap()
+        .remove("min_gain_db");
+    let mut host_override = args.clone();
+    host_override["ssh"] = json!("other");
+    let mut extra_limit = args;
+    extra_limit["constraints"]["corner"] = json!("ff");
+    for invalid in [json!({}), missing_limit, host_override, extra_limit] {
+        assert_eq!(
+            dispatch(invalid)["error"],
+            "Tool arguments do not match its schema."
+        );
+    }
+}
+
+#[test]
+fn one_sizing_call_records_a_bound_project_failure() {
+    let fixture = Fixture::new();
+    skills::install_in(&fixture.0, BASIC_OPAMP).unwrap();
+    let id = create_in(&fixture.0, Some("bound-host"), None).unwrap();
+    let directory = fixture.0.join(id);
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let prompt = "按增益至少 38 dB、UGF 至少 45 MHz、电流至多 85 µA、输出 0.5–0.8 V 做 sizing，并从 OA 重新网表化复验";
+    let server = thread::spawn(move || {
+        let mut args = sizing_args();
+        args["native_oa"] = json!(true);
+        args["max_trials"] = json!(1);
+        let request = exchange(
+            listener.accept().unwrap().0,
+            json!({
+                "role": "assistant", "content": null,
+                "tool_calls": [tool_call("sizing", "size_opamp", args)]
+            }),
+        );
+        assert_eq!(request["messages"][1]["content"], prompt);
+        let continued = exchange(
+            listener.accept().unwrap().0,
+            reply("缺少绑定工程，回执 1。"),
+        );
+        let observation: Value =
+            serde_json::from_str(continued["messages"][3]["content"].as_str().unwrap()).unwrap();
+        assert_eq!(observation["status"], "error");
+        assert_eq!(observation["sequence"], 1);
+        assert!(observation["detail"]["receipt"]["error"]
+            .as_str()
+            .unwrap()
+            .contains("project"));
+    });
+    let model = Model::new(&base, "local-fake".into(), "fixture-model-secret".into()).unwrap();
+    assert_eq!(
+        run_turn(&directory, prompt, &model).unwrap(),
+        "缺少绑定工程，回执 1。"
+    );
+    server.join().unwrap();
+    let session = load(&directory).unwrap();
+    assert_eq!(session.tool_observations.len(), 1);
+    assert_eq!(session.tool_observations[0].tool, "size_opamp");
+    assert_eq!(
+        load_observation(&directory, &session, 1).unwrap()["status"],
+        "error"
+    );
+}
+
+#[test]
+fn long_sizing_receipt_exposes_native_failure_and_preserves_candidate_evidence() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = fixture.0.join(id);
+    let model = Model::new("http://localhost/v1", "unused".into(), String::new()).unwrap();
+    let mut session = load(&directory).unwrap();
+    let mut args = sizing_args();
+    args["native_oa"] = json!(true);
+    session.messages.push(json!({
+        "role": "assistant", "tool_calls": [tool_call("sizing", "size_opamp", args)]
+    }));
+    session.pending = Some(Pending {
+        message: session.messages.len() - 1,
+        next: 0,
+        started: true,
+    });
+    let receipt = json!({
+        "status": "error",
+        "result": {
+            "ok": false,
+            "criteria_met": false,
+            "termination": "native_oa_failed",
+            "selected_trial": 4,
+            "measurements": {"ac": {"gain_at_start_db": 39.0}},
+            "candidates": [{"detail": "尺寸".repeat(2_000)}],
+            "native_oa": {
+                "ok": false,
+                "criteria_met": false,
+                "stage": "native_spectre",
+                "measurements": {"ac": {"gain_at_start_db": 37.0}}
+            }
+        }
+    });
+    write_json(&directory.join("observation-000001.json"), &receipt).unwrap();
+    process_tool(&directory, &mut session, &model, true).unwrap();
+
+    let message = session.messages.last().unwrap();
+    let observation: Value = serde_json::from_str(message["content"].as_str().unwrap()).unwrap();
+    assert_eq!(observation["sequence"], 1);
+    assert_eq!(observation["status"], "error");
+    assert_eq!(observation["detail"]["truncated"], true);
+    let summary = &observation["detail"]["summary"];
+    assert_eq!(
+        summary["sizing_measurements"]["ac"]["gain_at_start_db"],
+        39.0
+    );
+    assert_eq!(summary["native_oa"]["stage"], "native_spectre");
+    assert_eq!(
+        summary["native_oa"]["measurements"]["ac"]["gain_at_start_db"],
+        37.0
+    );
+    assert_eq!(load_observation(&directory, &session, 1).unwrap(), receipt);
+}
