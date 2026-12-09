@@ -1,5 +1,6 @@
 mod bridge;
 mod discovery;
+mod eda_flow;
 mod opamp;
 mod runtime;
 mod skills;

@@ -650,3 +650,60 @@ fn model_calls_eval_skill_and_receives_validated_observations() {
     assert_eq!(session.tool_observations.len(), 4);
     assert_eq!(session.tool_observations[3].tool, "virtuoso_eval_skill");
 }
+
+#[test]
+fn eda_schemas_and_dispatch_reject_invalid_arguments() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let schemas = tools(false);
+    for (tool, required) in [
+        ("run_calibre_flow", json!(["library", "cell"])),
+        ("run_spectre_compare", json!(["post_netlist"])),
+    ] {
+        let schema = schemas
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|schema| schema["function"]["name"] == tool)
+            .unwrap();
+        let parameters = &schema["function"]["parameters"];
+        assert_eq!(parameters["additionalProperties"], false);
+        assert_eq!(parameters["required"], required);
+        assert_eq!(parameters["properties"]["timeout_secs"]["maximum"], 600);
+        assert_eq!(
+            execute(&directory, &session, &tool_call("invalid", tool, json!({})))["status"],
+            "error"
+        );
+    }
+    for (tool, args, expected) in [
+        (
+            "run_calibre_flow",
+            json!({"library":"X","cell":"Y","stages":["foo"]}),
+            "Tool arguments do not match its schema.",
+        ),
+        (
+            "run_calibre_flow",
+            json!({"library":"X","cell":"Y","project":"/tmp"}),
+            "Tool arguments do not match its schema.",
+        ),
+        (
+            "run_spectre_compare",
+            json!({"post_netlist":"r.pex","timeout_secs":601}),
+            "between 1 and 600",
+        ),
+        (
+            "run_spectre_compare",
+            json!({"post_netlist":"r.pex","ssh":"other"}),
+            "Tool arguments do not match its schema.",
+        ),
+    ] {
+        let result = execute(&directory, &session, &tool_call("invalid", tool, args));
+        assert_eq!(result["status"], "error");
+        assert!(
+            result["error"].as_str().unwrap().contains(expected),
+            "{result}"
+        );
+    }
+}

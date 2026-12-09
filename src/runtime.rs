@@ -10,7 +10,7 @@ use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-const MAX_MODEL_STEPS: usize = 12;
+const MAX_MODEL_STEPS: usize = 24;
 const TOOL_TIMEOUT: u64 = 60;
 const CONTEXT_THRESHOLD: usize = 60_000;
 const RECENT_MESSAGES: usize = 20;
@@ -495,6 +495,34 @@ fn tools(opamp_installed: bool) -> Value {
         {
             "type": "function",
             "function": {
+                "name": "run_calibre_flow",
+                "description": "Read an OA layout and run Calibre DRC, LVS and xRC in a fresh directory in the bound local SMIC110 project. Return the PEX netlist path for follow-up simulation even when core DRC violations are present.",
+                "parameters": {"type": "object", "additionalProperties": false, "required": ["library", "cell"], "properties": {
+                    "library": {"type": "string"},
+                    "cell": {"type": "string"},
+                    "view": {"type": "string", "default": "layout"},
+                    "stages": {"type": "array", "items": {"type": "string", "enum": ["drc", "lvs", "pex"]}, "default": ["drc", "lvs", "pex"]},
+                    "source_cdl": {"type": "string", "description": "Relative project path. If omitted, locate a matching CDL or export the schematic."},
+                    "timeout_secs": {"type": "integer", "minimum": 1, "maximum": 600, "default": 180}
+                }}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "run_spectre_compare",
+                "description": "Run pre- and post-layout Spectre transients using the verified SMIC110 inverter fixture (gnd, in, out, vdd). Return measured voltages, timing and evidence paths.",
+                "parameters": {"type": "object", "additionalProperties": false, "required": ["post_netlist"], "properties": {
+                    "post_netlist": {"type": "string", "description": "Relative project path to the PEX netlist."},
+                    "pre_netlist": {"type": "string", "description": "Relative project path to the schematic netlist. If omitted, locate the matching source."},
+                    "cell": {"type": "string", "description": "Top-level subcircuit, if the post netlist has more than one declaration."},
+                    "timeout_secs": {"type": "integer", "minimum": 1, "maximum": 600, "default": 180}
+                }}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
                 "name": "list_dir",
                 "description": "List sorted entries in a directory within the bound local project.",
                 "parameters": {"type": "object", "additionalProperties": false, "properties": {
@@ -698,6 +726,8 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
          In local bound projects, use list_dir, read_file, search_files, and write_file for workspace files. \
          Use run_shell for commands scoped to the task, starting in the project. \
          For read-only requests, use only commands that do not modify files. \
+         run_calibre_flow and run_spectre_compare read existing design inputs and write evidence only in fresh ic_agent_runs directories. \
+         For a requested comparison, use pex.netlist_path whenever extraction succeeds, even if DRC reports core violations. \
          virtuoso_eval_skill runs SKILL in the bound project's Virtuoso CIW. \
          Never overwrite baseline cellviews directly. Create or copy to a new independent candidate cell, \
          save it, and verify it with verify_cellview or bridge_probe. \
@@ -988,6 +1018,10 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
     let ssh = session.ssh.as_deref();
     let project = session.project.as_deref();
     let result = match function["name"].as_str() {
+        Some("run_calibre_flow") => parse_args::<crate::eda_flow::CalibreArgs>(arguments)
+            .and_then(|args| crate::eda_flow::run_calibre_flow(ssh, project, args)),
+        Some("run_spectre_compare") => parse_args::<crate::eda_flow::SpectreArgs>(arguments)
+            .and_then(|args| crate::eda_flow::run_spectre_compare(ssh, project, args)),
         Some("list_dir") => parse_args::<ListDirArgs>(arguments).and_then(|args| {
             Workspace::new(ssh, project)?.list_dir(
                 args.path.as_deref().unwrap_or("."),
