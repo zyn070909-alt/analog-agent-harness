@@ -209,6 +209,9 @@ fn compaction_keeps_user_constraints_and_tool_groups_and_turn_lock_is_exclusive(
     let directory = fixture.0.join(id);
     let held = lock(&directory).unwrap();
     assert!(lock(&directory).unwrap_err().contains("in progress"));
+    // A parallel test can fork while this file is open. Release the lock
+    // explicitly so an inherited descriptor cannot extend this assertion's hold.
+    held.unlock().unwrap();
     drop(held);
     assert!(lock(&directory).is_ok());
 
@@ -649,6 +652,87 @@ fn model_calls_eval_skill_and_receives_validated_observations() {
     let session = load(&directory).unwrap();
     assert_eq!(session.tool_observations.len(), 4);
     assert_eq!(session.tool_observations[3].tool, "virtuoso_eval_skill");
+}
+
+#[test]
+fn model_dispatches_structured_oa_actions_with_validation() {
+    let fixture = Fixture::new();
+    let project = fixture.0.join("project");
+    fs::create_dir(&project).unwrap();
+    fs::write(project.join("cds.lib"), "").unwrap();
+    let id = create_in(&fixture.0, None, Some(project.to_str().unwrap().into())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let mut copy = json!({
+            "src_library": "lib", "src_cell": "base", "src_view": "layout",
+            "dst_library": "lib", "dst_cell": "base", "dst_view": "layout",
+        });
+        let mut set = json!({"library": "lib", "cell": "candidate", "view": "layout", "instance": "PM0", "params": {}});
+        let copy_name = "virtuoso_copy_cellview";
+        let set_name = "virtuoso_set_instance_params";
+        let same = tool_call("same", copy_name, copy.clone());
+        let empty = tool_call("empty", set_name, set.clone());
+        copy["dst_cell"] = json!("candidate");
+        set["params"] = json!({"w": "560n"});
+        let good_copy = tool_call("copy", copy_name, copy.clone());
+        let good_set = tool_call("set", set_name, set.clone());
+        copy["unexpected"] = json!(true);
+        set["timeout_secs"] = json!(121);
+        let request = exchange(
+            listener.accept().unwrap().0,
+            json!({
+                "role": "assistant", "content": null, "tool_calls": [
+                    same, empty, good_copy, good_set,
+                    tool_call("unknown", copy_name, copy), tool_call("timeout", set_name, set)
+                ]
+            }),
+        );
+        let tools = request["tools"].as_array().unwrap();
+        for name in [copy_name, set_name] {
+            let schema = &tools
+                .iter()
+                .find(|t| t["function"]["name"] == name)
+                .unwrap()["function"]["parameters"];
+            assert_eq!(schema["additionalProperties"], false);
+            assert_eq!(schema["properties"]["timeout_secs"]["maximum"], 120);
+        }
+        let system = request["messages"][0]["content"].as_str().unwrap();
+        assert!(system.contains(copy_name) && system.contains(set_name));
+
+        let request = exchange(
+            listener.accept().unwrap().0,
+            reply("Received six observations."),
+        );
+        for (index, expected) in [
+            "different cellviews",
+            "non-empty",
+            "No eligible CIW",
+            "No eligible CIW",
+            "do not match its schema",
+            "timeout_secs",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let observation: Value =
+                serde_json::from_str(request["messages"][index + 3]["content"].as_str().unwrap())
+                    .unwrap();
+            assert_eq!(observation["status"], "error");
+            assert!(observation["detail"]["receipt"]["error"]
+                .as_str()
+                .unwrap()
+                .contains(expected));
+        }
+    });
+    let model = Model::new(&base, "local-fake".into(), "fixture-model-secret".into()).unwrap();
+    assert_eq!(
+        run_turn(&directory, "Copy and resize", &model).unwrap(),
+        "Received six observations."
+    );
+    server.join().unwrap();
+    assert_eq!(load(&directory).unwrap().tool_observations.len(), 6);
 }
 
 #[test]

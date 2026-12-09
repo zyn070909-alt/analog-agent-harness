@@ -1,9 +1,11 @@
 //! Virtuoso Bridge session selection and authenticated CIW requests.
 
 use hmac::{Hmac, Mac};
+use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::Sha256;
 use std::{
+    collections::BTreeMap,
     env, fs,
     io::{Read, Write},
     net::{Ipv4Addr, Shutdown, TcpStream},
@@ -462,7 +464,11 @@ fn read_cellview(
      mapcar(lambda((term) term~>name) cv~>terminals)) dbClose(cv) result))"
     ))
     .map_err(|error| format!("Could not read the requested cellview: {error}"))?;
-    let [library, cell, name, instances, ports] = data.as_slice() else {
+    decode_cellview(&data, view)
+}
+
+fn decode_cellview(data: &[Value], view: &[String]) -> BridgeResult<Value> {
+    let [library, cell, name, instances, ports] = data else {
         return Err("Incomplete CIW cellview result".into());
     };
     if [&library, &cell, &name]
@@ -853,6 +859,245 @@ fn validate_cellview(cellview: Option<&[String]>) -> BridgeResult<()> {
     Ok(())
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CopyCellviewArgs {
+    src_library: String,
+    src_cell: String,
+    src_view: String,
+    dst_library: String,
+    dst_cell: String,
+    dst_view: String,
+    #[serde(default)]
+    overwrite: bool,
+    timeout_secs: Option<u64>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct SetInstanceParamsArgs {
+    library: String,
+    cell: String,
+    view: String,
+    instance: String,
+    params: BTreeMap<String, String>,
+    timeout_secs: Option<u64>,
+}
+
+fn skill_names(names: &[String]) -> String {
+    names
+        .iter()
+        .map(|name| skill_string(name))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+const OA_SNAPSHOT: &str = r#"
+list(
+  list(readCv~>libName readCv~>cellName readCv~>viewName
+    mapcar(lambda((inst) list(inst~>name inst~>libName inst~>cellName)) readCv~>instances)
+    mapcar(lambda((term) term~>name) readCv~>terminals))
+  length(readCv~>shapes) length(readCv~>instances) instanceData)
+"#;
+
+fn copy_cellview_skill(src: &[String], dst: &[String], overwrite: bool) -> String {
+    let src_names = skill_names(src);
+    let dst_names = skill_names(dst);
+    let src_lib = skill_string(&src[0]);
+    let dst_lib = skill_string(&dst[0]);
+    let same_cellview = if src[1..] == dst[1..] { "t" } else { "nil" };
+    let overwrite = if overwrite { "t" } else { "nil" };
+    format!(
+        r#"
+let((srcCv oldDst dstCv readCv instanceData srcPath dstPath)
+  unwindProtect(
+    progn(
+      srcPath=ddGetObj({src_lib})~>readPath
+      dstPath=ddGetObj({dst_lib})~>readPath
+      unless(srcPath && dstPath error("Source or destination library is missing"))
+      when({same_cellview} && simplifyFilename(srcPath)==simplifyFilename(dstPath)
+        error("Source and destination resolve to the same cellview"))
+      srcCv=dbOpenCellViewByType({src_names} nil "r")
+      unless(srcCv && (srcCv~>shapes || srcCv~>instances)
+        error("Source cellview is missing or empty"))
+      when(dbIsCellViewModified(srcCv) error("Source cellview has unsaved changes"))
+      oldDst=dbFindOpenCellViewByName({dst_names})
+      when(oldDst
+        unless({overwrite} && oldDst!=srcCv && !dbIsCellViewModified(oldDst)
+          error("Destination is open or has unsaved changes"))
+        unless(dbPurge(oldDst) error("Could not close the open destination")))
+      dstCv=dbCopyCellView(srcCv {dst_names} nil nil {overwrite})
+      unless(dstCv && dstCv!=srcCv error("Could not copy cellview; check destination and overwrite"))
+      unless(dbSave(dstCv) error("Could not save destination"))
+      dbClose(dstCv)
+      dstCv=nil
+      readCv=dbOpenCellViewByType({dst_names} nil "r")
+      unless(readCv && (readCv~>shapes || readCv~>instances)
+        error("Copied cellview is missing or empty on readback"))
+      {OA_SNAPSHOT})
+    progn(
+      when(readCv dbClose(readCv))
+      when(dstCv && dstCv!=srcCv dbClose(dstCv))
+      when(srcCv dbClose(srcCv)))))
+"#
+    )
+}
+
+fn set_instance_params_skill(
+    view: &[String],
+    instance: &str,
+    params: &BTreeMap<String, String>,
+) -> String {
+    let names = skill_names(view);
+    let instance = skill_string(instance);
+    let values = params
+        .iter()
+        .map(|(key, value)| format!("list({} {})", skill_string(key), skill_string(value)))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let update =
+        include_str!("bridge/set_instance_params.il").replace("IC_AGENT_OA_READBACK", OA_SNAPSHOT);
+    format!(
+        r#"
+let((cv readCv oldCv instName requested instanceData targetNames)
+  targetNames=list({names})
+  instName={instance}
+  requested=list({values})
+  unwindProtect(
+    progn(
+      oldCv=dbFindOpenCellViewByName({names})
+      when(oldCv && (oldCv~>mode!="r" || dbIsCellViewModified(oldCv))
+        error("Target is already open for editing"))
+      readCv=dbOpenCellViewByType({names} nil "r")
+      unless(readCv && dbFindAnyInstByName(readCv instName)
+        error("Target cellview or instance does not exist"))
+      dbClose(readCv)
+      readCv=nil
+      cv=dbOpenCellViewByType({names} nil "a")
+      unless(cv && cv~>mode=="a" error("Could not open cellview for editing"))
+      {update})
+    progn(
+      when(readCv dbClose(readCv))
+      when(cv
+        when(cv~>mode=="a" dbReopen(cv "r"))
+        dbClose(cv)))))
+"#
+    )
+}
+
+fn property_map(value: &Value) -> BridgeResult<Value> {
+    let mut properties = serde_json::Map::new();
+    for row in oa_list(value)? {
+        let Some([Value::String(name), Value::String(value)]) = row.as_array().map(Vec::as_slice)
+        else {
+            return Err("Malformed property in OA readback".into());
+        };
+        properties.insert(name.clone(), json!(value));
+    }
+    Ok(Value::Object(properties))
+}
+
+fn mutate_cellview(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    code: &str,
+    view: &[String],
+    instance: Option<&str>,
+    timeout_secs: Option<u64>,
+) -> BridgeResult<Value> {
+    let mut answer = eval_skill(ssh, project, code, None, false, timeout_secs.unwrap_or(60))?;
+    if answer["ok"] != true {
+        return Ok(answer);
+    }
+    let result = answer
+        .as_object_mut()
+        .expect("Bridge receipt")
+        .remove("result");
+    let raw = result
+        .as_ref()
+        .and_then(Value::as_str)
+        .ok_or("Missing OA readback")?;
+    let values = skill_list(raw.as_bytes())?;
+    let [cellview, shapes, instances, instance_data] = values.as_slice() else {
+        return Err("Incomplete OA mutation readback".into());
+    };
+    let mut verified = decode_cellview(oa_list(cellview)?, view)?;
+    let shapes = shapes.as_u64().ok_or("Missing OA shape count")?;
+    let count = instances.as_u64().ok_or("Missing OA instance count")?;
+    if shapes == 0 && count == 0 || verified["instances"].as_array().unwrap().len() as u64 != count
+    {
+        return Err("Empty or inconsistent OA mutation readback".into());
+    }
+    verified["shape_count"] = json!(shapes);
+    verified["instance_count"] = json!(count);
+    if let Some(expected) = instance {
+        let [name, properties, pcell, bbox] = oa_list(instance_data)? else {
+            return Err("Incomplete instance parameter readback".into());
+        };
+        if name.as_str() != Some(expected) || !bbox.is_string() {
+            return Err("Unexpected instance in OA readback".into());
+        }
+        verified["instance"] = json!({
+            "name": name, "parameters": property_map(properties)?,
+            "pcell_parameters": property_map(pcell)?, "bbox": bbox
+        });
+    }
+    answer["verification"] = verified;
+    Ok(answer)
+}
+
+pub(crate) fn copy_cellview(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    args: CopyCellviewArgs,
+) -> BridgeResult<Value> {
+    let src = [args.src_library, args.src_cell, args.src_view];
+    let dst = [args.dst_library, args.dst_cell, args.dst_view];
+    validate_cellview(Some(&src))?;
+    validate_cellview(Some(&dst))?;
+    if src == dst {
+        return Err("Source and destination must be different cellviews".into());
+    }
+    mutate_cellview(
+        ssh,
+        project,
+        &copy_cellview_skill(&src, &dst, args.overwrite),
+        &dst,
+        None,
+        args.timeout_secs,
+    )
+}
+
+pub(crate) fn set_instance_params(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    args: SetInstanceParamsArgs,
+) -> BridgeResult<Value> {
+    let view = [args.library, args.cell, args.view];
+    validate_cellview(Some(&view))?;
+    if args.params.is_empty() {
+        return Err("params must be non-empty".into());
+    }
+    let printable = |s: &str| s.bytes().all(|byte| matches!(byte, 32..=126));
+    if args.instance.trim().is_empty()
+        || !printable(&args.instance)
+        || args
+            .params
+            .iter()
+            .any(|(key, value)| key.trim().is_empty() || !printable(key) || !printable(value))
+    {
+        return Err("Instance and parameter names must be nonblank, and names and values must contain only printable ASCII".into());
+    }
+    mutate_cellview(
+        ssh,
+        project,
+        &set_instance_params_skill(&view, &args.instance, &args.params),
+        &view,
+        Some(&args.instance),
+        args.timeout_secs,
+    )
+}
+
 pub fn eval_skill(
     ssh: Option<&str>,
     project: Option<&str>,
@@ -993,6 +1238,65 @@ fn with_project_ciw(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn structured_oa_actions_validate_before_connecting() {
+        let mut copy = json!({
+            "src_library": "lib", "src_cell": "base", "src_view": "layout",
+            "dst_library": "lib", "dst_cell": "base", "dst_view": "layout",
+        });
+        let args: CopyCellviewArgs = serde_json::from_value(copy.clone()).unwrap();
+        assert!(!args.overwrite);
+        assert!(copy_cellview(None, None, args)
+            .unwrap_err()
+            .contains("different cellviews"));
+        copy["extra"] = json!(false);
+        assert!(serde_json::from_value::<CopyCellviewArgs>(copy).is_err());
+
+        let mut set = json!({"library": "lib", "cell": "candidate", "view": "layout", "instance": "PM0", "params": {}});
+        let args = serde_json::from_value(set.clone()).unwrap();
+        assert!(set_instance_params(None, None, args)
+            .unwrap_err()
+            .contains("non-empty"));
+        set["params"] = json!({"w": 560});
+        assert!(serde_json::from_value::<SetInstanceParamsArgs>(set.clone()).is_err());
+        set["params"] = json!({"w": "560n"});
+        set["overwrite"] = json!(true);
+        assert!(serde_json::from_value::<SetInstanceParamsArgs>(set).is_err());
+    }
+
+    #[test]
+    fn structured_oa_skill_uses_typed_instance_and_copy_operations() {
+        let src = ["lib".into(), "base".into(), "layout".into()];
+        let dst = ["lib".into(), "candidate".into(), "layout".into()];
+        let copy = copy_cellview_skill(&src, &dst, true);
+        assert!(copy.contains(r#"dbOpenCellViewByType("lib" "base" "layout" nil "r")"#));
+        assert!(copy.contains(r#"dbCopyCellView(srcCv "lib" "candidate" "layout" nil nil t)"#));
+        assert!(copy.contains("dbIsCellViewModified(oldDst)"));
+        assert!(copy.find("dbSave(dstCv)").unwrap() < copy.find("readCv=dbOpen").unwrap());
+        assert!(copy_cellview_skill(&src, &dst, false).contains(r#" "layout" nil nil nil)"#));
+
+        let set = set_instance_params_skill(
+            &dst,
+            "P\"0",
+            &BTreeMap::from([
+                ("w".into(), "560n".into()),
+                ("label".into(), "one\\two".into()),
+            ]),
+        );
+        assert!(set.contains(r#"instName="P\"0""#));
+        assert!(set.contains(r#"list("label" "one\\two") list("w" "560n")"#));
+        assert!(set.contains("dbReplaceInstParamList(inst params)"));
+        assert!(set.contains("instanceData=funcall(verify readCv)"));
+        let marker = "IC_AGENT_OA_READBACK";
+        assert!(!set.contains(marker));
+        let set = set_instance_params_skill(
+            &dst,
+            "PM0",
+            &BTreeMap::from([("label".into(), marker.into())]),
+        );
+        assert!(set.contains(r#"list("label" "IC_AGENT_OA_READBACK")"#));
+    }
 
     #[test]
     fn oa_lists_decode_names_and_empty_collections() {

@@ -591,6 +591,38 @@ fn tools(opamp_installed: bool) -> Value {
         {
             "type": "function",
             "function": {
+                "name": "virtuoso_copy_cellview",
+                "description": "Copy a saved OA cellview to a distinct destination and verify its shapes, instances and ports in the bound Virtuoso CIW.",
+                "parameters": {"type": "object", "additionalProperties": false,
+                    "required": ["src_library", "src_cell", "src_view", "dst_library", "dst_cell", "dst_view"],
+                    "properties": {
+                        "src_library": {"type": "string"}, "src_cell": {"type": "string"}, "src_view": {"type": "string"},
+                        "dst_library": {"type": "string"}, "dst_cell": {"type": "string"}, "dst_view": {"type": "string"},
+                        "overwrite": {"type": "boolean", "default": false},
+                        "timeout_secs": {"type": "integer", "default": 60, "minimum": 1, "maximum": 120}
+                    }
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "virtuoso_set_instance_params",
+                "description": "Set parameters on an existing OA instance. Regenerate the Pcell when needed, then reopen the saved view and verify the instance and effective parameters.",
+                "parameters": {"type": "object", "additionalProperties": false,
+                    "required": ["library", "cell", "view", "instance", "params"],
+                    "properties": {
+                        "library": {"type": "string"}, "cell": {"type": "string"}, "view": {"type": "string"},
+                        "instance": {"type": "string"},
+                        "params": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
+                        "timeout_secs": {"type": "integer", "default": 60, "minimum": 1, "maximum": 120}
+                    }
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
                 "name": "virtuoso_eval_skill",
                 "description": "Execute SKILL in the authenticated CIW of the bound project. Optionally read back the saved cellview's instances and ports.",
                 "parameters": {
@@ -728,9 +760,10 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
          For read-only requests, use only commands that do not modify files. \
          run_calibre_flow and run_spectre_compare read existing design inputs and write evidence only in fresh ic_agent_runs directories. \
          For a requested comparison, use pex.netlist_path whenever extraction succeeds, even if DRC reports core violations. \
-         virtuoso_eval_skill runs SKILL in the bound project's Virtuoso CIW. \
+         Prefer virtuoso_copy_cellview and virtuoso_set_instance_params for copying OA and editing instance parameters. \
+         Use virtuoso_eval_skill for operations that require custom SKILL in the bound project's Virtuoso CIW. \
          Never overwrite baseline cellviews directly. Create or copy to a new independent candidate cell, \
-         save it, and verify it with verify_cellview or bridge_probe. \
+         and check the structured readback or verify it with bridge_probe. \
          Cite evidence by sequence and distinguish observed results from assumptions. \
          If a tool operation was interrupted, inspect the target again before making claims. \
          Do not claim physical verification or OA changes from discovery or readback."
@@ -1073,6 +1106,12 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
                 TOOL_TIMEOUT,
             )
         }),
+        Some("virtuoso_copy_cellview") => parse_args::<crate::bridge::CopyCellviewArgs>(arguments)
+            .and_then(|args| crate::bridge::copy_cellview(ssh, project, args)),
+        Some("virtuoso_set_instance_params") => {
+            parse_args::<crate::bridge::SetInstanceParamsArgs>(arguments)
+                .and_then(|args| crate::bridge::set_instance_params(ssh, project, args))
+        }
         Some("virtuoso_eval_skill") => parse_args::<EvalSkillArgs>(arguments).and_then(|args| {
             let view = args.verify_cellview.map(Cellview::names);
             crate::bridge::eval_skill(
