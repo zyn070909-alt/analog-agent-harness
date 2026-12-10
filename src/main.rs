@@ -1,9 +1,13 @@
+mod analog_router;
 mod bridge;
 mod discovery;
+mod eda_flow;
+mod gnn_constraints;
 mod opamp;
 mod runtime;
 mod skills;
 mod web;
+mod workspace_tools;
 
 use clap::{Args, Parser, Subcommand};
 use serde_json::{json, Value};
