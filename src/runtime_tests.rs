@@ -791,3 +791,163 @@ fn eda_schemas_and_dispatch_reject_invalid_arguments() {
         );
     }
 }
+
+#[test]
+fn analog_router_schema_and_runtime_dispatch() {
+    let schema = tools(false)
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|schema| schema["function"]["name"] == "analog_route_layout")
+        .unwrap()["function"]["parameters"]
+        .clone();
+    assert_eq!(schema["additionalProperties"], false);
+    assert_eq!(
+        schema["required"],
+        json!(["mode", "grid_width", "grid_height", "pitch_um", "nets"])
+    );
+    assert_eq!(
+        schema["properties"]["nets"]["items"]["properties"]["pins"]["items"]["additionalProperties"],
+        false
+    );
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let mut args = json!({
+        "mode": "analog_aware", "grid_width": 4, "grid_height": 4, "pitch_um": 0.2,
+        "nets": [{"name": "signal", "pins": [{"x":0,"y":0,"layer":0}, {"x":2,"y":0,"layer":0}]}],
+        "emit_skill": true
+    });
+    let invoke = |args| {
+        execute(
+            &directory,
+            &session,
+            &tool_call("route", "analog_route_layout", args),
+        )
+    };
+    let receipt = invoke(args.clone());
+    assert_eq!(receipt["status"], "ok");
+    assert_eq!(receipt["result"]["metrics"]["total_wirelength_um"], 0.4);
+    assert!(
+        receipt["result"]["skill_preview"]
+            .as_str()
+            .unwrap()
+            .contains("dbCreatePath")
+    );
+    args["nets"][0]["pins"][0]["unknown"] = json!(0);
+    assert_eq!(invoke(args)["status"], "error");
+}
+
+#[test]
+fn gnn_hints_feed_both_router_modes_on_the_same_ota_grid() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let call = |name, args| execute(&directory, &session, &tool_call("ota", name, args));
+    let analysis = call(
+        "gnn_analyze_netlist",
+        json!({"netlist_text": crate::gnn_constraints::SMIC55_OTA}),
+    );
+    assert_eq!(analysis["status"], "ok", "{analysis}");
+    let result = &analysis["result"];
+    assert_eq!(result["device_count"], 6);
+    let hints = result["router_hints"].as_object().unwrap();
+    let pin = |x, y| json!({"x": x, "y": y, "layer": 0});
+    let mut route = json!({
+        "mode": "standard_astar", "grid_width": 13, "grid_height": 19, "pitch_um": 0.26,
+        "nets": [
+            {"name": "vinp", "pins": [pin(2,1), pin(2,9)]},
+            {"name": "vinn", "pins": [pin(10,1), pin(10,9)]},
+            {"name": "ibias", "pins": [pin(9,2), pin(9,8)]},
+            {"name": "vout", "pins": [pin(1,15), pin(11,15)]},
+            {"name": "mirror", "pins": [pin(1,11), pin(5,11), pin(5,13)]},
+            {"name": "tail", "pins": [pin(5,2), pin(6,2), pin(7,2)]},
+            {"name": "vdd", "pins": [pin(1,17), pin(11,17)]},
+            {"name": "0", "pins": [pin(1,0), pin(11,0)]}
+        ],
+        "obstacles": [
+            {"x1":2,"x2":2,"y1":3,"y2":7,"layer":0},
+            {"x1":6,"x2":6,"y1":14,"y2":16,"layer":0}
+        ],
+        "layer_weights": [0.0, 0.25]
+    });
+    route.as_object_mut().unwrap().extend(hints.clone());
+    let standard = call("analog_route_layout", route.clone());
+    route["mode"] = json!("analog_aware");
+    let guided = call("analog_route_layout", route);
+    for receipt in [&standard, &guided] {
+        assert_eq!(receipt["status"], "ok", "{receipt}");
+        assert_eq!(receipt["result"]["routed_count"], 8);
+        for metric in [
+            "total_wirelength_um",
+            "total_vias",
+            "crosstalk_adjacencies",
+            "symmetry_mismatch_um",
+            "parasitic_cost_score",
+        ] {
+            assert!(
+                receipt["result"]["metrics"][metric]
+                    .as_f64()
+                    .unwrap()
+                    .is_finite()
+            );
+        }
+    }
+    let baseline = &standard["result"]["metrics"];
+    let improved = &guided["result"]["metrics"];
+    assert!(
+        improved["symmetry_mismatch_um"].as_f64().unwrap()
+            < baseline["symmetry_mismatch_um"].as_f64().unwrap(),
+        "baseline={baseline}; guided={improved}"
+    );
+    assert!(
+        improved["crosstalk_adjacencies"].as_u64().unwrap()
+            < baseline["crosstalk_adjacencies"].as_u64().unwrap(),
+        "baseline={baseline}; guided={improved}"
+    );
+}
+
+#[test]
+fn gnn_strictly_validates_source_and_bound_project_path() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, fixture.0.to_str().map(str::to_owned)).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let call = |args| {
+        execute(
+            &directory,
+            &session,
+            &tool_call("gnn", "gnn_analyze_netlist", args),
+        )
+    };
+    for args in [
+        json!({}),
+        json!({"netlist_text": "text", "netlist_path": "local.scs"}),
+        json!({"netlist_text": "text", "unknown": true}),
+        json!({"netlist_path": "../outside.scs"}),
+        json!({"netlist_path": fixture.0.join("absolute.scs")}),
+    ] {
+        assert_eq!(call(args)["status"], "error");
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        let run = fixture.0.join("basic-opamp.g13c8nt4");
+        fs::create_dir(&run).unwrap();
+        fs::write(run.join("input.scs"), crate::gnn_constraints::SMIC55_OTA).unwrap();
+        std::os::unix::fs::symlink("/etc/passwd", fixture.0.join("outside.scs")).unwrap();
+        assert_eq!(
+            call(json!({"netlist_path": "outside.scs"}))["status"],
+            "error"
+        );
+        let result = call(json!({
+            "netlist_path": "basic-opamp.g13c8nt4/input.scs",
+            "subckt": "basic_opamp"
+        }));
+        assert_eq!(result["status"], "ok", "{result}");
+        assert_eq!(result["result"]["scope"], "top_level");
+        assert_eq!(result["result"]["device_count"], 6);
+    }
+}

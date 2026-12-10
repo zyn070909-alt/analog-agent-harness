@@ -1,6 +1,8 @@
+mod analog_router;
 mod bridge;
 mod discovery;
 mod eda_flow;
+mod gnn_constraints;
 mod opamp;
 mod runtime;
 mod skills;

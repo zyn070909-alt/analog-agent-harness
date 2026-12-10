@@ -1,7 +1,7 @@
 use crate::skills::{self, BASIC_OPAMP};
 use crate::workspace_tools::Workspace;
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::HashSet;
 use std::env;
 use std::fs::{self, File, OpenOptions, TryLockError};
@@ -491,7 +491,86 @@ impl Model {
 }
 
 fn tools(opamp_installed: bool) -> Value {
+    let route_nets = json!({"type": "array", "minItems": 1, "maxItems": 128, "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "pins"],
+        "properties": {
+            "name": {"type": "string", "minLength": 1, "maxLength": 128},
+            "sensitive": {"type": "boolean", "default": false},
+            "weight": {"type": "number", "minimum": 0, "maximum": 100, "default": 1},
+            "pins": {"type": "array", "minItems": 2, "maxItems": 512, "items": {
+                "type": "object", "additionalProperties": false, "required": ["x", "y", "layer"],
+                "properties": {
+                    "x": {"type": "integer", "minimum": 0, "maximum": 199},
+                    "y": {"type": "integer", "minimum": 0, "maximum": 199},
+                    "layer": {"type": "integer", "minimum": 0, "maximum": 7, "description": "0 = M1, 1 = M2, etc."}
+                }
+            }}
+        }
+    }});
+    let analog_route_layout = json!({
+        "type": "function",
+        "function": {
+            "name": "analog_route_layout",
+            "description": "Route Manhattan grid pins on up to eight metal layers without editing OA. Compare modes using identical geometry, symmetry pairs, sensitive nets, net weights and layer weights. Merge router_hints from gnn_analyze_netlist directly into the arguments. If routing a subset, retain hints for the supplied nets only. Metrics count same-layer sensitive-net adjacencies and unmatched reflected route nodes times pitch. Optional SKILL draws metal on a supplied candidate cellview.",
+            "parameters": {
+                "type": "object", "additionalProperties": false,
+                "required": ["mode", "grid_width", "grid_height", "pitch_um", "nets"],
+                "properties": {
+                    "mode": {"type": "string", "enum": ["standard_astar", "analog_aware"]},
+                    "grid_width": {"type": "integer", "minimum": 4, "maximum": 200},
+                    "grid_height": {"type": "integer", "minimum": 4, "maximum": 200},
+                    "pitch_um": {"type": "number", "minimum": 0.000001, "maximum": 10000},
+                    "nets": route_nets,
+                    "obstacles": {"type": "array", "items": {
+                        "type": "object", "additionalProperties": false,
+                        "required": ["x1", "y1", "x2", "y2", "layer"],
+                        "properties": {
+                            "x1": {"type": "integer", "minimum": 0, "maximum": 199},
+                            "y1": {"type": "integer", "minimum": 0, "maximum": 199},
+                            "x2": {"type": "integer", "minimum": 0, "maximum": 199},
+                            "y2": {"type": "integer", "minimum": 0, "maximum": 199},
+                            "layer": {"type": "integer", "minimum": 0, "maximum": 7}
+                        }
+                    }},
+                    "symmetry_pairs": {"type": "array", "items": {
+                        "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}
+                    }},
+                    "sensitive_nets": {"type": "array", "items": {"type": "string"}, "description": "Named nets to mark sensitive in addition to per-net flags."},
+                    "symmetry_axis_x": {"type": "number", "minimum": 0, "multipleOf": 0.5, "description": "X coordinate in grid units, default grid center."},
+                    "via_cost": {"type": "number", "minimum": 1, "maximum": 1000, "description": "Defaults to 4 for analog-aware and 1 for standard A*."},
+                    "crosstalk_penalty": {"type": "number", "minimum": 0, "maximum": 1000, "description": "Analog-aware penalty per adjacent sensitive-net pair, default 3."},
+                    "symmetry_penalty": {"type": "number", "minimum": 0, "maximum": 1000, "description": "Analog-aware penalty for stepping off an already routed partner's mirror, default 2.5."},
+                    "layer_weights": {"type": "array", "maxItems": 8, "items": {"type": "number", "minimum": 0, "maximum": 100}, "description": "Parasitic adders per layer starting at M1. Available layers are inferred from pins, obstacles and this array."},
+                    "net_weights": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 100}, "description": "Named overrides for net routing priority and parasitic weight."},
+                    "emit_skill": {"type": "boolean", "default": false},
+                    "origin_x_um": {"type": "number", "default": 0},
+                    "origin_y_um": {"type": "number", "default": 0},
+                    "width_um": {"type": "number", "minimum": 0.0000005, "description": "Metal width strictly below pitch, defaults to half the pitch."}
+                }
+            }
+        }
+    });
     let mut tools = json!([
+        analog_route_layout,
+        {
+            "type": "function",
+            "function": {
+                "name": "gnn_analyze_netlist",
+                "description": "Read-only analysis of four-terminal MOS devices in a CDL, SPICE, or Spectre netlist with a three-layer GNN. Returns device matches, net risk estimates, and router_hints that can be merged directly into analog_route_layout. Provide exactly one source: a bound local project-relative file or inline text.",
+                "parameters": {
+                    "type": "object", "additionalProperties": false,
+                    "properties": {
+                        "netlist_path": {"type": "string", "minLength": 1},
+                        "netlist_text": {"type": "string", "minLength": 1},
+                        "subckt": {"type": "string", "minLength": 1, "description": "Optional named subcircuit or matching ADE top-level run cell."}
+                    },
+                    "oneOf": [
+                        {"required": ["netlist_path"]},
+                        {"required": ["netlist_text"]}
+                    ]
+                }
+            }
+        },
         {
             "type": "function",
             "function": {
@@ -761,6 +840,8 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
          run_calibre_flow and run_spectre_compare read existing design inputs and write evidence only in fresh ic_agent_runs directories. \
          For a requested comparison, use pex.netlist_path whenever extraction succeeds, even if DRC reports core violations. \
          Prefer virtuoso_copy_cellview and virtuoso_set_instance_params for copying OA and editing instance parameters. \
+         Use gnn_analyze_netlist for read-only MOS netlist constraint inference. Merge its router_hints into routing arguments. \
+         Use analog_route_layout for grid routing and standard versus analog-aware comparisons without writing OA. \
          Use virtuoso_eval_skill for operations that require custom SKILL in the bound project's Virtuoso CIW. \
          Never overwrite baseline cellviews directly. Create or copy to a new independent candidate cell, \
          and check the structured readback or verify it with bridge_probe. \
@@ -1051,6 +1132,10 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
     let ssh = session.ssh.as_deref();
     let project = session.project.as_deref();
     let result = match function["name"].as_str() {
+        Some("gnn_analyze_netlist") => {
+            parse_args(arguments).and_then(|args| crate::gnn_constraints::run(ssh, project, args))
+        }
+        Some("analog_route_layout") => parse_args(arguments).and_then(crate::analog_router::route),
         Some("run_calibre_flow") => parse_args::<crate::eda_flow::CalibreArgs>(arguments)
             .and_then(|args| crate::eda_flow::run_calibre_flow(ssh, project, args)),
         Some("run_spectre_compare") => parse_args::<crate::eda_flow::SpectreArgs>(arguments)
