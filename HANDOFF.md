@@ -26,7 +26,7 @@
 src/
 ├── main.rs                  # CLI 与 Web 服务入口
 ├── runtime.rs               # Agent 调度循环、会话持久化、上下文压缩与工具注册
-├── runtime_tests.rs         # 核心单元测试（Linux 实测 54 项全通过）
+├── runtime_tests.rs         # 核心单元测试（Linux 实测 55 项全通过）
 ├── web.rs                   # 三栏实时 Web 工作台后端（含 scoped noVNC 集成）
 ├── static/                  # 工作台前端（index.html / workbench.css / workbench.js）
 ├── workspace_tools.rs       # 受控文件读写、检索与命令执行原语
@@ -80,12 +80,12 @@ cargo test --locked
 
 ## 5. 已验证关键实测数据（可直接用于报告/PPT）
 
-- **单测与构建**：Linux 54 项单元测试全通过（`-D warnings`）；macOS `--locked` 构建检查通过。
+- **单测与构建**：Linux 55 项单元测试全通过（`-D warnings`）；macOS `--locked` 构建检查通过。
 - **SMIC 110nm 反相器全自主闭环**：
   - PMOS 宽度 `280 nm → 560 nm`，原基准零改动，LVS `CORRECT`，PEX 提取 `45R / 80C`；
   - Spectre 前后仿均 `0 Error`：`tpLH` 由 `10.987 ns → 5.636 ns`（提速 48.7%），`Rise` 由 `23.890 ns → 12.306 ns`（提速 48.5%）。
 - **SMIC 55nm 运算放大器（`basic_opamp`）**：
-  - DC/AC 真实仿真：低频增益 `35.93 dB`，UGB `47.68 MHz`；
+  - DC/AC 真实仿真（基准 trial 1 → 最优 trial 4，4 轮迭代）：低频增益 `35.93 → 39.17 dB`，UGB `47.68 → 50.37 MHz`，相位裕度 `87.63° → 80.63°`，电源电流 `77.09 → 77.67 µA`，输出直流 `0.687 → 0.700 V`，Spectre 均 `0 Error`；
   - Stage 3B GNN 对称识别：差分对 `MN1/MN2`（相似度 `0.999319`）、有源负载镜 `MP1/MP2`（`0.999680`）、偏置镜 `MNTAIL/MNREF`（`0.999406`），对称网络对 `vinp/vinn`；
   - Stage 3A/3B 布线对比（8 网表引脚网格）：寄生代价由标准 A* 的 `131.291` 降至 `97.706`（降低 **25.6%**），通孔数由 `6` 降至 `2`。
 
