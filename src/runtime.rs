@@ -516,7 +516,7 @@ fn tools(opamp_installed: bool) -> Value {
                 "required": ["net", "instance", "terminal", "shapes"],
                 "properties": {
                     "net": {"type": "string"}, "instance": {"type": "string"},
-                    "terminal": {"enum": ["D", "G", "S", "B"]},
+                    "terminal": {"type": "string", "minLength": 1, "description": "OA terminal name. G uses GT, B uses NW, and metal terminals use M1."},
                     "shapes": {"type": "array", "items": {
                         "type": "object", "additionalProperties": false,
                         "required": ["layer", "bbox_um"],

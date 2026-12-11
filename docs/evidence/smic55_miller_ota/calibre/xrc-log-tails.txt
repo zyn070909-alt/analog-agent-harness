@@ -1,0 +1,102 @@
+
+--- ../ic_agent_runs/calibre_miller_ota_2stage_1796993406409158790_842515_0/pex/01_lvs_database.log ---
+        Cumulative AMBIGUITY Time:                       CPU =       0,     REAL =       0
+            Cumulative AMBIGUITY BY PROPERTIES Time:     CPU =       0,     REAL =       0
+            Cumulative AMBIGUITY BY SUBTYPES Time:       CPU =       0,     REAL =       0
+            Cumulative AMBIGUITY HIERARCHICAL Time:      CPU =       0,     REAL =       0
+            Cumulative AMBIGUITY ARBITRARY Time:         CPU =       0,     REAL =       0
+    Cumulative REWIRE Time:                              CPU =       0,     REAL =       0
+    Cumulative REPAIR Time:                              CPU =       0,     REAL =       0
+Cumulative REPORT Time:                                  CPU =       0,     REAL =       0
+
+
+LVS completed. CORRECT. See report file: lvs.rep
+
+LVS completed.  CPU TIME = 0  REAL TIME = 0  LVHEAP = 152/162/231  MALLOC = 303/303/325  ELAPSED TIME = 16 (2026/12/11 20:50:38)
+
+--- LVS REPORT FILE = lvs.rep
+--- CALIBRE::LVS COMPARISON MODULE COMPLETED. TOTAL CPU TIME = 0  REAL TIME = 0  LVHEAP = 88/98/231  MALLOC = 303/303/325  ELAPSED TIME = 16 (2026/12/11 20:50:38)
+
+--- CALIBRE::LVS/xRC COMPLETED - Fri Dec 11 20:50:38 2026
+--- XDB CROSS REFERENCE DATABASE = svdb/miller_ota_2stage.xdb
+
+--- SPICE NETLIST FILE = svdb/miller_ota_2stage.sp
+--- CIRCUIT EXTRACTION REPORT FILE = lvs.rep.ext
+--- ERC PATHCHK RESULTS DATABASE = svdb/miller_ota_2stage.pathchk.erc
+--- ERC PATHCHK REPORT = svdb/miller_ota_2stage.pathchk.rep
+--- PERSISTENT HIERARCHICAL DATABASE(PHDB) = svdb/miller_ota_2stage.phdb
+--- QUERY DATABASE = svdb  TOP CELL = miller_ota_2stage
+--- TOTAL RULECHECKS EXECUTED = 9
+--- TOTAL RESULTS GENERATED = 0 (0)
+--- ERC RESULTS DATABASE FILE = erc.db (ASCII)
+--- ERC SUMMARY REPORT FILE = erc.rep
+
+--- GRAND TOTAL NON-HYPER + LVS COMPARE TOTAL  CPU TIME = 7  REAL TIME = 15  LVHEAP = 231 MALLOC = 331
+
+--- ../ic_agent_runs/calibre_miller_ota_2stage_1796993406409158790_842515_0/pex/02_extract_rc.log ---
+-------  TOP LEVEL EXTRACTION COMPLETED: CPU TIME = 0  REAL TIME = 0 MALLOC = 1315/1315/1315
+
+
+---  CAPACITANCE EXTRACTION Cell:  miller_ota_2stage COMPLETE: CPU TIME = 2  REAL TIME = 1 LVHEAP = 373/482/547 MALLOC = 1315/1315/1315
+-------------------------------------------------------
+
+
+// Net Extraction Summary:
+// -----------------------
+//
+//       CELL                                              Total Number of Nets          Total Extracted Nets          
+//      ------                                            ----------------------        ----------------------  
+//     miller_ota_2stage                                           9                             9                             
+//
+// -----------------------
+
+-----------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------
+----- CALIBRE xRC::HIERARCHICAL PARASITIC EXTRACTION COMPLETED - Fri Dec 11 20:50:53 2026 -----
+-----------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------
+
+
+  ========================================================================
+                  CALIBRE xRC WARNING / ERROR Summary
+  ------------------------------------------------------------------------
+                        xRC Warnings  =  379
+                          xRC Errors  =  0
+  ========================================================================
+
+--- TOTAL CPU TIME = 6  REAL TIME = 6  LVHEAP = 170/320/547  MALLOC = 1276/1276/1316  ELAPSED TIME = 14 (2026/12/11 20:50:53)
+
+
+--- ../ic_agent_runs/calibre_miller_ota_2stage_1796993406409158790_842515_0/pex/03_write_netlist.log ---
+
+--- NETWORK REDUCTION BEGIN:
+--- READING FROM PDB...
+--- BEGIN REDUCING NETS...
+--- DONE REDUCING NETS...
+--- WRITING TO PDB...
+--- NETWORK REDUCTION COMPLETE: CPU TIME = 0  REAL TIME = 0 LVHEAP = 450/458/458 MALLOC = 537/537/537
+
+--------------------------------------------------------------------------------
+----                            PDB NET SUMMARY                             ----
+--------------------------------------------------------------------------------
+    pdb file name =          svdb/miller_ota_2stage.pdb
+    root cell name =         miller_ota_2stage
+    total nets =             9
+    top-level nets =         9
+    non-top-level nets =     0
+    degenerate nets =        0
+    merged nets =            0
+    error nets =             0
+
+
+  ========================================================================
+                  CALIBRE xRC WARNING / ERROR Summary
+  ------------------------------------------------------------------------
+                        xRC Warnings  =  378
+                          xRC Errors  =  0
+  ========================================================================
+
+
+--- CALIBRE xRC::FORMATTER COMPLETED - Fri Dec 11 20:51:03 2026
+--- TOTAL CPU TIME = 1  REAL TIME = 2  LVHEAP = 143/172/458  MALLOC = 499/499/539  ELAPSED TIME = 9 (2026/12/11 20:51:03)
+

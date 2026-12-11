@@ -1,0 +1,14 @@
+.SUBCKT mom_2t_ckt PLUS MINUS
+.ENDS mom_2t_ckt
+* SMIC55 two-stage Miller OTA
+.SUBCKT miller_ota_2stage vinp vinn ibias vout vdd vss
+MN1 mirror vinn tail vss n12ll W=19.685u L=0.91u M=1
+MN2 out1 vinp tail vss n12ll W=19.685u L=0.91u M=1
+MP1 mirror mirror vdd vdd p12ll W=21.87u L=0.91u M=1
+MP2 out1 mirror vdd vdd p12ll W=21.87u L=0.91u M=1
+MNTAIL tail ibias vss vss n12ll W=8.0u L=0.5u M=1
+MNREF ibias ibias vss vss n12ll W=8.0u L=0.5u M=1
+MP3 vout out1 vdd vdd p12ll W=63.3u L=0.5u M=1
+MN3 vout ibias vss vss n12ll W=16.0u L=0.5u M=1
+XCC out1 vout mom_2t_ckt lf=40u nf=135 bm=1 tm=4 mr=1 mismod_mom=1
+.ENDS miller_ota_2stage

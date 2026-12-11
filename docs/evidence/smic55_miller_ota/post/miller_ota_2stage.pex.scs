@@ -1,0 +1,59 @@
+// File: miller_ota_2stage.pex.scs
+// Created: Fri Dec 11 20:51:00 2026
+// Program "Calibre xRC"
+// Version "v2023.2_16.9"
+// 
+simulator lang=spectre
+include "miller_ota_2stage.pex.scs.pex"
+subckt miller_ota_2stage (  vss vdd ibias vout vinn vinp )
+// 
+// vinp	vinp
+// vinn	vinn
+// vout	vout
+// ibias	ibias
+// vdd	vdd
+// vss	vss
+XCC ( N_out1_XCC_plus N_vout_XCC_minus)  mom_2t_ckt lf=4e-05 nf=135 tm=4 bm=1 \
+ mr=1 mismod_mom=1
+D1_noxref ( N_vss_D1_noxref_pos N_vdd_D1_noxref_neg ) parasitic_nwd  \
+ area=8.35523e-11 pj=0.0001011 m=1 l=4.88392e-05 w=1.71076e-06
+D2_noxref ( N_vss_D1_noxref_pos N_vdd_D2_noxref_neg ) parasitic_nwd  \
+ area=8.90756e-11 pj=0.00013218 m=1 l=6.47135e-05 w=1.37646e-06
+MN1 ( N_mirror_MN1_d N_vinn_MN1_g N_tail_MN1_s N_vss_D1_noxref_pos ) n12ll \
+ l=9.1e-07 w=1.9685e-05 ad=3.05117e-12 as=3.05117e-12 pd=3.968e-05 \
+ ps=3.968e-05 nrd=0.00787402 nrs=0.00787402 sa=1.55e-07 sb=1.55e-07 \
+ sca=0.481182 scb=7.39027e-09 scc=5.48167e-17 m=1 nf=1 sd=0
+MNTAIL ( N_tail_MNTAIL_d N_ibias_MNTAIL_g N_vss_MNTAIL_s N_vss_D1_noxref_pos ) \
+ n12ll l=5e-07 w=8e-06 ad=1.24e-12 as=1.24e-12 pd=1.631e-05 ps=1.631e-05 \
+ nrd=0.019375 nrs=0.019375 sa=1.55e-07 sb=1.55e-07 sca=0.617284 scb=1.3488e-08 \
+ scc=1.01303e-16 m=1 nf=1 sd=0
+MNREF ( N_ibias_MNREF_d N_ibias_MNREF_g N_vss_MNREF_s N_vss_D1_noxref_pos ) \
+ n12ll l=5e-07 w=8e-06 ad=1.24e-12 as=1.24e-12 pd=1.631e-05 ps=1.631e-05 \
+ nrd=0.019375 nrs=0.019375 sa=1.55e-07 sb=1.55e-07 sca=0.617284 scb=1.3488e-08 \
+ scc=1.01303e-16 m=1 nf=1 sd=0
+MN2 ( N_out1_MN2_d N_vinp_MN2_g N_tail_MN2_s N_vss_D1_noxref_pos ) n12ll \
+ l=9.1e-07 w=1.9685e-05 ad=3.05117e-12 as=3.05117e-12 pd=3.968e-05 \
+ ps=3.968e-05 nrd=0.00787402 nrs=0.00787402 sa=1.55e-07 sb=1.55e-07 \
+ sca=0.481182 scb=7.39027e-09 scc=5.48167e-17 m=1 nf=1 sd=0
+MN3 ( N_vout_MN3_d N_ibias_MN3_g N_vss_MN3_s N_vss_D1_noxref_pos ) n12ll \
+ l=5e-07 w=1.6e-05 ad=2.48e-12 as=2.48e-12 pd=3.231e-05 ps=3.231e-05 \
+ nrd=0.0096875 nrs=0.0096875 sa=1.55e-07 sb=1.55e-07 sca=0.562414 \
+ scb=1.30861e-08 scc=9.83235e-17 m=1 nf=1 sd=0
+MP1 ( N_mirror_MP1_d N_mirror_MP1_g N_vdd_MP1_s N_vdd_D1_noxref_neg ) p12ll \
+ l=9.1e-07 w=2.187e-05 ad=3.38985e-12 as=3.38985e-12 pd=4.405e-05 ps=4.405e-05 \
+ nrd=0.00708733 nrs=0.00708733 sa=1.55e-07 sb=1.55e-07 sca=4.39296 \
+ scb=0.00240519 scc=2.09362e-05 m=1 nf=1 sd=0
+MP2 ( N_out1_MP2_d N_mirror_MP2_g N_vdd_MP2_s N_vdd_D1_noxref_neg ) p12ll \
+ l=9.1e-07 w=2.187e-05 ad=3.38985e-12 as=3.38985e-12 pd=4.405e-05 ps=4.405e-05 \
+ nrd=0.00708733 nrs=0.00708733 sa=1.55e-07 sb=1.55e-07 sca=4.39296 \
+ scb=0.00240519 scc=2.09362e-05 m=1 nf=1 sd=0
+MP3 ( N_vout_MP3_d N_out1_MP3_g N_vdd_MP3_s N_vdd_D2_noxref_neg ) p12ll \
+ l=5e-07 w=6.33e-05 ad=9.8115e-12 as=9.8115e-12 pd=0.00012691 ps=0.00012691 \
+ nrd=0.00244866 nrs=0.00244866 sa=1.55e-07 sb=1.55e-07 sca=6.03633 \
+ scb=0.00413409 scc=3.62376e-05 m=1 nf=1 sd=0
+// 
+include "miller_ota_2stage.pex.scs.miller_ota_2stage.pxi"
+// 
+ends miller_ota_2stage
+// 
+// 

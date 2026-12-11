@@ -1,0 +1,5 @@
+.SUBCKT mom_2t_ckt PLUS MINUS
+.ENDS mom_2t_ckt
+.SUBCKT miller_ota_2stage_mom_qual p n
+XCC p n mom_2t_ckt LF=40u NF=135 BM=1 TM=4 MR=1
+.ENDS miller_ota_2stage_mom_qual

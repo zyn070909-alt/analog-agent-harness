@@ -281,10 +281,9 @@ impl Physical {
                 return Err("Invalid or repeated SMIC55 device terminal.".into());
             }
             let layer = match terminal.terminal.as_str() {
-                "D" | "S" => "M1",
                 "G" => "GT",
                 "B" => "NW",
-                _ => return Err("SMIC55 expects MOS terminal names D, G, S or B.".into()),
+                _ => "M1",
             };
             let mut access_shapes = Vec::new();
             for shape in &terminal.shapes {
@@ -1518,6 +1517,25 @@ mod tests {
         assert!(skill.contains("dbCreatePin"));
         assert!(skill.contains("dbCreateLabel"));
         assert!(skill.contains(r#"icAgentSmic55Via(cv tf "M1_GT" list(0.160000 -0.075000))"#));
+    }
+
+    #[test]
+    fn routes_named_m1_terminal_with_its_original_oa_name() {
+        let mut args = smic55_fixture();
+        args["smic55"]["terminals"].as_array_mut().unwrap().push(json!({
+            "net": "in", "instance": "U2", "terminal": "PLUS",
+            "shapes": [{"layer": "M1", "bbox_um": [1.95, 0.9, 2.05, 1.1]}]
+        }));
+        let result = run(args);
+        assert_eq!(result["ok"], true);
+        let skill = result["skill_preview"].as_str().unwrap();
+        assert!(skill.contains(r#"dbFindAnyInstByName(cv "U2")"#));
+        assert!(skill.contains(r#"dbFindTermByName(inst~>master "PLUS")"#));
+        assert!(result["nets"][0]["pin_access_vias"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|via| via["definition"] == "M2_M1" && via["at_um"][0] == 2.0));
     }
 
     #[test]

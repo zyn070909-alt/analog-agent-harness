@@ -1,0 +1,26 @@
+simulator lang=spectre
+include "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib" section=tt
+include "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib" section=dio_tt
+include "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib" section=mom_tt
+subckt miller_ota_2stage (vinp vinn ibias vout vdd vss)
+MN1 (mirror vinn tail vss) n12ll w=19.685u l=0.91u m=1 nf=1
+MN2 (out1 vinp tail vss) n12ll w=19.685u l=0.91u m=1 nf=1
+MP1 (mirror mirror vdd vdd) p12ll w=21.87u l=0.91u m=1 nf=1
+MP2 (out1 mirror vdd vdd) p12ll w=21.87u l=0.91u m=1 nf=1
+MNTAIL (tail ibias vss vss) n12ll w=8.0u l=0.5u m=1 nf=1
+MNREF (ibias ibias vss vss) n12ll w=8.0u l=0.5u m=1 nf=1
+MP3 (vout out1 vdd vdd) p12ll w=63.3u l=0.5u m=1 nf=1
+MN3 (vout ibias vss vss) n12ll w=16.0u l=0.5u m=1 nf=1
+CC (out1 vout) mom_2t_ckt lf=40u nf=135 bm=1 tm=4 mr=1 mismod_mom=1
+ends miller_ota_2stage
+XDUT (vinp vinn ibias vout vdd vss) miller_ota_2stage
+VSS (vss 0) vsource dc=0
+VDD (vdd 0) vsource dc=1.2
+VINP (vinp 0) vsource dc=0.7 mag=0.5
+VINN (vinn 0) vsource dc=0.7 mag=0.5 phase=180
+IREF (vdd ibias) isource dc=40u
+CL (vout 0) capacitor c=1p
+simulatorOptions options temp=27 reltol=1e-6 vabstol=1e-8 iabstol=1e-13
+save vdd vinp vinn ibias vout VDD:p
+bias dc
+openloop ac start=1 stop=1e10 dec=40
