@@ -549,11 +549,15 @@ fn tools(opamp_installed: bool) -> Value {
         "type": "function",
         "function": {
             "name": "analog_route_layout",
-            "description": "Route Manhattan grid pins on up to eight metal layers without editing OA. Compare modes using identical geometry, symmetry pairs, sensitive nets, net weights and layer weights. Merge router_hints from gnn_analyze_netlist directly into the arguments. If routing a subset, retain hints for the supplied nets only. Metrics count same-layer sensitive-net adjacencies and unmatched reflected route nodes times pitch. For physical SMIC55, supply smic55 with the transformed pin boxes, port grid points and tap placement. With emit_skill enabled, successful SMIC55 routing returns a procedure that draws metal, PDK vias and OA ports on a freshly placed candidate. Mode-specific scores use the supplied hints.",
+            "description": "Route Manhattan grid pins on up to eight metal layers without editing OA. Compare modes using identical geometry, symmetry pairs, sensitive nets, net weights and layer weights. Merge router_hints from gnn_analyze_netlist directly into the arguments. If routing a subset, retain hints for the supplied nets only. Metrics count same-layer sensitive-net adjacencies and unmatched reflected route nodes times pitch. For physical SMIC55, supply smic55 with the transformed pin boxes, port grid points and tap placement. With emit_skill enabled, successful SMIC55 routing returns a procedure that draws metal, PDK vias and OA ports on a freshly placed candidate. Mode-specific scores use the supplied hints. For a bound local project, input_file loads an existing JSON argument object and top-level arguments override its fields.",
             "parameters": {
                 "type": "object", "additionalProperties": false,
-                "required": ["mode", "grid_width", "grid_height", "pitch_um", "nets"],
+                "anyOf": [
+                    {"required": ["mode", "grid_width", "grid_height", "pitch_um", "nets"]},
+                    {"required": ["input_file"]}
+                ],
                 "properties": {
+                    "input_file": {"type": "string", "description": "JSON route arguments in the bound local project. Explicit tool arguments replace top-level fields in the file."},
                     "mode": {"type": "string", "enum": ["standard_astar", "analog_aware"]},
                     "grid_width": {"type": "integer", "minimum": 4, "maximum": 200},
                     "grid_height": {"type": "integer", "minimum": 4, "maximum": 200},
@@ -1182,6 +1186,20 @@ fn session_root(directory: &Path) -> &Path {
         .expect("session directories have a state root")
 }
 
+fn route_layout(ssh: Option<&str>, project: Option<&str>, arguments: &str) -> Result<Value> {
+    let mut args: serde_json::Map<String, Value> = parse_args(arguments)?;
+    let Some(input_file) = args.remove("input_file") else {
+        return parse_args(arguments).and_then(crate::analog_router::route);
+    };
+    let path = input_file.as_str().ok_or("input_file must be a string.")?;
+    let content = Workspace::new(ssh, project)?.read_text_file(path)?;
+    let mut input: serde_json::Map<String, Value> = parse_args(&content)?;
+    input.extend(args);
+    let args = serde_json::from_value(Value::Object(input))
+        .map_err(|_| "Tool arguments do not match its schema.")?;
+    crate::analog_router::route(args)
+}
+
 fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
     let function = &call["function"];
     let arguments = function["arguments"].as_str().unwrap_or_default();
@@ -1191,7 +1209,7 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
         Some("gnn_analyze_netlist") => {
             parse_args(arguments).and_then(|args| crate::gnn_constraints::run(ssh, project, args))
         }
-        Some("analog_route_layout") => parse_args(arguments).and_then(crate::analog_router::route),
+        Some("analog_route_layout") => route_layout(ssh, project, arguments),
         Some("run_calibre_flow") => parse_args::<crate::eda_flow::CalibreArgs>(arguments)
             .and_then(|args| crate::eda_flow::run_calibre_flow(ssh, project, args)),
         Some("run_spectre_compare") => parse_args::<crate::eda_flow::SpectreArgs>(arguments)

@@ -1,0 +1,15 @@
+simulator lang=spectre
+include "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib" section=tt
+include "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib" section=dio_tt
+include "basic_opamp_auto_pex_cal.pex.scs"
+XDUT (vss vdd ibias vout vinp vinn) basic_opamp_auto_pex_cal
+VSS (vss 0) vsource dc=0
+VDD (vdd 0) vsource dc=1.2
+VINP (vinp 0) vsource dc=0.7 mag=0.5
+VINN (vinn 0) vsource dc=0.7 mag=0.5 phase=180
+IREF (vdd ibias) isource dc=4e-5
+CL (vout 0) capacitor c=1e-12
+simulatorOptions options temp=27
+save vdd vinp vinn ibias vout VDD:p
+bias dc
+openloop ac start=1e0 stop=1e10 dec=40

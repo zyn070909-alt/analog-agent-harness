@@ -1,0 +1,93 @@
+8e18f79c45780a8b2ba034b2f4ec3ec7854e6e14250358dbed4fdb0dbe6c3c75  pex/01_lvs_database.log
+            Cumulative AMBIGUITY BY SUBTYPES Time:       CPU =       0,     REAL =       0
+            Cumulative AMBIGUITY HIERARCHICAL Time:      CPU =       0,     REAL =       0
+            Cumulative AMBIGUITY ARBITRARY Time:         CPU =       0,     REAL =       0
+    Cumulative REWIRE Time:                              CPU =       0,     REAL =       0
+    Cumulative REPAIR Time:                              CPU =       0,     REAL =       0
+Cumulative REPORT Time:                                  CPU =       0,     REAL =       0
+
+
+LVS completed. CORRECT. See report file: lvs.rep
+
+LVS completed.  CPU TIME = 0  REAL TIME = 0  LVHEAP = 152/162/231  MALLOC = 300/300/325  ELAPSED TIME = 17 (2026/12/11 20:07:57)
+
+--- LVS REPORT FILE = lvs.rep
+--- CALIBRE::LVS COMPARISON MODULE COMPLETED. TOTAL CPU TIME = 0  REAL TIME = 0  LVHEAP = 88/98/231  MALLOC = 300/300/325  ELAPSED TIME = 17 (2026/12/11 20:07:57)
+
+--- CALIBRE::LVS/xRC COMPLETED - Fri Dec 11 20:07:57 2026
+--- XDB CROSS REFERENCE DATABASE = svdb/basic_opamp_auto_pex_cal.xdb
+
+--- SPICE NETLIST FILE = svdb/basic_opamp_auto_pex_cal.sp
+--- CIRCUIT EXTRACTION REPORT FILE = lvs.rep.ext
+--- ERC PATHCHK RESULTS DATABASE = svdb/basic_opamp_auto_pex_cal.pathchk.erc
+--- ERC PATHCHK REPORT = svdb/basic_opamp_auto_pex_cal.pathchk.rep
+--- PERSISTENT HIERARCHICAL DATABASE(PHDB) = svdb/basic_opamp_auto_pex_cal.phdb
+--- QUERY DATABASE = svdb  TOP CELL = basic_opamp_auto_pex_cal
+--- TOTAL RULECHECKS EXECUTED = 9
+--- TOTAL RESULTS GENERATED = 0 (0)
+--- ERC RESULTS DATABASE FILE = erc.db (ASCII)
+--- ERC SUMMARY REPORT FILE = erc.rep
+
+--- GRAND TOTAL NON-HYPER + LVS COMPARE TOTAL  CPU TIME = 7  REAL TIME = 16  LVHEAP = 231 MALLOC = 330
+c11afaa0c594bd9535b0b1a89b0a89444ace22cb8fd42cb33243c23353b113eb  pex/02_extract_rc.log
+
+---  CAPACITANCE EXTRACTION Cell:  basic_opamp_auto_pex_cal COMPLETE: CPU TIME = 1  REAL TIME = 1 LVHEAP = 367/426/491 MALLOC = 1230/1230/1230
+-------------------------------------------------------
+
+
+// Net Extraction Summary:
+// -----------------------
+//
+//       CELL                                              Total Number of Nets          Total Extracted Nets          
+//      ------                                            ----------------------        ----------------------  
+//     basic_opamp_auto_pex_cal                                    8                             8                             
+//
+// -----------------------
+
+-----------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------
+----- CALIBRE xRC::HIERARCHICAL PARASITIC EXTRACTION COMPLETED - Fri Dec 11 20:08:12 2026 -----
+-----------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------
+
+
+  ========================================================================
+                  CALIBRE xRC WARNING / ERROR Summary
+  ------------------------------------------------------------------------
+                        xRC Warnings  =  379
+                          xRC Errors  =  0
+  ========================================================================
+
+--- TOTAL CPU TIME = 4  REAL TIME = 6  LVHEAP = 167/266/491  MALLOC = 1191/1191/1231  ELAPSED TIME = 13 (2026/12/11 20:08:12)
+
+79fc0b51d71195425dd542cbc1fd13b7b5ea8699257565404d2dc7930d5839fd  pex/03_write_netlist.log
+--- READING FROM PDB...
+--- BEGIN REDUCING NETS...
+--- DONE REDUCING NETS...
+--- WRITING TO PDB...
+--- NETWORK REDUCTION COMPLETE: CPU TIME = 0  REAL TIME = 0 LVHEAP = 450/456/456 MALLOC = 535/535/535
+
+--------------------------------------------------------------------------------
+----                            PDB NET SUMMARY                             ----
+--------------------------------------------------------------------------------
+    pdb file name =          svdb/basic_opamp_auto_pex_cal.pdb
+    root cell name =         basic_opamp_auto_pex_cal
+    total nets =             8
+    top-level nets =         8
+    non-top-level nets =     0
+    degenerate nets =        0
+    merged nets =            0
+    error nets =             0
+
+
+  ========================================================================
+                  CALIBRE xRC WARNING / ERROR Summary
+  ------------------------------------------------------------------------
+                        xRC Warnings  =  378
+                          xRC Errors  =  0
+  ========================================================================
+
+
+--- CALIBRE xRC::FORMATTER COMPLETED - Fri Dec 11 20:08:23 2026
+--- TOTAL CPU TIME = 1  REAL TIME = 2  LVHEAP = 143/170/456  MALLOC = 497/497/537  ELAPSED TIME = 10 (2026/12/11 20:08:23)
+

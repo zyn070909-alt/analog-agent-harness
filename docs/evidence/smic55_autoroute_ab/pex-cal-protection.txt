@@ -1,0 +1,33 @@
+Protected file sets and SHA-256 digests match before and after (19 files).
+/home/project/SMIC110MMRF/ZYN/ZYN_BRIDGE_DAY1/inv_fix_KMHIBp/layout/layout.oa: OK
+/home/project/SMIC110MMRF/ZYN/ZYN_BRIDGE_DAY1/inv_fix_KMHIBp/layout/master.tag: OK
+/home/project/SMIC110MMRF/ZYN/ZYN_BRIDGE_DAY1/inv_fix_KMHIBp/layout/thumbnail_128x128.png: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp/layout/layout.oa: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp/layout/master.tag: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp/layout/thumbnail_128x128.png: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp/physConfig/master.tag: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp/physConfig/physExpand.cfg: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp/physConfig/physExpand.cfg.cdslck: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp/schematic/data.dm: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp/schematic/master.tag: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp/schematic/sch.oa: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp/schematic/thumbnail_128x128.png: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp_auto_gnn/layout/layout.oa: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp_auto_gnn/layout/master.tag: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp_auto_gnn/layout/thumbnail_128x128.png: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp_auto_std/layout/layout.oa: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp_auto_std/layout/master.tag: OK
+AnalogHarnessOpamp_G1hXDs0F/basic_opamp_auto_std/layout/thumbnail_128x128.png: OK
+
+Original VNC, Virtuoso, Bridge and web process start times are unchanged.
+    PID                  STARTED
+ 361246 Tue Dec  8 21:18:58 2026
+ 361473 Tue Dec  8 21:19:14 2026
+ 361935 Tue Dec  8 21:19:20 2026
+ 729227 Fri Dec 11 15:52:58 2026
+ 729392 Fri Dec 11 15:53:04 2026
+ 730936 Fri Dec 11 15:53:16 2026
+ 794260 Fri Dec 11 19:45:05 2026
+
+Baseline JSON verified at
+17465441bad3056e0d0c4603c9617aa044f9dd1400b46b437c084d535a69b1ce  autoroute_ab_metrics.json

@@ -103,6 +103,10 @@ impl Workspace {
         )
     }
 
+    pub(super) fn read_text_file(&self, path: &str) -> Result<String> {
+        read_text(self.open(&self.project_path(path)?, false)?, READ_LIMIT)
+    }
+
     pub(super) fn read_file(&self, path: &str, start: usize, end: usize) -> Result<Value> {
         if start == 0 || end < start {
             return Err(

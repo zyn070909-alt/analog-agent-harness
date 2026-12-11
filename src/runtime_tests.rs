@@ -854,8 +854,9 @@ fn analog_router_schema_and_runtime_dispatch() {
         .clone();
     assert_eq!(schema["additionalProperties"], false);
     assert_eq!(
-        schema["required"],
-        json!(["mode", "grid_width", "grid_height", "pitch_um", "nets"])
+        schema["anyOf"],
+        json!([{"required": ["mode", "grid_width", "grid_height", "pitch_um", "nets"]},
+               {"required": ["input_file"]}])
     );
     assert_eq!(
         schema["properties"]["nets"]["items"]["properties"]["pins"]["items"]["additionalProperties"],
@@ -888,6 +889,33 @@ fn analog_router_schema_and_runtime_dispatch() {
     );
     args["nets"][0]["pins"][0]["unknown"] = json!(0);
     assert_eq!(invoke(args)["status"], "error");
+}
+
+#[test]
+fn analog_router_loads_local_arguments_and_applies_explicit_overrides() {
+    let fixture = Fixture::new();
+    let project = fixture.0.to_str();
+    let route = json!({
+        "mode": "standard_astar", "grid_width": 4, "grid_height": 4, "pitch_um": 0.2,
+        "nets": [{"name":"signal","pins":[{"x":0,"y":0,"layer":0},{"x":2,"y":0,"layer":1}]}],
+        "via_cost": 20
+    });
+    std::fs::write(fixture.0.join("route.json"), route.to_string()).unwrap();
+    let overrides = json!({"input_file": "route.json", "mode": "analog_aware",
+                           "via_cost": 1.1, "emit_skill": true});
+    let receipt = route_layout(None, project, &overrides.to_string()).unwrap();
+    let mut direct = route;
+    direct["mode"] = json!("analog_aware");
+    direct["via_cost"] = json!(1.1);
+    direct["emit_skill"] = json!(true);
+    assert_eq!(
+        receipt,
+        route_layout(None, None, &direct.to_string()).unwrap()
+    );
+    assert!(receipt["skill_preview"].is_string());
+    assert!(route_layout(Some("remote"), project, &overrides.to_string()).is_err());
+    assert!(route_layout(None, project, r#"{"input_file":"../route.json"}"#).is_err());
+    assert!(route_layout(None, project, r#"{"input_file":"route.json","unknown":0}"#).is_err());
 }
 
 #[test]

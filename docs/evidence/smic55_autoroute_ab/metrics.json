@@ -13,6 +13,10 @@
       "parasitic_cost_gnn_weights": 819.2896286969954,
       "parasitic_cost_unit_weights": 250.66934999999992
     },
+    "oa_readback": {
+      "shapes": 77,
+      "vias": 34
+    },
     "lvs": {
       "result": "CORRECT",
       "ports": 6,
@@ -21,7 +25,13 @@
     },
     "pex": {
       "resistor_count": 866,
-      "capacitor_count": 329
+      "capacitor_count": 329,
+      "capacitor_value_sum_ff": 13.7942389264,
+      "stages_exit_codes": [
+        0,
+        0,
+        0
+      ]
     },
     "spectre": {
       "low_freq_gain_db": 39.17626947556421,
@@ -31,6 +41,52 @@
       "vout_v": 0.7018192506360655,
       "errors": 0,
       "warnings": 1
+    },
+    "cell": "basic_opamp_auto_std",
+    "session_id": null,
+    "execution": "direct_tool_adapter",
+    "parameters": {
+      "mode": "standard_astar",
+      "via_cost": 1.0,
+      "crosstalk_penalty": 0.0,
+      "symmetry_penalty": 0.0,
+      "layer_weights": [
+        0.0,
+        0.15
+      ],
+      "symmetry_pairs": [],
+      "sensitive_nets": [],
+      "net_weights": {},
+      "emit_skill": true,
+      "input_net_order": [
+        "vdd",
+        "vss",
+        "mirror",
+        "vout",
+        "vinp",
+        "vinn",
+        "tail",
+        "ibias"
+      ],
+      "routed_net_order": [
+        "vdd",
+        "vss",
+        "mirror",
+        "vout",
+        "vinp",
+        "vinn",
+        "tail",
+        "ibias"
+      ]
+    },
+    "artifacts": {
+      "oa_layout": "/home/RFRL39/smic55_opamp_test/AnalogHarnessOpamp_G1hXDs0F/basic_opamp_auto_std/layout/layout.oa",
+      "router_input": "/home/RFRL39/smic55_opamp_test/batch2_autoroute/std-route-input.json",
+      "generated_skill": "/home/RFRL39/smic55_opamp_test/batch2_autoroute/basic_opamp_auto_std.generated.il",
+      "oa_readback": "/home/RFRL39/smic55_opamp_test/batch2_autoroute/std-oa-readback.txt",
+      "calibre_run": "/home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_basic_opamp_auto_std_1796989283498753101_788202_0",
+      "xrc_netlist": "/home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_basic_opamp_auto_std_1796989283498753101_788202_0/pex/basic_opamp_auto_std.pex.scs",
+      "spectre_run": "/home/RFRL39/smic55_opamp_test/batch2_autoroute/std-spectre"
     }
   },
   "gnn": {
@@ -47,6 +103,10 @@
       "parasitic_cost_gnn_weights": 741.7863006643747,
       "parasitic_cost_unit_weights": 243.09434999999996
     },
+    "oa_readback": {
+      "shapes": 80,
+      "vias": 31
+    },
     "lvs": {
       "result": "CORRECT",
       "ports": 6,
@@ -55,7 +115,13 @@
     },
     "pex": {
       "resistor_count": 867,
-      "capacitor_count": 353
+      "capacitor_count": 353,
+      "capacitor_value_sum_ff": 13.7678126204,
+      "stages_exit_codes": [
+        0,
+        0,
+        0
+      ]
     },
     "spectre": {
       "low_freq_gain_db": 39.18015630001304,
@@ -65,6 +131,480 @@
       "vout_v": 0.7026497685088738,
       "errors": 0,
       "warnings": 1
+    },
+    "cell": "basic_opamp_auto_gnn",
+    "session_id": null,
+    "execution": "direct_tool_adapter",
+    "parameters": {
+      "mode": "analog_aware",
+      "via_cost": 4.0,
+      "crosstalk_penalty": 3.0,
+      "symmetry_penalty": 2.5,
+      "layer_weights": [
+        0.0,
+        0.15
+      ],
+      "symmetry_pairs": [
+        [
+          "vinp",
+          "vinn"
+        ]
+      ],
+      "sensitive_nets": [
+        "mirror",
+        "vinp",
+        "vout",
+        "vinn",
+        "ibias"
+      ],
+      "net_weights": {
+        "ibias": 4.69451062150705,
+        "mirror": 4.694841868600591,
+        "tail": 2.5828460390462364,
+        "vdd": 1.0,
+        "vinn": 4.256645621787614,
+        "vinp": 4.256146661004031,
+        "vout": 4.053553041115084,
+        "vss": 1.0
+      },
+      "emit_skill": true,
+      "input_net_order": [
+        "vdd",
+        "vss",
+        "mirror",
+        "vout",
+        "vinp",
+        "vinn",
+        "tail",
+        "ibias"
+      ],
+      "routed_net_order": [
+        "mirror",
+        "ibias",
+        "vinn",
+        "vinp",
+        "vout",
+        "tail",
+        "vdd",
+        "vss"
+      ]
+    },
+    "artifacts": {
+      "oa_layout": "/home/RFRL39/smic55_opamp_test/AnalogHarnessOpamp_G1hXDs0F/basic_opamp_auto_gnn/layout/layout.oa",
+      "router_input": "/home/RFRL39/smic55_opamp_test/batch2_autoroute/gnn-route-input.json",
+      "generated_skill": "/home/RFRL39/smic55_opamp_test/batch2_autoroute/basic_opamp_auto_gnn.generated.il",
+      "oa_readback": "/home/RFRL39/smic55_opamp_test/batch2_autoroute/gnn-oa-readback.txt",
+      "calibre_run": "/home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_basic_opamp_auto_gnn_1796989283498923520_788203_0",
+      "xrc_netlist": "/home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_basic_opamp_auto_gnn_1796989283498923520_788203_0/pex/basic_opamp_auto_gnn.pex.scs",
+      "spectre_run": "/home/RFRL39/smic55_opamp_test/batch2_autoroute/gnn-spectre"
     }
+  },
+  "pex_cal": {
+    "router": {
+      "crosstalk_adjacencies": 2,
+      "parasitic_cost_score": 911.3867039050049,
+      "symmetry_mismatch_um": 0.0,
+      "total_vias": 33,
+      "total_wirelength_um": 102.16899999999998
+    },
+    "common_score": {
+      "crosstalk_adjacencies": 2,
+      "symmetry_mismatch_um": 0.0,
+      "parasitic_cost_gnn_weights": 803.9032925838713,
+      "parasitic_cost_unit_weights": 247.84434999999996
+    },
+    "oa_readback": {
+      "shapes": 79,
+      "vias": 33
+    },
+    "lvs": {
+      "result": "CORRECT",
+      "ports": 6,
+      "nets": 8,
+      "devices": 6
+    },
+    "pex": {
+      "resistor_count": 869,
+      "capacitor_count": 333,
+      "capacitor_value_sum_ff": 13.7586369274,
+      "stages_exit_codes": [
+        0,
+        0,
+        0
+      ]
+    },
+    "spectre": {
+      "low_freq_gain_db": 39.17500640047169,
+      "ugf_mhz": 50.23131779384434,
+      "phase_margin_deg": 80.34630286955232,
+      "idd_ua": 77.5597063284928,
+      "vout_v": 0.7017397924385609,
+      "errors": 0,
+      "warnings": 1
+    },
+    "cell": "basic_opamp_auto_pex_cal",
+    "session_id": "1796990311293161366-798059-0",
+    "execution": "live_ic_agent",
+    "parameters": {
+      "mode": "analog_aware",
+      "via_cost": 1.1,
+      "crosstalk_penalty": 1,
+      "symmetry_penalty": 2.5,
+      "layer_weights": [
+        0,
+        0
+      ],
+      "symmetry_pairs": [
+        [
+          "vinp",
+          "vinn"
+        ]
+      ],
+      "sensitive_nets": [
+        "mirror",
+        "vinp",
+        "vout",
+        "vinn",
+        "ibias"
+      ],
+      "net_weights": {
+        "ibias": 1,
+        "mirror": 5,
+        "tail": 2.5828460390462364,
+        "vdd": 5.2,
+        "vinn": 4.256645621787614,
+        "vinp": 4.256146661004031,
+        "vout": 4.95,
+        "vss": 5.1
+      },
+      "emit_skill": true,
+      "input_net_order": [
+        "vdd",
+        "vss",
+        "mirror",
+        "vout",
+        "vinp",
+        "vinn",
+        "tail",
+        "ibias"
+      ],
+      "routed_net_order": [
+        "vdd",
+        "vss",
+        "mirror",
+        "vout",
+        "vinn",
+        "vinp",
+        "tail",
+        "ibias"
+      ]
+    },
+    "artifacts": {
+      "oa_layout": "/home/RFRL39/smic55_opamp_test/AnalogHarnessOpamp_G1hXDs0F/basic_opamp_auto_pex_cal/layout/layout.oa",
+      "router_input": "/home/RFRL39/smic55_opamp_test/batch3_pex_cal/pex_cal-route-input.json",
+      "generated_skill": "/home/RFRL39/smic55_opamp_test/batch3_pex_cal/basic_opamp_auto_pex_cal.generated.il",
+      "oa_readback": "/home/RFRL39/smic55_opamp_test/batch3_pex_cal/pex_cal-oa-readback.txt",
+      "calibre_run": "/home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_basic_opamp_auto_pex_cal_1796991311740051355_815994_0",
+      "xrc_netlist": "/home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_basic_opamp_auto_pex_cal_1796991311740051355_815994_0/pex/basic_opamp_auto_pex_cal.pex.scs",
+      "spectre_run": "/home/RFRL39/smic55_opamp_test/batch3_pex_cal/pex_cal-spectre"
+    }
+  },
+  "_calibration": {
+    "session_id": "1796990311293161366-798059-0",
+    "model": "deepseek-v4.1-flash-1017",
+    "display": ":56",
+    "baseline_feedback": "/home/RFRL39/smic55_opamp_test/autoroute_ab_metrics.json",
+    "selected_mode": "pex_cal_i2",
+    "attempts": [
+      {
+        "label": "Iteration 1",
+        "cell": "basic_opamp_auto_pex_cal",
+        "parameters": {
+          "mode": "analog_aware",
+          "via_cost": 1.2,
+          "crosstalk_penalty": 3,
+          "symmetry_penalty": 2.5,
+          "layer_weights": [
+            0.0,
+            0.15
+          ],
+          "symmetry_pairs": [
+            [
+              "vinp",
+              "vinn"
+            ]
+          ],
+          "sensitive_nets": [
+            "mirror",
+            "vinp",
+            "vout",
+            "vinn",
+            "ibias"
+          ],
+          "net_weights": {
+            "ibias": 4.69451062150705,
+            "mirror": 4.694841868600591,
+            "tail": 2.5828460390462364,
+            "vdd": 1.0,
+            "vinn": 4.256645621787614,
+            "vinp": 4.256146661004031,
+            "vout": 4.053553041115084,
+            "vss": 1.0
+          },
+          "emit_skill": true,
+          "input_net_order": [
+            "vdd",
+            "vss",
+            "mirror",
+            "vout",
+            "vinp",
+            "vinn",
+            "tail",
+            "ibias"
+          ],
+          "routed_net_order": [
+            "mirror",
+            "ibias",
+            "vinn",
+            "vinp",
+            "vout",
+            "tail",
+            "vdd",
+            "vss"
+          ]
+        },
+        "session_id": "1796990311293161366-798059-0",
+        "route_sequence": 50,
+        "calibre_sequence": 61,
+        "spectre_sequence": 62,
+        "router": {
+          "crosstalk_adjacencies": 1,
+          "parasitic_cost_score": 985.7567839356703,
+          "symmetry_mismatch_um": 0.0,
+          "total_vias": 48,
+          "total_wirelength_um": 104.16899999999998
+        },
+        "lvs": {
+          "exit_code": 0,
+          "report_path": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_1796990844221332115_808209_0/lvs/lvs.report",
+          "result": "CORRECT"
+        },
+        "pex": {
+          "capacitor_count": 338,
+          "exit_code": 0,
+          "extraction_lvs": "CORRECT",
+          "netlist_path": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_1796990844221332115_808209_0/pex/basic_opamp_auto_pex_cal.pex.scs",
+          "resistor_count": 877
+        },
+        "spectre": {
+          "gain_db": 39.16229649912517,
+          "ugb_hz": 50122739.2686473,
+          "phase_margin_deg": 80.35245009009702,
+          "idd_a": 7.751676965743117e-05,
+          "vout_v": 0.6894678114237897,
+          "spectre_errors": 0,
+          "spectre_warnings": 1,
+          "spectre_notices": 3,
+          "ugf_mhz": 50.1227392686473
+        },
+        "artifacts": {
+          "calibre_run": "/home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_basic_opamp_auto_pex_cal_1796990844221332115_808209_0",
+          "spectre_run": "/home/RFRL39/smic55_opamp_test/batch3_pex_cal/iteration1/pex_cal-spectre"
+        }
+      },
+      {
+        "label": "Iteration 2 (selected)",
+        "cell": "basic_opamp_auto_pex_cal_i2",
+        "parameters": {
+          "mode": "analog_aware",
+          "via_cost": 1.1,
+          "crosstalk_penalty": 1,
+          "symmetry_penalty": 2.5,
+          "layer_weights": [
+            0,
+            0
+          ],
+          "symmetry_pairs": [
+            [
+              "vinp",
+              "vinn"
+            ]
+          ],
+          "sensitive_nets": [
+            "mirror",
+            "vinp",
+            "vout",
+            "vinn",
+            "ibias"
+          ],
+          "net_weights": {
+            "ibias": 1,
+            "mirror": 5,
+            "tail": 2.5828460390462364,
+            "vdd": 5.2,
+            "vinn": 4.256645621787614,
+            "vinp": 4.256146661004031,
+            "vout": 4.95,
+            "vss": 5.1
+          },
+          "emit_skill": true,
+          "input_net_order": [
+            "vdd",
+            "vss",
+            "mirror",
+            "vout",
+            "vinp",
+            "vinn",
+            "tail",
+            "ibias"
+          ],
+          "routed_net_order": [
+            "vdd",
+            "vss",
+            "mirror",
+            "vout",
+            "vinn",
+            "vinp",
+            "tail",
+            "ibias"
+          ]
+        },
+        "session_id": "1796990311293161366-798059-0",
+        "route_sequence": 70,
+        "calibre_sequence": 73,
+        "spectre_sequence": 74,
+        "router": {
+          "crosstalk_adjacencies": 2,
+          "parasitic_cost_score": 911.3867039050049,
+          "symmetry_mismatch_um": 0.0,
+          "total_vias": 33,
+          "total_wirelength_um": 102.16899999999998
+        },
+        "lvs": {
+          "exit_code": 0,
+          "report_path": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_i2_1796991030318463197_810743_0/lvs/lvs.report",
+          "result": "CORRECT"
+        },
+        "pex": {
+          "capacitor_count": 333,
+          "exit_code": 0,
+          "extraction_lvs": "CORRECT",
+          "netlist_path": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_i2_1796991030318463197_810743_0/pex/basic_opamp_auto_pex_cal_i2.pex.scs",
+          "resistor_count": 869
+        },
+        "spectre": {
+          "gain_db": 39.17500640047169,
+          "ugb_hz": 50231317.79384434,
+          "phase_margin_deg": 80.34630286955232,
+          "idd_a": 7.75597063284928e-05,
+          "vout_v": 0.7017397924385609,
+          "spectre_errors": 0,
+          "spectre_warnings": 1,
+          "spectre_notices": 3,
+          "ugf_mhz": 50.23131779384434
+        },
+        "artifacts": {
+          "calibre_run": "/home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_basic_opamp_auto_pex_cal_i2_1796991030318463197_810743_0",
+          "spectre_run": "/home/RFRL39/smic55_opamp_test/batch3_pex_cal/pex_cal_i2-spectre"
+        }
+      },
+      {
+        "label": "Iteration 3",
+        "cell": "basic_opamp_auto_pex_cal_i3",
+        "parameters": {
+          "mode": "analog_aware",
+          "via_cost": 1.1,
+          "crosstalk_penalty": 3,
+          "symmetry_penalty": 2.5,
+          "layer_weights": [
+            0,
+            0.03
+          ],
+          "symmetry_pairs": [
+            [
+              "vinp",
+              "vinn"
+            ]
+          ],
+          "sensitive_nets": [
+            "mirror",
+            "vinp",
+            "vout",
+            "vinn",
+            "ibias"
+          ],
+          "net_weights": {
+            "ibias": 4.69451062150705,
+            "mirror": 5.1,
+            "tail": 2.5828460390462364,
+            "vdd": 1,
+            "vinn": 4.256645621787614,
+            "vinp": 4.256146661004031,
+            "vout": 5,
+            "vss": 1
+          },
+          "emit_skill": true,
+          "input_net_order": [
+            "vdd",
+            "vss",
+            "mirror",
+            "vout",
+            "vinp",
+            "vinn",
+            "tail",
+            "ibias"
+          ],
+          "routed_net_order": [
+            "mirror",
+            "vout",
+            "ibias",
+            "vinn",
+            "vinp",
+            "tail",
+            "vdd",
+            "vss"
+          ]
+        },
+        "session_id": "1796990311293161366-798059-0",
+        "route_sequence": 78,
+        "calibre_sequence": 81,
+        "spectre_sequence": 83,
+        "router": {
+          "crosstalk_adjacencies": 1,
+          "parasitic_cost_score": 812.7486228914729,
+          "symmetry_mismatch_um": 0.0,
+          "total_vias": 35,
+          "total_wirelength_um": 103.16899999999998
+        },
+        "lvs": {
+          "exit_code": 0,
+          "report_path": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_i3_1796991209140578327_813410_0/lvs/lvs.report",
+          "result": "CORRECT"
+        },
+        "pex": {
+          "capacitor_count": 339,
+          "exit_code": 0,
+          "extraction_lvs": "CORRECT",
+          "netlist_path": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_i3_1796991209140578327_813410_0/pex/basic_opamp_auto_pex_cal_i3.pex.scs",
+          "resistor_count": 862
+        },
+        "spectre": {
+          "gain_db": 39.17980911177541,
+          "ugb_hz": 50086431.94310739,
+          "phase_margin_deg": 80.35440265865556,
+          "idd_a": 7.739629570198991e-05,
+          "vout_v": 0.7021263095778623,
+          "spectre_errors": 0,
+          "spectre_warnings": 1,
+          "spectre_notices": 3,
+          "ugf_mhz": 50.08643194310739
+        },
+        "artifacts": {
+          "calibre_run": "/home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_basic_opamp_auto_pex_cal_i3_1796991209140578327_813410_0",
+          "spectre_run": "/home/RFRL39/smic55_opamp_test/batch3_pex_cal/pex_cal_i3-spectre"
+        }
+      }
+    ],
+    "selection_note": "Iteration 2 was selected by checking whether UGB met the A* baseline, then minimizing extracted capacitor element count and breaking ties with UGB. The saved scratch layout was copied to the requested `basic_opamp_auto_pex_cal` cell through the authenticated Bridge. Fresh Calibre and Spectre runs on the requested cell reproduced the selected resistor and capacitor counts and the same UGB. The calibrated route still extracted more capacitor elements than A*."
   }
 }

@@ -1,6 +1,7 @@
-"""Recompute the A/B score and Spectre results from archived receipts and PSF."""
+"""Recompute the common routing scores and Spectre results from archived receipts and PSF."""
 import csv
 import json
+import math
 import runpy
 import re
 import sys
@@ -58,22 +59,45 @@ def main(root):
     read = lambda name: json.loads((root / name).read_text())
     hints = read('gnn.json')['router_hints']
     metrics, responses = {}, {}
-    for mode in ('std', 'gnn'):
+    modes = ['std', 'gnn']
+    if (root / 'pex_cal-route.json').is_file():
+        modes.append('pex_cal')
+    for mode in modes:
         route, params, calibre = (read(f'{mode}-{n}.json') for n in ('route','route-input','calibre'))
         assert route['ok'] and route['routed_count'] == 8 and calibre['ok']
-        common = compare_routes(params, route, hints)
-        expected = common['parasitic_cost_gnn_weights' if mode == 'gnn' else 'parasitic_cost_unit_weights']
-        assert abs(expected - route['metrics']['parasitic_cost_score']) < 1e-8
-        if mode == 'gnn':
+        common = compare_routes(dict(params, layer_weights=[0.0, 0.15]), route, hints)
+        effective_hints = {key: params.get(key, default) for key, default in
+                           [('net_weights', {}), ('sensitive_nets', []), ('symmetry_pairs', [])]}
+        effective = compare_routes(params, route, effective_hints)
+        assert abs(effective['parasitic_cost_gnn_weights'] - route['metrics']['parasitic_cost_score']) < 1e-8
+        if mode != 'std':
             for key in ('crosstalk_adjacencies','symmetry_mismatch_um'):
                 assert common[key] == route['metrics'][key]
         lvs = (root / f'{mode}-calibre/lvs/lvs.report').read_text()
         comp = lvs.rsplit('Nets:', 2)[-1].split('Ports:', 1)[0]
+        assert calibre['lvs']['result'] == 'CORRECT' and calibre['lvs']['exit_code'] == 0
+        assert calibre['pex']['extraction_lvs'] == 'CORRECT' and calibre['pex']['exit_code'] == 0
         assert re.search(r'Ports:\s+6\s+6\s+0\s+0', lvs)
         assert re.search(r'Nets:\s+8\s+8\s+0\s+0', lvs)
         assert re.search(r'Instances:\s+4\s+4\s+0\s+0\s+MN\(n12ll\)', comp)
         assert re.search(r'\b2\s+2\s+0\s+0\s+MP\(p12ll\)', comp)
+        xrc = (root / f'{mode}-calibre/xrc-log-tails.txt').read_text()
+        for completion in ('CALIBRE::LVS/xRC COMPLETED',
+                           'CALIBRE xRC::HIERARCHICAL PARASITIC EXTRACTION COMPLETED',
+                           'CALIBRE xRC::FORMATTER COMPLETED'):
+            assert completion in xrc
+        oa = (root / f'{mode}-oa-readback.txt').read_text()
+        shapes, vias = map(int, re.search(
+            rf'^CELL basic_opamp_auto_{mode} INSTANCES 6 NETS 8 SHAPES (\d+) VIAS (\d+)', oa).groups())
+        assert vias == route['metrics']['total_vias']
+        ports = re.search(r' PORTS \(([^)]*)\)', oa)[1]
+        assert sorted(re.findall(r'"([^"]+)"', ports)) == sorted(
+            p['net'] for p in params['smic55']['ports'])
+        baseline = (root / 'std-oa-readback.txt').read_text()
+        assert sorted(re.findall(r'^INSTANCE .*$', oa, re.M)) == sorted(
+            re.findall(r'^INSTANCE .*$', baseline, re.M))
         bench = root / f'{mode}-spectre'
+        assert (bench / 'exit-status.txt').read_text().strip() == '0'
         responses[mode], dcac = measure(bench)
         raw_pex = sorted(bench.glob('*.pex.scs*'))
         assert len(raw_pex) == 3
@@ -81,19 +105,29 @@ def main(root):
             r'^\w+\s*\([^)]*\)\s*(capacitor|resistor)\b', p.read_text(), re.MULTILINE)]
         for kind in ('capacitor', 'resistor'):
             assert extracted.count(kind) == calibre['pex'][f'{kind}_count']
+        cap_values = [value for p in raw_pex for value in re.findall(
+            r'^\w+\s*\([^)]*\)\s*capacitor\s+c=(\S+)', p.read_text(), re.M)]
+        assert len(cap_values) == calibre['pex']['capacitor_count']
+        ff_scale = {'a': 1e-3, 'f': 1.0, 'p': 1e3}
+        cap_ff = math.fsum(float(c[:-1]) * ff_scale[c[-1]] if c[-1] in ff_scale
+                           else float(c) * 1e15 for c in cap_values)
         metrics[mode] = dict(router=route['metrics'], common_score=common,
+                             oa_readback=dict(shapes=shapes, vias=vias),
                              lvs=dict(result=calibre['lvs']['result'], ports=6, nets=8, devices=6),
-                             pex={k: calibre['pex'][k] for k in ('resistor_count','capacitor_count')},
+                             pex=dict(resistor_count=calibre['pex']['resistor_count'],
+                                      capacitor_count=calibre['pex']['capacitor_count'],
+                                      capacitor_value_sum_ff=cap_ff, stages_exit_codes=[0, 0, 0]),
                              spectre=dict(low_freq_gain_db=dcac['gain_db'], ugf_mhz=dcac['ugb_hz']/1e6,
                                           phase_margin_deg=dcac['phase_margin_deg'],
                                           idd_ua=dcac['idd_a']*1e6, vout_v=dcac['vout_v'],
                                           errors=dcac['spectre_errors'], warnings=dcac['spectre_warnings']))
     with (root / 'bode.csv').open('w', newline='') as handle:
         writer = csv.writer(handle, lineterminator='\n')
-        writer.writerow(['frequency_hz','std_gain_db','std_phase_deg','gnn_gain_db','gnn_phase_deg'])
-        for std, gnn in zip(responses['std'], responses['gnn']):
-            assert std[0] == gnn[0]
-            writer.writerow([*std, *gnn[1:]])
+        writer.writerow(['frequency_hz'] + [f'{mode}_{metric}' for mode in modes
+                                           for metric in ('gain_db', 'phase_deg')])
+        for points in zip(*(responses[mode] for mode in modes), strict=True):
+            assert all(point[0] == points[0][0] for point in points)
+            writer.writerow([points[0][0]] + [value for point in points for value in point[1:]])
     print(json.dumps(metrics, indent=2))
 
 
