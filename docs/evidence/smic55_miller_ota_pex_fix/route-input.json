@@ -1,0 +1,888 @@
+{
+  "net_weights": {
+    "ibias": 4.694559695257029,
+    "mirror": 4.694759563544656,
+    "out1": 4.694575363851008,
+    "tail": 2.58278610282904,
+    "vdd": 1.0,
+    "vinn": 4.256115473453676,
+    "vinp": 4.256283756953357,
+    "vout": 4.05362203577296,
+    "vss": 1.0
+  },
+  "sensitive_nets": [
+    "mirror",
+    "vinn",
+    "out1",
+    "vinp",
+    "ibias",
+    "vout"
+  ],
+  "symmetry_pairs": [
+    [
+      "vinn",
+      "vinp"
+    ]
+  ],
+  "mode": "analog_aware",
+  "emit_skill": true,
+  "origin_x_um": -7,
+  "origin_y_um": -5,
+  "grid_width": 145,
+  "grid_height": 144,
+  "pitch_um": 0.5,
+  "width_um": 0.2,
+  "via_cost": 1.1,
+  "crosstalk_penalty": 1.0,
+  "symmetry_penalty": 2.5,
+  "symmetry_axis_x": 14,
+  "layer_weights": [
+    0,
+    0
+  ],
+  "obstacles": [
+    {
+      "layer": 0,
+      "x1": 40,
+      "x2": 119,
+      "y1": 50,
+      "y2": 79
+    },
+    {
+      "layer": 1,
+      "x1": 40,
+      "x2": 119,
+      "y1": 50,
+      "y2": 79
+    }
+  ],
+  "nets": [
+    {
+      "name": "ibias"
+    },
+    {
+      "name": "mirror"
+    },
+    {
+      "name": "out1"
+    },
+    {
+      "name": "tail"
+    },
+    {
+      "name": "vdd"
+    },
+    {
+      "name": "vinn"
+    },
+    {
+      "name": "vinp"
+    },
+    {
+      "name": "vout"
+    },
+    {
+      "name": "vss"
+    }
+  ],
+  "smic55": {
+    "terminals": [
+      {
+        "instance": "MN1",
+        "terminal": "D",
+        "net": "mirror",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              -1.545,
+              12.0,
+              -1.39,
+              31.685
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              -1.495,
+              11.98,
+              -1.405,
+              31.705
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MN1",
+        "terminal": "G",
+        "net": "vinn",
+        "shapes": [
+          {
+            "layer": "GT",
+            "bbox_um": [
+              -2.455,
+              11.86,
+              -1.545,
+              11.95
+            ]
+          },
+          {
+            "layer": "GT",
+            "bbox_um": [
+              -2.455,
+              31.735,
+              -1.545,
+              31.825
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MN1",
+        "terminal": "S",
+        "net": "tail",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              -2.61,
+              12.0,
+              -2.455,
+              31.685
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              -2.595,
+              11.98,
+              -2.505,
+              31.705
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MN2",
+        "terminal": "D",
+        "net": "out1",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              1.39,
+              12.0,
+              1.545,
+              31.685
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              1.405,
+              11.98,
+              1.495,
+              31.705
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MN2",
+        "terminal": "G",
+        "net": "vinp",
+        "shapes": [
+          {
+            "layer": "GT",
+            "bbox_um": [
+              1.545,
+              11.86,
+              2.455,
+              11.95
+            ]
+          },
+          {
+            "layer": "GT",
+            "bbox_um": [
+              1.545,
+              31.735,
+              2.455,
+              31.825
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MN2",
+        "terminal": "S",
+        "net": "tail",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              2.455,
+              12.0,
+              2.61,
+              31.685
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              2.505,
+              11.98,
+              2.595,
+              31.705
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP1",
+        "terminal": "D",
+        "net": "mirror",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              -1.545,
+              37.0,
+              -1.39,
+              58.87
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              -1.495,
+              36.98,
+              -1.405,
+              58.89
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP1",
+        "terminal": "G",
+        "net": "mirror",
+        "shapes": [
+          {
+            "layer": "GT",
+            "bbox_um": [
+              -2.455,
+              36.86,
+              -1.545,
+              36.95
+            ]
+          },
+          {
+            "layer": "GT",
+            "bbox_um": [
+              -2.455,
+              58.92,
+              -1.545,
+              59.01
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP1",
+        "terminal": "S",
+        "net": "vdd",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              -2.61,
+              37.0,
+              -2.455,
+              58.87
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              -2.595,
+              36.98,
+              -2.505,
+              58.89
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP1",
+        "terminal": "B",
+        "net": "vdd",
+        "shapes": [
+          {
+            "layer": "NW",
+            "bbox_um": [
+              -2.895,
+              36.59,
+              -1.105,
+              59.28
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP2",
+        "terminal": "D",
+        "net": "out1",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              1.39,
+              37.0,
+              1.545,
+              58.87
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              1.405,
+              36.98,
+              1.495,
+              58.89
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP2",
+        "terminal": "G",
+        "net": "mirror",
+        "shapes": [
+          {
+            "layer": "GT",
+            "bbox_um": [
+              1.545,
+              36.86,
+              2.455,
+              36.95
+            ]
+          },
+          {
+            "layer": "GT",
+            "bbox_um": [
+              1.545,
+              58.92,
+              2.455,
+              59.01
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP2",
+        "terminal": "S",
+        "net": "vdd",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              2.455,
+              37.0,
+              2.61,
+              58.87
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              2.505,
+              36.98,
+              2.595,
+              58.89
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP2",
+        "terminal": "B",
+        "net": "vdd",
+        "shapes": [
+          {
+            "layer": "NW",
+            "bbox_um": [
+              1.105,
+              36.59,
+              2.895,
+              59.28
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MNTAIL",
+        "terminal": "D",
+        "net": "tail",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              -1.25,
+              0.0,
+              -1.095,
+              8.0
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              -1.2,
+              -0.02,
+              -1.11,
+              8.02
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MNTAIL",
+        "terminal": "G",
+        "net": "ibias",
+        "shapes": [
+          {
+            "layer": "GT",
+            "bbox_um": [
+              -1.75,
+              -0.14,
+              -1.25,
+              -0.05
+            ]
+          },
+          {
+            "layer": "GT",
+            "bbox_um": [
+              -1.75,
+              8.05,
+              -1.25,
+              8.14
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MNTAIL",
+        "terminal": "S",
+        "net": "vss",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              -1.905,
+              0.0,
+              -1.75,
+              8.0
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              -1.89,
+              -0.02,
+              -1.8,
+              8.02
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MNREF",
+        "terminal": "D",
+        "net": "ibias",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              1.095,
+              0.0,
+              1.25,
+              8.0
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              1.11,
+              -0.02,
+              1.2,
+              8.02
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MNREF",
+        "terminal": "G",
+        "net": "ibias",
+        "shapes": [
+          {
+            "layer": "GT",
+            "bbox_um": [
+              1.25,
+              -0.14,
+              1.75,
+              -0.05
+            ]
+          },
+          {
+            "layer": "GT",
+            "bbox_um": [
+              1.25,
+              8.05,
+              1.75,
+              8.14
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MNREF",
+        "terminal": "S",
+        "net": "vss",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              1.75,
+              0.0,
+              1.905,
+              8.0
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              1.8,
+              -0.02,
+              1.89,
+              8.02
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP3",
+        "terminal": "D",
+        "net": "vout",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              8.223,
+              0.0,
+              8.378,
+              63.3
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              8.273,
+              -0.02,
+              8.363,
+              63.32
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP3",
+        "terminal": "G",
+        "net": "out1",
+        "shapes": [
+          {
+            "layer": "GT",
+            "bbox_um": [
+              7.778,
+              -0.14,
+              8.223,
+              -0.05
+            ]
+          },
+          {
+            "layer": "GT",
+            "bbox_um": [
+              7.778,
+              63.35,
+              8.223,
+              63.44
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP3",
+        "terminal": "S",
+        "net": "vdd",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              7.623,
+              0.0,
+              7.778,
+              63.3
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              7.638,
+              -0.02,
+              7.728,
+              63.32
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MP3",
+        "terminal": "B",
+        "net": "vdd",
+        "shapes": [
+          {
+            "layer": "NW",
+            "bbox_um": [
+              7.338,
+              -0.41,
+              8.663,
+              63.71
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MN3",
+        "terminal": "D",
+        "net": "vout",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              56.595,
+              18.0,
+              56.75,
+              34.0
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              56.61,
+              17.98,
+              56.7,
+              34.02
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MN3",
+        "terminal": "G",
+        "net": "ibias",
+        "shapes": [
+          {
+            "layer": "GT",
+            "bbox_um": [
+              56.75,
+              17.86,
+              57.25,
+              17.95
+            ]
+          },
+          {
+            "layer": "GT",
+            "bbox_um": [
+              56.75,
+              34.05,
+              57.25,
+              34.14
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "MN3",
+        "terminal": "S",
+        "net": "vss",
+        "shapes": [
+          {
+            "layer": "AA",
+            "bbox_um": [
+              57.25,
+              18.0,
+              57.405,
+              34.0
+            ]
+          },
+          {
+            "layer": "M1",
+            "bbox_um": [
+              57.3,
+              17.98,
+              57.39,
+              34.02
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "CC",
+        "terminal": "PLUS",
+        "net": "out1",
+        "shapes": [
+          {
+            "layer": "M1",
+            "bbox_um": [
+              12.45,
+              20.0,
+              12.55,
+              34.3
+            ]
+          },
+          {
+            "layer": "M2",
+            "bbox_um": [
+              12.45,
+              20.0,
+              12.55,
+              34.3
+            ]
+          }
+        ]
+      },
+      {
+        "instance": "CC",
+        "terminal": "MINUS",
+        "net": "vout",
+        "shapes": [
+          {
+            "layer": "M1",
+            "bbox_um": [
+              52.65,
+              20.0,
+              52.75,
+              34.3
+            ]
+          },
+          {
+            "layer": "M2",
+            "bbox_um": [
+              52.65,
+              20.0,
+              52.75,
+              34.3
+            ]
+          }
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "net": "vinn",
+        "pin": {
+          "x": 5,
+          "y": 30,
+          "layer": 1
+        },
+        "direction": "input"
+      },
+      {
+        "net": "vinp",
+        "pin": {
+          "x": 23,
+          "y": 30,
+          "layer": 1
+        },
+        "direction": "input"
+      },
+      {
+        "net": "vdd",
+        "pin": {
+          "x": 14,
+          "y": 106,
+          "layer": 1
+        },
+        "direction": "input_output"
+      },
+      {
+        "net": "vss",
+        "pin": {
+          "x": 14,
+          "y": 6,
+          "layer": 1
+        },
+        "direction": "input_output"
+      },
+      {
+        "net": "ibias",
+        "pin": {
+          "x": 22,
+          "y": 5,
+          "layer": 1
+        },
+        "direction": "input"
+      },
+      {
+        "net": "vout",
+        "pin": {
+          "x": 136,
+          "y": 60,
+          "layer": 1
+        },
+        "direction": "output"
+      }
+    ],
+    "taps": [
+      {
+        "net": "vdd",
+        "at_um": [
+          0,
+          37.0
+        ],
+        "nwell_bbox_um": [
+          -1.4,
+          36.4,
+          1.4,
+          37.4
+        ]
+      },
+      {
+        "net": "vdd",
+        "at_um": [
+          8,
+          -0.7
+        ],
+        "nwell_bbox_um": [
+          7.5,
+          -1.0,
+          8.5,
+          -0.2
+        ]
+      },
+      {
+        "net": "vss",
+        "at_um": [
+          0,
+          -1.0
+        ]
+      },
+      {
+        "net": "vss",
+        "at_um": [
+          57,
+          17.15
+        ]
+      }
+    ]
+  }
+}

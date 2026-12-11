@@ -1,0 +1,781 @@
+HEADER
+"PSFversion" "1.00"
+"simulator" "spectre"
+"version" "23.1.0.242.isr1"
+"date" "9:06:33 PM, Fri Dec 11, 2026"
+"design" "(no title)"
+"analysis type" "dc"
+"analysis name" "bias"
+"analysis description" "DC Analysis `bias'"
+"xVecSorted" "unsorted"
+"tolerance.relative" 1.000000000000000e-06
+"reltol" 1.000000000000000e-06
+"abstol(V)" 1.000000000000000e-08
+"abstol(I)" 1.000000000000000e-13
+"temp" 2.700000000000000e+01
+"tnom" 2.700000000000000e+01
+"tempeffects" "all"
+"gmindc" 1.000000000000000e-14
+TYPE
+"LogicV" FLOAT DOUBLE PROP(
+"key" "node"
+)
+"Real" FLOAT DOUBLE PROP(
+"units" ""
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"Tau" FLOAT DOUBLE PROP(
+"units" "N*m"
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"Alpha" FLOAT DOUBLE PROP(
+"units" "rads/s^2"
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"Omega" FLOAT DOUBLE PROP(
+"units" "rads/s"
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"Theta" FLOAT DOUBLE PROP(
+"units" "rads"
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"F" FLOAT DOUBLE PROP(
+"units" "N"
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"Imp" FLOAT DOUBLE PROP(
+"units" "m/s^3"
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"Acc" FLOAT DOUBLE PROP(
+"units" "m/s^2"
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"Vel" FLOAT DOUBLE PROP(
+"units" "m/s"
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"Pos" FLOAT DOUBLE PROP(
+"units" "m"
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"Phi" FLOAT DOUBLE PROP(
+"units" "Wb"
+"key" "node"
+"tolerance" 1.000000000000000e-09
+)
+"V" FLOAT DOUBLE PROP(
+"units" "V"
+"key" "node"
+"tolerance" 1.000000000000000e-08
+)
+"I" FLOAT DOUBLE PROP(
+"units" "A"
+"key" "branch"
+"tolerance" 1.000000000000000e-13
+)
+"MMF" FLOAT DOUBLE PROP(
+"units" "A*turn"
+"key" "node"
+"tolerance" 1.000000000000000e-12
+)
+"Wb" FLOAT DOUBLE PROP(
+"units" "Wb"
+"key" "node"
+"tolerance" 1.000000000000000e-09
+)
+"Temp" FLOAT DOUBLE PROP(
+"units" "C"
+"key" "node"
+"tolerance" 1.000000000000000e-04
+)
+"Pwr" FLOAT DOUBLE PROP(
+"units" "W"
+"key" "node"
+"tolerance" 1.000000000000000e-09
+)
+"U" FLOAT DOUBLE PROP(
+"units" ""
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"V/Sec" FLOAT DOUBLE PROP(
+"units" "V/s"
+"key" "node"
+"tolerance" 9.999999999999999e-05
+)
+"I/Sec" FLOAT DOUBLE PROP(
+"units" "A/s"
+"key" "node"
+"tolerance" 1.000000000000000e-06
+)
+"1/Sec" FLOAT DOUBLE PROP(
+"units" "1/s"
+"key" "node"
+"tolerance" 9.999999999999999e-05
+)
+"HOD" FLOAT DOUBLE PROP(
+"units" ""
+"key" "node"
+"tolerance" 1.000000000000000e-02
+)
+"Q" FLOAT DOUBLE PROP(
+"units" "coul"
+"key" "node"
+"tolerance" 1.000000000000000e-14
+)
+"-enum" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"C" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"A" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"S" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"A/V^2" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"-real" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"F/m" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"Ohm" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"W" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"1/V" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"Coul" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+"Hz" FLOAT DOUBLE PROP(
+"key" "inst"
+)
+VALUE
+"XDUT.MP3:region" "-enum" 2.000000000000000e+00 PROP(
+"units" "-enum"
+)
+"XDUT.MP3:trise" "C" 0.000000000000000e+00 PROP(
+"units" "C"
+)
+"XDUT.MP3:dtemp" "C" 0.000000000000000e+00 PROP(
+"units" "C"
+)
+"XDUT.MP3:reversed" "-enum" 0.000000000000000e+00 PROP(
+"units" "-enum"
+)
+"XDUT.MP3:ids" "A" -8.125584202990214e-05 PROP(
+"units" "A"
+)
+"XDUT.MP3:vgs" "V" -5.003798989262437e-01 PROP(
+"units" "V"
+)
+"XDUT.MP3:vds" "V" -5.989600491872765e-01 PROP(
+"units" "V"
+)
+"XDUT.MP3:vbs" "V" 0.000000000000000e+00 PROP(
+"units" "V"
+)
+"XDUT.MP3:vgd" "V" 9.858015026103284e-02 PROP(
+"units" "V"
+)
+"XDUT.MP3:vdb" "V" -5.989600491872765e-01 PROP(
+"units" "V"
+)
+"XDUT.MP3:vgb" "V" -5.003798989262437e-01 PROP(
+"units" "V"
+)
+"XDUT.MP3:vth" "V" -3.882499486983974e-01 PROP(
+"units" "V"
+)
+"XDUT.MP3:vdsat" "V" -1.286859936568926e-01 PROP(
+"units" "V"
+)
+"XDUT.MP3:gm" "S" 1.204787415780568e-03 PROP(
+"units" "S"
+)
+"XDUT.MP3:gds" "S" 1.077224053847244e-05 PROP(
+"units" "S"
+)
+"XDUT.MP3:gmbs" "S" 1.763345667365620e-04 PROP(
+"units" "S"
+)
+"XDUT.MP3:betaeff" "A/V^2" 1.282128087704965e-02 PROP(
+"units" "A/V^2"
+)
+"XDUT.MP3:pro_Gamma" "-real" 0.000000000000000e+00 PROP(
+"units" "-real"
+)
+"XDUT.MP3:cjd" "F" 2.999885611669900e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cjs" "F" 4.033568927703212e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cgg" "F" 2.228425971404248e-13 PROP(
+"units" "F"
+)
+"XDUT.MP3:cgd" "F" -1.337708418987439e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cgs" "F" -1.911969041433468e-13 PROP(
+"units" "F"
+)
+"XDUT.MP3:cgb" "F" -1.826860880720369e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cdg" "F" -1.367633081010748e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cdd" "F" 1.344256363033368e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cds" "F" 2.874993935382417e-16 PROP(
+"units" "F"
+)
+"XDUT.MP3:cdb" "F" -5.373221376444955e-17 PROP(
+"units" "F"
+)
+"XDUT.MP3:csg" "F" -1.758271852239179e-13 PROP(
+"units" "F"
+)
+"XDUT.MP3:csd" "F" -3.829164662504883e-17 PROP(
+"units" "F"
+)
+"XDUT.MP3:css" "F" 2.009360516739912e-13 PROP(
+"units" "F"
+)
+"XDUT.MP3:csb" "F" -2.507057480344820e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cbg" "F" -3.333908110639944e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cbd" "F" -2.718779383424952e-17 PROP(
+"units" "F"
+)
+"XDUT.MP3:cbs" "F" -1.002664692418264e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cbb" "F" 4.339291582441633e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:covlgs" "F/m" 1.437640562181144e-14 PROP(
+"units" "F/m"
+)
+"XDUT.MP3:covlgd" "F/m" 1.332773259737082e-14 PROP(
+"units" "F/m"
+)
+"XDUT.MP3:covlgb" "F/m" 0.000000000000000e+00 PROP(
+"units" "F/m"
+)
+"XDUT.MP3:cggbo" "F" 1.951384589212426e-13 PROP(
+"units" "F"
+)
+"XDUT.MP3:cgdbo" "F" -4.935159250356707e-17 PROP(
+"units" "F"
+)
+"XDUT.MP3:cgsbo" "F" -1.768204985215353e-13 PROP(
+"units" "F"
+)
+"XDUT.MP3:cbgbo" "F" -3.333908110639944e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cbdbo" "F" -2.718779383424952e-17 PROP(
+"units" "F"
+)
+"XDUT.MP3:cbsbo" "F" -1.002664692418265e-14 PROP(
+"units" "F"
+)
+"XDUT.MP3:cdgbo" "F" -3.485982127366576e-16 PROP(
+"units" "F"
+)
+"XDUT.MP3:cddbo" "F" 1.148310329628654e-16 PROP(
+"units" "F"
+)
+"XDUT.MP3:cdsbo" "F" 2.874993935382417e-16 PROP(
+"units" "F"
+)
+"XDUT.MP3:ron" "Ohm" 7.371285980481985e+03 PROP(
+"units" "Ohm"
+)
+"XDUT.MP3:id" "A" -8.125583516964093e-05 PROP(
+"units" "A"
+)
+"XDUT.MP3:ibulk" "A" 8.671656534020524e-18 PROP(
+"units" "A"
+)
+"XDUT.MP3:pwr" "W" 4.866899902996137e-05 PROP(
+"units" "W"
+)
+"XDUT.MP3:gmoverid" "1/V" 1.482708671380461e+01 PROP(
+"units" "1/V"
+)
+"XDUT.MP3:ueff" "-real" 8.346094285129429e-03 PROP(
+"units" "-real"
+)
+"XDUT.MP3:rdeff" "Ohm" 1.919161781740321e-02 PROP(
+"units" "Ohm"
+)
+"XDUT.MP3:rseff" "Ohm" 1.919161781740321e-02 PROP(
+"units" "Ohm"
+)
+"XDUT.MP3:rgbd" "Ohm" 0.000000000000000e+00 PROP(
+"units" "Ohm"
+)
+"XDUT.MP3:igidl" "A" -1.651911236004443e-50 PROP(
+"units" "A"
+)
+"XDUT.MP3:igisl" "A" -0.000000000000000e+00 PROP(
+"units" "A"
+)
+"XDUT.MP3:igdt" "A" -1.713501122243137e-11 PROP(
+"units" "A"
+)
+"XDUT.MP3:igd" "A" 3.260876696107520e-13 PROP(
+"units" "A"
+)
+"XDUT.MP3:igs" "A" -2.295217699010456e-12 PROP(
+"units" "A"
+)
+"XDUT.MP3:igb" "A" -1.430814026793289e-20 PROP(
+"units" "A"
+)
+"XDUT.MP3:igbacc" "A" -7.612012065072178e-32 PROP(
+"units" "A"
+)
+"XDUT.MP3:igbinv" "A" -1.430814026785677e-20 PROP(
+"units" "A"
+)
+"XDUT.MP3:igcs" "A" -7.979523656053775e-12 PROP(
+"units" "A"
+)
+"XDUT.MP3:igcd" "A" -7.186357522669742e-12 PROP(
+"units" "A"
+)
+"XDUT.MP3:isub" "A" 5.789701428946435e-20 PROP(
+"units" "A"
+)
+"XDUT.MP3:gbs" "S" 1.033750680042897e-14 PROP(
+"units" "S"
+)
+"XDUT.MP3:gbd" "S" 1.000000000002079e-14 PROP(
+"units" "S"
+)
+"XDUT.MP3:qg" "Coul" -1.100313503958439e-13 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qd" "Coul" -2.830165620113782e-16 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qs" "Coul" 2.078946309198927e-14 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qb" "Coul" 8.952490386586605e-14 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qjd" "Coul" 2.056504091159758e-14 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qjs" "Coul" 6.290076946085638e-20 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qgdovl" "Coul" 3.161221320714692e-16 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qgsovl" "Coul" -2.579639741843873e-15 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qgi" "Coul" -1.100313503958439e-13 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qdi" "Coul" -2.830165620113782e-16 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qsi" "Coul" 2.078946309198927e-14 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:qbi" "Coul" 8.952490386586605e-14 PROP(
+"units" "Coul"
+)
+"XDUT.MP3:ide" "A" -8.125583518162008e-05 PROP(
+"units" "A"
+)
+"XDUT.MP3:ige" "A" -1.713501122243137e-11 PROP(
+"units" "A"
+)
+"XDUT.MP3:ise" "A" 8.125585231063305e-05 PROP(
+"units" "A"
+)
+"XDUT.MP3:ibe" "A" 5.998272148410073e-15 PROP(
+"units" "A"
+)
+"XDUT.MP3:idb" "A" 5.998183822608119e-15 PROP(
+"units" "A"
+)
+"XDUT.MP3:isb" "A" 1.612064739709663e-20 PROP(
+"units" "A"
+)
+"XDUT.MP3:vsb" "V" -0.000000000000000e+00 PROP(
+"units" "V"
+)
+"XDUT.MP3:gmb" "S" 1.763345667365620e-04 PROP(
+"units" "S"
+)
+"XDUT.MP3:vgt" "V" -1.121299502278463e-01 PROP(
+"units" "V"
+)
+"XDUT.MP3:vdss" "V" -1.286859936568926e-01 PROP(
+"units" "V"
+)
+"XDUT.MP3:vsat_marg" "V" 4.702740555303839e-01 PROP(
+"units" "V"
+)
+"XDUT.MP3:self_gain" "-real" 1.118418597763147e+02 PROP(
+"units" "-real"
+)
+"XDUT.MP3:rout" "Ohm" 9.283119852630075e+04 PROP(
+"units" "Ohm"
+)
+"XDUT.MP3:beff" "A/V^2" 1.292531974533546e-02 PROP(
+"units" "A/V^2"
+)
+"XDUT.MP3:fug" "Hz" 8.604632824107571e+08 PROP(
+"units" "Hz"
+)
+"XDUT.MP3:rgate" "Ohm" 0.000000000000000e+00 PROP(
+"units" "Ohm"
+)
+"XDUT.MP3:vearly" "V" 7.543076567165346e+00 PROP(
+"units" "V"
+)
+"XDUT.MN3:region" "-enum" 2.000000000000000e+00 PROP(
+"units" "-enum"
+)
+"XDUT.MN3:trise" "C" 0.000000000000000e+00 PROP(
+"units" "C"
+)
+"XDUT.MN3:dtemp" "C" 0.000000000000000e+00 PROP(
+"units" "C"
+)
+"XDUT.MN3:reversed" "-enum" 0.000000000000000e+00 PROP(
+"units" "-enum"
+)
+"XDUT.MN3:ids" "A" 8.125584544772002e-05 PROP(
+"units" "A"
+)
+"XDUT.MN3:vgs" "V" 5.497683235885905e-01 PROP(
+"units" "V"
+)
+"XDUT.MN3:vds" "V" 6.010399508127234e-01 PROP(
+"units" "V"
+)
+"XDUT.MN3:vbs" "V" 0.000000000000000e+00 PROP(
+"units" "V"
+)
+"XDUT.MN3:vgd" "V" -5.127162722413292e-02 PROP(
+"units" "V"
+)
+"XDUT.MN3:vdb" "V" 6.010399508127234e-01 PROP(
+"units" "V"
+)
+"XDUT.MN3:vgb" "V" 5.497683235885905e-01 PROP(
+"units" "V"
+)
+"XDUT.MN3:vth" "V" 3.894358520804529e-01 PROP(
+"units" "V"
+)
+"XDUT.MN3:vdsat" "V" 1.273348664885234e-01 PROP(
+"units" "V"
+)
+"XDUT.MN3:gm" "S" 1.018985212563981e-03 PROP(
+"units" "S"
+)
+"XDUT.MN3:gds" "S" 8.450905238383943e-06 PROP(
+"units" "S"
+)
+"XDUT.MN3:gmbs" "S" 1.896439813393028e-04 PROP(
+"units" "S"
+)
+"XDUT.MN3:betaeff" "A/V^2" 9.257375094512292e-03 PROP(
+"units" "A/V^2"
+)
+"XDUT.MN3:pro_Gamma" "-real" 0.000000000000000e+00 PROP(
+"units" "-real"
+)
+"XDUT.MN3:cjd" "F" 8.569961873381036e-15 PROP(
+"units" "F"
+)
+"XDUT.MN3:cjs" "F" 1.116851820663190e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:cgg" "F" 6.559275111894830e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:cgd" "F" -3.115482326468945e-15 PROP(
+"units" "F"
+)
+"XDUT.MN3:cgs" "F" -5.808271794549189e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:cgb" "F" -4.394550846987467e-15 PROP(
+"units" "F"
+)
+"XDUT.MN3:cdg" "F" -3.207527545067980e-15 PROP(
+"units" "F"
+)
+"XDUT.MN3:cdd" "F" 3.149172069955843e-15 PROP(
+"units" "F"
+)
+"XDUT.MN3:cds" "F" 8.110040502988623e-17 PROP(
+"units" "F"
+)
+"XDUT.MN3:cdb" "F" -2.274492991774937e-17 PROP(
+"units" "F"
+)
+"XDUT.MN3:csg" "F" -5.009507923543242e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:csd" "F" -1.710281863918697e-17 PROP(
+"units" "F"
+)
+"XDUT.MN3:css" "F" 6.011718560573517e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:csb" "F" -1.000500355166357e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:cbg" "F" -1.229014433844790e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:cbd" "F" -1.658692484771074e-17 PROP(
+"units" "F"
+)
+"XDUT.MN3:cbs" "F" -2.115568065273171e-15 PROP(
+"units" "F"
+)
+"XDUT.MN3:cbb" "F" 1.442229932856878e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:covlgs" "F/m" 3.256009276278535e-15 PROP(
+"units" "F/m"
+)
+"XDUT.MN3:covlgd" "F/m" 3.098000862882183e-15 PROP(
+"units" "F/m"
+)
+"XDUT.MN3:covlgb" "F/m" 0.000000000000000e+00 PROP(
+"units" "F/m"
+)
+"XDUT.MN3:cggbo" "F" 5.923874097978758e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:cgdbo" "F" -1.748146358676237e-17 PROP(
+"units" "F"
+)
+"XDUT.MN3:cgsbo" "F" -5.482670866921335e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:cbgbo" "F" -1.229014433844790e-14 PROP(
+"units" "F"
+)
+"XDUT.MN3:cbdbo" "F" -1.658692484771074e-17 PROP(
+"units" "F"
+)
+"XDUT.MN3:cbsbo" "F" -2.115568065273170e-15 PROP(
+"units" "F"
+)
+"XDUT.MN3:cdgbo" "F" -1.095266821857969e-16 PROP(
+"units" "F"
+)
+"XDUT.MN3:cddbo" "F" 5.117120707366007e-17 PROP(
+"units" "F"
+)
+"XDUT.MN3:cdsbo" "F" 8.110040502988623e-17 PROP(
+"units" "F"
+)
+"XDUT.MN3:ron" "Ohm" 7.396882618118007e+03 PROP(
+"units" "Ohm"
+)
+"XDUT.MN3:id" "A" 8.125583516456925e-05 PROP(
+"units" "A"
+)
+"XDUT.MN3:ibulk" "A" -2.934024135329607e-14 PROP(
+"units" "A"
+)
+"XDUT.MN3:pwr" "W" 4.883800317055947e-05 PROP(
+"units" "W"
+)
+"XDUT.MN3:gmoverid" "1/V" 1.254045425223710e+01 PROP(
+"units" "1/V"
+)
+"XDUT.MN3:ueff" "-real" 2.349635578336420e-02 PROP(
+"units" "-real"
+)
+"XDUT.MN3:rdeff" "Ohm" 8.822060353798127e-02 PROP(
+"units" "Ohm"
+)
+"XDUT.MN3:rseff" "Ohm" 8.822060353798127e-02 PROP(
+"units" "Ohm"
+)
+"XDUT.MN3:rgbd" "Ohm" 0.000000000000000e+00 PROP(
+"units" "Ohm"
+)
+"XDUT.MN3:igidl" "A" 4.488803412538547e-56 PROP(
+"units" "A"
+)
+"XDUT.MN3:igisl" "A" 0.000000000000000e+00 PROP(
+"units" "A"
+)
+"XDUT.MN3:igdt" "A" 2.292918853775150e-11 PROP(
+"units" "A"
+)
+"XDUT.MN3:igd" "A" -8.651140459258182e-15 PROP(
+"units" "A"
+)
+"XDUT.MN3:igs" "A" 2.263962779388440e-13 PROP(
+"units" "A"
+)
+"XDUT.MN3:igb" "A" 4.229439622379244e-20 PROP(
+"units" "A"
+)
+"XDUT.MN3:igbacc" "A" 2.385433306484500e-32 PROP(
+"units" "A"
+)
+"XDUT.MN3:igbinv" "A" 4.229439622376859e-20 PROP(
+"units" "A"
+)
+"XDUT.MN3:igcs" "A" 1.239030146802155e-11 PROP(
+"units" "A"
+)
+"XDUT.MN3:igcd" "A" 1.032114188995597e-11 PROP(
+"units" "A"
+)
+"XDUT.MN3:isub" "A" 1.337005916744734e-16 PROP(
+"units" "A"
+)
+"XDUT.MN3:gbs" "S" 3.826248496550114e-14 PROP(
+"units" "S"
+)
+"XDUT.MN3:gbd" "S" 8.568287246003275e-14 PROP(
+"units" "S"
+)
+"XDUT.MN3:qg" "Coul" 4.004280303774273e-14 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qd" "Coul" 8.027527646958010e-18 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qs" "Coul" -8.199860136290351e-15 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qb" "Coul" -3.185097042909934e-14 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qjd" "Coul" -5.834495146197197e-15 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qjs" "Coul" -8.006102494723478e-20 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qgdovl" "Coul" -2.251185524131268e-17 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qgsovl" "Coul" 5.356642481840361e-16 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qgi" "Coul" 4.004280303774273e-14 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qdi" "Coul" 8.027527646958010e-18 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qsi" "Coul" -8.199860136290351e-15 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:qbi" "Coul" -3.185097042909934e-14 PROP(
+"units" "Coul"
+)
+"XDUT.MN3:ide" "A" 8.125583517658984e-05 PROP(
+"units" "A"
+)
+"XDUT.MN3:ige" "A" 2.292918853775150e-11 PROP(
+"units" "A"
+)
+"XDUT.MN3:ise" "A" -8.125585807042776e-05 PROP(
+"units" "A"
+)
+"XDUT.MN3:ibe" "A" -3.535064086144350e-14 PROP(
+"units" "A"
+)
+"XDUT.MN3:idb" "A" 3.521662369423221e-14 PROP(
+"units" "A"
+)
+"XDUT.MN3:isb" "A" 2.742811405885550e-19 PROP(
+"units" "A"
+)
+"XDUT.MN3:vsb" "V" -0.000000000000000e+00 PROP(
+"units" "V"
+)
+"XDUT.MN3:gmb" "S" 1.896439813393028e-04 PROP(
+"units" "S"
+)
+"XDUT.MN3:vgt" "V" 1.603324715081376e-01 PROP(
+"units" "V"
+)
+"XDUT.MN3:vdss" "V" 1.273348664885234e-01 PROP(
+"units" "V"
+)
+"XDUT.MN3:vsat_marg" "V" 4.737050843242001e-01 PROP(
+"units" "V"
+)
+"XDUT.MN3:self_gain" "-real" 1.205770487090257e+02 PROP(
+"units" "-real"
+)
+"XDUT.MN3:rout" "Ohm" 1.183305186594695e+05 PROP(
+"units" "Ohm"
+)
+"XDUT.MN3:beff" "A/V^2" 6.321812046633723e-03 PROP(
+"units" "A/V^2"
+)
+"XDUT.MN3:fug" "Hz" 2.472476466538298e+09 PROP(
+"units" "Hz"
+)
+"XDUT.MN3:rgate" "Ohm" 0.000000000000000e+00 PROP(
+"units" "Ohm"
+)
+"XDUT.MN3:vearly" "V" 9.615045120554246e+00 PROP(
+"units" "V"
+)
+"VDD:p" "I" -1.589243603148471e-04 PROP(
+"units" "A"
+)
+"ibias" "V" 5.497683235885905e-01
+"vout" "V" 6.010399508127234e-01
+"vss" "V" 0.000000000000000e+00
+"XDUT.mirror" "V" 6.996217567730463e-01
+"XDUT.out1" "V" 6.996201010737563e-01
+"XDUT.tail" "V" 2.045844997917043e-01
+"vinn" "V" 7.000000000000000e-01
+"vinp" "V" 7.000000000000000e-01
+"vdd" "V" 1.200000000000000e+00
+END

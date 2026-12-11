@@ -1,0 +1,18 @@
+simulator lang=spectre
+include "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib" section=tt
+include "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib" section=dio_tt
+include "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib" section=mom_tt
+include "miller_ota_2stage_pex_fix.pex.scs"
+XDUT (vss vdd ibias vout vinn vinp) miller_ota_2stage_pex_fix
+VSS (vss 0) vsource dc=0
+VDD (vdd 0) vsource dc=1.2
+VINP (vinp 0) vsource dc=0.7 mag=0.5
+VINN (vinn 0) vsource dc=0.7 mag=0.5 phase=180
+IREF (vdd ibias) isource dc=40u
+CL (vout 0) capacitor c=1p
+simulatorOptions options temp=27 reltol=1e-6 vabstol=1e-8 iabstol=1e-13
+save vdd vinp vinn ibias vout VDD:p
+save vss XDUT.N_ibias_MN3_g XDUT.N_ibias_MNREF_d XDUT.N_ibias_MNREF_g XDUT.N_ibias_MNTAIL_g XDUT.N_mirror_MN1_d XDUT.N_mirror_MP1_d XDUT.N_mirror_MP1_g XDUT.N_mirror_MP2_g XDUT.N_out1_MN2_d XDUT.N_out1_MP2_d XDUT.N_out1_MP3_g XDUT.N_tail_MN1_s XDUT.N_tail_MN2_s XDUT.N_tail_MNTAIL_d XDUT.N_vdd_D1_noxref_neg XDUT.N_vdd_D2_noxref_neg XDUT.N_vdd_MP1_s XDUT.N_vdd_MP2_s XDUT.N_vdd_MP3_s XDUT.N_vinn_MN1_g XDUT.N_vinp_MN2_g XDUT.N_vout_MN3_d XDUT.N_vout_MP3_d XDUT.N_vss_D1_noxref_pos XDUT.N_vss_MN3_s XDUT.N_vss_MNREF_s XDUT.N_vss_MNTAIL_s
+save XDUT.MN1:oppoint XDUT.MN2:oppoint XDUT.MNTAIL:oppoint XDUT.MNREF:oppoint XDUT.MN3:oppoint XDUT.MP1:oppoint XDUT.MP2:oppoint XDUT.MP3:oppoint
+bias dc
+openloop ac start=1 stop=1e10 dec=40

@@ -1,0 +1,146 @@
+{
+  "detail": {
+    "receipt": {
+      "result": {
+        "device_count": 8,
+        "gnn_layers": 3,
+        "net_count": 9,
+        "net_parasitic_risks": [
+          {
+            "net": "mirror",
+            "reason": "Drain drives a MOS gate (bias or mirror node)",
+            "recommended_weight": 4.694759563544656,
+            "risk_score": 0.9236898908861638,
+            "sensitive": true
+          },
+          {
+            "net": "vinn",
+            "reason": "MOS gate input or control node",
+            "recommended_weight": 4.256115473453676,
+            "risk_score": 0.8140288683634188,
+            "sensitive": true
+          },
+          {
+            "net": "tail",
+            "reason": "Internal source or drain-to-source connection",
+            "recommended_weight": 2.58278610282904,
+            "risk_score": 0.39569652570725994,
+            "sensitive": false
+          },
+          {
+            "net": "vss",
+            "reason": "Supply or body reference rail",
+            "recommended_weight": 1.0,
+            "risk_score": 0.0,
+            "sensitive": false
+          },
+          {
+            "net": "out1",
+            "reason": "Drain drives a MOS gate (bias or mirror node)",
+            "recommended_weight": 4.694575363851008,
+            "risk_score": 0.9236438409627521,
+            "sensitive": true
+          },
+          {
+            "net": "vinp",
+            "reason": "MOS gate input or control node",
+            "recommended_weight": 4.256283756953357,
+            "risk_score": 0.8140709392383392,
+            "sensitive": true
+          },
+          {
+            "net": "vdd",
+            "reason": "Supply or body reference rail",
+            "recommended_weight": 1.0,
+            "risk_score": 0.0,
+            "sensitive": false
+          },
+          {
+            "net": "ibias",
+            "reason": "Drain drives a MOS gate (bias or mirror node)",
+            "recommended_weight": 4.694559695257029,
+            "risk_score": 0.9236399238142572,
+            "sensitive": true
+          },
+          {
+            "net": "vout",
+            "reason": "Shared drain signal or output node",
+            "recommended_weight": 4.05362203577296,
+            "risk_score": 0.7634055089432401,
+            "sensitive": true
+          }
+        ],
+        "ok": true,
+        "requested_subckt": "miller_ota_2stage_pex_fix",
+        "resolved_subckt": "miller_ota_2stage_pex_fix",
+        "router_hints": {
+          "net_weights": {
+            "ibias": 4.694559695257029,
+            "mirror": 4.694759563544656,
+            "out1": 4.694575363851008,
+            "tail": 2.58278610282904,
+            "vdd": 1.0,
+            "vinn": 4.256115473453676,
+            "vinp": 4.256283756953357,
+            "vout": 4.05362203577296,
+            "vss": 1.0
+          },
+          "sensitive_nets": [
+            "mirror",
+            "vinn",
+            "out1",
+            "vinp",
+            "ibias",
+            "vout"
+          ],
+          "symmetry_pairs": [
+            [
+              "vinn",
+              "vinp"
+            ]
+          ]
+        },
+        "scope": "subcircuit",
+        "symmetry_device_pairs": [
+          {
+            "cosine_similarity": 0.999981889684555,
+            "devices": [
+              "MN1",
+              "MN2"
+            ],
+            "role": "differential_pair",
+            "symmetric_nets": [
+              [
+                "vinn",
+                "vinp"
+              ]
+            ]
+          },
+          {
+            "cosine_similarity": 0.9999383536279377,
+            "devices": [
+              "MP1",
+              "MP2"
+            ],
+            "role": "current_mirror",
+            "symmetric_nets": []
+          },
+          {
+            "cosine_similarity": 0.9994125603073626,
+            "devices": [
+              "MNTAIL",
+              "MNREF"
+            ],
+            "role": "current_mirror",
+            "symmetric_nets": []
+          }
+        ]
+      },
+      "status": "ok"
+    }
+  },
+  "evidence": "observation-000001.json",
+  "sequence": 1,
+  "status": "ok",
+  "session_id": "1796994647165783369-860225-0"
+}

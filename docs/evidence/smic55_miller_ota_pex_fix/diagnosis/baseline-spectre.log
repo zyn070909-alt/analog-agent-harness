@@ -1,0 +1,178 @@
+
+Spectre (R) Circuit Simulator
+Version 23.1.0.242.isr1 64bit -- 7 Sep 2023
+Copyright (C) 1989-2023 Cadence Design Systems, Inc. All rights reserved worldwide. Cadence and Spectre are registered trademarks of Cadence Design Systems, Inc. All others are the property of their respective holders.
+
+Includes RSA BSAFE(R) Cryptographic or Security Protocol Software from RSA Security, Inc.
+
+User: RFRL39   Host: RFRL39VMMACHINE   HostID: A10A7678   PID: 847369
+Memory  available: 34.5847 GB  physical: 41.8875 GB
+Linux   : Rocky Linux release 8.10 (Green Obsidian)
+CPU Type: Intel(R) Xeon(R) CPU E7- 4870  @ 2.40GHz
+All processors running at 2394.0 MHz
+        Socket: Processors
+        0:       0,  1,  2,  3
+        1:       4,  5,  6,  7
+        2:       8,  9, 10, 11
+        3:      12, 13, 14, 15
+        4:      16, 17, 18, 19
+        5:      20, 21, 22, 23
+        
+System load averages (1min, 5min, 15min) : 4.2 %, 2.8 %, 3.3 %
+This is a virtual machine
+
+
+Simulating `input.scs' on RFRL39VMMACHINE at 9:00:52 PM, Fri Dec 11, 2026 (process id: 847369).
+Current working directory: /home/RFRL39/smic55_opamp_test/miller_ota_2stage_pex_fix/diagnosis/baseline
+Environment variable:
+    SPECTRE_DEFAULTS=-E
+Command line:
+    /opt/cadence/SPECTRE231/tools.lnx86/bin/spectre -64 input.scs  \
+        -format psfascii -raw . +log spectre.log
+
+Licensing Information:
+[21:00:57.265594] Configured Lic search path (22.01-s002): 5280@127.0.0.1:/opt/licenses/IC618/license618.dat
+
+Licensing Information:
+[21:01:02.047562] Periodic Lic check successful
+
+Loading /opt/cadence/SPECTRE231/tools.lnx86/cmi/lib/64bit/5.0/libinfineon_sh.so ...
+Loading /opt/cadence/SPECTRE231/tools.lnx86/cmi/lib/64bit/5.0/libphilips_I_sh.so ...
+Loading /opt/cadence/SPECTRE231/tools.lnx86/cmi/lib/64bit/5.0/libphilips_sh.so ...
+Loading /opt/cadence/SPECTRE231/tools.lnx86/cmi/lib/64bit/5.0/libsparam_sh.so ...
+Loading /opt/cadence/SPECTRE231/tools.lnx86/cmi/lib/64bit/5.0/libstmodels_sh.so ...
+Reading file:  /home/RFRL39/smic55_opamp_test/miller_ota_2stage_pex_fix/diagnosis/baseline/input.scs
+Reading file:  /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/configs/spectre.cfg
+Reading file:  /usr/include/stdc-predef.h
+Reading file:  /home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib
+Reading file:  /home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_mis_spe.mdl
+Reading file:  /home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.mdl
+Reading file:  /home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_dio_spe.mdl
+Reading file:  /home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_mom_spe.ckt
+Reading file:  /home/RFRL39/smic55_opamp_test/miller_ota_2stage_pex_fix/diagnosis/baseline/miller_ota_2stage.pex.scs
+Reading file:  /home/RFRL39/smic55_opamp_test/miller_ota_2stage_pex_fix/diagnosis/baseline/miller_ota_2stage.pex.scs.pex
+Reading file:  /home/RFRL39/smic55_opamp_test/miller_ota_2stage_pex_fix/diagnosis/baseline/miller_ota_2stage.pex.scs.miller_ota_2stage.pxi
+Time for NDB Parsing: CPU = 1.49628 s, elapsed = 10.9806 s.
+Time accumulated: CPU = 1.60928 s, elapsed = 10.9806 s.
+Peak resident memory used = 181 Mbytes.
+
+Reading link:  /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/discipline.h
+Reading file:  /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/disciplines.vams
+Reading link:  /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/constants.h
+Reading file:  /opt/cadence/SPECTRE231/tools.lnx86/spectre/etc/ahdl/constants.vams
+
+Warning from spectre during hierarchy flattening.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `26' has also been specified at line `7765' in file `/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib'. As a result, the last specified value will be used for simulation.
+    WARNING (SFE-1131): Scope option `scale' specified with scope `TopCircuit' at line `7765' has also been specified at line `8092' in file `/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib'. As a result, the last specified value will be used for simulation.
+
+Created directory ./input.ahdlSimDB/ (775)
+Created directory ./input.ahdlSimDB//bsource_40a639.va.bsource_40a639.ahdlcmi/ (775)
+Created directory ./input.ahdlSimDB//bsource_40a639.va.bsource_40a639.ahdlcmi/Linux-64/ (775)
+Compiling ahdlcmi module library for bsource_40a639.
+Finished compilation in 1.82 s (elapsed) for bsource_40a639.
+Installed compiled interface for bsource_40a639.
+Time for Elaboration: CPU = 2.14959 s, elapsed = 1.99533 s.
+Time accumulated: CPU = 3.7601 s, elapsed = 12.9761 s.
+Peak resident memory used = 202 Mbytes.
+
+
+Notice from spectre in `PM_miller_ota_2stage%vss':`XDUT.x_PM_miller_ota_2stage%vss', in `miller_ota_2stage':`XDUT', during hierarchy flattening.
+    XDUT.x_PM_miller_ota_2stage%vss.c398: Terminals are connected together (to node `vss').
+
+
+Time for EDB Visiting: CPU = 224.411 ms, elapsed = 113.406 ms.
+Time accumulated: CPU = 3.98483 s, elapsed = 13.0899 s.
+Peak resident memory used = 209 Mbytes.
+
+
+Global user options:
+               gmin = 1e-14
+               temp = 27
+            vabstol = 1e-08
+            iabstol = 1e-13
+              scale = 0.9
+             reltol = 1e-06
+
+Scoped user options:
+
+Circuit inventory:
+              nodes 3192
+              bsim4 8     
+     bsource_40a639 1     
+          capacitor 1703  
+              diode 2     
+            isource 1     
+           resistor 5641  
+            vsource 4     
+
+Analysis and control statement inventory:
+                 ac 1     
+                 dc 1     
+
+Output statements:
+             .probe 0     
+           .measure 0     
+               save 3     
+
+Time for parsing: CPU = 62.368 ms, elapsed = 32.3489 ms.
+Time accumulated: CPU = 4.0474 s, elapsed = 13.1224 s.
+Peak resident memory used = 214 Mbytes.
+
+~~~~~~~~~~~~~~~~~~~~~~
+Pre-Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+
+******************
+DC Analysis `bias'
+******************
+
+Opening the PSFASCII file ./bias.dc ...
+Important parameter values:
+    reltol = 1e-06
+    abstol(V) = 10 nV
+    abstol(I) = 100 fA
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    gmindc = 10 fS
+
+Maximum value achieved for any signal of each quantity: 
+V: V(vdd) = 1.2 V
+I: I(VSS:p) = 158.9 uA
+Convergence achieved in 23 iterations.
+DC simulation time: CPU = 150.164 ms, elapsed = 76.1001 ms.
+Total time required for dc analysis `bias': CPU = 150.395 ms, elapsed = 76.3309 ms, util. = 197%.
+Time accumulated: CPU = 4.2223 s, elapsed = 13.2112 s.
+Peak resident memory used = 218 Mbytes.
+
+
+***********************************************
+AC Analysis `openloop': freq = (1 Hz -> 10 GHz)
+***********************************************
+
+Notice from spectre during AC analysis `openloop'.
+    Operating points will not be recomputed: the circuit and conditions were not changed since previous analysis.
+
+
+Opening the PSFASCII file ./openloop.ac ...
+......9......8......7......6......5......4......3......2......1......0
+Accumulated DC solution time =            46.9685 us.
+Intrinsic ac analysis time =              1.08462 s.
+Total time required for ac analysis `openloop': CPU = 2.15331 s, elapsed = 1.08499 s, util. = 198%.
+Time accumulated: CPU = 6.37955 s, elapsed = 14.299 s.
+Peak resident memory used = 221 Mbytes.
+
+Licensing Information:
+Lic Summary:
+[21:01:06.196994] Cdslmd servers:5280@127.0.0.1:/opt/licenses/IC618/license618.dat
+[21:01:06.721327] Feature usage summary:
+[21:01:06.721327] Virtuoso_Spectre
+
+
+Aggregate audit (9:01:06 PM, Fri Dec 11, 2026):
+Time used: CPU = 6.46 s, elapsed = 14.3 s, util. = 45%.
+Time spent in licensing: elapsed = 5.09 s, percentage of total = 35.5%.
+Peak memory used = 222 Mbytes.
+Simulation started at: 9:00:52 PM, Fri Dec 11, 2026, ended at: 9:01:06 PM, Fri Dec 11, 2026, with elapsed time (wall clock): 14.3 s.
+spectre completes with 0 errors, 2 warnings, and 3 notices.

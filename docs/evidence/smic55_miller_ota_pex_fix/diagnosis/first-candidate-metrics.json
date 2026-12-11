@@ -1,0 +1,12 @@
+{
+  "gain_db": 74.79317778226543,
+  "ugb_hz": 25485974.606627453,
+  "phase_margin_deg": 57.1782710286854,
+  "idd_a": 0.0001536377428501525,
+  "vout_v": 0.3452854689650492,
+  "spectre_errors": 0,
+  "spectre_warnings": 2,
+  "spectre_notices": 2,
+  "parasitic_r": 3719,
+  "parasitic_c": 1358
+}

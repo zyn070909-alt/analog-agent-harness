@@ -1,0 +1,1172 @@
+
+
+
+                  ##################################################
+                  ##                                              ##
+                  ##         C A L I B R E    S Y S T E M         ##
+                  ##                                              ##
+                  ##             L V S   R E P O R T              ##
+                  ##                                              ##
+                  ##################################################
+
+
+
+REPORT FILE NAME:         lvs.rep
+LAYOUT NAME:              svdb/miller_ota_2stage_pex_fix.sp ('miller_ota_2stage_pex_fix')
+SOURCE NAME:              /home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_miller_ota_2stage_pex_fix_1796994653836132283_861120_0/source.cdl ('miller_ota_2stage_pex_fix')
+RULE FILE:                run.svrf
+HCELL FILE:               /home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/Calibre/PEX/rulefiles/TYP/hcell_list
+CREATION TIME:            Fri Dec 11 21:11:26 2026
+CURRENT DIRECTORY:        /home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_miller_ota_2stage_pex_fix_1796994653836132283_861120_0/pex
+USER NAME:                RFRL39
+CALIBRE VERSION:          v2023.2_16.9    Tue Apr 4 17:38:56 PDT 2023
+
+
+
+                               OVERALL COMPARISON RESULTS
+
+
+
+                         #       ###################       _   _   
+                        #        #                 #       *   *   
+                   #   #         #     CORRECT     #         |     
+                    # #          #                 #       \___/  
+                     #           ###################               
+
+
+
+
+**************************************************************************************************************
+                                      CELL  SUMMARY
+**************************************************************************************************************
+
+  Result         Layout                        Source
+  -----------    -----------                   --------------
+  CORRECT        miller_ota_2stage_pex_fix     miller_ota_2stage_pex_fix
+
+
+
+**************************************************************************************************************
+                                      LVS PARAMETERS
+**************************************************************************************************************
+
+
+o LVS Setup:
+
+   // LVS COMPONENT TYPE PROPERTY
+   // LVS COMPONENT SUBTYPE PROPERTY
+   // LVS PIN NAME PROPERTY
+   LVS POWER NAME                         "VDD" "SAVDD?" "?VDD?" "?VCC?" "?vcc?" "?vdd?"
+   LVS GROUND NAME                        "VSS" "SAVSS?" "?gnd?" "?GND?" "?VSS?" "?vss?"
+   LVS CELL SUPPLY                        NO
+   LVS RECOGNIZE GATES                    NONE
+   // LVS HCELL REPORT
+   LVS IGNORE PORTS                       NO
+   LVS CHECK PORT NAMES                   YES
+   LVS IGNORE TRIVIAL NAMED PORTS         NO
+   LVS BUILTIN DEVICE PIN SWAP            YES
+   LVS ALL CAPACITOR PINS SWAPPABLE       YES
+   LVS DISCARD PINS BY DEVICE             NO
+   LVS SOFT SUBSTRATE PINS                NO
+   LVS INJECT LOGIC                       NO
+   LVS EXPAND UNBALANCED CELLS            YES
+   LVS FLATTEN INSIDE CELL                NO
+   LVS EXPAND SEED PROMOTIONS             NO
+   LVS PRESERVE PARAMETERIZED CELLS       NO
+   LVS GLOBALS ARE PORTS                  YES
+   LVS RELAX INITIAL CPOINTS              NONE
+   LVS REVERSE WL                         NO
+   // LVS NETLIST FILTER DEVICES          NO
+   // LVS PRESERVE BOX PORTS              NO
+   LVS SPICE PREFER PINS                  YES
+   LVS SPICE SLASH IS SPACE               YES
+   LVS SPICE ALLOW FLOATING PINS          YES
+   // LVS SPICE ALLOW INLINE PARAMETERS     
+   LVS SPICE ALLOW UNQUOTED STRINGS       NO
+   LVS SPICE CONDITIONAL LDD              NO
+   LVS SPICE CULL PRIMITIVE SUBCIRCUITS   NO
+   // LVS SPICE EXCLUDE CELL SOURCE
+   // LVS SPICE EXCLUDE CELL LAYOUT
+   LVS SPICE IMPLIED MOS AREA             NO
+   LVS SPICE MULTIPLIER NAME              "M" "MR"
+   LVS SPICE OVERRIDE GLOBALS             NO
+   LVS SPICE REDEFINE PARAM               NO
+   LVS SPICE REPLICATE DEVICES            YES
+   LVS SPICE SCALE X PARAMETERS           NO
+   LVS SPICE STRICT WL                    YES
+   // LVS SPICE OPTION
+   LVS STRICT SUBTYPES                    NO
+   LVS EXACT SUBTYPES                     NO
+   LAYOUT CASE                            YES
+   SOURCE CASE                            YES
+   LVS COMPARE CASE                       NAMES TYPES SUBTYPES VALUES
+   LVS COMPARE CASE STRICT                NO
+   LVS DOWNCASE DEVICE                    NO
+   LVS REPORT MAXIMUM                     50
+   LVS PROPERTY RESOLUTION MAXIMUM        ALL
+   // LVS SIGNATURE MAXIMUM
+   LVS FILTER UNUSED OPTION               AB RC RE RG
+   LVS REPORT OPTION                      A B BX C D EB EC EO ES FX G MC N O S SP V W X
+   LVS REPORT UNITS                       YES
+   LVS SWAPPABLE HCELL PINS               GENERAL
+   // LVS NON USER NAME PORT
+   // LVS NON USER NAME NET
+   // LVS NON USER NAME INSTANCE
+   // LVS IGNORE DEVICE PIN
+   // LVS PREFER NETS FILTER SOURCE
+   // LVS PREFER NETS FILTER LAYOUT
+   LVS PREFER PORT NETS                   NO
+   // LVS BOX LAYOUT 
+   // LVS BOX SOURCE 
+   LVS EXPAND ON ERROR                    NO
+   LVS EXPAND AMBIGUOUSLY HIGH SHORTED HCELLS NO
+
+   // Device Type Map
+
+   LVS DEVICE TYPE                        RESISTOR "rndif_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rpdif_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rnpo_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rppo_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rnwsti_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rnwaa_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rndifsab_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rpdifsab_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rnposab_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rpposab_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rhrpo_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rnpo_3t_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rppo_3t_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rnposab_3t_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rpposab_3t_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rhrpo_3t_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rm1_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rm2_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rm3_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "ralpa_utm_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rm4_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rtm1_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rndifsab_ckt_rf" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rpdifsab_ckt_rf" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rnposab_ckt_rf" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rnposab_ckt_rf_3t" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rpposab_ckt_rf" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rpposab_ckt_rf_3t" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rhrpo_ckt_rf" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rhrpo_ckt_rf_3t" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        RESISTOR "rtm2_ckt_rf" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "n12ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "nt12ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "n18ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "nt18ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "nlvt12ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "nhvt12ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "dnw12ll_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "dnwulln_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "dnw18ll_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "dnwlvt12ll_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "dnwhvt12ll_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "ulln_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        PMOS "p12ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        PMOS "p18ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        PMOS "phvt12ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        PMOS "plvt12ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        PMOS "ullp_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "n25ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "nt25ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "nod33ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "nud18ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "ntod33ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "ntud18ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        PMOS "p25ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        PMOS "pod33ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        PMOS "pud18ll_mis_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "dnw25ll_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "dnwod33ll_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        NMOS "dnwud18ll_ckt" SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp12a4ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp12a25ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp12a100ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp18a4ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp18a25ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp18a100ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp25a4ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp25a25ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp25a100ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn12a4ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn12a25ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn12a100ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn18a4ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn18a25ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn18a100ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn25a4ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn25a25ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn25a100ll_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp12a4ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp12a25ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp12a100ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp18a4ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp18a25ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp18a100ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp25a4ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp25a25ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "pnp25a100ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn12a4ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn12a25ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn12a100ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn18a4ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn18a25ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn18a100ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn25a4ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn25a25ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        BIPOLAR "npn25a100ll_sh_mis_ckt" [ C=COLL B=BASE E=EMIT ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        CAPACITOR "mom_2t_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        CAPACITOR "mom_3t_ckt" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+   LVS DEVICE TYPE                        CAPACITOR "mom_rf" [ POS=PLUS NEG=MINUS ]  SOURCE LAYOUT
+
+   // Reduction
+
+   LVS REDUCE SERIES MOS                  NO
+   LVS REDUCE PARALLEL MOS                YES
+   LVS REDUCE SEMI SERIES MOS             NO
+   LVS REDUCE SPLIT GATES                 YES
+   LVS REDUCE PARALLEL BIPOLAR            YES
+   LVS REDUCE SERIES CAPACITORS           NO
+   LVS REDUCE PARALLEL CAPACITORS         NO
+   LVS REDUCE SERIES RESISTORS            YES
+   LVS REDUCE PARALLEL RESISTORS          YES
+   LVS REDUCE PARALLEL DIODES             YES
+
+   LVS REDUCE  pvar12ll_ckt  PARALLEL [ TOLERANCE LR 0 WR 0 ]
+   LVS REDUCE  pvar18ll_ckt  PARALLEL [ TOLERANCE LR 0 WR 0 ]
+   LVS REDUCE  pvar25ll_ckt  PARALLEL [ TOLERANCE LR 0 WR 0 ]
+   LVS REDUCE  pvar12ll_ckt_rf  PARALLEL [ TOLERANCE LR 0 WR 0 ]
+   LVS REDUCE  pvar12ll_ckt_rf_3t  PARALLEL [ TOLERANCE LR 0 WR 0 ]
+   LVS REDUCE  pvar12lldnw_ckt_rf  PARALLEL [ TOLERANCE LR 0 WR 0 LADDR 0 WADDR 0 ]
+   LVS REDUCE  pvar12lldnw_ckt_rf_3t  PARALLEL [ TOLERANCE LR 0 WR 0 LADDR 0 WADDR 0 ]
+   LVS REDUCE  pvar18ll_ckt_rf  PARALLEL [ TOLERANCE LR 0 WR 0 ]
+   LVS REDUCE  pvar18ll_ckt_rf_3t  PARALLEL [ TOLERANCE LR 0 WR 0 ]
+   LVS REDUCE  pvar18lldnw_ckt_rf  PARALLEL [ TOLERANCE LR 0 WR 0 LADDR 0 WADDR 0 ]
+   LVS REDUCE  pvar18lldnw_ckt_rf_3t  PARALLEL [ TOLERANCE LR 0 WR 0 LADDR 0 WADDR 0 ]
+   LVS REDUCE  pvar25ll_ckt_rf  PARALLEL [ TOLERANCE LR 0 WR 0 ]
+   LVS REDUCE  pvar25ll_ckt_rf_3t  PARALLEL [ TOLERANCE LR 0 WR 0 ]
+   LVS REDUCE  pvar25lldnw_ckt_rf  PARALLEL [ TOLERANCE LR 0 WR 0 LADDR 0 WADDR 0 ]
+   LVS REDUCE  pvar25lldnw_ckt_rf_3t  PARALLEL [ TOLERANCE LR 0 WR 0 LADDR 0 WADDR 0 ]
+   LVS REDUCE  rndif_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rndif_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rpdif_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rpdif_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rnpo_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rnpo_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rppo_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rppo_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rnwsti_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rnwsti_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rnwaa_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rnwaa_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rndifsab_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rndifsab_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rpdifsab_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rpdifsab_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rnposab_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rnposab_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rpposab_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rpposab_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rnposab_3t_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rnposab_3t_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rpposab_3t_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rpposab_3t_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rnpo_3t_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rnpo_3t_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rppo_3t_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rppo_3t_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rhrpo_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rhrpo_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rhrpo_3t_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rhrpo_3t_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rm1_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rm1_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rm2_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rm2_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rm3_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rm3_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  ralpa_utm_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  ralpa_utm_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rm4_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rm4_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rtm1_ckt  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rtm1_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rndifsab_ckt_rf  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rndifsab_ckt_rf  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rpdifsab_ckt_rf  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rpdifsab_ckt_rf  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rnposab_ckt_rf  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rnposab_ckt_rf  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rnposab_ckt_rf_3t  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rnposab_ckt_rf_3t  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rpposab_ckt_rf  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rpposab_ckt_rf  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rpposab_ckt_rf_3t  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rpposab_ckt_rf_3t  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rhrpo_ckt_rf  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rhrpo_ckt_rf  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rhrpo_ckt_rf_3t  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rhrpo_ckt_rf_3t  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  rtm2_ckt_rf  SERIES PLUS MINUS [ TOLERANCE W 0 ]
+   LVS REDUCE  rtm2_ckt_rf  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  n12ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  n18ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  nhvt12ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  nlvt12ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  p12ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  p18ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  phvt12ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  plvt12ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  nt12ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  nt18ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  ulln_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  ullp_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  dnw12ll_ckt  PARALLEL [ TOLERANCE LR 0 ]
+   LVS REDUCE  dnwulln_ckt  PARALLEL [ TOLERANCE LR 0 ]
+   LVS REDUCE  dnw18ll_ckt  PARALLEL [ TOLERANCE LR 0 ]
+   LVS REDUCE  dnwhvt12ll_ckt  PARALLEL [ TOLERANCE LR 0 ]
+   LVS REDUCE  dnwlvt12ll_ckt  PARALLEL [ TOLERANCE LR 0 ]
+   LVS REDUCE  n25ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  nod33ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  ntod33ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  p25ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  pod33ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  nt25ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  nud18ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  ntud18ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  pud18ll_mis_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  dnw25ll_ckt  PARALLEL [ TOLERANCE LR 0 ]
+   LVS REDUCE  dnwod33ll_ckt  PARALLEL [ TOLERANCE LR 0 ]
+   LVS REDUCE  dnwud18ll_ckt  PARALLEL [ TOLERANCE LR 0 ]
+   LVS REDUCE  nld50ll_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  nld50ll_sh_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  pld50ll_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  pld50ll_sh_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  nld50llod_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  nld50llod_sh_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  pld50llod_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCE  pld50llod_sh_ckt  PARALLEL [ TOLERANCE L 0 ]
+   LVS REDUCTION PRIORITY                 PARALLEL
+   
+   LVS SHORT EQUIVALENT NODES             NO
+
+   // Filter
+
+   LVS FILTER  D(parasitic_rwd)  OPEN
+   LVS FILTER  D(parasitic_dnwd)  OPEN
+   LVS FILTER  D(parasitic_nwd)  OPEN
+
+   // Trace Property
+
+   TRACE PROPERTY  mn(n12ll)  l l 5
+   TRACE PROPERTY  mn(n12ll)  w w 5
+   TRACE PROPERTY  n12ll_mis_ckt  l l 5
+   TRACE PROPERTY  n12ll_mis_ckt  w w 5
+   TRACE PROPERTY  mp(p12ll)  l l 5
+   TRACE PROPERTY  mp(p12ll)  w w 5
+   TRACE PROPERTY  p12ll_mis_ckt  l l 5
+   TRACE PROPERTY  p12ll_mis_ckt  w w 5
+   TRACE PROPERTY  mn(n18ll)  l l 5
+   TRACE PROPERTY  mn(n18ll)  w w 5
+   TRACE PROPERTY  n18ll_mis_ckt  l l 5
+   TRACE PROPERTY  n18ll_mis_ckt  w w 5
+   TRACE PROPERTY  mp(p18ll)  l l 5
+   TRACE PROPERTY  mp(p18ll)  w w 5
+   TRACE PROPERTY  p18ll_mis_ckt  l l 5
+   TRACE PROPERTY  p18ll_mis_ckt  w w 5
+   TRACE PROPERTY  mn(nt12ll)  l l 5
+   TRACE PROPERTY  mn(nt12ll)  w w 5
+   TRACE PROPERTY  nt12ll_mis_ckt  l l 5
+   TRACE PROPERTY  nt12ll_mis_ckt  w w 5
+   TRACE PROPERTY  mn(nt18ll)  l l 5
+   TRACE PROPERTY  mn(nt18ll)  w w 5
+   TRACE PROPERTY  nt18ll_mis_ckt  l l 5
+   TRACE PROPERTY  nt18ll_mis_ckt  w w 5
+   TRACE PROPERTY  mn(nhvt12ll)  l l 5
+   TRACE PROPERTY  mn(nhvt12ll)  w w 5
+   TRACE PROPERTY  nhvt12ll_mis_ckt  l l 5
+   TRACE PROPERTY  nhvt12ll_mis_ckt  w w 5
+   TRACE PROPERTY  mp(phvt12ll)  l l 5
+   TRACE PROPERTY  mp(phvt12ll)  w w 5
+   TRACE PROPERTY  phvt12ll_mis_ckt  l l 5
+   TRACE PROPERTY  phvt12ll_mis_ckt  w w 5
+   TRACE PROPERTY  mn(nlvt12ll)  l l 5
+   TRACE PROPERTY  mn(nlvt12ll)  w w 5
+   TRACE PROPERTY  nlvt12ll_mis_ckt  l l 5
+   TRACE PROPERTY  nlvt12ll_mis_ckt  w w 5
+   TRACE PROPERTY  mp(plvt12ll)  l l 5
+   TRACE PROPERTY  mp(plvt12ll)  w w 5
+   TRACE PROPERTY  plvt12ll_mis_ckt  l l 5
+   TRACE PROPERTY  plvt12ll_mis_ckt  w w 5
+   TRACE PROPERTY  m(ulln)  l l 5
+   TRACE PROPERTY  m(ulln)  w w 5
+   TRACE PROPERTY  m(ullp)  l l 5
+   TRACE PROPERTY  m(ullp)  w w 5
+   TRACE PROPERTY  ulln_mis_ckt  l l 5
+   TRACE PROPERTY  ulln_mis_ckt  w w 5
+   TRACE PROPERTY  ullp_mis_ckt  l l 5
+   TRACE PROPERTY  ullp_mis_ckt  w w 5
+   TRACE PROPERTY  nld50ll_ckt  l l 5
+   TRACE PROPERTY  nld50ll_ckt  w w 5
+   TRACE PROPERTY  pld50ll_ckt  l l 5
+   TRACE PROPERTY  pld50ll_ckt  w w 5
+   TRACE PROPERTY  nld50llod_ckt  l l 5
+   TRACE PROPERTY  nld50llod_ckt  w w 5
+   TRACE PROPERTY  pld50llod_ckt  l l 5
+   TRACE PROPERTY  pld50llod_ckt  w w 5
+   TRACE PROPERTY  nld50ll_sh_ckt  l l 5
+   TRACE PROPERTY  nld50ll_sh_ckt  w w 5
+   TRACE PROPERTY  pld50ll_sh_ckt  l l 5
+   TRACE PROPERTY  pld50ll_sh_ckt  w w 5
+   TRACE PROPERTY  nld50llod_sh_ckt  l l 5
+   TRACE PROPERTY  nld50llod_sh_ckt  w w 5
+   TRACE PROPERTY  pld50llod_sh_ckt  l l 5
+   TRACE PROPERTY  pld50llod_sh_ckt  w w 5
+   TRACE PROPERTY  dnw12ll_ckt  wr wr 5
+   TRACE PROPERTY  dnw12ll_ckt  lr lr 5
+   TRACE PROPERTY  dnw18ll_ckt  wr wr 5
+   TRACE PROPERTY  dnw18ll_ckt  lr lr 5
+   TRACE PROPERTY  dnwhvt12ll_ckt  wr wr 5
+   TRACE PROPERTY  dnwhvt12ll_ckt  lr lr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt  wr wr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt  lr lr 5
+   TRACE PROPERTY  dnwulln_ckt  wr wr 5
+   TRACE PROPERTY  dnwulln_ckt  lr lr 5
+   TRACE PROPERTY  md(dnnpdull_ckt)  w w 5
+   TRACE PROPERTY  md(dnnpdull_ckt)  l l 5
+   TRACE PROPERTY  md(dnnpgull_ckt)  w w 5
+   TRACE PROPERTY  md(dnnpgull_ckt)  l l 5
+   TRACE PROPERTY  md(dnplull_ckt)  w w 5
+   TRACE PROPERTY  md(dnplull_ckt)  l l 5
+   TRACE PROPERTY  md(dpnpdull_ckt)  w w 5
+   TRACE PROPERTY  md(dpnpdull_ckt)  l l 5
+   TRACE PROPERTY  md(dpnpgaull_ckt)  w w 5
+   TRACE PROPERTY  md(dpnpgaull_ckt)  l l 5
+   TRACE PROPERTY  md(dpnpgbull_ckt)  w w 5
+   TRACE PROPERTY  md(dpnpgbull_ckt)  l l 5
+   TRACE PROPERTY  md(dpplull_ckt)  w w 5
+   TRACE PROPERTY  md(dpplull_ckt)  l l 5
+   TRACE PROPERTY  mn(n25ll)  l l 5
+   TRACE PROPERTY  mn(n25ll)  w w 5
+   TRACE PROPERTY  n25ll_mis_ckt  l l 5
+   TRACE PROPERTY  n25ll_mis_ckt  w w 5
+   TRACE PROPERTY  mp(p25ll)  l l 5
+   TRACE PROPERTY  mp(p25ll)  w w 5
+   TRACE PROPERTY  p25ll_mis_ckt  l l 5
+   TRACE PROPERTY  p25ll_mis_ckt  w w 5
+   TRACE PROPERTY  mn(nt25ll)  l l 5
+   TRACE PROPERTY  mn(nt25ll)  w w 5
+   TRACE PROPERTY  nt25ll_mis_ckt  l l 5
+   TRACE PROPERTY  nt25ll_mis_ckt  w w 5
+   TRACE PROPERTY  mn(nod33ll)  l l 5
+   TRACE PROPERTY  mn(nod33ll)  w w 5
+   TRACE PROPERTY  nod33ll_mis_ckt  l l 5
+   TRACE PROPERTY  nod33ll_mis_ckt  w w 5
+   TRACE PROPERTY  mn(ntod33ll)  l l 5
+   TRACE PROPERTY  mn(ntod33ll)  w w 5
+   TRACE PROPERTY  ntod33ll_mis_ckt  l l 5
+   TRACE PROPERTY  ntod33ll_mis_ckt  w w 5
+   TRACE PROPERTY  mp(pod33ll)  l l 5
+   TRACE PROPERTY  mp(pod33ll)  w w 5
+   TRACE PROPERTY  pod33ll_mis_ckt  l l 5
+   TRACE PROPERTY  pod33ll_mis_ckt  w w 5
+   TRACE PROPERTY  mn(nud18ll)  l l 5
+   TRACE PROPERTY  mn(nud18ll)  w w 5
+   TRACE PROPERTY  nud18ll_mis_ckt  l l 5
+   TRACE PROPERTY  nud18ll_mis_ckt  w w 5
+   TRACE PROPERTY  mn(ntud18ll)  l l 5
+   TRACE PROPERTY  mn(ntud18ll)  w w 5
+   TRACE PROPERTY  ntud18ll_mis_ckt  l l 5
+   TRACE PROPERTY  ntud18ll_mis_ckt  w w 5
+   TRACE PROPERTY  mp(pud18ll)  l l 5
+   TRACE PROPERTY  mp(pud18ll)  w w 5
+   TRACE PROPERTY  pud18ll_mis_ckt  l l 5
+   TRACE PROPERTY  pud18ll_mis_ckt  w w 5
+   TRACE PROPERTY  dnw25ll_ckt  wr wr 5
+   TRACE PROPERTY  dnw25ll_ckt  lr lr 5
+   TRACE PROPERTY  dnwod33ll_ckt  wr wr 5
+   TRACE PROPERTY  dnwod33ll_ckt  lr lr 5
+   TRACE PROPERTY  dnwud18ll_ckt  wr wr 5
+   TRACE PROPERTY  dnwud18ll_ckt  lr lr 5
+   TRACE PROPERTY  n12ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  n12ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  n12ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  n12ll_ckt_rf_sdc  lr lr 5
+   TRACE PROPERTY  n12ll_ckt_rf_sdc  wr wr 5
+   TRACE PROPERTY  n12ll_ckt_rf_sdc  nf nf 0
+   TRACE PROPERTY  nlvt12ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  nlvt12ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  nlvt12ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  nlvt12ll_ckt_rf_sdc  lr lr 5
+   TRACE PROPERTY  nlvt12ll_ckt_rf_sdc  wr wr 5
+   TRACE PROPERTY  nlvt12ll_ckt_rf_sdc  nf nf 0
+   TRACE PROPERTY  n18ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  n18ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  n18ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  p12ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  p12ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  p12ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  p12ll_ckt_rf_5t  lr lr 5
+   TRACE PROPERTY  p12ll_ckt_rf_5t  wr wr 5
+   TRACE PROPERTY  p12ll_ckt_rf_5t  nf nf 0
+   TRACE PROPERTY  p12ll_ckt_rf_sdc  lr lr 5
+   TRACE PROPERTY  p12ll_ckt_rf_sdc  wr wr 5
+   TRACE PROPERTY  p12ll_ckt_rf_sdc  nf nf 0
+   TRACE PROPERTY  p12ll_ckt_rf_5t_sdc  lr lr 5
+   TRACE PROPERTY  p12ll_ckt_rf_5t_sdc  wr wr 5
+   TRACE PROPERTY  p12ll_ckt_rf_5t_sdc  nf nf 0
+   TRACE PROPERTY  plvt12ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t  lr lr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t  wr wr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t  nf nf 0
+   TRACE PROPERTY  plvt12ll_ckt_rf_sdc  lr lr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_sdc  wr wr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_sdc  nf nf 0
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t_sdc  lr lr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t_sdc  wr wr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t_sdc  nf nf 0
+   TRACE PROPERTY  p18ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  p18ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  p18ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  p18ll_ckt_rf_5t  lr lr 5
+   TRACE PROPERTY  p18ll_ckt_rf_5t  wr wr 5
+   TRACE PROPERTY  p18ll_ckt_rf_5t  nf nf 0
+   TRACE PROPERTY  dnw12ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t  lr lr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t  wr wr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t  nf nf 0
+   TRACE PROPERTY  dnw12ll_ckt_rf_sdc  lr lr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_sdc  wr wr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_sdc  nf nf 0
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t_sdc  lr lr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t_sdc  wr wr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t_sdc  nf nf 0
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t  lr lr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t  wr wr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t  nf nf 0
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_sdc  lr lr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_sdc  wr wr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_sdc  nf nf 0
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t_sdc  lr lr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t_sdc  wr wr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t_sdc  nf nf 0
+   TRACE PROPERTY  dnw18ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  dnw18ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  dnw18ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  dnw18ll_ckt_rf_6t  lr lr 5
+   TRACE PROPERTY  dnw18ll_ckt_rf_6t  wr wr 5
+   TRACE PROPERTY  dnw18ll_ckt_rf_6t  nf nf 0
+   TRACE PROPERTY  n25ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  n25ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  n25ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  n25ll_ckt_rf_sdc  lr lr 5
+   TRACE PROPERTY  n25ll_ckt_rf_sdc  wr wr 5
+   TRACE PROPERTY  n25ll_ckt_rf_sdc  nf nf 0
+   TRACE PROPERTY  n25llod33_ckt_rf  lr lr 5
+   TRACE PROPERTY  n25llod33_ckt_rf  wr wr 5
+   TRACE PROPERTY  n25llod33_ckt_rf  nf nf 0
+   TRACE PROPERTY  n25llud18_ckt_rf  lr lr 5
+   TRACE PROPERTY  n25llud18_ckt_rf  wr wr 5
+   TRACE PROPERTY  n25llud18_ckt_rf  nf nf 0
+   TRACE PROPERTY  p25ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  p25ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  p25ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  p25ll_ckt_rf_5t  lr lr 5
+   TRACE PROPERTY  p25ll_ckt_rf_5t  wr wr 5
+   TRACE PROPERTY  p25ll_ckt_rf_5t  nf nf 0
+   TRACE PROPERTY  p25ll_ckt_rf_sdc  lr lr 5
+   TRACE PROPERTY  p25ll_ckt_rf_sdc  wr wr 5
+   TRACE PROPERTY  p25ll_ckt_rf_sdc  nf nf 0
+   TRACE PROPERTY  p25ll_ckt_rf_5t_sdc  lr lr 5
+   TRACE PROPERTY  p25ll_ckt_rf_5t_sdc  wr wr 5
+   TRACE PROPERTY  p25ll_ckt_rf_5t_sdc  nf nf 0
+   TRACE PROPERTY  p25llod33_ckt_rf  lr lr 5
+   TRACE PROPERTY  p25llod33_ckt_rf  wr wr 5
+   TRACE PROPERTY  p25llod33_ckt_rf  nf nf 0
+   TRACE PROPERTY  p25llod33_ckt_rf_5t  lr lr 5
+   TRACE PROPERTY  p25llod33_ckt_rf_5t  wr wr 5
+   TRACE PROPERTY  p25llod33_ckt_rf_5t  nf nf 0
+   TRACE PROPERTY  p25llud18_ckt_rf  lr lr 5
+   TRACE PROPERTY  p25llud18_ckt_rf  wr wr 5
+   TRACE PROPERTY  p25llud18_ckt_rf  nf nf 0
+   TRACE PROPERTY  p25llud18_ckt_rf_5t  lr lr 5
+   TRACE PROPERTY  p25llud18_ckt_rf_5t  wr wr 5
+   TRACE PROPERTY  p25llud18_ckt_rf_5t  nf nf 0
+   TRACE PROPERTY  dnw25ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t  lr lr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t  wr wr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t  nf nf 0
+   TRACE PROPERTY  dnw25ll_ckt_rf_sdc  lr lr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_sdc  wr wr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_sdc  nf nf 0
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t_sdc  lr lr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t_sdc  wr wr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t_sdc  nf nf 0
+   TRACE PROPERTY  dnw25llod33_ckt_rf  lr lr 5
+   TRACE PROPERTY  dnw25llod33_ckt_rf  wr wr 5
+   TRACE PROPERTY  dnw25llod33_ckt_rf  nf nf 0
+   TRACE PROPERTY  dnw25llod33_ckt_rf_6t  lr lr 5
+   TRACE PROPERTY  dnw25llod33_ckt_rf_6t  wr wr 5
+   TRACE PROPERTY  dnw25llod33_ckt_rf_6t  nf nf 0
+   TRACE PROPERTY  dnw25llud18_ckt_rf  lr lr 5
+   TRACE PROPERTY  dnw25llud18_ckt_rf  wr wr 5
+   TRACE PROPERTY  dnw25llud18_ckt_rf  nf nf 0
+   TRACE PROPERTY  dnw25llud18_ckt_rf_6t  lr lr 5
+   TRACE PROPERTY  dnw25llud18_ckt_rf_6t  wr wr 5
+   TRACE PROPERTY  dnw25llud18_ckt_rf_6t  nf nf 0
+   TRACE PROPERTY  n12ll_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  n12ll_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  n12ll_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  n12ll_ckt_rf_sdc_mis  lr lr 5
+   TRACE PROPERTY  n12ll_ckt_rf_sdc_mis  wr wr 5
+   TRACE PROPERTY  n12ll_ckt_rf_sdc_mis  nf nf 0
+   TRACE PROPERTY  nlvt12ll_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  nlvt12ll_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  nlvt12ll_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  nlvt12ll_ckt_rf_sdc_mis  lr lr 5
+   TRACE PROPERTY  nlvt12ll_ckt_rf_sdc_mis  wr wr 5
+   TRACE PROPERTY  nlvt12ll_ckt_rf_sdc_mis  nf nf 0
+   TRACE PROPERTY  p12ll_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  p12ll_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  p12ll_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  p12ll_ckt_rf_5t_mis  lr lr 5
+   TRACE PROPERTY  p12ll_ckt_rf_5t_mis  wr wr 5
+   TRACE PROPERTY  p12ll_ckt_rf_5t_mis  nf nf 0
+   TRACE PROPERTY  p12ll_ckt_rf_sdc_mis  lr lr 5
+   TRACE PROPERTY  p12ll_ckt_rf_sdc_mis  wr wr 5
+   TRACE PROPERTY  p12ll_ckt_rf_sdc_mis  nf nf 0
+   TRACE PROPERTY  p12ll_ckt_rf_5t_sdc_mis  lr lr 5
+   TRACE PROPERTY  p12ll_ckt_rf_5t_sdc_mis  wr wr 5
+   TRACE PROPERTY  p12ll_ckt_rf_5t_sdc_mis  nf nf 0
+   TRACE PROPERTY  plvt12ll_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t_mis  lr lr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t_mis  wr wr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t_mis  nf nf 0
+   TRACE PROPERTY  plvt12ll_ckt_rf_sdc_mis  lr lr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_sdc_mis  wr wr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_sdc_mis  nf nf 0
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t_sdc_mis  lr lr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t_sdc_mis  wr wr 5
+   TRACE PROPERTY  plvt12ll_ckt_rf_5t_sdc_mis  nf nf 0
+   TRACE PROPERTY  dnw12ll_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t_mis  lr lr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t_mis  wr wr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t_mis  nf nf 0
+   TRACE PROPERTY  dnw12ll_ckt_rf_sdc_mis  lr lr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_sdc_mis  wr wr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_sdc_mis  nf nf 0
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t_sdc_mis  lr lr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t_sdc_mis  wr wr 5
+   TRACE PROPERTY  dnw12ll_ckt_rf_6t_sdc_mis  nf nf 0
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t_mis  lr lr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t_mis  wr wr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t_mis  nf nf 0
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_sdc_mis  lr lr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_sdc_mis  wr wr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_sdc_mis  nf nf 0
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t_sdc_mis  lr lr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t_sdc_mis  wr wr 5
+   TRACE PROPERTY  dnwlvt12ll_ckt_rf_6t_sdc_mis  nf nf 0
+   TRACE PROPERTY  n25ll_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  n25ll_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  n25ll_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  n25ll_ckt_rf_sdc_mis  lr lr 5
+   TRACE PROPERTY  n25ll_ckt_rf_sdc_mis  wr wr 5
+   TRACE PROPERTY  n25ll_ckt_rf_sdc_mis  nf nf 0
+   TRACE PROPERTY  n25llod33_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  n25llod33_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  n25llod33_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  n25llud18_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  n25llud18_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  n25llud18_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  p25ll_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  p25ll_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  p25ll_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  p25ll_ckt_rf_5t_mis  lr lr 5
+   TRACE PROPERTY  p25ll_ckt_rf_5t_mis  wr wr 5
+   TRACE PROPERTY  p25ll_ckt_rf_5t_mis  nf nf 0
+   TRACE PROPERTY  p25ll_ckt_rf_sdc_mis  lr lr 5
+   TRACE PROPERTY  p25ll_ckt_rf_sdc_mis  wr wr 5
+   TRACE PROPERTY  p25ll_ckt_rf_sdc_mis  nf nf 0
+   TRACE PROPERTY  p25ll_ckt_rf_5t_sdc_mis  lr lr 5
+   TRACE PROPERTY  p25ll_ckt_rf_5t_sdc_mis  wr wr 5
+   TRACE PROPERTY  p25ll_ckt_rf_5t_sdc_mis  nf nf 0
+   TRACE PROPERTY  p25llod33_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  p25llod33_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  p25llod33_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  p25llod33_ckt_rf_5t_mis  lr lr 5
+   TRACE PROPERTY  p25llod33_ckt_rf_5t_mis  wr wr 5
+   TRACE PROPERTY  p25llod33_ckt_rf_5t_mis  nf nf 0
+   TRACE PROPERTY  p25llud18_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  p25llud18_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  p25llud18_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  p25llud18_ckt_rf_5t_mis  lr lr 5
+   TRACE PROPERTY  p25llud18_ckt_rf_5t_mis  wr wr 5
+   TRACE PROPERTY  p25llud18_ckt_rf_5t_mis  nf nf 0
+   TRACE PROPERTY  dnw25ll_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t_mis  lr lr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t_mis  wr wr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t_mis  nf nf 0
+   TRACE PROPERTY  dnw25ll_ckt_rf_sdc_mis  lr lr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_sdc_mis  wr wr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_sdc_mis  nf nf 0
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t_sdc_mis  lr lr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t_sdc_mis  wr wr 5
+   TRACE PROPERTY  dnw25ll_ckt_rf_6t_sdc_mis  nf nf 0
+   TRACE PROPERTY  dnw25llod33_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  dnw25llod33_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  dnw25llod33_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  dnw25llod33_ckt_rf_6t_mis  lr lr 5
+   TRACE PROPERTY  dnw25llod33_ckt_rf_6t_mis  wr wr 5
+   TRACE PROPERTY  dnw25llod33_ckt_rf_6t_mis  nf nf 0
+   TRACE PROPERTY  dnw25llud18_ckt_rf_mis  lr lr 5
+   TRACE PROPERTY  dnw25llud18_ckt_rf_mis  wr wr 5
+   TRACE PROPERTY  dnw25llud18_ckt_rf_mis  nf nf 0
+   TRACE PROPERTY  dnw25llud18_ckt_rf_6t_mis  lr lr 5
+   TRACE PROPERTY  dnw25llud18_ckt_rf_6t_mis  wr wr 5
+   TRACE PROPERTY  dnw25llud18_ckt_rf_6t_mis  nf nf 0
+   TRACE PROPERTY  m(STNPDSVT)  l l 5
+   TRACE PROPERTY  m(STNPDSVT)  w w 5
+   TRACE PROPERTY  m(STNPGSVT)  l l 5
+   TRACE PROPERTY  m(STNPGSVT)  w w 5
+   TRACE PROPERTY  m(STPLSVT)  l l 5
+   TRACE PROPERTY  m(STPLSVT)  w w 5
+   TRACE PROPERTY  m(STNPDHVT)  l l 5
+   TRACE PROPERTY  m(STNPDHVT)  w w 5
+   TRACE PROPERTY  m(STNPGHVT)  l l 5
+   TRACE PROPERTY  m(STNPGHVT)  w w 5
+   TRACE PROPERTY  m(STPLHVT)  l l 5
+   TRACE PROPERTY  m(STPLHVT)  w w 5
+   TRACE PROPERTY  md(DNNPDSVT)  l l 5
+   TRACE PROPERTY  md(DNNPDSVT)  w w 5
+   TRACE PROPERTY  md(DNNPGSVT)  l l 5
+   TRACE PROPERTY  md(DNNPGSVT)  w w 5
+   TRACE PROPERTY  md(DNPLSVT)  l l 5
+   TRACE PROPERTY  md(DNPLSVT)  w w 5
+   TRACE PROPERTY  md(DNNPDHVT)  l l 5
+   TRACE PROPERTY  md(DNNPDHVT)  w w 5
+   TRACE PROPERTY  md(DNNPGHVT)  l l 5
+   TRACE PROPERTY  md(DNNPGHVT)  w w 5
+   TRACE PROPERTY  md(DNPLHVT)  l l 5
+   TRACE PROPERTY  md(DNPLHVT)  w w 5
+   TRACE PROPERTY  md(DPNPDSVT)  l l 5
+   TRACE PROPERTY  md(DPNPDSVT)  w w 5
+   TRACE PROPERTY  md(DPNPGASVT)  l l 5
+   TRACE PROPERTY  md(DPNPGASVT)  w w 5
+   TRACE PROPERTY  md(DPNPGBSVT)  l l 5
+   TRACE PROPERTY  md(DPNPGBSVT)  w w 5
+   TRACE PROPERTY  md(DPPLSVT)  l l 5
+   TRACE PROPERTY  md(DPPLSVT)  w w 5
+   TRACE PROPERTY  md(DPNPDHVT)  l l 5
+   TRACE PROPERTY  md(DPNPDHVT)  w w 5
+   TRACE PROPERTY  md(DPNPGAHVT)  l l 5
+   TRACE PROPERTY  md(DPNPGAHVT)  w w 5
+   TRACE PROPERTY  md(DPNPGBHVT)  l l 5
+   TRACE PROPERTY  md(DPNPGBHVT)  w w 5
+   TRACE PROPERTY  md(DPPLHVT)  l l 5
+   TRACE PROPERTY  md(DPPLHVT)  w w 5
+   TRACE PROPERTY  m(RFNPDHVT)  l l 5
+   TRACE PROPERTY  m(RFNPDHVT)  w w 5
+   TRACE PROPERTY  m(RFNPGAHVT)  l l 5
+   TRACE PROPERTY  m(RFNPGAHVT)  w w 5
+   TRACE PROPERTY  m(RFNPGBHVT)  l l 5
+   TRACE PROPERTY  m(RFNPGBHVT)  w w 5
+   TRACE PROPERTY  m(RFPLHVT)  l l 5
+   TRACE PROPERTY  m(RFPLHVT)  w w 5
+   TRACE PROPERTY  m(C1)  l l 5
+   TRACE PROPERTY  m(C1)  w w 5
+   TRACE PROPERTY  m(C2)  l l 5
+   TRACE PROPERTY  m(C2)  w w 5
+   TRACE PROPERTY  m(C3)  l l 5
+   TRACE PROPERTY  m(C3)  w w 5
+   TRACE PROPERTY  pvar12ll_ckt  wr wr 5
+   TRACE PROPERTY  pvar12ll_ckt  lr lr 5
+   TRACE PROPERTY  pvar12ll_ckt  nf nf 0
+   TRACE PROPERTY  pvar18ll_ckt  wr wr 5
+   TRACE PROPERTY  pvar18ll_ckt  lr lr 5
+   TRACE PROPERTY  pvar18ll_ckt  nf nf 0
+   TRACE PROPERTY  pvar25ll_ckt  wr wr 5
+   TRACE PROPERTY  pvar25ll_ckt  lr lr 5
+   TRACE PROPERTY  pvar25ll_ckt  nf nf 0
+   TRACE PROPERTY  pvar12ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  pvar12ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  pvar12ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  pvar12ll_ckt_rf_3t  wr wr 5
+   TRACE PROPERTY  pvar12ll_ckt_rf_3t  lr lr 5
+   TRACE PROPERTY  pvar12ll_ckt_rf_3t  nf nf 0
+   TRACE PROPERTY  pvar12lldnw_ckt_rf  wr wr 5
+   TRACE PROPERTY  pvar12lldnw_ckt_rf  lr lr 5
+   TRACE PROPERTY  pvar12lldnw_ckt_rf  nf nf 0
+   TRACE PROPERTY  pvar12lldnw_ckt_rf  laddr laddr 0
+   TRACE PROPERTY  pvar12lldnw_ckt_rf  waddr waddr 0
+   TRACE PROPERTY  pvar12lldnw_ckt_rf_3t  wr wr 5
+   TRACE PROPERTY  pvar12lldnw_ckt_rf_3t  lr lr 5
+   TRACE PROPERTY  pvar12lldnw_ckt_rf_3t  nf nf 0
+   TRACE PROPERTY  pvar12lldnw_ckt_rf_3t  laddr laddr 0
+   TRACE PROPERTY  pvar12lldnw_ckt_rf_3t  waddr waddr 0
+   TRACE PROPERTY  pvar18ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  pvar18ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  pvar18ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  pvar18ll_ckt_rf_3t  wr wr 5
+   TRACE PROPERTY  pvar18ll_ckt_rf_3t  lr lr 5
+   TRACE PROPERTY  pvar18ll_ckt_rf_3t  nf nf 0
+   TRACE PROPERTY  pvar18lldnw_ckt_rf  wr wr 5
+   TRACE PROPERTY  pvar18lldnw_ckt_rf  lr lr 5
+   TRACE PROPERTY  pvar18lldnw_ckt_rf  nf nf 0
+   TRACE PROPERTY  pvar18lldnw_ckt_rf  laddr laddr 0
+   TRACE PROPERTY  pvar18lldnw_ckt_rf  waddr waddr 0
+   TRACE PROPERTY  pvar18lldnw_ckt_rf_3t  wr wr 5
+   TRACE PROPERTY  pvar18lldnw_ckt_rf_3t  lr lr 5
+   TRACE PROPERTY  pvar18lldnw_ckt_rf_3t  nf nf 0
+   TRACE PROPERTY  pvar18lldnw_ckt_rf_3t  laddr laddr 0
+   TRACE PROPERTY  pvar18lldnw_ckt_rf_3t  waddr waddr 0
+   TRACE PROPERTY  pvar25ll_ckt_rf  wr wr 5
+   TRACE PROPERTY  pvar25ll_ckt_rf  lr lr 5
+   TRACE PROPERTY  pvar25ll_ckt_rf  nf nf 0
+   TRACE PROPERTY  pvar25ll_ckt_rf_3t  wr wr 5
+   TRACE PROPERTY  pvar25ll_ckt_rf_3t  lr lr 5
+   TRACE PROPERTY  pvar25ll_ckt_rf_3t  nf nf 0
+   TRACE PROPERTY  pvar25lldnw_ckt_rf  wr wr 5
+   TRACE PROPERTY  pvar25lldnw_ckt_rf  lr lr 5
+   TRACE PROPERTY  pvar25lldnw_ckt_rf  nf nf 0
+   TRACE PROPERTY  pvar25lldnw_ckt_rf  laddr laddr 0
+   TRACE PROPERTY  pvar25lldnw_ckt_rf  waddr waddr 0
+   TRACE PROPERTY  pvar25lldnw_ckt_rf_3t  wr wr 5
+   TRACE PROPERTY  pvar25lldnw_ckt_rf_3t  lr lr 5
+   TRACE PROPERTY  pvar25lldnw_ckt_rf_3t  nf nf 0
+   TRACE PROPERTY  pvar25lldnw_ckt_rf_3t  laddr laddr 0
+   TRACE PROPERTY  pvar25lldnw_ckt_rf_3t  waddr waddr 0
+   TRACE PROPERTY  d(ndio12ll)  a a 5
+   TRACE PROPERTY  d(pdio12ll)  a a 5
+   TRACE PROPERTY  d(ntdio12ll)  a a 5
+   TRACE PROPERTY  d(ndio18ll)  a a 5
+   TRACE PROPERTY  d(pdio18ll)  a a 5
+   TRACE PROPERTY  d(ntdio18ll)  a a 5
+   TRACE PROPERTY  d(nwdioll)  a a 5
+   TRACE PROPERTY  d(ndio12llhvt)  a a 5
+   TRACE PROPERTY  d(pdio12llhvt)  a a 5
+   TRACE PROPERTY  d(ndio12lllvt)  a a 5
+   TRACE PROPERTY  d(pdio12lllvt)  a a 5
+   TRACE PROPERTY  d(ndioull)  a a 5
+   TRACE PROPERTY  d(pdioull)  a a 5
+   TRACE PROPERTY  d(dnd12ll)  a a 5
+   TRACE PROPERTY  d(rwd12ll)  a a 5
+   TRACE PROPERTY  d(dnwd12ll)  a a 5
+   TRACE PROPERTY  d(ndio25ll)  a a 5
+   TRACE PROPERTY  d(pdio25ll)  a a 5
+   TRACE PROPERTY  d(ntdio25ll)  a a 5
+   TRACE PROPERTY  rndif_ckt  w w 5
+   TRACE PROPERTY  rndif_ckt  l l 5
+   TRACE PROPERTY  rpdif_ckt  w w 5
+   TRACE PROPERTY  rpdif_ckt  l l 5
+   TRACE PROPERTY  rnpo_ckt  w w 5
+   TRACE PROPERTY  rnpo_ckt  l l 5
+   TRACE PROPERTY  rppo_ckt  w w 5
+   TRACE PROPERTY  rppo_ckt  l l 5
+   TRACE PROPERTY  rnwsti_ckt  w w 5
+   TRACE PROPERTY  rnwsti_ckt  l l 5
+   TRACE PROPERTY  rnwaa_ckt  w w 5
+   TRACE PROPERTY  rnwaa_ckt  l l 5
+   TRACE PROPERTY  rndifsab_ckt  w w 5
+   TRACE PROPERTY  rndifsab_ckt  l l 5
+   TRACE PROPERTY  rpdifsab_ckt  w w 5
+   TRACE PROPERTY  rpdifsab_ckt  l l 5
+   TRACE PROPERTY  rnposab_ckt  w w 5
+   TRACE PROPERTY  rnposab_ckt  l l 5
+   TRACE PROPERTY  rpposab_ckt  w w 5
+   TRACE PROPERTY  rpposab_ckt  l l 5
+   TRACE PROPERTY  rnpo_3t_ckt  w w 5
+   TRACE PROPERTY  rnpo_3t_ckt  l l 5
+   TRACE PROPERTY  rppo_3t_ckt  w w 5
+   TRACE PROPERTY  rppo_3t_ckt  l l 5
+   TRACE PROPERTY  rnposab_3t_ckt  w w 5
+   TRACE PROPERTY  rnposab_3t_ckt  l l 5
+   TRACE PROPERTY  rpposab_3t_ckt  w w 5
+   TRACE PROPERTY  rpposab_3t_ckt  l l 5
+   TRACE PROPERTY  rm1_ckt  w w 5
+   TRACE PROPERTY  rm1_ckt  l l 5
+   TRACE PROPERTY  rm2_ckt  w w 5
+   TRACE PROPERTY  rm2_ckt  l l 5
+   TRACE PROPERTY  rhrpo_ckt  w w 5
+   TRACE PROPERTY  rhrpo_ckt  l l 5
+   TRACE PROPERTY  rhrpo_3t_ckt  w w 5
+   TRACE PROPERTY  rhrpo_3t_ckt  l l 5
+   TRACE PROPERTY  ralpa_utm_ckt  w w 5
+   TRACE PROPERTY  ralpa_utm_ckt  l l 5
+   TRACE PROPERTY  rm3_ckt  w w 5
+   TRACE PROPERTY  rm3_ckt  l l 5
+   TRACE PROPERTY  rm4_ckt  w w 5
+   TRACE PROPERTY  rm4_ckt  l l 5
+   TRACE PROPERTY  rtm1_ckt  w w 5
+   TRACE PROPERTY  rtm1_ckt  l l 5
+   TRACE PROPERTY  r(rndif)  w w 5
+   TRACE PROPERTY  r(rndif)  l l 5
+   TRACE PROPERTY  r(rpdif)  w w 5
+   TRACE PROPERTY  r(rpdif)  l l 5
+   TRACE PROPERTY  r(rnpo)  w w 5
+   TRACE PROPERTY  r(rnpo)  l l 5
+   TRACE PROPERTY  r(rppo)  w w 5
+   TRACE PROPERTY  r(rppo)  l l 5
+   TRACE PROPERTY  r(rnwsti)  w w 5
+   TRACE PROPERTY  r(rnwsti)  l l 5
+   TRACE PROPERTY  r(rnwaa)  w w 5
+   TRACE PROPERTY  r(rnwaa)  l l 5
+   TRACE PROPERTY  r(rndifsab)  w w 5
+   TRACE PROPERTY  r(rndifsab)  l l 5
+   TRACE PROPERTY  r(rpdifsab)  w w 5
+   TRACE PROPERTY  r(rpdifsab)  l l 5
+   TRACE PROPERTY  r(rnposab)  w w 5
+   TRACE PROPERTY  r(rnposab)  l l 5
+   TRACE PROPERTY  r(rpposab)  w w 5
+   TRACE PROPERTY  r(rpposab)  l l 5
+   TRACE PROPERTY  r(rnpo_3t)  w w 5
+   TRACE PROPERTY  r(rnpo_3t)  l l 5
+   TRACE PROPERTY  r(rppo_3t)  w w 5
+   TRACE PROPERTY  r(rppo_3t)  l l 5
+   TRACE PROPERTY  r(rnposab_3t)  w w 5
+   TRACE PROPERTY  r(rnposab_3t)  l l 5
+   TRACE PROPERTY  r(rpposab_3t)  w w 5
+   TRACE PROPERTY  r(rpposab_3t)  l l 5
+   TRACE PROPERTY  r(rm1)  w w 5
+   TRACE PROPERTY  r(rm1)  l l 5
+   TRACE PROPERTY  r(rm2)  w w 5
+   TRACE PROPERTY  r(rm2)  l l 5
+   TRACE PROPERTY  r(rhrpo)  w w 5
+   TRACE PROPERTY  r(rhrpo)  l l 5
+   TRACE PROPERTY  r(rhrpo_3t)  w w 5
+   TRACE PROPERTY  r(rhrpo_3t)  l l 5
+   TRACE PROPERTY  r(ralpa_utm)  w w 5
+   TRACE PROPERTY  r(ralpa_utm)  l l 5
+   TRACE PROPERTY  r(rm3)  w w 5
+   TRACE PROPERTY  r(rm3)  l l 5
+   TRACE PROPERTY  r(rm4)  w w 5
+   TRACE PROPERTY  r(rm4)  l l 5
+   TRACE PROPERTY  r(rtm1)  w w 5
+   TRACE PROPERTY  r(rtm1)  l l 5
+   TRACE PROPERTY  rndifsab_ckt_rf  w w 5
+   TRACE PROPERTY  rndifsab_ckt_rf  l l 5
+   TRACE PROPERTY  rpdifsab_ckt_rf  w w 5
+   TRACE PROPERTY  rpdifsab_ckt_rf  l l 5
+   TRACE PROPERTY  rnposab_ckt_rf  w w 5
+   TRACE PROPERTY  rnposab_ckt_rf  l l 5
+   TRACE PROPERTY  rnposab_ckt_rf_3t  w w 5
+   TRACE PROPERTY  rnposab_ckt_rf_3t  l l 5
+   TRACE PROPERTY  rpposab_ckt_rf  w w 5
+   TRACE PROPERTY  rpposab_ckt_rf  l l 5
+   TRACE PROPERTY  rpposab_ckt_rf_3t  w w 5
+   TRACE PROPERTY  rpposab_ckt_rf_3t  l l 5
+   TRACE PROPERTY  rhrpo_ckt_rf  w w 5
+   TRACE PROPERTY  rhrpo_ckt_rf  l l 5
+   TRACE PROPERTY  rhrpo_ckt_rf_3t  w w 5
+   TRACE PROPERTY  rhrpo_ckt_rf_3t  l l 5
+   TRACE PROPERTY  rtm2_ckt_rf  w w 5
+   TRACE PROPERTY  rtm2_ckt_rf  l l 5
+   TRACE PROPERTY  mom_rf  lr lr 5
+   TRACE PROPERTY  mom_rf  nr nr 0
+   TRACE PROPERTY  mom_rf  bm bm 0
+   TRACE PROPERTY  mom_rf  tm tm 0
+   TRACE PROPERTY  mom_rf  shielding shielding 0
+   TRACE PROPERTY  mom_2t_ckt  lf lf 5
+   TRACE PROPERTY  mom_2t_ckt  nf nf 0
+   TRACE PROPERTY  mom_2t_ckt  bm bm 0
+   TRACE PROPERTY  mom_2t_ckt  tm tm 0
+   TRACE PROPERTY  mom_3t_ckt  lf lf 5
+   TRACE PROPERTY  mom_3t_ckt  nf nf 0
+   TRACE PROPERTY  mom_3t_ckt  bm bm 0
+   TRACE PROPERTY  mom_3t_ckt  tm tm 0
+   TRACE PROPERTY  mom_3t_ckt  shielding shielding 0
+   TRACE PROPERTY  mom_4t_ckt  lf lf 5
+   TRACE PROPERTY  mom_4t_ckt  nf nf 0
+   TRACE PROPERTY  mom_4t_ckt  bm bm 0
+   TRACE PROPERTY  mom_4t_ckt  tm tm 0
+   TRACE PROPERTY  mom_5t_ckt  lf lf 5
+   TRACE PROPERTY  mom_5t_ckt  nf nf 0
+   TRACE PROPERTY  mom_5t_ckt  bm bm 0
+   TRACE PROPERTY  mom_5t_ckt  tm tm 0
+   TRACE PROPERTY  mom_5t_ckt  shielding shielding 0
+   TRACE PROPERTY  ind_rf_t2  r r 5
+   TRACE PROPERTY  ind_rf_t2  n n 0
+   TRACE PROPERTY  ind_rf_t3  r r 5
+   TRACE PROPERTY  ind_rf_t3  n n 0
+   TRACE PROPERTY  ind_rf_t4  r r 5
+   TRACE PROPERTY  ind_rf_t4  n n 0
+   TRACE PROPERTY  ind_rf_t5  r r 5
+   TRACE PROPERTY  ind_rf_t5  n n 0
+   TRACE PROPERTY  ind_rf_t6  r r 5
+   TRACE PROPERTY  ind_rf_t6  n n 0
+   TRACE PROPERTY  ind_rf_t2_psub  r r 5
+   TRACE PROPERTY  ind_rf_t2_psub  n n 0
+   TRACE PROPERTY  ind_rf_t3_psub  r r 5
+   TRACE PROPERTY  ind_rf_t3_psub  n n 0
+   TRACE PROPERTY  ind_rf_t4_psub  r r 5
+   TRACE PROPERTY  ind_rf_t4_psub  n n 0
+   TRACE PROPERTY  ind_rf_t5_psub  r r 5
+   TRACE PROPERTY  ind_rf_t5_psub  n n 0
+   TRACE PROPERTY  ind_rf_t6_psub  r r 5
+   TRACE PROPERTY  ind_rf_t6_psub  n n 0
+   TRACE PROPERTY  ind_diff_t2  r r 5
+   TRACE PROPERTY  ind_diff_t2  n n 0
+   TRACE PROPERTY  ind_diff_t3  r r 5
+   TRACE PROPERTY  ind_diff_t3  n n 0
+   TRACE PROPERTY  ind_diff_t4  r r 5
+   TRACE PROPERTY  ind_diff_t4  n n 0
+   TRACE PROPERTY  ind_diff_t5  r r 5
+   TRACE PROPERTY  ind_diff_t5  n n 0
+   TRACE PROPERTY  ind_diff_t6  r r 5
+   TRACE PROPERTY  ind_diff_t6  n n 0
+   TRACE PROPERTY  ind_diff_t2_psub  r r 5
+   TRACE PROPERTY  ind_diff_t2_psub  n n 0
+   TRACE PROPERTY  ind_diff_t3_psub  r r 5
+   TRACE PROPERTY  ind_diff_t3_psub  n n 0
+   TRACE PROPERTY  ind_diff_t4_psub  r r 5
+   TRACE PROPERTY  ind_diff_t4_psub  n n 0
+   TRACE PROPERTY  ind_diff_t5_psub  r r 5
+   TRACE PROPERTY  ind_diff_t5_psub  n n 0
+   TRACE PROPERTY  ind_diff_t6_psub  r r 5
+   TRACE PROPERTY  ind_diff_t6_psub  n n 0
+   TRACE PROPERTY  spi_ind_rf_RDL2d8_psub_1p1  r r 5
+   TRACE PROPERTY  spi_ind_rf_RDL2d8_psub_1p2  r r 5
+   TRACE PROPERTY  spi_ind_rf_RDL2d8_psub_1p3  r r 5
+   TRACE PROPERTY  spi_ind_rf_RDL2d8_psub_2p3  r r 5
+   TRACE PROPERTY  rf_ind_2d8alutm_psub  r r 5
+   TRACE PROPERTY  rf_ind_2d8alutm_psub  n n 0
+   TRACE PROPERTY  rf_ind_2d8alutm_psub  w w 5
+   TRACE PROPERTY  ind_2Tdiff_2d8alutm_psub  r r 5
+   TRACE PROPERTY  ind_2Tdiff_2d8alutm_psub  n n 0
+   TRACE PROPERTY  ind_2Tdiff_2d8alutm_psub  w w 5
+   TRACE PROPERTY  ind_3Tdiff_2d8alutm_psub  r r 5
+   TRACE PROPERTY  ind_3Tdiff_2d8alutm_psub  n n 0
+   TRACE PROPERTY  ind_3Tdiff_2d8alutm_psub  w w 5
+
+
+
+                   CELL COMPARISON RESULTS ( TOP LEVEL )
+
+
+
+                         #       ###################       _   _   
+                        #        #                 #       *   *   
+                   #   #         #     CORRECT     #         |     
+                    # #          #                 #       \___/  
+                     #           ###################               
+
+
+
+LAYOUT CELL NAME:         miller_ota_2stage_pex_fix
+SOURCE CELL NAME:         miller_ota_2stage_pex_fix
+
+--------------------------------------------------------------------------------------------------------------
+
+INITIAL NUMBERS OF OBJECTS
+--------------------------
+
+                Layout    Source         Component Type
+                ------    ------         --------------
+ Ports:              6         6
+
+ Nets:               9         9
+
+ Instances:          5         5         MN(n12ll) (4 pins)
+                     3         3         MP(p12ll) (4 pins)
+                     1         1         mom_2t_ckt() (2 pins)
+                     2         0    *    D(parasitic_nwd) (2 pins)
+                ------    ------
+ Total Inst:        11         9
+
+
+NUMBERS OF OBJECTS AFTER TRANSFORMATION
+---------------------------------------
+
+                Layout    Source         Component Type
+                ------    ------         --------------
+ Ports:              6         6
+
+ Nets:               9         9
+
+ Instances:          5         5         MN(n12ll) (4 pins)
+                     3         3         MP(p12ll) (4 pins)
+                     1         1         mom_2t_ckt() (2 pins)
+                ------    ------
+ Total Inst:         9         9
+
+
+       * = Number of objects in layout different from number in source.
+
+
+
+**************************************************************************************************************
+                               INFORMATION AND WARNINGS
+**************************************************************************************************************
+
+
+                  Matched    Matched    Unmatched    Unmatched    Component
+                   Layout     Source       Layout       Source    Type
+                  -------    -------    ---------    ---------    ---------
+   Ports:               6          6            0            0
+
+   Nets:                9          9            0            0
+
+   Instances:           5          5            0            0    MN(n12ll)
+                        3          3            0            0    MP(p12ll)
+                        1          1            0            0    mom_2t_ckt
+                  -------    -------    ---------    ---------
+   Total Inst:          9          9            0            0
+
+
+o Statistics:
+
+   2 layout instances were filtered and their pins removed from adjoining nets.
+
+
+o Initial Correspondence Points:
+
+   Ports:        vdd vss ibias vout vinn vinp
+
+
+o Voltage Names Matched by Wildcard:
+
+   Power Names from Layout:
+
+                 vdd
+
+   Ground Names from Layout:
+
+                 vss
+
+   Power Names from Source:
+
+                 vdd
+
+   Ground Names from Source:
+
+                 vss
+
+
+**************************************************************************************************************
+                                         SUMMARY
+**************************************************************************************************************
+
+Total CPU Time:      0 sec
+Total Elapsed Time:  0 sec
