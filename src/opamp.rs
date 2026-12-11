@@ -248,27 +248,51 @@ struct AcPoint {
     vout: Option<(f64, f64)>,
 }
 
+struct AcSample {
+    hz: f64,
+    gain_db: f64,
+    phase_deg: f64,
+}
+
 impl AcPoint {
-    fn gain_db(&self) -> Result<(f64, f64), String> {
+    fn measure(&self) -> Result<AcSample, String> {
         let (Some((pr, pi)), Some((nr, ni)), Some((re, im))) = (self.vinp, self.vinn, self.vout)
         else {
             return Err(format!("Missing differential AC signals at {} Hz", self.hz));
         };
-        let magnitude = re.hypot(im) / (pr - nr).hypot(pi - ni);
+        let input_re = pr - nr;
+        let input_im = pi - ni;
+        let magnitude = re.hypot(im) / input_re.hypot(input_im);
         let db = 20.0 * magnitude.log10();
         if self.hz <= 0.0 || !db.is_finite() {
             return Err(format!("Invalid differential AC gain at {} Hz", self.hz));
         }
-        Ok((self.hz, db))
+        Ok(AcSample {
+            hz: self.hz,
+            gain_db: db,
+            phase_deg: (im.atan2(re) - input_im.atan2(input_re)).to_degrees(),
+        })
     }
 }
 
-fn crossing(points: &[(f64, f64)], target_db: f64) -> Option<f64> {
+fn unwrap_phase(points: &mut [AcSample]) {
+    // Start on the principal branch, then preserve continuity across ±180°.
+    let mut previous = 0.0;
+    for point in points {
+        let step = (point.phase_deg - previous + 180.0).rem_euclid(360.0) - 180.0;
+        point.phase_deg = previous + step;
+        previous = point.phase_deg;
+    }
+}
+
+fn crossing(points: &[AcSample], target_db: f64) -> Option<(f64, f64)> {
     points.windows(2).find_map(|pair| {
-        let [(left_hz, left_db), (right_hz, right_db)] = [pair[0], pair[1]];
-        (left_db > target_db && right_db <= target_db).then(|| {
-            let fraction = (target_db - left_db) / (right_db - left_db);
-            (left_hz.ln() + fraction * (right_hz.ln() - left_hz.ln())).exp()
+        let [left, right] = [&pair[0], &pair[1]];
+        (left.gain_db > target_db && right.gain_db <= target_db).then(|| {
+            let fraction = (target_db - left.gain_db) / (right.gain_db - left.gain_db);
+            let hz = (left.hz.ln() + fraction * (right.hz.ln() - left.hz.ln())).exp();
+            let phase_deg = left.phase_deg + fraction * (right.phase_deg - left.phase_deg);
+            (hz, phase_deg)
         })
     })
 }
@@ -304,7 +328,7 @@ fn parse_receipt(stdout: &str, design: &Design) -> Result<Value, String> {
                 }
                 ["ac", "freq", hz] => {
                     if let Some(point) = current.take() {
-                        points.push(point.gain_db()?);
+                        points.push(point.measure()?);
                     }
                     current = Some(AcPoint {
                         hz: number(hz)?,
@@ -327,15 +351,16 @@ fn parse_receipt(stdout: &str, design: &Design) -> Result<Value, String> {
             }
         }
         if let Some(point) = current {
-            points.push(point.gain_db()?);
+            points.push(point.measure()?);
         }
         let tb = &design.testbench;
-        let (start_hz, low_db) = *points.first().ok_or("Empty AC sweep")?;
-        let stop_hz = points.last().expect("nonempty AC sweep").0;
+        let first = points.first().ok_or("Empty AC sweep")?;
+        let (start_hz, low_db) = (first.hz, first.gain_db);
+        let stop_hz = points.last().expect("nonempty AC sweep").hz;
         if points.len() < 2
             || (start_hz / tb.ac_start_hz - 1.0).abs() > 1e-6
             || (stop_hz / tb.ac_stop_hz - 1.0).abs() > 1e-6
-            || points.windows(2).any(|p| p[0].0 >= p[1].0)
+            || points.windows(2).any(|p| p[0].hz >= p[1].hz)
         {
             return Err("Spectre AC sweep is incomplete or out of order".into());
         }
@@ -347,6 +372,8 @@ fn parse_receipt(stdout: &str, design: &Design) -> Result<Value, String> {
                 return Err(format!("Missing Spectre DC bias voltage for {node}"));
             }
         }
+        unwrap_phase(&mut points);
+        let unity = crossing(&points, 0.0);
         Ok(json!({
             "spectre_version": version.ok_or("Missing Spectre PSF version")?,
             "dc": {"node_voltages_v": bias, "supply_current_a": supply_a},
@@ -355,8 +382,10 @@ fn parse_receipt(stdout: &str, design: &Design) -> Result<Value, String> {
                 "start_hz": start_hz,
                 "stop_hz": stop_hz,
                 "points": points.len(),
-                "bandwidth_3db_hz": crossing(&points, low_db - 10.0 * 2.0_f64.log10()),
-                "unity_gain_hz": crossing(&points, 0.0),
+                "bandwidth_3db_hz": crossing(&points, low_db - 10.0 * 2.0_f64.log10())
+                    .map(|(hz, _)| hz),
+                "unity_gain_hz": unity.map(|(hz, _)| hz),
+                "phase_margin_deg": unity.map(|(_, phase_deg)| 180.0 + phase_deg),
             },
         }))
     })()
@@ -380,4 +409,47 @@ fn parse_receipt(stdout: &str, design: &Design) -> Result<Value, String> {
             "ac_psf": format!("{run}/psf/openloop.ac"),
         },
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn receipt_interpolates_unwrapped_differential_phase_at_unity_gain() {
+        let mut design: Design = serde_json::from_str(DESIGN).unwrap();
+        design.testbench.ac_start_hz = 1.0;
+        design.testbench.ac_stop_hz = 1000.0;
+        let mut output = format!("{MARKER}host\n/run\nspectre\n/model\nversion test\n");
+        output.push_str("dc VDD:p -1e-5\n");
+        for node in ["vdd", "vinp", "vinn", "ibias", "vout", "tail", "mirror"] {
+            writeln!(output, "dc {node} 0.6").unwrap();
+        }
+        // A +90° differential input checks that output phase alone is insufficient.
+        for (hz, magnitude, phase) in [
+            (1.0, 10.0, 0.0_f64),
+            (10.0, 2.0, -170.0),
+            (1000.0, 0.5, -210.0),
+        ] {
+            let (im, re) = (phase + 90.0).to_radians().sin_cos();
+            writeln!(
+                output,
+                "ac freq {hz}\nac vinp 0 0.5\nac vinn 0 -0.5\nac vout {} {}",
+                magnitude * re,
+                magnitude * im
+            )
+            .unwrap();
+        }
+        let receipt = parse_receipt(&output, &design).unwrap();
+        let ac = &receipt["measurements"]["ac"];
+        assert!((ac["unity_gain_hz"].as_f64().unwrap() - 100.0).abs() < 1e-9);
+        assert!((ac["phase_margin_deg"].as_f64().unwrap() + 10.0).abs() < 1e-9);
+
+        design.testbench.ac_stop_hz = 10.0;
+        let (without_crossing, _) = output.rsplit_once("ac freq 1000").unwrap();
+        let receipt = parse_receipt(without_crossing, &design).unwrap();
+        let ac = &receipt["measurements"]["ac"];
+        assert!(ac["unity_gain_hz"].is_null());
+        assert!(ac["phase_margin_deg"].is_null());
+    }
 }
