@@ -1,0 +1,25 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -101,6 +101,22 @@
+ }
+ 
+ fn main() -> ExitCode {
++    if std::env::var_os("BATCH2_TOOL").is_some() {
++        let name = std::env::args().nth(1).expect("tool name");
++        let input: Value = serde_json::from_reader(std::io::stdin().lock()).expect("arguments");
++        let p = Some("/home/RFRL39/smic55_opamp_test");
++        let result = match name.as_str() {
++            "pins" => bridge::extract_pins(None, p, serde_json::from_value(input).unwrap()),
++            "gnn" => gnn_constraints::run(None, p, serde_json::from_value(input).unwrap()),
++            "route" => analog_router::route(serde_json::from_value(input).unwrap()),
++            "calibre" => eda_flow::run_calibre_flow(None, p, serde_json::from_value(input).unwrap()),
++            _ => panic!("unknown tool"),
++        };
++        match result {
++            Ok(v) => { println!("{v:#}"); return if v["ok"] == false { ExitCode::FAILURE } else { ExitCode::SUCCESS }; }
++            Err(e) => { eprintln!("{e}"); return ExitCode::FAILURE; }
++        }
++    }
+     let cli = Cli::parse();
+     if cli.resume.is_some() && cli.command.is_some() {
+         eprintln!("ic-agent: --resume applies to interactive chat");

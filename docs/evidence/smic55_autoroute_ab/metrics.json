@@ -1,0 +1,70 @@
+{
+  "std": {
+    "router": {
+      "crosstalk_adjacencies": 0,
+      "parasitic_cost_score": 250.66934999999992,
+      "symmetry_mismatch_um": 0.0,
+      "total_vias": 34,
+      "total_wirelength_um": 101.66899999999998
+    },
+    "common_score": {
+      "crosstalk_adjacencies": 3,
+      "symmetry_mismatch_um": 0.0,
+      "parasitic_cost_gnn_weights": 819.2896286969954,
+      "parasitic_cost_unit_weights": 250.66934999999992
+    },
+    "lvs": {
+      "result": "CORRECT",
+      "ports": 6,
+      "nets": 8,
+      "devices": 6
+    },
+    "pex": {
+      "resistor_count": 866,
+      "capacitor_count": 329
+    },
+    "spectre": {
+      "low_freq_gain_db": 39.17626947556421,
+      "ugf_mhz": 50.19297264090181,
+      "phase_margin_deg": 80.34831241856689,
+      "idd_ua": 77.51747290255463,
+      "vout_v": 0.7018192506360655,
+      "errors": 0,
+      "warnings": 1
+    }
+  },
+  "gnn": {
+    "router": {
+      "crosstalk_adjacencies": 2,
+      "parasitic_cost_score": 741.7863006643746,
+      "symmetry_mismatch_um": 0.0,
+      "total_vias": 31,
+      "total_wirelength_um": 104.66899999999998
+    },
+    "common_score": {
+      "crosstalk_adjacencies": 2,
+      "symmetry_mismatch_um": 0.0,
+      "parasitic_cost_gnn_weights": 741.7863006643747,
+      "parasitic_cost_unit_weights": 243.09434999999996
+    },
+    "lvs": {
+      "result": "CORRECT",
+      "ports": 6,
+      "nets": 8,
+      "devices": 6
+    },
+    "pex": {
+      "resistor_count": 867,
+      "capacitor_count": 353
+    },
+    "spectre": {
+      "low_freq_gain_db": 39.18015630001304,
+      "ugf_mhz": 50.081525595944434,
+      "phase_margin_deg": 80.35141596093932,
+      "idd_ua": 77.3963104827367,
+      "vout_v": 0.7026497685088738,
+      "errors": 0,
+      "warnings": 1
+    }
+  }
+}

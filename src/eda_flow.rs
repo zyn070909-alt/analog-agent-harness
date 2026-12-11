@@ -29,6 +29,140 @@ type Result<T> = std::result::Result<T, String>;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct PdkConfig {
+    pdk_name: String,
+    layermap: String,
+    calibre: CalibreConfig,
+    spectre: SpectreConfig,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CalibreConfig {
+    drc_rule: Option<String>,
+    lvs_rule: String,
+    pex_mode: PexMode,
+    pex_rule: Option<String>,
+    xrc_dir: Option<String>,
+    #[serde(default)]
+    border_rule_prefixes: Vec<String>,
+}
+
+#[derive(Clone, Copy, Deserialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+enum PexMode {
+    Smic110Xrc,
+    Smic55Xrc,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SpectreConfig {
+    model_includes: Vec<ModelInclude>,
+    temp_c: Option<f64>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ModelInclude {
+    path: String,
+    section: Option<String>,
+}
+
+impl PdkConfig {
+    fn load(root: &Path) -> Result<Option<Self>> {
+        let file = root.join("ic_agent_pdk.json");
+        match fs::read_to_string(&file) {
+            Ok(text) => Self::parse(&text)
+                .map(Some)
+                .map_err(|error| format!("{}: {error}", file.display())),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                // A dangling symlink is a broken configuration, not an absent one.
+                match fs::symlink_metadata(&file) {
+                    Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+                    _ => Err(format!("{}: {error}", file.display())),
+                }
+            }
+            Err(error) => Err(format!("{}: {error}", file.display())),
+        }
+    }
+
+    fn parse(text: &str) -> Result<Self> {
+        let config: Self = serde_json::from_str(text).map_err(|error| error.to_string())?;
+        if config.pdk_name.trim().is_empty() {
+            return Err("pdk_name must be nonblank.".into());
+        }
+        if !Path::new(&config.layermap).is_absolute() {
+            return Err("layermap must be an absolute path.".into());
+        }
+        let calibre = &config.calibre;
+        for path in [&config.layermap, &calibre.lvs_rule]
+            .into_iter()
+            .chain(&calibre.drc_rule)
+            .chain(&calibre.pex_rule)
+            .chain(&calibre.xrc_dir)
+            .chain(
+                config
+                    .spectre
+                    .model_includes
+                    .iter()
+                    .map(|model| &model.path),
+            )
+        {
+            if path.trim().is_empty() || path.contains(['"', '\\', '\n', '\r', '\0']) {
+                return Err(format!("Invalid PDK path: {path:?}."));
+            }
+        }
+        if calibre.pex_rule.is_some() != calibre.xrc_dir.is_some() {
+            return Err("Configure pex_rule and xrc_dir together to enable PEX.".into());
+        }
+        if calibre
+            .border_rule_prefixes
+            .iter()
+            .any(|prefix| prefix.trim().is_empty())
+        {
+            return Err("border_rule_prefixes must be nonblank.".into());
+        }
+        for section in config
+            .spectre
+            .model_includes
+            .iter()
+            .filter_map(|model| model.section.as_deref())
+        {
+            name(section).map_err(|_| format!("Invalid Spectre model section: {section:?}."))?;
+        }
+        if config
+            .spectre
+            .temp_c
+            .is_some_and(|temp| !temp.is_finite() || temp < -273.15)
+        {
+            return Err("temp_c must be a finite temperature at or above absolute zero.".into());
+        }
+        Ok(config)
+    }
+
+    fn legacy_smic110(root: &Path) -> Self {
+        Self {
+            pdk_name: "smic11mmrf_1233".into(),
+            layermap: root.join(LAYER_MAP).display().to_string(),
+            calibre: CalibreConfig {
+                drc_rule: Some(DRC_DECK.into()),
+                lvs_rule: LVS_DECK.into(),
+                pex_mode: PexMode::Smic110Xrc,
+                pex_rule: Some(PEX_DECK.into()),
+                xrc_dir: Some(PEX_RULES.into()),
+                border_rule_prefixes: vec![],
+            },
+            spectre: SpectreConfig {
+                model_includes: vec![],
+                temp_c: None,
+            },
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct CalibreArgs {
     library: String,
     cell: String,
@@ -79,7 +213,7 @@ fn project_root(ssh: Option<&str>, project: Option<&str>) -> Result<PathBuf> {
     if ssh.is_some() {
         return Err("EDA verification tools require a local session on the Linux EDA host.".into());
     }
-    let project = project.ok_or("Bind a local SMIC110 project to use EDA verification.")?;
+    let project = project.ok_or("Bind a local project to use EDA verification.")?;
     let root = fs::canonicalize(project).map_err(|e| format!("Cannot open project: {e}"))?;
     if !root.is_dir()
         || root.to_str().is_none()
@@ -427,20 +561,109 @@ fn replace_directive(text: &str, directive: &str, value: &str) -> Result<String>
     Ok(output)
 }
 
-fn deck(
-    root: &Path,
-    template: &str,
-    gds: &Path,
-    cell: &str,
-    source: Option<&Path>,
-) -> Result<String> {
-    let mut text = read(&root.join(template))?;
+fn deck(template: &Path, gds: &Path, cell: &str, source: Option<&Path>) -> Result<String> {
+    let mut text = read(template)?;
     text = replace_directive(&text, "LAYOUT PATH", &format!("\"{}\"", gds.display()))?;
     text = replace_directive(&text, "LAYOUT PRIMARY", &format!("\"{cell}\""))?;
     if let Some(source) = source {
         text = replace_directive(&text, "SOURCE PATH", &format!("\"{}\"", source.display()))?;
         text = replace_directive(&text, "SOURCE PRIMARY", &format!("\"{cell}\""))?;
     }
+    Ok(text)
+}
+
+fn layout_header(gds: &Path, cell: &str) -> String {
+    format!(
+        "LAYOUT PATH \"{}\"\nLAYOUT PRIMARY \"{cell}\"\n",
+        gds.display()
+    )
+}
+
+fn lvs_header(gds: &Path, cell: &str, source: &Path) -> String {
+    format!(
+        "{}SOURCE PATH \"{}\"\nSOURCE PRIMARY \"{cell}\"\n",
+        layout_header(gds, cell),
+        source.display()
+    )
+}
+
+// The wrapper supplies the run-specific options. Remove the vendor deck's
+// defaults for the same options while preserving checks and conditional blocks.
+fn configured_rule(dir: &Path, rule: &Path, overridden: &[&str]) -> Result<()> {
+    let text = read(rule)?;
+    let mut local = String::new();
+    for line in text.lines() {
+        let skip = overridden.iter().any(|directive| {
+            let mut words = line.split_whitespace();
+            directive.split_whitespace().all(|expected| {
+                words
+                    .next()
+                    .is_some_and(|word| word.eq_ignore_ascii_case(expected))
+            }) && !words
+                .next()
+                .is_some_and(|word| word.eq_ignore_ascii_case("OPTION"))
+        });
+        if !skip {
+            // Retain the original rule directory for quoted relative includes.
+            if let Some((_, path, rest)) = include_path(line) {
+                let path = Path::new(path);
+                if path.is_relative() {
+                    let parent = rule.parent().ok_or("Missing rule directory.")?;
+                    local.push_str(&format!(
+                        "INCLUDE \"{}\"{rest}\n",
+                        parent.join(path).display()
+                    ));
+                    continue;
+                }
+            }
+            local.push_str(line);
+            local.push('\n');
+        }
+    }
+    write(&dir.join("pdk-rules.svrf"), &local)
+}
+
+fn smic55_xrc_deck(
+    dir: &Path,
+    rule: &Path,
+    xrc: &Path,
+    gds: &Path,
+    cell: &str,
+    source: &Path,
+) -> Result<String> {
+    let vendor = read(rule)?;
+    // The vendor deck selects CCI in the extraction branch. Standalone xRC
+    // needs the XRC query database. Keep the other conditional branch intact.
+    let cci = "MASK SVDB DIRECTORY \"svdb\" CCI QUERY";
+    let xrc_query = "MASK SVDB DIRECTORY \"svdb\" XRC QUERY";
+    let mut local = String::new();
+    let mut query_found = false;
+    for line in vendor.lines() {
+        let line = if line.trim().eq_ignore_ascii_case(cci) {
+            query_found = true;
+            xrc_query
+        } else {
+            query_found |= line.trim().eq_ignore_ascii_case(xrc_query);
+            line
+        };
+        local.push_str(line);
+        local.push('\n');
+    }
+    if !query_found {
+        return Err(format!(
+            "{} does not select an XRC or CCI query database.",
+            rule.display()
+        ));
+    }
+    write(&dir.join("pdk-xrc-local.lvs"), &local)?;
+    let mut text = lvs_header(gds, cell, source);
+    text.push_str("INCLUDE \"pdk-xrc-local.lvs\"\n");
+    for file in ["rules.S", "rules.R", "rules.C"] {
+        text.push_str(&format!("INCLUDE \"{}\"\n", xrc.join(file).display()));
+    }
+    text.push_str(&format!(
+        "PEX NETLIST DISTRIBUTED \"{cell}.pex.scs\" SPECTRE SOURCE GROUND vss\n"
+    ));
     Ok(text)
 }
 
@@ -452,7 +675,7 @@ struct DrcCounts {
     rule_counts: BTreeMap<String, u64>,
 }
 
-fn parse_drc(report: &str) -> Result<DrcCounts> {
+fn parse_drc(report: &str, border_prefixes: Option<&[String]>) -> Result<DrcCounts> {
     let mut total = None;
     let mut rule_counts = BTreeMap::new();
     let mut by_cell = false;
@@ -496,7 +719,15 @@ fn parse_drc(report: &str) -> Result<DrcCounts> {
         .iter()
         .filter(|(rule, _)| {
             let rule = rule.to_ascii_uppercase();
-            rule.starts_with("BD_") || rule.contains("BORDER")
+            border_prefixes.map_or_else(
+                || rule.starts_with("BD_") || rule.contains("BORDER"),
+                |prefixes| {
+                    prefixes.iter().any(|prefix| {
+                        rule.get(..prefix.len())
+                            .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
+                    })
+                },
+            )
         })
         .map(|(_, count)| count)
         .sum();
@@ -593,25 +824,57 @@ fn count_rc(text: &str) -> (u64, u64) {
     (resistors, capacitors)
 }
 
-fn pex_counts(top: &Path) -> Result<(u64, u64)> {
-    fn visit(path: &Path, seen: &mut std::collections::HashSet<PathBuf>) -> Result<(u64, u64)> {
+fn count_spectre_rc(text: &str) -> (u64, u64) {
+    let mut counts = (0, 0);
+    let mut statement = String::new();
+    for line in text.lines().map(str::trim) {
+        if line.is_empty() || line.starts_with("//") {
+            continue;
+        }
+        if let Some(fragment) = line.strip_suffix('\\') {
+            statement.push_str(fragment);
+            statement.push(' ');
+            continue;
+        }
+        statement.push_str(line);
+        if let Some((_, model)) = statement
+            .split_once('(')
+            .and_then(|(_, rest)| rest.split_once(')'))
+        {
+            match model.split_whitespace().next() {
+                Some("resistor") => counts.0 += 1,
+                Some("capacitor") => counts.1 += 1,
+                _ => {}
+            }
+        }
+        statement.clear();
+    }
+    counts
+}
+
+fn pex_counts(top: &Path, count: fn(&str) -> (u64, u64)) -> Result<(u64, u64)> {
+    fn visit(
+        path: &Path,
+        seen: &mut std::collections::HashSet<PathBuf>,
+        count: fn(&str) -> (u64, u64),
+    ) -> Result<(u64, u64)> {
         if !seen.insert(path.to_path_buf()) {
             return Ok((0, 0));
         }
         let text = read(path)?;
-        let (mut r, mut c) = count_rc(&text);
+        let (mut r, mut c) = count(&text);
         for (_, child, _) in text.lines().filter_map(include_path) {
             let child = input(
                 path.parent().ok_or("Missing PEX directory.")?,
                 Path::new(child),
             )?;
-            let (child_r, child_c) = visit(&child, seen)?;
+            let (child_r, child_c) = visit(&child, seen, count)?;
             r += child_r;
             c += child_c;
         }
         Ok((r, c))
     }
-    visit(top, &mut Default::default())
+    visit(top, &mut Default::default(), count)
 }
 
 pub(crate) fn run_calibre_flow(
@@ -623,10 +886,30 @@ pub(crate) fn run_calibre_flow(
     let library = name(&args.library)?;
     let cell = name(&args.cell)?;
     let view = name(args.view.as_deref().unwrap_or("layout"))?;
-    let stages = args
-        .stages
-        .unwrap_or_else(|| vec![Stage::Drc, Stage::Lvs, Stage::Pex]);
     let root = project_root(ssh, project)?;
+    let configured = PdkConfig::load(&root)?;
+    let legacy = configured.is_none();
+    let pdk = configured.unwrap_or_else(|| PdkConfig::legacy_smic110(&root));
+    let calibre = &pdk.calibre;
+    let stages = args.stages.unwrap_or_else(|| {
+        let mut stages = Vec::new();
+        if calibre.drc_rule.is_some() {
+            stages.push(Stage::Drc);
+        }
+        stages.push(Stage::Lvs);
+        if calibre.pex_rule.is_some() {
+            stages.push(Stage::Pex);
+        }
+        stages
+    });
+    if stages.contains(&Stage::Drc) && calibre.drc_rule.is_none() {
+        return Err("DRC requires calibre.drc_rule in ic_agent_pdk.json.".into());
+    }
+    if stages.contains(&Stage::Pex) && calibre.pex_rule.is_none() {
+        return Err(
+            "PEX requires calibre.pex_rule and calibre.xrc_dir in ic_agent_pdk.json.".into(),
+        );
+    }
     let override_cdl = args
         .source_cdl
         .as_deref()
@@ -636,26 +919,27 @@ pub(crate) fn run_calibre_flow(
     local_cds_lib(&root, &run)?;
     let gds = run.join("layout.gds");
     let mut receipt = json!({"ok": false, "run_dir": relative(&root, &run), "gds_path": null});
-    let code = execute(
-        &run,
-        "strmout_console.log",
-        until,
-        STRMOUT,
-        &[
-            "-library",
-            library,
-            "-topCell",
-            cell,
-            "-view",
-            view,
-            "-strmFile",
-            "layout.gds",
-            "-logFile",
-            "strmout.log",
-            "-layerMap",
-            &root.join(LAYER_MAP).to_string_lossy(),
-        ],
-    )?;
+    if !legacy {
+        receipt["pdk_name"] = json!(pdk.pdk_name);
+    }
+    let mut stream_args = vec![
+        "-library",
+        library,
+        "-topCell",
+        cell,
+        "-view",
+        view,
+        "-strmFile",
+        "layout.gds",
+        "-logFile",
+        "strmout.log",
+        "-layerMap",
+        &pdk.layermap,
+    ];
+    if calibre.pex_mode == PexMode::Smic55Xrc {
+        stream_args.extend(["-convertPin", "ignore", "-flattenPcells", "-flattenVias"]);
+    }
+    let code = execute(&run, "strmout_console.log", until, STRMOUT, &stream_args)?;
     receipt["strmout"] =
         json!({"exit_code": code, "log_path": relative(&root, &run.join("strmout_console.log"))});
     if code != 0 || !available(&gds) {
@@ -664,10 +948,31 @@ pub(crate) fn run_calibre_flow(
     }
     receipt["gds_path"] = json!(relative(&root, &gds));
     let mut ok = true;
-    if stages.contains(&Stage::Drc) {
+    if let Some(rule) = calibre
+        .drc_rule
+        .as_deref()
+        .filter(|_| stages.contains(&Stage::Drc))
+    {
         let dir = run.join("drc");
         mkdir(&dir)?;
-        let text = deck(&root, DRC_DECK, &gds, cell, None)?;
+        let rule = root.join(rule);
+        let text = if legacy {
+            deck(&rule, &gds, cell, None)?
+        } else {
+            configured_rule(
+                &dir,
+                &rule,
+                &[
+                    "LAYOUT SYSTEM",
+                    "DRC RESULTS DATABASE",
+                    "DRC SUMMARY REPORT",
+                ],
+            )?;
+            format!(
+                "{}LAYOUT SYSTEM GDSII\nDRC RESULTS DATABASE \"drc.results\" ASCII\nDRC SUMMARY REPORT \"drc.summary\" REPLACE HIER\nINCLUDE \"pdk-rules.svrf\"\n",
+                layout_header(&gds, cell)
+            )
+        };
         write(&dir.join("run.drc"), &text)?;
         let code = execute(
             &dir,
@@ -679,7 +984,8 @@ pub(crate) fn run_calibre_flow(
         let report = dir.join("drc.summary");
         let mut drc = json!({"exit_code": code, "report_path": relative(&root, &report),
             "total_violations": null, "border_violations": null, "core_violations": null, "rule_counts": null});
-        match read(&report).and_then(|text| parse_drc(&text)) {
+        let prefixes = (!legacy).then_some(calibre.border_rule_prefixes.as_slice());
+        match read(&report).and_then(|text| parse_drc(&text, prefixes)) {
             Ok(counts) => {
                 ok &= code == 0 && counts.core_violations == 0;
                 drc.as_object_mut()
@@ -716,9 +1022,23 @@ pub(crate) fn run_calibre_flow(
     if stages.contains(&Stage::Lvs) {
         let dir = run.join("lvs");
         mkdir(&dir)?;
-        let text = deck(&root, LVS_DECK, &gds, cell, source.as_deref())?;
-        let text = replace_directive(&text, "MASK SVDB DIRECTORY", "\"svdb\" QUERY")?;
-        let text = replace_directive(&text, "LVS REPORT", "\"lvs.report\"")?;
+        let source = source.as_deref().ok_or("Missing staged source CDL.")?;
+        let rule = root.join(&calibre.lvs_rule);
+        let text = if legacy {
+            let text = deck(&rule, &gds, cell, Some(source))?;
+            let text = replace_directive(&text, "MASK SVDB DIRECTORY", "\"svdb\" QUERY")?;
+            replace_directive(&text, "LVS REPORT", "\"lvs.report\"")?
+        } else {
+            configured_rule(
+                &dir,
+                &rule,
+                &["LAYOUT SYSTEM", "SOURCE SYSTEM", "LVS REPORT"],
+            )?;
+            format!(
+                "{}LAYOUT SYSTEM GDSII\nSOURCE SYSTEM SPICE\nLVS REPORT \"lvs.report\"\nINCLUDE \"pdk-rules.svrf\"\n",
+                lvs_header(&gds, cell, source)
+            )
+        };
         write(&dir.join("run.lvs"), &text)?;
         let code = execute(
             &dir,
@@ -737,21 +1057,54 @@ pub(crate) fn run_calibre_flow(
         receipt["lvs"] =
             json!({"exit_code": code, "result": result, "report_path": relative(&root, &report)});
     }
-    if stages.contains(&Stage::Pex) {
+    if let Some(rule) = calibre
+        .pex_rule
+        .as_deref()
+        .filter(|_| stages.contains(&Stage::Pex))
+    {
         let dir = run.join("pex");
         mkdir(&dir)?;
-        let text = deck(&root, PEX_DECK, &gds, cell, source.as_deref())?;
+        let source = source.as_deref().ok_or("Missing staged source CDL.")?;
+        let rule = root.join(rule);
+        let xrc = root.join(
+            calibre
+                .xrc_dir
+                .as_deref()
+                .ok_or("Missing xRC rule directory.")?,
+        );
+        let (text, netlist_name, count): (_, _, fn(&str) -> (u64, u64)) = match calibre.pex_mode {
+            PexMode::Smic110Xrc => (
+                deck(&rule, &gds, cell, Some(source))?,
+                "distributed.dist".to_owned(),
+                count_rc,
+            ),
+            PexMode::Smic55Xrc => (
+                smic55_xrc_deck(&dir, &rule, &xrc, &gds, cell, source)?,
+                format!("{cell}.pex.scs"),
+                count_spectre_rc,
+            ),
+        };
         write(&dir.join("run.svrf"), &text)?;
-        let hcell = format!("{PEX_RULES}/hcell_list");
-        let xcell = format!("{PEX_RULES}/xcell_list");
-        let spice = format!("./svdb/{cell}.sp");
+        let hcell = xrc.join("hcell_list");
+        let xcell = xrc.join("xcell_list");
+        let spice = if calibre.pex_mode == PexMode::Smic55Xrc {
+            format!("svdb/{cell}.sp")
+        } else {
+            format!("./svdb/{cell}.sp")
+        };
         let mut code = execute(
             &dir,
             "01_lvs_database.log",
             until,
             CALIBRE,
             &[
-                "-lvs", "-hier", "-hcell", &hcell, "-spice", &spice, "run.svrf",
+                "-lvs",
+                "-hier",
+                "-hcell",
+                &hcell.to_string_lossy(),
+                "-spice",
+                &spice,
+                "run.svrf",
             ],
         )?;
         let mut pex = json!({});
@@ -764,7 +1117,14 @@ pub(crate) fn run_calibre_flow(
                     "02_extract_rc.log",
                     until,
                     CALIBRE,
-                    &["-xrc", "-pdb", "-rcc", "-xcell", &xcell, "run.svrf"],
+                    &[
+                        "-xrc",
+                        "-pdb",
+                        "-rcc",
+                        "-xcell",
+                        &xcell.to_string_lossy(),
+                        "run.svrf",
+                    ],
                 )?;
                 if code == 0 {
                     code = execute(
@@ -777,13 +1137,13 @@ pub(crate) fn run_calibre_flow(
                 }
             }
         }
-        let netlist = dir.join("distributed.dist");
+        let netlist = dir.join(netlist_name);
         pex["exit_code"] = json!(code);
         pex["netlist_path"] = Value::Null;
         pex["resistor_count"] = Value::Null;
         pex["capacitor_count"] = Value::Null;
         if code == 0 && available(&netlist) {
-            match pex_counts(&netlist) {
+            match pex_counts(&netlist, count) {
                 Ok((r, c)) => {
                     pex["netlist_path"] = json!(relative(&root, &netlist));
                     pex["resistor_count"] = json!(r);
@@ -1023,6 +1383,52 @@ fn make_testbench(template: &str, replacement: Option<&Subckt>) -> Result<String
     Ok(text)
 }
 
+fn configure_testbench(root: &Path, template: &str, config: &SpectreConfig) -> Result<String> {
+    let mut result = String::new();
+    let mut includes_written = false;
+    let mut temperature_written = false;
+    for line in template.lines() {
+        if !config.model_includes.is_empty()
+            && include_path(line).is_some_and(|(_, path, _)| Path::new(path).is_absolute())
+        {
+            if !includes_written {
+                for model in &config.model_includes {
+                    let path = root.join(&model.path);
+                    let section = model
+                        .section
+                        .as_ref()
+                        .map_or_else(String::new, |section| format!(" section={section}"));
+                    result.push_str(&format!("include \"{}\"{section}\n", path.display()));
+                }
+                includes_written = true;
+            }
+            continue;
+        }
+        if let Some(temp) = config.temp_c {
+            if let Some(start) = line.find(" temp=") {
+                let value = &line[start + " temp=".len()..];
+                let end = value.find(char::is_whitespace).unwrap_or(value.len());
+                result.push_str(&format!(
+                    "{} temp={temp}{}\n",
+                    &line[..start],
+                    &value[end..]
+                ));
+                temperature_written = true;
+                continue;
+            }
+        }
+        result.push_str(line);
+        result.push('\n');
+    }
+    if !includes_written && !config.model_includes.is_empty() {
+        return Err("The inverter testbench has no model includes to replace.".into());
+    }
+    if !temperature_written && config.temp_c.is_some() {
+        return Err("The inverter testbench has no temp option to replace.".into());
+    }
+    Ok(result)
+}
+
 fn locate_pre(root: &Path, post: &Path, cell: &str) -> Result<PathBuf> {
     let folder = post.parent().ok_or("Missing post-netlist directory.")?;
     let candidates = [
@@ -1167,6 +1573,10 @@ pub(crate) fn run_spectre_compare(
             return Err("Archived testbench does not match its recorded SHA-256.".into());
         }
     }
+    let original = match PdkConfig::load(&root)? {
+        Some(pdk) => configure_testbench(&root, &original, &pdk.spectre)?,
+        None => original,
+    };
     let run = run_dir(&root, "spectre")?;
     let pre_dir = run.join("pre");
     let post_dir = run.join("post");
@@ -1211,13 +1621,108 @@ mod tests {
     use super::*;
 
     #[test]
+    fn pdk_config_validates_paths_options_and_pex_mode() {
+        let config = json!({
+            "pdk_name": "smic55llrf_121825",
+            "layermap": "/pdk/map",
+            "calibre": {"lvs_rule": "/pdk/run.lvs", "pex_mode": "smic55_xrc"},
+            "spectre": {"model_includes": [{"path": "/pdk/models.scs", "section": "tt"}], "temp_c": 27.0}
+        });
+        let parsed = PdkConfig::parse(&config.to_string()).unwrap();
+        assert!(matches!(parsed.calibre.pex_mode, PexMode::Smic55Xrc));
+        assert!(parsed.calibre.drc_rule.is_none());
+        assert_eq!(parsed.spectre.temp_c, Some(27.0));
+        for (path, bad) in [
+            ("/pdk_name", json!(" ")),
+            ("/layermap", json!("relative/map")),
+            ("/calibre/lvs_rule", json!("bad\npath")),
+            ("/calibre/pex_mode", json!("unknown_xrc")),
+            ("/spectre/temp_c", json!(-300.0)),
+            ("/spectre/model_includes/0/section", json!("tt\ninclude")),
+        ] {
+            let mut invalid = config.clone();
+            *invalid.pointer_mut(path).unwrap() = bad;
+            assert!(PdkConfig::parse(&invalid.to_string()).is_err(), "{path}");
+        }
+        for (field, value) in [
+            ("xrc_dir", json!("/pdk/xrc")),
+            ("unexpected", json!(true)),
+            ("border_rule_prefixes", json!([""])),
+        ] {
+            let mut invalid = config.clone();
+            invalid["calibre"][field] = value;
+            assert!(PdkConfig::parse(&invalid.to_string()).is_err(), "{field}");
+        }
+    }
+
+    #[test]
+    fn pdk_config_absence_uses_legacy_and_malformed_config_errors() {
+        let root = std::env::temp_dir().join(format!(
+            "ic-agent-pdk-test-{}-{}",
+            std::process::id(),
+            NEXT_RUN.fetch_add(1, Ordering::Relaxed)
+        ));
+        mkdir(&root).unwrap();
+        assert!(PdkConfig::load(&root).unwrap().is_none());
+        let legacy = PdkConfig::legacy_smic110(&root);
+        assert_eq!(Path::new(&legacy.layermap), root.join(LAYER_MAP));
+        assert!(matches!(legacy.calibre.pex_mode, PexMode::Smic110Xrc));
+        write(&root.join("ic_agent_pdk.json"), "{broken").unwrap();
+        assert!(PdkConfig::load(&root).is_err());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn smic55_counts_spectre_devices_across_xrc_include_files_once() {
+        let root = std::env::temp_dir().join(format!(
+            "ic-agent-spectre-pex-test-{}-{}",
+            std::process::id(),
+            NEXT_RUN.fetch_add(1, Ordering::Relaxed)
+        ));
+        mkdir(&root).unwrap();
+        let top = root.join("amp.pex.scs");
+        write(
+            &top,
+            r#"simulator lang=spectre
+include "amp.pex.scs.pex"
+subckt amp ( in out vss )
+Cmisleading ( in out vss ) mos
+include "amp.pex.scs.amp.pxi"
+ends amp
+"#,
+        )
+        .unwrap();
+        write(
+            &root.join("amp.pex.scs.pex"),
+            r#"// r0 ( 1 0 ) resistor r=100
+subckt PM_amp ( 1 2 )
+r55 ( 1 2 ) resistor r=2.94715
+res2 ( 2 \
+ 0 ) resistor r=0.1
+ends PM_amp
+"#,
+        )
+        .unwrap();
+        write(
+            &root.join("amp.pex.scs.amp.pxi"),
+            r#"include "amp.pex.scs.pex"
+x_PM_amp ( in out ) PM_amp
+cc_1 ( in vss ) capacitor c=1e-15
+"#,
+        )
+        .unwrap();
+        assert_eq!(pex_counts(&top, count_spectre_rc).unwrap(), (2, 1));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn drc_separates_border_and_core_and_reconciles_totals() {
         let report = "TOTAL DRC Results Generated:     52 (58)\n\
             RULECHECK GT_7 ... TOTAL Result Count = 7 (9)\n\
             RULECHECK BD_1 ... TOTAL Result Count = 1 (1)\n\
             RULECHECK BORDER_W ... TOTAL Result Count = 44 (48)\n\
             RULECHECK M3_1 ... TOTAL Result Count = 0 (0)\n";
-        let counts = parse_drc(report).unwrap();
+        let counts = parse_drc(report, None).unwrap();
         assert_eq!(
             (
                 counts.total_violations,
@@ -1230,8 +1735,8 @@ mod tests {
         let hierarchical = format!(
             "{report}\n--- RULECHECK RESULTS STATISTICS (BY CELL)\n    RULECHECK GT_7 ... TOTAL Result Count = 7 (9)\n"
         );
-        assert_eq!(parse_drc(&hierarchical).unwrap(), counts);
-        assert!(parse_drc(&report.replace("52", "53")).is_err());
+        assert_eq!(parse_drc(&hierarchical, None).unwrap(), counts);
+        assert!(parse_drc(&report.replace("52", "53"), None).is_err());
     }
 
     #[test]
@@ -1269,7 +1774,7 @@ mod tests {
             "cc_1 1 0 2f\n+ ignore this line\nX1 1 2 PAR\n",
         )
         .unwrap();
-        assert_eq!(pex_counts(&main).unwrap(), (1, 2));
+        assert_eq!(pex_counts(&main, count_rc).unwrap(), (1, 2));
         fs::remove_dir_all(temp).unwrap();
     }
 

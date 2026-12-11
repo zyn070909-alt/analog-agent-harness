@@ -492,12 +492,12 @@ impl Model {
 
 fn tools(opamp_installed: bool) -> Value {
     let route_nets = json!({"type": "array", "minItems": 1, "maxItems": 128, "items": {
-        "type": "object", "additionalProperties": false, "required": ["name", "pins"],
+        "type": "object", "additionalProperties": false, "required": ["name"],
         "properties": {
             "name": {"type": "string", "minLength": 1, "maxLength": 128},
             "sensitive": {"type": "boolean", "default": false},
             "weight": {"type": "number", "minimum": 0, "maximum": 100, "default": 1},
-            "pins": {"type": "array", "minItems": 2, "maxItems": 512, "items": {
+            "pins": {"type": "array", "maxItems": 512, "items": {
                 "type": "object", "additionalProperties": false, "required": ["x", "y", "layer"],
                 "properties": {
                     "x": {"type": "integer", "minimum": 0, "maximum": 199},
@@ -507,11 +507,49 @@ fn tools(opamp_installed: bool) -> Value {
             }}
         }
     }});
+    let route_smic55 = json!({
+        "type": "object", "additionalProperties": false,
+        "required": ["terminals", "ports", "taps"],
+        "properties": {
+            "terminals": {"type": "array", "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["net", "instance", "terminal", "shapes"],
+                "properties": {
+                    "net": {"type": "string"}, "instance": {"type": "string"},
+                    "terminal": {"enum": ["D", "G", "S", "B"]},
+                    "shapes": {"type": "array", "items": {
+                        "type": "object", "additionalProperties": false,
+                        "required": ["layer", "bbox_um"],
+                        "properties": {"layer": {"type": "string"}, "bbox_um": {
+                            "type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}
+                        }}
+                    }}
+                }
+            }},
+            "ports": {"type": "array", "items": {
+                "type": "object", "additionalProperties": false, "required": ["net", "pin", "direction"],
+                "properties": {
+                    "net": {"type": "string"}, "direction": {"enum": ["input", "output", "input_output"]},
+                    "pin": {"type": "object", "additionalProperties": false, "required": ["x", "y", "layer"],
+                        "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}, "layer": {"enum": [0, 1]}}}
+                }
+            }},
+            "taps": {"type": "array", "items": {
+                "type": "object", "additionalProperties": false, "required": ["net", "at_um"],
+                "properties": {
+                    "net": {"type": "string"},
+                    "at_um": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+                    "nwell_bbox_um": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"},
+                        "description": "For an N-well tap, specify a well rectangle overlapping the connected B geometries. Omit for a substrate tap."}
+                }
+            }}
+        }
+    });
     let analog_route_layout = json!({
         "type": "function",
         "function": {
             "name": "analog_route_layout",
-            "description": "Route Manhattan grid pins on up to eight metal layers without editing OA. Compare modes using identical geometry, symmetry pairs, sensitive nets, net weights and layer weights. Merge router_hints from gnn_analyze_netlist directly into the arguments. If routing a subset, retain hints for the supplied nets only. Metrics count same-layer sensitive-net adjacencies and unmatched reflected route nodes times pitch. Optional SKILL draws metal on a supplied candidate cellview.",
+            "description": "Route Manhattan grid pins on up to eight metal layers without editing OA. Compare modes using identical geometry, symmetry pairs, sensitive nets, net weights and layer weights. Merge router_hints from gnn_analyze_netlist directly into the arguments. If routing a subset, retain hints for the supplied nets only. Metrics count same-layer sensitive-net adjacencies and unmatched reflected route nodes times pitch. For physical SMIC55, supply smic55 with the transformed pin boxes, port grid points and tap placement. With emit_skill enabled, successful SMIC55 routing returns a procedure that draws metal, PDK vias and OA ports on a freshly placed candidate. Mode-specific scores use the supplied hints.",
             "parameters": {
                 "type": "object", "additionalProperties": false,
                 "required": ["mode", "grid_width", "grid_height", "pitch_um", "nets"],
@@ -545,7 +583,8 @@ fn tools(opamp_installed: bool) -> Value {
                     "emit_skill": {"type": "boolean", "default": false},
                     "origin_x_um": {"type": "number", "default": 0},
                     "origin_y_um": {"type": "number", "default": 0},
-                    "width_um": {"type": "number", "minimum": 0.0000005, "description": "Metal width strictly below pitch, defaults to half the pitch."}
+                    "width_um": {"type": "number", "minimum": 0.0000005, "description": "Metal width strictly below pitch. Defaults to 0.18 um for SMIC55 and half the pitch for abstract grids."},
+                    "smic55": route_smic55
                 }
             }
         }
@@ -575,12 +614,12 @@ fn tools(opamp_installed: bool) -> Value {
             "type": "function",
             "function": {
                 "name": "run_calibre_flow",
-                "description": "Read an OA layout and run Calibre DRC, LVS and xRC in a fresh directory in the bound local SMIC110 project. Return the PEX netlist path for follow-up simulation even when core DRC violations are present.",
+                "description": "Read an OA layout and run Calibre DRC, LVS and xRC in a fresh directory in the bound local project using ic_agent_pdk.json or the legacy SMIC110 configuration. Return the PEX netlist path for follow-up simulation even when core DRC violations are present.",
                 "parameters": {"type": "object", "additionalProperties": false, "required": ["library", "cell"], "properties": {
                     "library": {"type": "string"},
                     "cell": {"type": "string"},
                     "view": {"type": "string", "default": "layout"},
-                    "stages": {"type": "array", "items": {"type": "string", "enum": ["drc", "lvs", "pex"]}, "default": ["drc", "lvs", "pex"]},
+                    "stages": {"type": "array", "items": {"type": "string", "enum": ["drc", "lvs", "pex"]}, "description": "Defaults to LVS and the configured DRC and PEX stages."},
                     "source_cdl": {"type": "string", "description": "Relative project path. If omitted, locate a matching CDL or export the schematic."},
                     "timeout_secs": {"type": "integer", "minimum": 1, "maximum": 600, "default": 180}
                 }}
@@ -694,6 +733,22 @@ fn tools(opamp_installed: bool) -> Value {
                         "library": {"type": "string"}, "cell": {"type": "string"}, "view": {"type": "string"},
                         "instance": {"type": "string"},
                         "params": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
+                        "timeout_secs": {"type": "integer", "default": 60, "minimum": 1, "maximum": 120}
+                    }
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "virtuoso_extract_pins",
+                "description": "Read instance terminal geometry from the bound project's authenticated Virtuoso CIW. Return instance and pin coordinates in layout micrometers.",
+                "parameters": {"type": "object", "additionalProperties": false,
+                    "required": ["library", "cell"],
+                    "properties": {
+                        "library": {"type": "string", "minLength": 1},
+                        "cell": {"type": "string", "minLength": 1},
+                        "view": {"type": "string", "minLength": 1, "default": "layout"},
                         "timeout_secs": {"type": "integer", "default": 60, "minimum": 1, "maximum": 120}
                     }
                 }
@@ -842,6 +897,7 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
          Prefer virtuoso_copy_cellview and virtuoso_set_instance_params for copying OA and editing instance parameters. \
          Use gnn_analyze_netlist for read-only MOS netlist constraint inference. Merge its router_hints into routing arguments. \
          Use analog_route_layout for grid routing and standard versus analog-aware comparisons without writing OA. \
+         Use virtuoso_extract_pins to read instance terminal geometry. \
          Use virtuoso_eval_skill for operations that require custom SKILL in the bound project's Virtuoso CIW. \
          Never overwrite baseline cellviews directly. Create or copy to a new independent candidate cell, \
          and check the structured readback or verify it with bridge_probe. \
@@ -1197,6 +1253,8 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
             parse_args::<crate::bridge::SetInstanceParamsArgs>(arguments)
                 .and_then(|args| crate::bridge::set_instance_params(ssh, project, args))
         }
+        Some("virtuoso_extract_pins") => parse_args::<crate::bridge::ExtractPinsArgs>(arguments)
+            .and_then(|args| crate::bridge::extract_pins(ssh, project, args)),
         Some("virtuoso_eval_skill") => parse_args::<EvalSkillArgs>(arguments).and_then(|args| {
             let view = args.verify_cellview.map(Cellview::names);
             crate::bridge::eval_skill(

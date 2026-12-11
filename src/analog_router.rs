@@ -1,5 +1,6 @@
+use crate::bridge::skill_string;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 use std::fmt::Write;
@@ -28,6 +29,7 @@ struct Point {
 #[serde(deny_unknown_fields)]
 struct Net {
     name: String,
+    #[serde(default)]
     pins: Vec<Point>,
     #[serde(default)]
     sensitive: bool,
@@ -73,6 +75,477 @@ pub(crate) struct RouteArgs {
     #[serde(default)]
     origin_y_um: f64,
     width_um: Option<f64>,
+    smic55: Option<Smic55>,
+}
+
+// The OA interface uses transformed layer boxes from virtuoso_extract_pins.
+// NW and substrate taps are placement inputs. Their metal access is routed like any other pin.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Smic55 {
+    terminals: Vec<Terminal>,
+    ports: Vec<Port>,
+    taps: Vec<Tap>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Terminal {
+    net: String,
+    instance: String,
+    terminal: String,
+    shapes: Vec<PinShape>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PinShape {
+    layer: String,
+    bbox_um: [f64; 4],
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Port {
+    net: String,
+    pin: Point,
+    direction: Direction,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Direction {
+    Input,
+    Output,
+    InputOutput,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Tap {
+    net: String,
+    at_um: [f64; 2],
+    nwell_bbox_um: Option<[f64; 4]>,
+}
+
+#[derive(Clone, Copy)]
+struct Rect([f64; 4]);
+
+impl Rect {
+    fn check(bounds: [f64; 4]) -> Result<Self, String> {
+        let [x1, y1, x2, y2] = bounds;
+        if bounds.iter().all(|x| x.is_finite() && x.abs() <= 1e6) && x1 < x2 && y1 < y2 {
+            Ok(Self(bounds))
+        } else {
+            Err("Invalid physical bounding box.".into())
+        }
+    }
+
+    fn around([x, y]: [f64; 2], r: f64) -> Self {
+        Self([x - r, y - r, x + r, y + r])
+    }
+
+    fn wire([x, y]: [f64; 2], [u, v]: [f64; 2], r: f64) -> Self {
+        Self([x.min(u) - r, y.min(v) - r, x.max(u) + r, y.max(v) + r])
+    }
+
+    fn touches(self, other: Self, space: f64) -> bool {
+        let [x, y, u, v] = self.0;
+        let [a, b, c, d] = other.0;
+        x <= c + space && a <= u + space && y <= d + space && b <= v + space
+    }
+
+    fn encloses(self, other: Self) -> bool {
+        self.0[0] <= other.0[0]
+            && self.0[1] <= other.0[1]
+            && self.0[2] >= other.0[2]
+            && self.0[3] >= other.0[3]
+    }
+
+    fn center(self) -> [f64; 2] {
+        let [x, y, u, v] = self.0;
+        [(x + u) * 0.5, (y + v) * 0.5]
+    }
+
+    fn skill(self) -> String {
+        let [x, y, u, v] = self.0;
+        format!("list(list({x:.6} {y:.6}) list({u:.6} {v:.6}))")
+    }
+}
+
+// Conservative routing-metal envelope for the four standard via definitions.
+// SMIC55 M2_M1 uses a 0.09 um cut and up to 0.03 um per-side enclosure.
+const VIA_RADIUS: f64 = 0.075;
+const METAL_CLEARANCE: f64 = 0.08;
+const PORT_RADIUS: f64 = 0.09;
+
+struct Reservation {
+    net: usize,
+    layer: usize,
+    rect: Rect,
+}
+
+#[derive(Serialize)]
+struct DropVia {
+    definition: &'static str,
+    at_um: [f64; 2],
+}
+
+#[derive(Default)]
+struct Access {
+    segments: Vec<Segment>,
+    vias: Vec<DropVia>,
+    terminals: Vec<(String, String)>,
+    port: Option<Port>,
+    wells: Vec<Rect>,
+}
+
+struct Physical {
+    access: Vec<Access>,
+    reserved: Vec<Reservation>,
+}
+
+fn dbu(x: f64) -> f64 {
+    (x * 1000.0).round() / 1000.0
+}
+
+fn physical_name(value: &str) -> bool {
+    !value.is_empty() && value.len() <= 128 && !value.chars().any(char::is_control)
+}
+
+impl Physical {
+    fn prepare(args: &mut RouteArgs) -> Result<Option<Self>, String> {
+        let Some(spec) = args.smic55.take() else {
+            return Ok(None);
+        };
+        let half = args.width_um.unwrap_or(0.18) / 2.0;
+        args.width_um = Some(half * 2.0);
+        if args.pitch_um < 0.35
+            || !(0.05..=0.10).contains(&half)
+            || [args.pitch_um, args.origin_x_um, args.origin_y_um, half]
+                .iter()
+                .any(|&x| (dbu(x) - x).abs() > 1e-9)
+        {
+            return Err("SMIC55 needs 1 nm-aligned origin, pitch and half-width, pitch >= 0.35 um, and width 0.10–0.20 um.".into());
+        }
+        if args.layer_weights.len() > 2
+            || args.obstacles.iter().any(|o| o.layer > 1)
+            || args
+                .nets
+                .iter()
+                .any(|n| !physical_name(&n.name) || n.pins.iter().any(|p| p.layer > 1))
+        {
+            return Err("SMIC55 supports M1 and M2 only and requires valid OA net names.".into());
+        }
+        if spec.terminals.len() + spec.taps.len() + spec.ports.len() > MAX_PINS
+            || spec
+                .terminals
+                .iter()
+                .any(|t| t.shapes.is_empty() || t.shapes.len() > 64)
+        {
+            return Err("Invalid count of SMIC55 terminals, shapes, ports or taps.".into());
+        }
+        while args.layer_weights.len() < 2 {
+            args.layer_weights
+                .push(args.layer_weights.len() as f64 * 0.15);
+        }
+        let mut physical = Self {
+            access: (0..args.nets.len()).map(|_| Access::default()).collect(),
+            reserved: Vec::new(),
+        };
+        let names: HashMap<_, _> = args
+            .nets
+            .iter()
+            .enumerate()
+            .map(|(i, net)| (net.name.clone(), i))
+            .collect();
+        let index = |name: &str| {
+            names
+                .get(name)
+                .copied()
+                .ok_or_else(|| format!("Unknown SMIC55 net {name}."))
+        };
+        let (ox, oy, pitch) = (args.origin_x_um, args.origin_y_um, args.pitch_um);
+        let xy = |p: Point| [dbu(ox + p.x as f64 * pitch), dbu(oy + p.y as f64 * pitch)];
+        let mut targets = vec![Vec::<[f64; 2]>::new(); args.nets.len()];
+        let mut aa = Vec::new();
+        let mut wells = Vec::new();
+        let mut shapes = Vec::new();
+        let mut seen = HashSet::new();
+        for terminal in &spec.terminals {
+            let net = index(&terminal.net)?;
+            if !physical_name(&terminal.instance)
+                || !physical_name(&terminal.terminal)
+                || !seen.insert((&terminal.instance, &terminal.terminal))
+            {
+                return Err("Invalid or repeated SMIC55 device terminal.".into());
+            }
+            let layer = match terminal.terminal.as_str() {
+                "D" | "S" => "M1",
+                "G" => "GT",
+                "B" => "NW",
+                _ => return Err("SMIC55 expects MOS terminal names D, G, S or B.".into()),
+            };
+            let mut access_shapes = Vec::new();
+            for shape in &terminal.shapes {
+                let rect = Rect::check(shape.bbox_um)?;
+                match shape.layer.as_str() {
+                    "M1" | "M2" => physical.reserved.push(Reservation {
+                        net,
+                        layer: usize::from(shape.layer == "M2"),
+                        rect,
+                    }),
+                    "AA" => aa.push(rect),
+                    "NW" => wells.push((net, rect)),
+                    _ => {}
+                }
+                if shape.layer == layer {
+                    access_shapes.push(rect);
+                }
+            }
+            if access_shapes.is_empty() {
+                return Err(format!(
+                    "Missing {layer} geometry for {}/{}.",
+                    terminal.instance, terminal.terminal
+                ));
+            }
+            if layer != "NW" {
+                let n = access_shapes.len() as f64;
+                targets[net].push(
+                    access_shapes
+                        .iter()
+                        .map(|b| b.center())
+                        .fold([0.0, 0.0], |[x, y], [a, b]| [x + a / n, y + b / n]),
+                );
+            }
+            shapes.push((net, layer, access_shapes));
+        }
+        for port in spec.ports {
+            let net = index(&port.net)?;
+            let pin = port.pin;
+            if physical.access[net].port.is_some()
+                || pin.layer > 1
+                || pin.x >= args.grid_width
+                || pin.y >= args.grid_height
+            {
+                return Err(format!("Invalid or repeated SMIC55 port {}.", port.net));
+            }
+            let at = xy(pin);
+            let rect = Rect::around(at, PORT_RADIUS);
+            if !physical.clear(net, pin.layer, rect) {
+                return Err(format!("Port {} overlaps foreign metal.", port.net));
+            }
+            physical.reserved.push(Reservation {
+                net,
+                layer: pin.layer,
+                rect,
+            });
+            targets[net].push(at);
+            if !args.nets[net].pins.contains(&pin) {
+                args.nets[net].pins.push(pin);
+            }
+            physical.access[net].port = Some(port);
+        }
+        let target_y = |net: usize, default: f64| {
+            let mut ys: Vec<_> = targets[net].iter().map(|p| p[1]).collect();
+            ys.sort_by(f64::total_cmp);
+            if ys.is_empty() {
+                default
+            } else {
+                (ys[(ys.len() - 1) / 2] + ys[ys.len() / 2]) / 2.0
+            }
+        };
+        for tap in spec.taps {
+            let net = index(&tap.net)?;
+            let at = tap.at_um.map(dbu);
+            let [x, y] = tap.at_um;
+            if !x.is_finite()
+                || !y.is_finite()
+                || (x - at[0]).abs() > 1e-9
+                || (y - at[1]).abs() > 1e-9
+            {
+                return Err("Tap coordinates must lie on the SMIC55 database grid.".into());
+            }
+            let outside_diffusion = aa
+                .iter()
+                .all(|r| !r.touches(Rect::around(at, 0.06), METAL_CLEARANCE));
+            let definition = if let Some(bbox) = tap.nwell_bbox_um {
+                let well = Rect::check(bbox)?;
+                if !well.encloses(Rect::around(at, 0.20))
+                    || wells
+                        .iter()
+                        .any(|&(other, r)| other != net && r.touches(well, 0.0))
+                {
+                    return Err("Invalid SMIC55 N-well tap placement.".into());
+                }
+                physical.access[net].wells.push(well);
+                "M1_NW"
+            } else {
+                if wells
+                    .iter()
+                    .any(|&(_, r)| r.touches(Rect::around(at, 0.06), METAL_CLEARANCE))
+                {
+                    return Err("Substrate tap lies near a device N-well.".into());
+                }
+                "M1_SUB"
+            };
+            if !outside_diffusion || !physical.add_access(args, net, at, Some(definition)) {
+                return Err(format!("No clear tap access on {}.", tap.net));
+            }
+        }
+        for (terminal, (net, layer, boxes)) in spec.terminals.into_iter().zip(shapes) {
+            if layer == "NW" {
+                if boxes
+                    .iter()
+                    .any(|&r| !physical.access[net].wells.iter().any(|w| w.touches(r, 0.0)))
+                {
+                    return Err(format!(
+                        "Missing joined N-well tap for {}.",
+                        terminal.instance
+                    ));
+                }
+            } else {
+                let mut positions = Vec::new();
+                for b in boxes {
+                    let [x, y] = b.center();
+                    if layer == "GT" {
+                        positions.push([x, y]);
+                    } else {
+                        let low = b.0[1] + 0.04;
+                        let high = b.0[3] - 0.04;
+                        if low <= high {
+                            positions.extend([
+                                [x, target_y(net, y).clamp(low, high)],
+                                [x, low],
+                                [x, high],
+                            ]);
+                        }
+                        positions.push([x, y]);
+                    }
+                }
+                positions.sort_by(|a, b| {
+                    (a[1] - target_y(net, a[1]))
+                        .abs()
+                        .total_cmp(&(b[1] - target_y(net, b[1])).abs())
+                });
+                let gate_via = (layer == "GT").then_some("M1_GT");
+                if !positions
+                    .into_iter()
+                    .any(|p| physical.add_access(args, net, p.map(dbu), gate_via))
+                {
+                    return Err(format!(
+                        "No clear metal access for {}/{}.",
+                        terminal.instance, terminal.terminal
+                    ));
+                }
+            }
+            physical.access[net]
+                .terminals
+                .push((terminal.instance, terminal.terminal));
+        }
+        Ok(Some(physical))
+    }
+
+    fn clear(&self, net: usize, layer: usize, rect: Rect) -> bool {
+        self.reserved
+            .iter()
+            .all(|r| r.net == net || r.layer != layer || !rect.touches(r.rect, METAL_CLEARANCE))
+    }
+
+    fn add_access(
+        &mut self,
+        args: &mut RouteArgs,
+        net: usize,
+        at: [f64; 2],
+        lower_via: Option<&'static str>,
+    ) -> bool {
+        let via_rect = Rect::around(at, VIA_RADIUS);
+        if !self.clear(net, 0, via_rect) || !self.clear(net, 1, via_rect) {
+            return false;
+        }
+        let pitch = args.pitch_um;
+        let width = args.width_um.unwrap() / 2.0;
+        let [x, y] = at;
+        let fx = (x - args.origin_x_um) / pitch;
+        let fy = (y - args.origin_y_um) / pitch;
+        if fx < -1.0 || fy < -1.0 || fx > args.grid_width as f64 || fy > args.grid_height as f64 {
+            return false;
+        }
+        let mut options = Vec::new();
+        for gy in (fy.round() as i32 - 1).max(0)
+            ..=(fy.round() as i32 + 1).min(args.grid_height as i32 - 1)
+        {
+            for gx in (fx.round() as i32 - 1).max(0)
+                ..=(fx.round() as i32 + 1).min(args.grid_width as i32 - 1)
+            {
+                let point = Point {
+                    x: gx as usize,
+                    y: gy as usize,
+                    layer: 1,
+                };
+                let u = dbu(args.origin_x_um + gx as f64 * pitch);
+                let v = dbu(args.origin_y_um + gy as f64 * pitch);
+                options.push(((u - x).abs() + (v - y).abs(), point, [u, v]));
+            }
+        }
+        options.sort_by(|a, b| a.0.total_cmp(&b.0));
+        for (_, pin, [u, v]) in options {
+            if args
+                .nets
+                .iter()
+                .enumerate()
+                .any(|(i, n)| i != net && n.pins.contains(&pin))
+                || args.obstacles.iter().any(|o| {
+                    o.layer == 1 && (o.x1..=o.x2).contains(&pin.x) && (o.y1..=o.y2).contains(&pin.y)
+                })
+            {
+                continue;
+            }
+            for elbow in [[u, y], [x, v]] {
+                let edges = [(at, elbow), (elbow, [u, v])];
+                if edges
+                    .iter()
+                    .any(|&(a, b)| !self.clear(net, 1, Rect::wire(a, b, width)))
+                {
+                    continue;
+                }
+                for layer in 0..=1 {
+                    self.reserved.push(Reservation {
+                        net,
+                        layer,
+                        rect: via_rect,
+                    });
+                }
+                for ([a, b], [c, d]) in edges {
+                    if [a, b] != [c, d] {
+                        self.reserved.push(Reservation {
+                            net,
+                            layer: 1,
+                            rect: Rect::wire([a, b], [c, d], width),
+                        });
+                        self.access[net].segments.push(Segment {
+                            layer: 1,
+                            x1_um: a,
+                            y1_um: b,
+                            x2_um: c,
+                            y2_um: d,
+                        });
+                    }
+                }
+                for definition in lower_via.into_iter().chain(["M2_M1"]) {
+                    self.access[net].vias.push(DropVia {
+                        definition,
+                        at_um: at,
+                    });
+                }
+                if !args.nets[net].pins.contains(&pin) {
+                    args.nets[net].pins.push(pin);
+                }
+                return true;
+            }
+        }
+        false
+    }
 }
 
 struct Grid {
@@ -156,6 +629,7 @@ struct Router {
     axis_twice: usize,
     partners: Vec<Option<usize>>,
     routes: Vec<Option<RoutedNet>>,
+    physical: Option<Physical>,
 }
 
 impl Router {
@@ -177,6 +651,7 @@ impl Router {
         if args.nets.is_empty() || args.nets.len() > MAX_NETS {
             return Err(format!("Provide between 1 and {MAX_NETS} nets."));
         }
+        let physical = Physical::prepare(&mut args)?;
         let mut names = HashMap::new();
         let mut weights = Vec::new();
         let mut layers = args.layer_weights.len().max(1);
@@ -189,9 +664,9 @@ impl Router {
                 return Err(format!("Duplicate net name: {}.", net.name));
             }
             pin_count += net.pins.len();
-            if net.pins.len() < 2 || pin_count > MAX_PINS {
+            if net.pins.len() < if physical.is_some() { 1 } else { 2 } || pin_count > MAX_PINS {
                 return Err(format!(
-                    "Each net needs two pins, with at most {MAX_PINS} pins overall."
+                    "Each net needs at least one SMIC55 or two abstract grid pins, with at most {MAX_PINS} pins overall."
                 ));
             }
             for point in &net.pins {
@@ -333,6 +808,7 @@ impl Router {
             costs,
             axis_twice: (2.0 * axis) as usize,
             partners,
+            physical,
         })
     }
 
@@ -431,6 +907,24 @@ impl Router {
                 {
                     continue;
                 }
+                if let Some(physical) = &self.physical {
+                    let dest = self.grid.point(next);
+                    let (x, y) = self.xy(point);
+                    let (u, v) = self.xy(dest);
+                    if point.layer == dest.layer {
+                        let rect = Rect::wire([x, y], [u, v], self.args.width_um.unwrap() / 2.0);
+                        if !physical.clear(net, point.layer, rect) {
+                            continue;
+                        }
+                    } else {
+                        let rect = Rect::around([x, y], VIA_RADIUS);
+                        if !physical.clear(net, point.layer, rect)
+                            || !physical.clear(net, dest.layer, rect)
+                        {
+                            continue;
+                        }
+                    }
+                }
                 let cost = entry.cost + self.step_cost(net, point, next, mirror);
                 if cost < costs[next] {
                     costs[next] = cost;
@@ -506,6 +1000,7 @@ impl Router {
                 vias: 0,
                 segments: Vec::new(),
                 via_points: Vec::new(),
+                pin_access_vias: &[],
             };
             if let Some(other) = self.partners[index]
                 .filter(|&other| other > index)
@@ -568,14 +1063,27 @@ impl Router {
             }
             output.vias = output.via_points.len();
             output.wirelength_um = wire_steps as f64 * self.args.pitch_um;
-            // Use the same scoring formula for both routing modes.
+            if let Some(physical) = &self.physical {
+                let access = &physical.access[index];
+                output.pin_access_vias = &access.vias;
+                output.vias += access.vias.len();
+                for segment in &access.segments {
+                    let distance = (segment.x2_um - segment.x1_um).abs()
+                        + (segment.y2_um - segment.y1_um).abs();
+                    output.wirelength_um += distance;
+                    parasitic += (1.0 + self.costs.layer[segment.layer]) * distance;
+                }
+                output.segments.extend(access.segments.iter().copied());
+            }
+            // Routing weights are included in the score if supplied.
             parasitic_cost_score +=
                 self.costs.net[index] * (parasitic + DEFAULT_VIA_COST * output.vias as f64);
             total_wirelength_um += output.wirelength_um;
             total_vias += output.vias;
             nets.push(output);
         }
-        let skill = self.args.emit_skill.then(|| self.skill_preview(&nets));
+        let skill = (self.args.emit_skill && (self.physical.is_none() || failed_nets.is_empty()))
+            .then(|| self.skill_preview(&nets));
         let mut result = json!({
             "ok": failed_nets.is_empty(), "mode": self.args.mode, "routed_count": nets.len(), "failed_nets": failed_nets,
             "metrics": {
@@ -614,6 +1122,9 @@ impl Router {
     }
 
     fn skill_preview(&self, nets: &[NetOutput<'_>]) -> String {
+        if let Some(physical) = &self.physical {
+            return self.oa_skill(nets, physical);
+        }
         let width = self.args.width_um.unwrap_or(self.args.pitch_um / 2.0);
         let mut skill = String::from(
             "; Evaluate this procedure, then call icAgentDrawAnalogRoute(candidateCv)\n\
@@ -641,6 +1152,99 @@ impl Router {
         skill.push_str("  t\n)\n");
         skill
     }
+
+    fn oa_skill(&self, nets: &[NetOutput<'_>], physical: &Physical) -> String {
+        let mut skill = String::from(
+            r#"; Apply once to a freshly placed SMIC55 candidate, then save and reopen it.
+procedure(icAgentSmic55Rect(cv net layer box)
+ let((fig)
+  fig=dbCreateRect(cv list(layer "drawing") box)
+  unless(fig error("Cannot create route metal for %s" net~>name))
+  dbAddFigToNet(fig net)
+  fig
+ )
+)
+procedure(icAgentSmic55Via(cv tf name xy)
+ unless(dbCreateVia(cv techFindViaDefByName(tf name) xy "R0")
+  error("Cannot create via %s at %L" name xy))
+)
+procedure(icAgentDrawAnalogRoute(cv)
+ let((tf net inst term fig xy)
+  unless(cv && null(cv~>shapes) && null(cv~>vias) && null(cv~>nets)
+   error("Expected a freshly placed candidate cellview"))
+  tf=techGetTechFile(cv)
+  unless(tf && tf~>libName=="smic55llrf_121825" error("Expected the SMIC55 technology"))
+  foreach(name list("M1_GT" "M2_M1" "M1_NW" "M1_SUB")
+   unless(techFindViaDefByName(tf name) error("Missing via definition %s" name)))
+"#,
+        );
+        let half = self.args.width_um.unwrap() / 2.0;
+        for (net, access) in nets.iter().zip(&physical.access) {
+            let name = skill_string(net.name);
+            writeln!(skill, "  net=dbMakeNet(cv {name})").unwrap();
+            for (instance, terminal) in &access.terminals {
+                writeln!(
+                    skill,
+                    "  inst=dbFindAnyInstByName(cv {})",
+                    skill_string(instance)
+                )
+                .unwrap();
+                writeln!(
+                    skill,
+                    "  term=and(inst dbFindTermByName(inst~>master {}))",
+                    skill_string(terminal)
+                )
+                .unwrap();
+                writeln!(skill, "  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))").unwrap();
+            }
+            for &well in &access.wells {
+                writeln!(skill, "  icAgentSmic55Rect(cv net \"NW\" {})", well.skill()).unwrap();
+            }
+            for s in &net.segments {
+                let bounds = Rect::wire([s.x1_um, s.y1_um], [s.x2_um, s.y2_um], half).skill();
+                writeln!(
+                    skill,
+                    "  icAgentSmic55Rect(cv net \"M{}\" {bounds})",
+                    s.layer + 1
+                )
+                .unwrap();
+            }
+            for via in &net.via_points {
+                writeln!(
+                    skill,
+                    "  icAgentSmic55Via(cv tf \"M2_M1\" list({:.6} {:.6}))",
+                    via.x_um, via.y_um
+                )
+                .unwrap();
+            }
+            for via in &access.vias {
+                let [x, y] = via.at_um;
+                writeln!(
+                    skill,
+                    "  icAgentSmic55Via(cv tf \"{}\" list({x:.6} {y:.6}))",
+                    via.definition
+                )
+                .unwrap();
+            }
+            if let Some(port) = &access.port {
+                let (x, y) = self.xy(port.pin);
+                let layer = port.pin.layer + 1;
+                let bbox = Rect::around([x, y], PORT_RADIUS).skill();
+                let direction = match port.direction {
+                    Direction::Input => "input",
+                    Direction::Output => "output",
+                    Direction::InputOutput => "inputOutput",
+                };
+                writeln!(skill, "  xy=list({x:.6} {y:.6})").unwrap();
+                writeln!(skill, "  fig=icAgentSmic55Rect(cv net \"M{layer}\" {bbox})").unwrap();
+                writeln!(skill, "  term=dbCreateTerm(net {name} \"{direction}\")").unwrap();
+                writeln!(skill, "  unless(term && dbCreatePin(net fig {name} term) error(\"Cannot create SMIC55 port\"))").unwrap();
+                writeln!(skill, "  unless(dbCreateLabel(cv list(\"M{layer}\" \"drawing\") xy {name} \"centerLeft\" \"R0\" \"stick\" 0.42) error(\"Cannot create SMIC55 port label\"))").unwrap();
+            }
+        }
+        skill.push_str("  t\n )\n)\n");
+        skill
+    }
 }
 
 #[derive(Serialize)]
@@ -650,9 +1254,11 @@ struct NetOutput<'a> {
     vias: usize,
     segments: Vec<Segment>,
     via_points: Vec<Via>,
+    #[serde(skip_serializing_if = "<[_]>::is_empty")]
+    pin_access_vias: &'a [DropVia],
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Copy, Serialize)]
 struct Segment {
     layer: usize,
     x1_um: f64,
@@ -778,11 +1384,9 @@ mod tests {
         for (index, net) in output["nets"].as_array().unwrap().iter().enumerate() {
             let n = |value: &Value| value.as_f64().unwrap() as usize;
             let mut claim = |x, y, layer| {
-                assert!(
-                    owners
-                        .insert((x, y, layer), index)
-                        .is_none_or(|previous| previous == index)
-                );
+                assert!(owners
+                    .insert((x, y, layer), index)
+                    .is_none_or(|previous| previous == index));
             };
             for s in net["segments"].as_array().unwrap() {
                 let (x1, x2, y1, y2) = (
@@ -855,6 +1459,107 @@ mod tests {
                 "{key}"
             );
         }
+    }
+
+    fn smic55_fixture() -> Value {
+        json!({
+            "mode":"standard_astar","grid_width":13,"grid_height":13,"pitch_um":0.5,
+            "origin_x_um":-3.0,"origin_y_um":-3.0,"emit_skill":true,
+            "nets":[{"name":"in"},{"name":"vdd"},{"name":"vss"}],
+            "smic55":{
+                "terminals":[
+                    {"net":"in","instance":"P1","terminal":"G","shapes":[
+                        {"layer":"GT","bbox_um":[-0.42,-0.12,0.74,-0.03]},
+                        {"layer":"GT","bbox_um":[-0.42,1.32,0.74,1.41]}
+                    ]},
+                    {"net":"vdd","instance":"P1","terminal":"B","shapes":[
+                        {"layer":"NW","bbox_um":[-0.75,-0.2,0.99,1.5]}
+                    ]}
+                ],
+                "ports":[
+                    {"net":"in","pin":pin(0,6,1),"direction":"input"},
+                    {"net":"vdd","pin":pin(6,11,1),"direction":"input_output"},
+                    {"net":"vss","pin":pin(6,0,1),"direction":"input_output"}
+                ],
+                "taps":[
+                    {"net":"vdd","at_um":[0.5,1.8],"nwell_bbox_um":[-0.75,-0.2,0.99,2.2]},
+                    {"net":"vss","at_um":[-0.5,-1.63]}
+                ]
+            }
+        })
+    }
+
+    #[test]
+    fn emits_smic55_vias_at_off_grid_gate_and_tap_positions_with_oa_ports() {
+        let result = run(smic55_fixture());
+        assert_eq!(result["ok"], true);
+        assert_eq!(result["routed_count"], 3);
+        assert_eq!(
+            result["nets"][0]["pin_access_vias"][0],
+            json!({"definition":"M1_GT","at_um":[0.16,-0.075]})
+        );
+        assert_eq!(
+            result["nets"][1]["pin_access_vias"][0]["definition"],
+            "M1_NW"
+        );
+        assert_eq!(
+            result["nets"][2]["pin_access_vias"][0]["definition"],
+            "M1_SUB"
+        );
+        assert!(result["metrics"]["total_vias"].as_u64().unwrap() >= 6);
+        assert!(result["nets"][0]["segments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["x1_um"] == 0.16 && s["y1_um"] == -0.075));
+        let skill = result["skill_preview"].as_str().unwrap();
+        assert!(skill.contains("dbCreateInstTerm"));
+        assert!(skill.contains("dbCreateVia"));
+        assert!(skill.contains("dbCreatePin"));
+        assert!(skill.contains("dbCreateLabel"));
+        assert!(skill.contains(r#"icAgentSmic55Via(cv tf "M1_GT" list(0.160000 -0.075000))"#));
+    }
+
+    #[test]
+    fn physical_route_checks_edges_between_grid_points_against_foreign_pin_metal() {
+        let mut args = smic55_fixture();
+        args["nets"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"name":"cross","pins":[pin(1,6,0),pin(11,6,0)]}));
+        args["smic55"]["terminals"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({
+                "net":"vdd","instance":"P1","terminal":"D","shapes":[
+                    {"layer":"M1","bbox_um":[0.225,-0.25,0.275,0.25]}
+                ]
+            }));
+        let result = run(args);
+        assert_eq!(result["ok"], true);
+        for s in result["nets"][3]["segments"].as_array().unwrap() {
+            if s["layer"] == 0 {
+                let coord = |k: &str| s[k].as_f64().unwrap();
+                assert!(!Rect::wire(
+                    [coord("x1_um"), coord("y1_um")],
+                    [coord("x2_um"), coord("y2_um")],
+                    0.09
+                )
+                .touches(Rect([0.225, -0.25, 0.275, 0.25]), METAL_CLEARANCE));
+            }
+        }
+    }
+
+    #[test]
+    fn smic55_does_not_emit_partial_skill_when_a_physical_net_fails() {
+        let mut args = smic55_fixture();
+        args["obstacles"] = json!([
+            {"x1":1,"x2":1,"y1":0,"y2":12,"layer":0},
+            {"x1":1,"x2":1,"y1":0,"y2":12,"layer":1}
+        ]);
+        let result = run(args);
+        assert_eq!(result["failed_nets"], json!(["in"]));
+        assert!(result.get("skill_preview").is_none());
     }
 
     #[test]

@@ -368,7 +368,17 @@ fn skill_list(bytes: &[u8]) -> BridgeResult<Vec<Value>> {
                 *input = rest;
                 match atom {
                     "nil" => Some(Value::Null),
-                    _ => atom.parse::<u64>().ok().map(|n| json!(n)),
+                    _ => atom
+                        .parse::<u64>()
+                        .map(|n| json!(n))
+                        .or_else(|_| atom.parse::<i64>().map(|n| json!(n)))
+                        .ok()
+                        .or_else(|| {
+                            atom.parse::<f64>()
+                                .ok()
+                                .filter(|n| n.is_finite())
+                                .map(|n| json!(n))
+                        }),
                 }
             }
         }
@@ -884,6 +894,143 @@ pub(crate) struct SetInstanceParamsArgs {
     timeout_secs: Option<u64>,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ExtractPinsArgs {
+    library: String,
+    cell: String,
+    view: Option<String>,
+    timeout_secs: Option<u64>,
+}
+
+fn extract_pins_skill(view: &[String]) -> String {
+    format!(
+        r#"let((cv result rows pins box)
+          cv=dbOpenCellViewByType({} "" "r")
+          unless(cv error("Cannot open the requested cellview read-only"))
+          unwindProtect(
+            progn(
+              foreach(inst cv~>instances
+                pins=nil
+                foreach(term inst~>master~>terminals
+                  foreach(pin term~>pins
+                    foreach(fig pin~>figs
+                      when(fig~>bBox && fig~>layerName
+                        box=dbTransformBBox(fig~>bBox inst~>transform)
+                        pins=cons(list(term~>name fig~>layerName append(car(box) cadr(box))) pins)
+                      )
+                    )
+                  )
+                )
+                box=inst~>bBox
+                rows=cons(list(inst~>name inst~>libName inst~>cellName inst~>orient
+                               inst~>xy append(car(box) cadr(box)) reverse(pins)) rows)
+              )
+              box=cv~>bBox
+              result=list(cv~>libName cv~>cellName cv~>viewName
+                          append(car(box) cadr(box)) reverse(rows))
+            )
+            dbClose(cv)
+          )
+          result
+        )"#,
+        skill_names(view)
+    )
+}
+
+fn coordinates<const N: usize>(value: &Value) -> BridgeResult<[f64; N]> {
+    let values = value
+        .as_array()
+        .filter(|values| values.len() == N)
+        .ok_or("Invalid OA coordinate array")?;
+    let mut result = [0.0; N];
+    for (coordinate, value) in result.iter_mut().zip(values) {
+        *coordinate = value.as_f64().ok_or("Invalid OA coordinate")?;
+    }
+    Ok(result)
+}
+
+fn decode_pins(data: &[Value], view: &[String; 3]) -> BridgeResult<Value> {
+    let [library, cell, view_name, bbox, instances] = data else {
+        return Err("Incomplete CIW pin extraction result".into());
+    };
+    if [library, cell, view_name]
+        .into_iter()
+        .zip(view)
+        .any(|(returned, requested)| returned.as_str() != Some(requested))
+    {
+        return Err("The CIW returned a different cellview".into());
+    }
+    let cell_bbox = coordinates::<4>(bbox)?;
+    let mut rows = Vec::new();
+    for row in oa_list(instances)? {
+        let [name, lib, cell, orient, origin, bbox, pins] = oa_list(row)? else {
+            return Err("Malformed instance in pin extraction".into());
+        };
+        if ![name, lib, cell, orient].into_iter().all(Value::is_string) {
+            return Err("Malformed instance name, master, or orientation in pin extraction".into());
+        }
+        let mut shapes = Vec::new();
+        for pin in oa_list(pins)? {
+            let [terminal, layer, bbox] = oa_list(pin)? else {
+                return Err("Malformed pin in pin extraction".into());
+            };
+            if !terminal.is_string() || !layer.is_string() {
+                return Err("Malformed terminal or layer in pin extraction".into());
+            }
+            let [x1, y1, x2, y2] = coordinates::<4>(bbox)?;
+            shapes.push(json!({
+                "terminal": terminal, "layer": layer,
+                "center_um": [x1 * 0.5 + x2 * 0.5, y1 * 0.5 + y2 * 0.5],
+                "bbox_um": [x1, y1, x2, y2]
+            }));
+        }
+        rows.push(json!({
+            "name": name, "lib": lib, "cell": cell, "orient": orient,
+            "origin_um": coordinates::<2>(origin)?, "bbox_um": coordinates::<4>(bbox)?,
+            "pins": shapes
+        }));
+    }
+    Ok(json!({
+        "ok": true, "library": library, "cell": cell, "view": view_name,
+        "cell_bbox_um": cell_bbox, "instances": rows
+    }))
+}
+
+pub(crate) fn extract_pins(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    args: ExtractPinsArgs,
+) -> BridgeResult<Value> {
+    let view = [
+        args.library,
+        args.cell,
+        args.view.unwrap_or_else(|| "layout".into()),
+    ];
+    validate_cellview(Some(&view))?;
+    let timeout = args.timeout_secs.unwrap_or(60);
+    if !(1..=120).contains(&timeout) {
+        return Err("timeout_secs must be between 1 and 120".into());
+    }
+    let project = project
+        .filter(|path| !path.trim().is_empty())
+        .ok_or("Pin extraction requires a bound project")?;
+    with_project_ciw(
+        ssh,
+        Some(project),
+        None,
+        false,
+        timeout,
+        timeout,
+        |target, _, session, _| {
+            with_authenticated_ciw(target, session, |eval| {
+                let data = eval(&extract_pins_skill(&view))?;
+                decode_pins(&data, &view)
+            })
+        },
+    )
+}
+
 fn skill_names(names: &[String]) -> String {
     names
         .iter()
@@ -1238,6 +1385,50 @@ fn with_project_ciw(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn extracts_pin_geometry_from_signed_and_fractional_oa_coordinates() {
+        let view = ["lib".into(), "filter".into(), "layout".into()];
+        let skill = extract_pins_skill(&view);
+        assert!(skill.contains(r#"dbOpenCellViewByType("lib" "filter" "layout" "" "r")"#));
+        assert!(skill.contains("dbTransformBBox(fig~>bBox inst~>transform)"));
+        let data = skill_list(
+            br#"("lib" "filter" "layout" (-4 -2 12 12)
+                (("MN1" "pdk" "nmos" "MX" (-1.2 3e-1) (-2 0 0 2)
+                  (("G" "GT" (-1.5 0.25 -0.5 0.75))))
+                 ("no_pins" "pdk" "marker" "R0" (0 0) (0 0 1 1) nil)))"#,
+        )
+        .unwrap();
+        let result = decode_pins(&data, &view).unwrap();
+        assert_eq!(result["cell_bbox_um"], json!([-4.0, -2.0, 12.0, 12.0]));
+        assert_eq!(result["instances"][0]["origin_um"], json!([-1.2, 0.3]));
+        assert_eq!(
+            result["instances"][0]["pins"][0],
+            json!({
+                "terminal": "G", "layer": "GT", "center_um": [-1.0, 0.5],
+                "bbox_um": [-1.5, 0.25, -0.5, 0.75]
+            })
+        );
+        assert_eq!(result["instances"][1]["pins"], json!([]));
+    }
+
+    #[test]
+    fn pin_decoder_rejects_mismatched_view_and_invalid_geometry() {
+        let view = ["lib".into(), "filter".into(), "layout".into()];
+        let invalid = skill_list(br#"("lib" "filter" "layout" (0 1 2) nil)"#).unwrap();
+        assert!(
+            decode_pins(&invalid, &view)
+                .unwrap_err()
+                .contains("coordinate")
+        );
+        let wrong = skill_list(br#"("lib" "filter" "schematic" (0 1 2 3) nil)"#).unwrap();
+        assert!(
+            decode_pins(&wrong, &view)
+                .unwrap_err()
+                .contains("different cellview")
+        );
+        assert!(skill_list(b"(NaN)").is_err());
+    }
 
     #[test]
     fn structured_oa_actions_validate_before_connecting() {

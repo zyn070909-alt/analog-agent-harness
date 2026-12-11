@@ -1,0 +1,78 @@
+7db57785f84d7a57883ce64be853a84de7b91324cd88013ce096dee64d25dedc  pex/01_lvs_database.log
+Cumulative REPORT Time:                                  CPU =       0,     REAL =       0
+
+
+LVS completed. CORRECT. See report file: lvs.rep
+
+LVS completed.  CPU TIME = 0  REAL TIME = 0  LVHEAP = 152/162/231  MALLOC = 300/300/325  ELAPSED TIME = 17 (2026/12/11 19:41:55)
+
+--- LVS REPORT FILE = lvs.rep
+--- CALIBRE::LVS COMPARISON MODULE COMPLETED. TOTAL CPU TIME = 0  REAL TIME = 0  LVHEAP = 88/98/231  MALLOC = 300/300/325  ELAPSED TIME = 17 (2026/12/11 19:41:55)
+
+--- CALIBRE::LVS/xRC COMPLETED - Fri Dec 11 19:41:55 2026
+--- XDB CROSS REFERENCE DATABASE = svdb/basic_opamp_auto_gnn.xdb
+
+--- SPICE NETLIST FILE = svdb/basic_opamp_auto_gnn.sp
+--- CIRCUIT EXTRACTION REPORT FILE = lvs.rep.ext
+--- ERC PATHCHK RESULTS DATABASE = svdb/basic_opamp_auto_gnn.pathchk.erc
+--- ERC PATHCHK REPORT = svdb/basic_opamp_auto_gnn.pathchk.rep
+--- PERSISTENT HIERARCHICAL DATABASE(PHDB) = svdb/basic_opamp_auto_gnn.phdb
+--- QUERY DATABASE = svdb  TOP CELL = basic_opamp_auto_gnn
+--- TOTAL RULECHECKS EXECUTED = 9
+--- TOTAL RESULTS GENERATED = 0 (0)
+--- ERC RESULTS DATABASE FILE = erc.db (ASCII)
+--- ERC SUMMARY REPORT FILE = erc.rep
+
+--- GRAND TOTAL NON-HYPER + LVS COMPARE TOTAL  CPU TIME = 7  REAL TIME = 16  LVHEAP = 231 MALLOC = 329
+6bb53eddf9204b5dd15d5a5d2fe0e7e7debde85fdcf2009a47eff6cfedfbc0b4  pex/02_extract_rc.log
+// Net Extraction Summary:
+// -----------------------
+//
+//       CELL                                              Total Number of Nets          Total Extracted Nets          
+//      ------                                            ----------------------        ----------------------  
+//     basic_opamp_auto_gnn                                        8                             8                             
+//
+// -----------------------
+
+-----------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------
+----- CALIBRE xRC::HIERARCHICAL PARASITIC EXTRACTION COMPLETED - Fri Dec 11 19:42:09 2026 -----
+-----------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------
+
+
+  ========================================================================
+                  CALIBRE xRC WARNING / ERROR Summary
+  ------------------------------------------------------------------------
+                        xRC Warnings  =  379
+                          xRC Errors  =  0
+  ========================================================================
+
+--- TOTAL CPU TIME = 4  REAL TIME = 5  LVHEAP = 167/266/491  MALLOC = 1208/1208/1250  ELAPSED TIME = 13 (2026/12/11 19:42:09)
+
+914b86dab2e691e0585ad9fd8e0d803be4abcb59b1f3aa40bf7a03a1d81ab505  pex/03_write_netlist.log
+
+--------------------------------------------------------------------------------
+----                            PDB NET SUMMARY                             ----
+--------------------------------------------------------------------------------
+    pdb file name =          svdb/basic_opamp_auto_gnn.pdb
+    root cell name =         basic_opamp_auto_gnn
+    total nets =             8
+    top-level nets =         8
+    non-top-level nets =     0
+    degenerate nets =        0
+    merged nets =            0
+    error nets =             0
+
+
+  ========================================================================
+                  CALIBRE xRC WARNING / ERROR Summary
+  ------------------------------------------------------------------------
+                        xRC Warnings  =  378
+                          xRC Errors  =  0
+  ========================================================================
+
+
+--- CALIBRE xRC::FORMATTER COMPLETED - Fri Dec 11 19:42:20 2026
+--- TOTAL CPU TIME = 1  REAL TIME = 2  LVHEAP = 143/170/456  MALLOC = 498/498/536  ELAPSED TIME = 9 (2026/12/11 19:42:20)
+

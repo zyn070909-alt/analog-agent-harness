@@ -1,0 +1,47 @@
+// File: basic_opamp_auto_std.pex.scs
+// Created: Fri Dec 11 19:42:17 2026
+// Program "Calibre xRC"
+// Version "v2023.2_16.9"
+// 
+simulator lang=spectre
+include "basic_opamp_auto_std.pex.scs.pex"
+subckt basic_opamp_auto_std (  vss vdd ibias vout vinp vinn )
+// 
+// vinn	vinn
+// vinp	vinp
+// vout	vout
+// ibias	ibias
+// vdd	vdd
+// vss	vss
+D0_noxref ( N_vss_D0_noxref_pos N_vdd_D0_noxref_neg ) parasitic_nwd  \
+ area=1.32359e-10 pj=5.73e-05 m=1 l=2.286e-05 w=5.79e-06
+MN1 ( N_mirror_MN1_d N_vinp_MN1_g N_tail_MN1_s N_vss_D0_noxref_pos ) n12ll \
+ l=9.1e-07 w=1.9685e-05 ad=3.05117e-12 as=3.05117e-12 pd=3.968e-05 \
+ ps=3.968e-05 nrd=0.00787402 nrs=0.00787402 sa=1.55e-07 sb=1.55e-07 \
+ sca=0.481182 scb=7.39027e-09 scc=5.48167e-17 m=1 nf=1 sd=0
+MNTAIL ( N_tail_MNTAIL_d N_ibias_MNTAIL_g N_vss_MNTAIL_s N_vss_D0_noxref_pos ) \
+ n12ll l=5e-07 w=8e-06 ad=1.24e-12 as=1.24e-12 pd=1.631e-05 ps=1.631e-05 \
+ nrd=0.019375 nrs=0.019375 sa=1.55e-07 sb=1.55e-07 sca=0.617284 scb=1.3488e-08 \
+ scc=1.01303e-16 m=1 nf=1 sd=0
+MNREF ( N_ibias_MNREF_d N_ibias_MNREF_g N_vss_MNREF_s N_vss_D0_noxref_pos ) \
+ n12ll l=5e-07 w=8e-06 ad=1.24e-12 as=1.24e-12 pd=1.631e-05 ps=1.631e-05 \
+ nrd=0.019375 nrs=0.019375 sa=1.55e-07 sb=1.55e-07 sca=0.617284 scb=1.3488e-08 \
+ scc=1.01303e-16 m=1 nf=1 sd=0
+MN2 ( N_vout_MN2_d N_vinn_MN2_g N_tail_MN2_s N_vss_D0_noxref_pos ) n12ll \
+ l=9.1e-07 w=1.9685e-05 ad=3.05117e-12 as=3.05117e-12 pd=3.968e-05 \
+ ps=3.968e-05 nrd=0.00787402 nrs=0.00787402 sa=1.55e-07 sb=1.55e-07 \
+ sca=0.481182 scb=7.39027e-09 scc=5.48167e-17 m=1 nf=1 sd=0
+MP1 ( N_mirror_MP1_d N_mirror_MP1_g N_vdd_MP1_s N_vdd_D0_noxref_neg ) p12ll \
+ l=9.1e-07 w=2.187e-05 ad=3.38985e-12 as=3.38985e-12 pd=4.405e-05 ps=4.405e-05 \
+ nrd=0.00708733 nrs=0.00708733 sa=1.55e-07 sb=1.55e-07 sca=2.52049 \
+ scb=0.00123024 scc=1.06011e-05 m=1 nf=1 sd=0
+MP2 ( N_vout_MP2_d N_mirror_MP2_g N_vdd_MP2_s N_vdd_D0_noxref_neg ) p12ll \
+ l=9.1e-07 w=2.187e-05 ad=3.38985e-12 as=3.38985e-12 pd=4.405e-05 ps=4.405e-05 \
+ nrd=0.00708733 nrs=0.00708733 sa=1.55e-07 sb=1.55e-07 sca=2.52049 \
+ scb=0.00123024 scc=1.06011e-05 m=1 nf=1 sd=0
+// 
+include "basic_opamp_auto_std.pex.scs.basic_opamp_auto_std.pxi"
+// 
+ends basic_opamp_auto_std
+// 
+// 

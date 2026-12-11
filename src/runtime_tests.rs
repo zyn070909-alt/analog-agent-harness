@@ -793,6 +793,57 @@ fn eda_schemas_and_dispatch_reject_invalid_arguments() {
 }
 
 #[test]
+fn extract_pins_schema_and_runtime_dispatch() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let schemas = tools(false);
+    let schema = schemas
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["function"]["name"] == "virtuoso_extract_pins")
+        .unwrap();
+    let parameters = &schema["function"]["parameters"];
+    assert_eq!(parameters["additionalProperties"], false);
+    assert_eq!(parameters["required"], json!(["library", "cell"]));
+    assert_eq!(parameters["properties"]["view"]["default"], "layout");
+    assert_eq!(parameters["properties"]["timeout_secs"]["default"], 60);
+    assert_eq!(parameters["properties"]["timeout_secs"]["maximum"], 120);
+    for (args, expected) in [
+        (
+            json!({"library":"lib"}),
+            "Tool arguments do not match its schema.",
+        ),
+        (
+            json!({"library":"lib","cell":"cell","project":"/tmp"}),
+            "Tool arguments do not match its schema.",
+        ),
+        (
+            json!({"library":"lib","cell":"cell","view":" "}),
+            "nonblank printable ASCII",
+        ),
+        (
+            json!({"library":"lib","cell":"cell","timeout_secs":121}),
+            "between 1 and 120",
+        ),
+        (
+            json!({"library":"lib","cell":"cell"}),
+            "requires a bound project",
+        ),
+    ] {
+        let call = tool_call("pins", "virtuoso_extract_pins", args);
+        let result = execute(&directory, &session, &call);
+        assert_eq!(result["status"], "error");
+        assert!(
+            result["error"].as_str().unwrap().contains(expected),
+            "{result}"
+        );
+    }
+}
+
+#[test]
 fn analog_router_schema_and_runtime_dispatch() {
     let schema = tools(false)
         .as_array()
