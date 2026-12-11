@@ -1,0 +1,9 @@
+LAYOUT PATH "../basic_opamp.gds"
+LAYOUT PRIMARY "basic_opamp"
+SOURCE PATH "../source.cdl"
+SOURCE PRIMARY "basic_opamp"
+INCLUDE "pdk-xrc-local.lvs"
+INCLUDE "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/Calibre/PEX/rulefiles/TYP/rules.S"
+INCLUDE "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/Calibre/PEX/rulefiles/TYP/rules.R"
+INCLUDE "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/Calibre/PEX/rulefiles/TYP/rules.C"
+PEX NETLIST DISTRIBUTED "basic_opamp.pex.scs" SPECTRE SOURCE GROUND vss

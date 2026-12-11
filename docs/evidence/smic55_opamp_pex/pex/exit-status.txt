@@ -1,0 +1,3 @@
+01_lvs_database exit=0
+02_extract_rc exit=0
+03_write_netlist exit=0

@@ -1,0 +1,30 @@
+{
+  "pre": {
+    "gain_db": 39.158368311830245,
+    "ugb_hz": 50712640.00713094,
+    "phase_margin_deg": 80.94446669240916,
+    "idd_a": 7.753706896695303e-05,
+    "vout_v": 0.699406363823038,
+    "spectre_errors": 0,
+    "spectre_warnings": 0,
+    "spectre_notices": 3,
+    "parasitics": {
+      "resistors": 0,
+      "capacitors": 0
+    }
+  },
+  "post": {
+    "gain_db": 39.172045467532264,
+    "ugb_hz": 50178760.78781546,
+    "phase_margin_deg": 80.37761670159225,
+    "idd_a": 7.756393749091651e-05,
+    "vout_v": 0.7023709017827349,
+    "spectre_errors": 0,
+    "spectre_warnings": 1,
+    "spectre_notices": 2,
+    "parasitics": {
+      "resistors": 788,
+      "capacitors": 192
+    }
+  }
+}
