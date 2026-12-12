@@ -70,30 +70,32 @@ struct Net {
 
 impl Net {
     fn rail(&self) -> bool {
-        matches!(
-            self.name
-                .trim_end_matches('!')
-                .to_ascii_lowercase()
-                .as_str(),
-            "0" | "gnd"
-                | "ground"
-                | "vss"
-                | "vdd"
-                | "vcc"
-                | "vee"
-                | "vdda"
-                | "vssa"
-                | "avdd"
-                | "avss"
-                | "dvdd"
-                | "dvss"
-                | "agnd"
-                | "dgnd"
-        ) || (self.degrees[Port::Bulk as usize] > 0
-            && self.degrees[Port::Source as usize] > 0
-            && self.degrees[Port::Drain as usize] == 0
-            && self.degrees[Port::Gate as usize] == 0)
+        named_rail(&self.name)
+            || (self.degrees[Port::Bulk as usize] > 0
+                && self.degrees[Port::Source as usize] > 0
+                && self.degrees[Port::Drain as usize] == 0
+                && self.degrees[Port::Gate as usize] == 0)
     }
+}
+
+pub(crate) fn named_rail(name: &str) -> bool {
+    matches!(
+        name.trim_end_matches('!').to_ascii_lowercase().as_str(),
+        "0" | "gnd"
+            | "ground"
+            | "vss"
+            | "vdd"
+            | "vcc"
+            | "vee"
+            | "vdda"
+            | "vssa"
+            | "avdd"
+            | "avss"
+            | "dvdd"
+            | "dvss"
+            | "agnd"
+            | "dgnd"
+    )
 }
 
 #[derive(Default)]
@@ -152,11 +154,21 @@ fn dimension(value: &str) -> Option<f64> {
     (result.is_finite() && result > 0.0).then_some(result)
 }
 
-fn parameter(tokens: &[&str], names: &[&str], invalid: &mut bool) -> Option<f64> {
+fn parameter(
+    tokens: &[&str],
+    names: &[&str],
+    defaults: &BTreeMap<String, Option<f64>>,
+    invalid: &mut bool,
+) -> Option<f64> {
     let index = tokens.windows(2).position(|pair| {
         pair[1] == "=" && names.iter().any(|name| pair[0].eq_ignore_ascii_case(name))
     })?;
-    let value = tokens.get(index + 2).and_then(|token| dimension(token));
+    let value = tokens.get(index + 2).and_then(|token| {
+        dimension(token).or_else(|| {
+            let name = token.strip_prefix('{')?.strip_suffix('}')?;
+            defaults.get(&name.to_ascii_lowercase()).copied().flatten()
+        })
+    });
     *invalid |= value.is_none();
     value
 }
@@ -208,6 +220,7 @@ fn parse(
     }
     let rows = statements(text);
     let mut models = BTreeMap::new();
+    let mut parameters = BTreeMap::<_, BTreeMap<_, _>>::new();
     let mut scopes = BTreeMap::<String, Vec<&str>>::new();
     let mut top = Vec::new();
     let mut scope = None;
@@ -227,6 +240,14 @@ fn parse(
                 scope = Some(key);
             }
             ".ends" | "ends" => scope = None,
+            ".param" => {
+                let normalized = row.replace('=', " = ");
+                let tokens: Vec<_> = normalized.split_ascii_whitespace().skip(1).collect();
+                let defaults = parameters.entry(scope.clone()).or_default();
+                for assignment in tokens.windows(3).filter(|tokens| tokens[1] == "=") {
+                    defaults.insert(assignment[0].to_ascii_lowercase(), dimension(assignment[2]));
+                }
+            }
             ".model" | "model" => {
                 if let Some((name, kind)) = tokens.next().zip(tokens.next()) {
                     let kind = kind.split('(').next().unwrap_or("").to_ascii_lowercase();
@@ -285,6 +306,10 @@ fn parse(
         Scope::TopLevel => None,
         Scope::Subcircuit(name) => Some(name.clone()),
     };
+    let mut defaults = parameters.remove(&None).unwrap_or_default();
+    if let Some(local) = parameters.remove(&model_scope) {
+        defaults.extend(local);
+    }
     let mut graph = Graph::default();
     let mut net_indices = BTreeMap::new();
     let mut names = BTreeSet::new();
@@ -337,11 +362,11 @@ fn parse(
             model: (*model).to_owned(),
             polarity: kind,
             pins,
-            width: parameter(rest, &["w"], &mut invalid_dimensions),
-            finger_width: parameter(rest, &["fw"], &mut invalid_dimensions),
-            length: parameter(rest, &["l"], &mut invalid_dimensions),
-            fingers: parameter(rest, &["nf", "fingers"], &mut invalid_dimensions),
-            multiplicity: parameter(rest, &["m"], &mut invalid_dimensions),
+            width: parameter(rest, &["w"], &defaults, &mut invalid_dimensions),
+            finger_width: parameter(rest, &["fw"], &defaults, &mut invalid_dimensions),
+            length: parameter(rest, &["l"], &defaults, &mut invalid_dimensions),
+            fingers: parameter(rest, &["nf", "fingers"], &defaults, &mut invalid_dimensions),
+            multiplicity: parameter(rest, &["m"], &defaults, &mut invalid_dimensions),
             invalid_dimensions,
         });
     }

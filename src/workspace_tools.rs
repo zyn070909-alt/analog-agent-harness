@@ -110,6 +110,39 @@ impl Workspace {
         read_text(self.open(&self.project_path(path)?, false)?, READ_LIMIT)
     }
 
+    pub(super) fn read_pdf_text(&self, path: &str) -> Result<String> {
+        let pdf = self.open(&self.project_path(path)?, false)?;
+        let mut child = Command::new("pdftotext")
+            .args(["-layout", "-enc", "UTF-8", "-", "-"])
+            .stdin(Stdio::from(pdf))
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|error| match error.kind() {
+                io::ErrorKind::NotFound => "Install pdftotext or supply paper_text.".into(),
+                _ => format!("Cannot start pdftotext: {error}"),
+            })?;
+        let mut buffer = Vec::new();
+        let read = child
+            .stdout
+            .take()
+            .expect("piped stdout")
+            .take((READ_LIMIT + 1) as u64)
+            .read_to_end(&mut buffer);
+        if read.is_err() || buffer.len() > READ_LIMIT {
+            let _ = child.kill();
+        }
+        let status = child.wait().map_err(io_error)?;
+        read.map_err(io_error)?;
+        if buffer.len() > READ_LIMIT {
+            return Err("Extracted PDF text exceeds the 2 MiB limit.".into());
+        }
+        if !status.success() {
+            return Err("pdftotext failed to extract the PDF.".into());
+        }
+        String::from_utf8(buffer).map_err(|_| "Extracted PDF text is not valid UTF-8.".into())
+    }
+
     pub(super) fn read_file(&self, path: &str, start: usize, end: usize) -> Result<Value> {
         if start == 0 || end < start {
             return Err(

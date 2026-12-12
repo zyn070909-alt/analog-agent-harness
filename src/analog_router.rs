@@ -1,4 +1,5 @@
 use crate::bridge::skill_string;
+use crate::gnn_constraints::named_rail;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::cmp::Ordering;
@@ -75,7 +76,36 @@ pub(crate) struct RouteArgs {
     #[serde(default)]
     origin_y_um: f64,
     width_um: Option<f64>,
+    min_metal_width_um: Option<f64>,
+    power_rail_width_um: Option<f64>,
+    min_metal_spacing_um: Option<f64>,
     smic55: Option<Smic55>,
+}
+
+impl RouteArgs {
+    fn has_width_guardrail(&self) -> bool {
+        self.min_metal_width_um.is_some() || self.power_rail_width_um.is_some()
+    }
+
+    fn port_radius(&self, name: &str) -> f64 {
+        if self.has_width_guardrail() {
+            PORT_RADIUS.max(self.width_for_net(name) / 2.0)
+        } else {
+            PORT_RADIUS
+        }
+    }
+
+    fn width_for_net(&self, name: &str) -> f64 {
+        let width = self.width_um.unwrap_or(self.pitch_um / 2.0);
+        let rail_width = if named_rail(name) {
+            self.power_rail_width_um.unwrap_or(0.0)
+        } else {
+            0.0
+        };
+        width
+            .max(self.min_metal_width_um.unwrap_or(0.0))
+            .max(rail_width)
+    }
 }
 
 // The OA interface uses transformed layer boxes from virtuoso_extract_pins.
@@ -168,8 +198,12 @@ impl Rect {
     }
 
     fn skill(self) -> String {
+        self.skill_at_precision(6)
+    }
+
+    fn skill_at_precision(self, digits: usize) -> String {
         let [x, y, u, v] = self.0;
-        format!("list(list({x:.6} {y:.6}) list({u:.6} {v:.6}))")
+        format!("list(list({x:.digits$} {y:.digits$}) list({u:.digits$} {v:.digits$}))")
     }
 }
 
@@ -227,6 +261,13 @@ impl Physical {
                 .any(|&x| (dbu(x) - x).abs() > 1e-9)
         {
             return Err("SMIC55 needs 1 nm-aligned origin, pitch and half-width, pitch >= 0.35 um, and width 0.10–0.20 um.".into());
+        }
+        if [args.min_metal_width_um, args.power_rail_width_um]
+            .into_iter()
+            .flatten()
+            .any(|width| (dbu(width / 2.0) - width / 2.0).abs() > 1e-9)
+        {
+            return Err("SMIC55 minimum and power rail half-widths must align to 1 nm.".into());
         }
         if args.layer_weights.len() > 2
             || args.obstacles.iter().any(|o| o.layer > 1)
@@ -330,7 +371,7 @@ impl Physical {
                 return Err(format!("Invalid or repeated SMIC55 port {}.", port.net));
             }
             let at = xy(pin);
-            let rect = Rect::around(at, PORT_RADIUS);
+            let rect = Rect::around(at, args.port_radius(&port.net));
             if !physical.clear(net, pin.layer, rect) {
                 return Err(format!("Port {} overlaps foreign metal.", port.net));
             }
@@ -463,7 +504,7 @@ impl Physical {
             return false;
         }
         let pitch = args.pitch_um;
-        let width = args.width_um.unwrap() / 2.0;
+        let width = args.width_for_net(&args.nets[net].name) / 2.0;
         let [x, y] = at;
         let fx = (x - args.origin_x_um) / pitch;
         let fy = (y - args.origin_y_um) / pitch;
@@ -650,6 +691,26 @@ impl Router {
         if args.nets.is_empty() || args.nets.len() > MAX_NETS {
             return Err(format!("Provide between 1 and {MAX_NETS} nets."));
         }
+        validate_range("pitch_um", args.pitch_um, 0.000001, 10000.0)?;
+        validate_range("origin_x_um", args.origin_x_um, -1e6, 1e6)?;
+        validate_range("origin_y_um", args.origin_y_um, -1e6, 1e6)?;
+        for (name, width) in [
+            ("width_um", args.width_um),
+            ("min_metal_width_um", args.min_metal_width_um),
+            ("power_rail_width_um", args.power_rail_width_um),
+        ] {
+            if width.is_some_and(|width| !(0.0000005..args.pitch_um).contains(&width)) {
+                return Err(format!(
+                    "{name} must be at least 0.0000005 and strictly below pitch_um."
+                ));
+            }
+        }
+        if args
+            .min_metal_spacing_um
+            .is_some_and(|spacing| !spacing.is_finite() || spacing < 0.0)
+        {
+            return Err("min_metal_spacing_um must be finite and nonnegative.".into());
+        }
         let physical = Physical::prepare(&mut args)?;
         let mut names = HashMap::new();
         let mut weights = Vec::new();
@@ -718,13 +779,6 @@ impl Router {
                 "symmetry_axis_x must fall on a grid column or halfway between columns.".into(),
             );
         }
-        validate_range("pitch_um", args.pitch_um, 0.000001, 10000.0)?;
-        let width = args.width_um.unwrap_or(args.pitch_um / 2.0);
-        if !(0.0000005..args.pitch_um).contains(&width) {
-            return Err("width_um must be at least 0.0000005 and strictly below pitch_um.".into());
-        }
-        validate_range("origin_x_um", args.origin_x_um, -1e6, 1e6)?;
-        validate_range("origin_y_um", args.origin_y_um, -1e6, 1e6)?;
         let analog = args.mode == Mode::AnalogAware;
         let via_cost = args
             .via_cost
@@ -911,7 +965,11 @@ impl Router {
                     let (x, y) = self.xy(point);
                     let (u, v) = self.xy(dest);
                     if point.layer == dest.layer {
-                        let rect = Rect::wire([x, y], [u, v], self.args.width_um.unwrap() / 2.0);
+                        let rect = Rect::wire(
+                            [x, y],
+                            [u, v],
+                            self.args.width_for_net(&self.args.nets[net].name) / 2.0,
+                        );
                         if !physical.clear(net, point.layer, rect) {
                             continue;
                         }
@@ -995,6 +1053,10 @@ impl Router {
             let Some(route) = route else { continue };
             let mut output = NetOutput {
                 name: &self.args.nets[index].name,
+                width_um: self
+                    .args
+                    .has_width_guardrail()
+                    .then(|| self.args.width_for_net(&self.args.nets[index].name)),
                 wirelength_um: 0.0,
                 vias: 0,
                 segments: Vec::new(),
@@ -1081,10 +1143,20 @@ impl Router {
             total_vias += output.vias;
             nets.push(output);
         }
-        let skill = (self.args.emit_skill && (self.physical.is_none() || failed_nets.is_empty()))
-            .then(|| self.skill_preview(&nets));
+        let violations = self
+            .args
+            .min_metal_spacing_um
+            .map_or_else(Vec::new, |spacing| {
+                spacing_violations(&nets, spacing, |name| self.args.width_for_net(name))
+            });
+        let skill = (self.args.emit_skill
+            && violations.is_empty()
+            && (self.physical.is_none() || failed_nets.is_empty()))
+        .then(|| self.skill_preview(&nets));
         let mut result = json!({
-            "ok": failed_nets.is_empty(), "mode": self.args.mode, "routed_count": nets.len(), "failed_nets": failed_nets,
+            "ok": failed_nets.is_empty() && violations.is_empty(), "mode": self.args.mode,
+            "routed_count": nets.len(), "failed_nets": failed_nets,
+            "drc_spacing_violations": violations,
             "metrics": {
                 "total_wirelength_um": total_wirelength_um, "total_vias": total_vias,
                 "crosstalk_adjacencies": crosstalk_adjacencies,
@@ -1124,15 +1196,24 @@ impl Router {
         if let Some(physical) = &self.physical {
             return self.oa_skill(nets, physical);
         }
-        let width = self.args.width_um.unwrap_or(self.args.pitch_um / 2.0);
         let mut skill = String::from(
             "; Evaluate this procedure, then call icAgentDrawAnalogRoute(candidateCv)\n\
              ; Metal drawing only. Use the via coordinates with the candidate's PDK via definitions.\n\
              procedure(icAgentDrawAnalogRoute(cv)\n",
         );
         for net in nets {
+            let width = self.args.width_for_net(net.name);
             for segment in &net.segments {
                 let layer = segment.layer + 1;
+                if self.args.min_metal_spacing_um.is_some() {
+                    let bounds = segment.bounds(width).skill_at_precision(12);
+                    writeln!(
+                        skill,
+                        "  dbCreateRect(cv list(\"M{layer}\" \"drawing\") {bounds})"
+                    )
+                    .unwrap();
+                    continue;
+                }
                 writeln!(skill, "  dbCreatePath(cv list(\"M{layer}\" \"drawing\") list(list({:.12} {:.12}) list({:.12} {:.12})) {width:.12})",
                     segment.x1_um, segment.y1_um, segment.x2_um, segment.y2_um).unwrap();
             }
@@ -1177,8 +1258,8 @@ procedure(icAgentDrawAnalogRoute(cv)
    unless(techFindViaDefByName(tf name) error("Missing via definition %s" name)))
 "#,
         );
-        let half = self.args.width_um.unwrap() / 2.0;
         for (net, access) in nets.iter().zip(&physical.access) {
+            let width = self.args.width_for_net(net.name);
             let name = skill_string(net.name);
             writeln!(skill, "  net=dbMakeNet(cv {name})").unwrap();
             for (instance, terminal) in &access.terminals {
@@ -1200,7 +1281,7 @@ procedure(icAgentDrawAnalogRoute(cv)
                 writeln!(skill, "  icAgentSmic55Rect(cv net \"NW\" {})", well.skill()).unwrap();
             }
             for s in &net.segments {
-                let bounds = Rect::wire([s.x1_um, s.y1_um], [s.x2_um, s.y2_um], half).skill();
+                let bounds = s.bounds(width).skill();
                 writeln!(
                     skill,
                     "  icAgentSmic55Rect(cv net \"M{}\" {bounds})",
@@ -1228,7 +1309,7 @@ procedure(icAgentDrawAnalogRoute(cv)
             if let Some(port) = &access.port {
                 let (x, y) = self.xy(port.pin);
                 let layer = port.pin.layer + 1;
-                let bbox = Rect::around([x, y], PORT_RADIUS).skill();
+                let bbox = Rect::around([x, y], self.args.port_radius(net.name)).skill();
                 let direction = match port.direction {
                     Direction::Input => "input",
                     Direction::Output => "output",
@@ -1249,6 +1330,8 @@ procedure(icAgentDrawAnalogRoute(cv)
 #[derive(Serialize)]
 struct NetOutput<'a> {
     name: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    width_um: Option<f64>,
     wirelength_um: f64,
     vias: usize,
     segments: Vec<Segment>,
@@ -1264,6 +1347,74 @@ struct Segment {
     y1_um: f64,
     x2_um: f64,
     y2_um: f64,
+}
+
+impl Segment {
+    fn bounds(&self, width: f64) -> Rect {
+        Rect::wire(
+            [self.x1_um, self.y1_um],
+            [self.x2_um, self.y2_um],
+            width / 2.0,
+        )
+    }
+}
+
+#[derive(Serialize)]
+struct SpacingViolation<'a> {
+    layer: usize,
+    nets: [&'a str; 2],
+    segment_indices: [usize; 2],
+    clearance_um: f64,
+    required_um: f64,
+}
+
+fn spacing_violations<'a>(
+    nets: &[NetOutput<'a>],
+    required_um: f64,
+    width_for_net: impl Fn(&str) -> f64,
+) -> Vec<SpacingViolation<'a>> {
+    if required_um == 0.0 {
+        return Vec::new();
+    }
+    let mut layers: [Vec<_>; MAX_LAYERS] = std::array::from_fn(|_| Vec::new());
+    for (net_index, net) in nets.iter().enumerate() {
+        let width = width_for_net(net.name);
+        for (index, segment) in net.segments.iter().enumerate() {
+            layers[segment.layer].push((net_index, index, segment.bounds(width)));
+        }
+    }
+    let mut violations = Vec::new();
+    for (layer, segments) in layers.iter_mut().enumerate() {
+        segments.sort_by(|a, b| a.2 .0[0].total_cmp(&b.2 .0[0]));
+        for (i, &(net_a, seg_a, Rect([left, bottom, right, top]))) in segments.iter().enumerate() {
+            for &(net_b, seg_b, Rect([x1, y1, x2, y2])) in &segments[i + 1..] {
+                if x1 - right >= required_um {
+                    break;
+                }
+                if net_a == net_b {
+                    continue;
+                }
+                let dx = (x1 - right).max(left - x2).max(0.0);
+                let dy = (y1 - top).max(bottom - y2).max(0.0);
+                let clearance_um = dx.hypot(dy);
+                // Coordinate subtraction can round an exact match below the limit.
+                let coordinate_scale = [left, bottom, right, top, x1, y1, x2, y2]
+                    .into_iter()
+                    .map(f64::abs)
+                    .fold(required_um, f64::max);
+                if required_um - clearance_um > 4.0 * f64::EPSILON * coordinate_scale {
+                    violations.push(SpacingViolation {
+                        layer,
+                        nets: [nets[net_a].name, nets[net_b].name],
+                        segment_indices: [seg_a, seg_b],
+                        clearance_um,
+                        required_um,
+                    });
+                }
+            }
+        }
+    }
+    violations
 }
 
 #[derive(Serialize)]
@@ -1435,6 +1586,9 @@ mod tests {
         for (key, value) in [
             ("grid_width", json!(201)),
             ("width_um", json!(0.2)),
+            ("min_metal_width_um", json!(0.0)),
+            ("power_rail_width_um", json!(0.3)),
+            ("min_metal_spacing_um", json!(-0.01)),
             ("via_cost", json!(0.5)),
             ("symmetry_axis_x", json!(2.1)),
             ("symmetry_pairs", json!([["a", "missing"]])),
@@ -1458,6 +1612,62 @@ mod tests {
                 "{key}"
             );
         }
+    }
+
+    #[test]
+    fn checks_spacing_with_effective_rail_width_and_accepts_equality() {
+        let args = json!({
+            "mode":"standard_astar","grid_width":6,"grid_height":6,"pitch_um":1.0,
+            "nets":[{"name":"VDD!","pins":[pin(0,1,0),pin(4,1,0)]},
+                    {"name":"signal","pins":[pin(0,2,0),pin(4,2,0)]}],
+            "width_um":0.1,"min_metal_width_um":0.2,"power_rail_width_um":0.4,
+            "min_metal_spacing_um":0.7,"emit_skill":true
+        });
+        let output = run(args.clone());
+        assert_eq!(output["ok"], true);
+        assert_eq!(output["nets"][0]["width_um"], 0.4);
+        assert_eq!(output["nets"][1]["width_um"], 0.2);
+        assert_eq!(output["drc_spacing_violations"], json!([]));
+        let skill = output["skill_preview"].as_str().unwrap();
+        assert!(skill.contains("dbCreateRect"));
+        assert!(skill.contains("0.800000000000"));
+        assert!(skill.contains("1.200000000000"));
+
+        let mut invalid = args;
+        invalid["min_metal_spacing_um"] = json!(0.71);
+        let output = run(invalid.clone());
+        assert_eq!(output["ok"], false);
+        assert_eq!(output["failed_nets"], json!([]));
+        assert!(output.get("skill_preview").is_none());
+        let violations = output["drc_spacing_violations"].as_array().unwrap();
+        assert_eq!(violations.len(), 1);
+        assert_eq!(violations[0]["layer"], 0);
+        assert_eq!(violations[0]["nets"], json!(["VDD!", "signal"]));
+        assert_eq!(violations[0]["segment_indices"], json!([0, 0]));
+        assert!((violations[0]["clearance_um"].as_f64().unwrap() - 0.7).abs() < 1e-12);
+        assert_eq!(run(invalid), output);
+    }
+
+    #[test]
+    fn spacing_uses_corner_distance_and_ignores_other_layers() {
+        let mut args = json!({
+            "mode":"standard_astar","grid_width":6,"grid_height":6,"pitch_um":1.0,
+            "nets":[{"name":"a","pins":[pin(0,1,0),pin(2,1,0)]},
+                    {"name":"b","pins":[pin(3,2,0),pin(4,2,0)]}],
+            "width_um":0.2,"min_metal_spacing_um":1.0
+        });
+        assert_eq!(run(args.clone())["ok"], true);
+        args["min_metal_spacing_um"] = json!(1.2);
+        let output = run(args.clone());
+        assert_eq!(output["ok"], false);
+        let clearance = output["drc_spacing_violations"][0]["clearance_um"]
+            .as_f64()
+            .unwrap();
+        assert!((clearance - 0.8 * 2.0_f64.sqrt()).abs() < 1e-12);
+        args["nets"][1]["pins"] = json!([pin(3, 2, 1), pin(4, 2, 1)]);
+        let separated = run(args);
+        assert_eq!(separated["ok"], true);
+        assert_eq!(separated["drc_spacing_violations"], json!([]));
     }
 
     fn smic55_fixture() -> Value {
@@ -1520,12 +1730,30 @@ mod tests {
     }
 
     #[test]
+    fn physical_guardrails_size_rail_access_and_emit_widened_ports() {
+        let mut args = smic55_fixture();
+        args["min_metal_width_um"] = json!(0.20);
+        args["power_rail_width_um"] = json!(0.24);
+        args["min_metal_spacing_um"] = json!(0.08);
+        let output = run(args);
+        assert_eq!(output["ok"], true, "{output}");
+        assert_eq!(output["nets"][0]["width_um"], 0.20);
+        assert_eq!(output["nets"][1]["width_um"], 0.24);
+        assert_eq!(output["nets"][2]["width_um"], 0.24);
+        let skill = output["skill_preview"].as_str().unwrap();
+        assert!(skill.contains("list(list(-0.120000 2.380000) list(0.120000 2.620000))"));
+    }
+
+    #[test]
     fn routes_named_m1_terminal_with_its_original_oa_name() {
         let mut args = smic55_fixture();
-        args["smic55"]["terminals"].as_array_mut().unwrap().push(json!({
-            "net": "in", "instance": "U2", "terminal": "PLUS",
-            "shapes": [{"layer": "M1", "bbox_um": [1.95, 0.9, 2.05, 1.1]}]
-        }));
+        args["smic55"]["terminals"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({
+                "net": "in", "instance": "U2", "terminal": "PLUS",
+                "shapes": [{"layer": "M1", "bbox_um": [1.95, 0.9, 2.05, 1.1]}]
+            }));
         let result = run(args);
         assert_eq!(result["ok"], true);
         let skill = result["skill_preview"].as_str().unwrap();

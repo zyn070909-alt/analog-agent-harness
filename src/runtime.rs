@@ -588,6 +588,9 @@ fn tools(opamp_installed: bool) -> Value {
                     "origin_x_um": {"type": "number", "default": 0},
                     "origin_y_um": {"type": "number", "default": 0},
                     "width_um": {"type": "number", "minimum": 0.0000005, "description": "Metal width strictly below pitch. Defaults to 0.18 um for SMIC55 and half the pitch for abstract grids."},
+                    "min_metal_width_um": {"type": "number", "exclusiveMinimum": 0, "description": "Lower bound for all routed wire widths."},
+                    "power_rail_width_um": {"type": "number", "exclusiveMinimum": 0, "description": "Requested minimum wire width for recognized supply and ground nets."},
+                    "min_metal_spacing_um": {"type": "number", "minimum": 0, "description": "Reject routed segments with smaller edge-to-edge clearance on the same layer across distinct nets."},
                     "smic55": route_smic55
                 }
             }
@@ -595,6 +598,7 @@ fn tools(opamp_installed: bool) -> Value {
     });
     let mut tools = json!([
         crate::analog_placer::tool_schema(),
+        crate::paper_spec::tool_schema(),
         analog_route_layout,
         {
             "type": "function",
@@ -927,6 +931,7 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
          run_calibre_flow, run_spectre_compare, run_spectre_sim and optimize_circuit_params read existing design inputs and write evidence in fresh ic_agent_runs directories. diagnose_postlayout reads an existing Calibre and Spectre result without running EDA tools. \
          For a requested comparison, use pex.netlist_path whenever extraction succeeds, even if DRC reports core violations. \
          Prefer virtuoso_copy_cellview and virtuoso_set_instance_params for copying OA and editing instance parameters. \
+         Use parse_paper_spec to extract reported specs and draft a starter CDL for human topology review. \
          Use gnn_analyze_netlist for read-only MOS netlist constraint inference. Merge its router_hints into routing arguments. \
          Use analog_place_layout to plan netlist-driven MOS placement and generate SKILL for a fresh candidate. \
          Use analog_route_layout for grid routing and standard versus analog-aware comparisons without writing OA. \
@@ -1252,11 +1257,15 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
     let ssh = session.ssh.as_deref();
     let project = session.project.as_deref();
     let result = match function["name"].as_str() {
+        Some("parse_paper_spec") => {
+            parse_args(arguments).and_then(|args| crate::paper_spec::run(ssh, project, args))
+        }
         Some("gnn_analyze_netlist") => {
             parse_args(arguments).and_then(|args| crate::gnn_constraints::run(ssh, project, args))
         }
-        Some("analog_place_layout") => parse_args(arguments)
-            .and_then(|args| crate::analog_placer::run(ssh, project, args)),
+        Some("analog_place_layout") => {
+            parse_args(arguments).and_then(|args| crate::analog_placer::run(ssh, project, args))
+        }
         Some("analog_route_layout") => route_layout(ssh, project, arguments),
         Some("run_calibre_flow") => parse_args::<crate::eda_flow::CalibreArgs>(arguments)
             .and_then(|args| crate::eda_flow::run_calibre_flow(ssh, project, args)),

@@ -6,6 +6,7 @@ mod eda_flow;
 mod gnn_constraints;
 mod opamp;
 mod optimizer;
+mod paper_spec;
 mod runtime;
 mod skills;
 mod spectre_tools;

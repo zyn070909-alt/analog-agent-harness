@@ -1390,3 +1390,171 @@ fn analog_placer_dispatch_reads_only_bound_project_netlists() {
         assert_eq!(call(path)["status"], "error", "{path}");
     }
 }
+
+#[test]
+fn paper_spec_pipeline_dispatches_miller_cdl_through_gnn_and_placement() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let call = |name, args| execute(&directory, &session, &tool_call("pipeline", name, args));
+
+    let schema = tools(false)
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|schema| schema["function"]["name"] == "parse_paper_spec")
+        .unwrap()["function"]["parameters"]
+        .clone();
+    assert_eq!(schema["additionalProperties"], false);
+    assert_eq!(
+        schema["oneOf"],
+        json!([{"required":["paper_path"]}, {"required":["paper_text"]}])
+    );
+
+    fs::write(
+        fixture.0.join("paper.md"),
+        crate::paper_spec::MILLER_EXCERPT,
+    )
+    .unwrap();
+    let parse = call("parse_paper_spec", json!({"paper_path": "paper.md"}));
+    assert_eq!(parse["status"], "ok", "{parse}");
+    let paper = &parse["result"];
+    assert_eq!(paper["requires_human_netlist_review"], true);
+    assert_eq!(paper["topology_class"], "two_stage_miller_ota");
+
+    let gnn = call(
+        "gnn_analyze_netlist",
+        json!({
+            "netlist_text": paper["starter_cdl"], "subckt": paper["starter_subckt"]
+        }),
+    );
+    assert_eq!(gnn["status"], "ok", "{gnn}");
+    assert_eq!(gnn["result"]["device_count"], 8);
+    let pairs: Vec<_> = gnn["result"]["symmetry_device_pairs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|pair| pair["devices"].clone())
+        .collect();
+    assert!(pairs.contains(&json!(["MN1", "MN2"])), "{gnn}");
+
+    let place = call(
+        "analog_place_layout",
+        json!({
+            "netlist_text": paper["starter_cdl"], "subckt": gnn["result"]["resolved_subckt"],
+            "pdk_library": paper["target_pdk"], "symmetry_pairs": pairs,
+            "target_library": "TestLayout", "target_cell": "paper_miller_candidate"
+        }),
+    );
+    assert_eq!(place["status"], "ok", "{place}");
+    assert_eq!(place["result"]["device_count"], 8);
+    assert_eq!(place["result"]["overlap_count"], 0);
+    assert_eq!(place["result"]["symmetry_error_um"], 0.0);
+    let skill = place["result"]["skill_preview"].as_str().unwrap();
+    assert!(skill.contains("dbCreateParamInst"));
+    assert!(skill.contains("dbSave(cv)"));
+    assert!(skill.contains("\"paper_miller_candidate\""));
+
+    let optimize = call(
+        "optimize_circuit_params",
+        json!({
+            "netlist_path": "paper_testbench.scs",
+            "parameters": paper["optimizer_parameters"], "constraints": paper["optimizer_constraints"]
+        }),
+    );
+    assert_eq!(optimize["status"], "error");
+    assert!(
+        optimize["error"]
+            .as_str()
+            .unwrap()
+            .contains("paper_testbench.scs"),
+        "{optimize}"
+    );
+}
+
+#[test]
+fn paper_spec_dispatch_rejects_invalid_sources_and_workspace_escape() {
+    let fixture = Fixture::new();
+    let external = Fixture::new();
+    let outside = external.0.join("paper.txt");
+    fs::write(&outside, "CMOS inverter").unwrap();
+    std::os::unix::fs::symlink(&outside, fixture.0.join("external.txt")).unwrap();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    for args in [
+        json!({}),
+        json!({"paper_path": "x.txt", "paper_text": "CMOS inverter"}),
+        json!({"paper_text": " ", "target_pdk": "smic55llrf_121825"}),
+        json!({"paper_text": "CMOS inverter", "target_pdk": "invalid"}),
+        json!({"paper_text": "CMOS inverter", "unexpected": true}),
+        json!({"paper_path": "x.docx"}),
+        json!({"paper_path": "../paper.txt"}),
+        json!({"paper_path": "external.txt"}),
+        json!({"paper_path": outside}),
+    ] {
+        let receipt = execute(
+            &directory,
+            &session,
+            &tool_call("paper", "parse_paper_spec", args),
+        );
+        assert_eq!(receipt["status"], "error");
+    }
+}
+
+#[test]
+fn paper_spec_dispatch_extracts_a_searchable_pdf_when_converter_is_installed() {
+    use std::fmt::Write as _;
+
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let stream = "BT /F1 12 Tf 30 80 Td (CMOS inverter. Supply voltage: 1.2 V.) Tj ET";
+    let objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>".to_owned(),
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_owned(),
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 100] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>".to_owned(),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".to_owned(),
+        format!("<< /Length {} >>\nstream\n{stream}\nendstream", stream.len()),
+    ];
+    let mut pdf = String::from("%PDF-1.4\n");
+    let mut offsets = Vec::new();
+    for (index, object) in objects.iter().enumerate() {
+        offsets.push(pdf.len());
+        writeln!(pdf, "{} 0 obj\n{object}\nendobj", index + 1).unwrap();
+    }
+    let xref = pdf.len();
+    writeln!(pdf, "xref\n0 6\n0000000000 65535 f ").unwrap();
+    for offset in offsets {
+        writeln!(pdf, "{offset:010} 00000 n ").unwrap();
+    }
+    writeln!(
+        pdf,
+        "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF"
+    )
+    .unwrap();
+    fs::write(fixture.0.join("paper.pdf"), pdf).unwrap();
+    let receipt = execute(
+        &directory,
+        &session,
+        &tool_call(
+            "paper",
+            "parse_paper_spec",
+            json!({"paper_path": "paper.pdf"}),
+        ),
+    );
+    if std::process::Command::new("pdftotext")
+        .arg("-v")
+        .output()
+        .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
+    {
+        assert_eq!(receipt["status"], "error");
+        assert_eq!(receipt["error"], "Install pdftotext or supply paper_text.");
+    } else {
+        assert_eq!(receipt["status"], "ok", "{receipt}");
+        assert_eq!(receipt["result"]["topology_class"], "cmos_inverter");
+        assert_eq!(receipt["result"]["extracted_specs"]["vdd_v"], 1.2);
+    }
+}
