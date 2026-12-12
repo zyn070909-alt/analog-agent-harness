@@ -79,7 +79,8 @@ pub(crate) struct RouteArgs {
     min_metal_width_um: Option<f64>,
     power_rail_width_um: Option<f64>,
     min_metal_spacing_um: Option<f64>,
-    smic55: Option<Smic55>,
+    smic55: Option<OaRoute>,
+    smic110: Option<OaRoute>,
 }
 
 impl RouteArgs {
@@ -112,7 +113,7 @@ impl RouteArgs {
 // NW and substrate taps are placement inputs. Their metal access is routed like any other pin.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Smic55 {
+struct OaRoute {
     terminals: Vec<Terminal>,
     ports: Vec<Port>,
     taps: Vec<Tap>,
@@ -207,9 +208,43 @@ impl Rect {
     }
 }
 
-// Conservative routing-metal envelope for the four standard via definitions.
-// SMIC55 M2_M1 uses a 0.09 um cut and up to 0.03 um per-side enclosure.
-const VIA_RADIUS: f64 = 0.075;
+#[derive(Clone, Copy)]
+enum OaTechnology {
+    Smic55,
+    Smic110,
+}
+
+impl OaTechnology {
+    fn library(self) -> &'static str {
+        match self {
+            Self::Smic55 => "smic55llrf_121825",
+            Self::Smic110 => "smic11mmrf_1233",
+        }
+    }
+
+    // Conservative metal envelope shared by the gate, stack and body access vias.
+    fn via_radius(self) -> f64 {
+        match self {
+            Self::Smic55 => 0.075,
+            Self::Smic110 => 0.15,
+        }
+    }
+
+    fn clearance(self) -> f64 {
+        match self {
+            Self::Smic55 => METAL_CLEARANCE,
+            Self::Smic110 => 0.16,
+        }
+    }
+
+    fn label_suffix(self) -> &'static str {
+        match self {
+            Self::Smic55 => "",
+            Self::Smic110 => "TXT",
+        }
+    }
+}
+
 const METAL_CLEARANCE: f64 = 0.08;
 const PORT_RADIUS: f64 = 0.09;
 
@@ -235,6 +270,7 @@ struct Access {
 }
 
 struct Physical {
+    technology: OaTechnology,
     access: Vec<Access>,
     reserved: Vec<Reservation>,
 }
@@ -249,25 +285,32 @@ fn physical_name(value: &str) -> bool {
 
 impl Physical {
     fn prepare(args: &mut RouteArgs) -> Result<Option<Self>, String> {
-        let Some(spec) = args.smic55.take() else {
-            return Ok(None);
+        let (technology, spec) = match (args.smic55.take(), args.smic110.take()) {
+            (Some(spec), None) => (OaTechnology::Smic55, spec),
+            (None, Some(spec)) => (OaTechnology::Smic110, spec),
+            (None, None) => return Ok(None),
+            (Some(_), Some(_)) => return Err("Select one OA routing technology.".into()),
         };
-        let half = args.width_um.unwrap_or(0.18) / 2.0;
+        let (default_width, min_pitch, min_half, max_half) = match technology {
+            OaTechnology::Smic55 => (0.18, 0.35, 0.05, 0.10),
+            OaTechnology::Smic110 => (0.26, 0.5, 0.08, 0.20),
+        };
+        let half = args.width_um.unwrap_or(default_width) / 2.0;
         args.width_um = Some(half * 2.0);
-        if args.pitch_um < 0.35
-            || !(0.05..=0.10).contains(&half)
+        if args.pitch_um < min_pitch
+            || !(min_half..=max_half).contains(&half)
             || [args.pitch_um, args.origin_x_um, args.origin_y_um, half]
                 .iter()
                 .any(|&x| (dbu(x) - x).abs() > 1e-9)
         {
-            return Err("SMIC55 needs 1 nm-aligned origin, pitch and half-width, pitch >= 0.35 um, and width 0.10–0.20 um.".into());
+            return Err(format!("OA routing needs 1 nm-aligned origin, pitch and half-width, pitch >= {min_pitch} um, and width {}–{} um.", 2.0 * min_half, 2.0 * max_half));
         }
         if [args.min_metal_width_um, args.power_rail_width_um]
             .into_iter()
             .flatten()
             .any(|width| (dbu(width / 2.0) - width / 2.0).abs() > 1e-9)
         {
-            return Err("SMIC55 minimum and power rail half-widths must align to 1 nm.".into());
+            return Err("OA minimum and power rail half-widths must align to 1 nm.".into());
         }
         if args.layer_weights.len() > 2
             || args.obstacles.iter().any(|o| o.layer > 1)
@@ -276,7 +319,9 @@ impl Physical {
                 .iter()
                 .any(|n| !physical_name(&n.name) || n.pins.iter().any(|p| p.layer > 1))
         {
-            return Err("SMIC55 supports M1 and M2 only and requires valid OA net names.".into());
+            return Err(
+                "OA routing supports M1 and M2 only and requires valid OA net names.".into(),
+            );
         }
         if spec.terminals.len() + spec.taps.len() + spec.ports.len() > MAX_PINS
             || spec
@@ -284,13 +329,14 @@ impl Physical {
                 .iter()
                 .any(|t| t.shapes.is_empty() || t.shapes.len() > 64)
         {
-            return Err("Invalid count of SMIC55 terminals, shapes, ports or taps.".into());
+            return Err("Invalid count of OA terminals, shapes, ports or taps.".into());
         }
         while args.layer_weights.len() < 2 {
             args.layer_weights
                 .push(args.layer_weights.len() as f64 * 0.15);
         }
         let mut physical = Self {
+            technology,
             access: (0..args.nets.len()).map(|_| Access::default()).collect(),
             reserved: Vec::new(),
         };
@@ -304,7 +350,7 @@ impl Physical {
             names
                 .get(name)
                 .copied()
-                .ok_or_else(|| format!("Unknown SMIC55 net {name}."))
+                .ok_or_else(|| format!("Unknown OA net {name}."))
         };
         let (ox, oy, pitch) = (args.origin_x_um, args.origin_y_um, args.pitch_um);
         let xy = |p: Point| [dbu(ox + p.x as f64 * pitch), dbu(oy + p.y as f64 * pitch)];
@@ -319,7 +365,7 @@ impl Physical {
                 || !physical_name(&terminal.terminal)
                 || !seen.insert((&terminal.instance, &terminal.terminal))
             {
-                return Err("Invalid or repeated SMIC55 device terminal.".into());
+                return Err("Invalid or repeated OA device terminal.".into());
             }
             let layer = match terminal.terminal.as_str() {
                 "G" => "GT",
@@ -368,7 +414,7 @@ impl Physical {
                 || pin.x >= args.grid_width
                 || pin.y >= args.grid_height
             {
-                return Err(format!("Invalid or repeated SMIC55 port {}.", port.net));
+                return Err(format!("Invalid or repeated OA port {}.", port.net));
             }
             let at = xy(pin);
             let rect = Rect::around(at, args.port_radius(&port.net));
@@ -404,11 +450,11 @@ impl Physical {
                 || (x - at[0]).abs() > 1e-9
                 || (y - at[1]).abs() > 1e-9
             {
-                return Err("Tap coordinates must lie on the SMIC55 database grid.".into());
+                return Err("Tap coordinates must lie on the OA database grid.".into());
             }
             let outside_diffusion = aa
                 .iter()
-                .all(|r| !r.touches(Rect::around(at, 0.06), METAL_CLEARANCE));
+                .all(|r| !r.touches(Rect::around(at, 0.06), technology.clearance()));
             let definition = if let Some(bbox) = tap.nwell_bbox_um {
                 let well = Rect::check(bbox)?;
                 if !well.encloses(Rect::around(at, 0.20))
@@ -416,14 +462,14 @@ impl Physical {
                         .iter()
                         .any(|&(other, r)| other != net && r.touches(well, 0.0))
                 {
-                    return Err("Invalid SMIC55 N-well tap placement.".into());
+                    return Err("Invalid OA N-well tap placement.".into());
                 }
                 physical.access[net].wells.push(well);
                 "M1_NW"
             } else {
                 if wells
                     .iter()
-                    .any(|&(_, r)| r.touches(Rect::around(at, 0.06), METAL_CLEARANCE))
+                    .any(|&(_, r)| r.touches(Rect::around(at, 0.06), technology.clearance()))
                 {
                     return Err("Substrate tap lies near a device N-well.".into());
                 }
@@ -487,9 +533,9 @@ impl Physical {
     }
 
     fn clear(&self, net: usize, layer: usize, rect: Rect) -> bool {
-        self.reserved
-            .iter()
-            .all(|r| r.net == net || r.layer != layer || !rect.touches(r.rect, METAL_CLEARANCE))
+        self.reserved.iter().all(|r| {
+            r.net == net || r.layer != layer || !rect.touches(r.rect, self.technology.clearance())
+        })
     }
 
     fn add_access(
@@ -499,7 +545,7 @@ impl Physical {
         at: [f64; 2],
         lower_via: Option<&'static str>,
     ) -> bool {
-        let via_rect = Rect::around(at, VIA_RADIUS);
+        let via_rect = Rect::around(at, self.technology.via_radius());
         if !self.clear(net, 0, via_rect) || !self.clear(net, 1, via_rect) {
             return false;
         }
@@ -974,7 +1020,7 @@ impl Router {
                             continue;
                         }
                     } else {
-                        let rect = Rect::around([x, y], VIA_RADIUS);
+                        let rect = Rect::around([x, y], physical.technology.via_radius());
                         if !physical.clear(net, point.layer, rect)
                             || !physical.clear(net, dest.layer, rect)
                         {
@@ -1235,7 +1281,7 @@ impl Router {
 
     fn oa_skill(&self, nets: &[NetOutput<'_>], physical: &Physical) -> String {
         let mut skill = String::from(
-            r#"; Apply once to a freshly placed SMIC55 candidate, then save and reopen it.
+            r#"; Apply once to a freshly placed OA candidate, then save and reopen it.
 procedure(icAgentSmic55Rect(cv net layer box)
  let((fig)
   fig=dbCreateRect(cv list(layer "drawing") box)
@@ -1253,10 +1299,16 @@ procedure(icAgentDrawAnalogRoute(cv)
   unless(cv && null(cv~>shapes) && null(cv~>vias) && null(cv~>nets)
    error("Expected a freshly placed candidate cellview"))
   tf=techGetTechFile(cv)
-  unless(tf && tf~>libName=="smic55llrf_121825" error("Expected the SMIC55 technology"))
-  foreach(name list("M1_GT" "M2_M1" "M1_NW" "M1_SUB")
-   unless(techFindViaDefByName(tf name) error("Missing via definition %s" name)))
 "#,
+        );
+        writeln!(
+            skill,
+            "  unless(tf && tf~>libName=={} error(\"Unexpected routing technology\"))",
+            skill_string(physical.technology.library())
+        )
+        .unwrap();
+        skill.push_str(
+            "  foreach(name list(\"M1_GT\" \"M2_M1\" \"M1_NW\" \"M1_SUB\")\n   unless(techFindViaDefByName(tf name) error(\"Missing via definition %s\" name)))\n",
         );
         for (net, access) in nets.iter().zip(&physical.access) {
             let width = self.args.width_for_net(net.name);
@@ -1275,7 +1327,7 @@ procedure(icAgentDrawAnalogRoute(cv)
                     skill_string(terminal)
                 )
                 .unwrap();
-                writeln!(skill, "  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))").unwrap();
+                writeln!(skill, "  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind OA instance terminal\"))").unwrap();
             }
             for &well in &access.wells {
                 writeln!(skill, "  icAgentSmic55Rect(cv net \"NW\" {})", well.skill()).unwrap();
@@ -1318,8 +1370,9 @@ procedure(icAgentDrawAnalogRoute(cv)
                 writeln!(skill, "  xy=list({x:.6} {y:.6})").unwrap();
                 writeln!(skill, "  fig=icAgentSmic55Rect(cv net \"M{layer}\" {bbox})").unwrap();
                 writeln!(skill, "  term=dbCreateTerm(net {name} \"{direction}\")").unwrap();
-                writeln!(skill, "  unless(term && dbCreatePin(net fig {name} term) error(\"Cannot create SMIC55 port\"))").unwrap();
-                writeln!(skill, "  unless(dbCreateLabel(cv list(\"M{layer}\" \"drawing\") xy {name} \"centerLeft\" \"R0\" \"stick\" 0.42) error(\"Cannot create SMIC55 port label\"))").unwrap();
+                writeln!(skill, "  unless(term && dbCreatePin(net fig {name} term) error(\"Cannot create OA port\"))").unwrap();
+                let label_layer = format!("M{layer}{}", physical.technology.label_suffix());
+                writeln!(skill, "  unless(dbCreateLabel(cv list(\"{label_layer}\" \"drawing\") xy {name} \"centerLeft\" \"R0\" \"stick\" 0.42) error(\"Cannot create OA port label\"))").unwrap();
             }
         }
         skill.push_str("  t\n )\n)\n");
@@ -1727,6 +1780,21 @@ mod tests {
         assert!(skill.contains("dbCreatePin"));
         assert!(skill.contains("dbCreateLabel"));
         assert!(skill.contains(r#"icAgentSmic55Via(cv tf "M1_GT" list(0.160000 -0.075000))"#));
+    }
+
+    #[test]
+    fn smic110_emits_calibre_port_labels_and_uses_the_bound_technology() {
+        let mut args = smic55_fixture();
+        let fields = args.as_object_mut().unwrap();
+        let physical = fields.remove("smic55").unwrap();
+        fields.insert("smic110".into(), physical);
+
+        let output = run(args);
+        assert_eq!(output["ok"], true);
+        let skill = output["skill_preview"].as_str().unwrap();
+        assert!(skill.contains(r#"tf~>libName=="smic11mmrf_1233""#));
+        assert!(skill.contains(r#"dbCreateLabel(cv list("M2TXT" "drawing")"#));
+        assert!(skill.contains(r#"dbCreateRect(cv list(layer "drawing")"#));
     }
 
     #[test]

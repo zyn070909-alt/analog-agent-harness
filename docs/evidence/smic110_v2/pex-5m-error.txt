@@ -1,0 +1,1 @@
+ERROR: Error INCL1 on line 9839 of run.svrf - problem with access, file type, or file open of this include file: /home/RFRL39/pdk/SMIC110MMRF/CZC/Calibre/PEX/SMIC_CalxRC_011MSRF_1233_1P5M_4Ic_1MTTc_ALPA_MIM15_V1.24_0/rulefiles/TYPICAL/rules.C.

@@ -1,0 +1,140 @@
+{
+  "detail": {
+    "receipt": {
+      "result": {
+        "device_count": 6,
+        "gnn_layers": 3,
+        "net_count": 8,
+        "net_parasitic_risks": [
+          {
+            "net": "mirror",
+            "reason": "Learned MOS graph sensitivity",
+            "recommended_weight": 4.766389275458213,
+            "risk_score": 0.9415973188645531,
+            "sensitive": true
+          },
+          {
+            "net": "vinp",
+            "reason": "Learned MOS graph sensitivity",
+            "recommended_weight": 3.2388865987360624,
+            "risk_score": 0.5597216496840156,
+            "sensitive": true
+          },
+          {
+            "net": "tail",
+            "reason": "Learned MOS graph sensitivity",
+            "recommended_weight": 1.2002793134830723,
+            "risk_score": 0.050069828370768066,
+            "sensitive": false
+          },
+          {
+            "net": "vss",
+            "reason": "Supply or body reference rail by terminal incidence",
+            "recommended_weight": 1.0,
+            "risk_score": 0.0,
+            "sensitive": false
+          },
+          {
+            "net": "vout",
+            "reason": "Learned MOS graph sensitivity",
+            "recommended_weight": 4.631083341614865,
+            "risk_score": 0.9077708354037163,
+            "sensitive": true
+          },
+          {
+            "net": "vinn",
+            "reason": "Learned MOS graph sensitivity",
+            "recommended_weight": 3.2579649944701794,
+            "risk_score": 0.5644912486175448,
+            "sensitive": true
+          },
+          {
+            "net": "vdd",
+            "reason": "Supply or body reference rail by terminal incidence",
+            "recommended_weight": 1.0,
+            "risk_score": 0.0,
+            "sensitive": false
+          },
+          {
+            "net": "ibias",
+            "reason": "Learned MOS graph sensitivity",
+            "recommended_weight": 4.691361765180873,
+            "risk_score": 0.9228404412952183,
+            "sensitive": true
+          }
+        ],
+        "ok": true,
+        "requested_subckt": null,
+        "resolved_subckt": "ota_smic110_v2_auto",
+        "router_hints": {
+          "net_weights": {
+            "ibias": 4.691361765180873,
+            "mirror": 4.766389275458213,
+            "tail": 1.2002793134830723,
+            "vdd": 1.0,
+            "vinn": 3.2579649944701794,
+            "vinp": 3.2388865987360624,
+            "vout": 4.631083341614865,
+            "vss": 1.0
+          },
+          "sensitive_nets": [
+            "mirror",
+            "vinp",
+            "vout",
+            "vinn",
+            "ibias"
+          ],
+          "symmetry_pairs": [
+            [
+              "vinp",
+              "vinn"
+            ]
+          ]
+        },
+        "scope": "subcircuit",
+        "symmetry_device_pairs": [
+          {
+            "cosine_similarity": 0.8642589080806099,
+            "devices": [
+              "MP1",
+              "MP2"
+            ],
+            "match_probability": 0.9854451193750101,
+            "role": "current_mirror",
+            "symmetric_nets": []
+          },
+          {
+            "cosine_similarity": 0.7729754451531459,
+            "devices": [
+              "MNTAIL",
+              "MNREF"
+            ],
+            "match_probability": 0.9802992828155989,
+            "role": "current_mirror",
+            "symmetric_nets": []
+          },
+          {
+            "cosine_similarity": 0.8263321000459838,
+            "devices": [
+              "MN1",
+              "MN2"
+            ],
+            "match_probability": 0.9739712077002589,
+            "role": "differential_pair",
+            "symmetric_nets": [
+              [
+                "vinp",
+                "vinn"
+              ]
+            ]
+          }
+        ]
+      },
+      "status": "ok"
+    }
+  },
+  "evidence": "observation-000001.json",
+  "sequence": 1,
+  "status": "ok",
+  "session_id": "1797043480111579043-27068-0"
+}

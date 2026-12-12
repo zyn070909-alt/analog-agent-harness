@@ -507,7 +507,7 @@ fn tools(opamp_installed: bool) -> Value {
             }}
         }
     }});
-    let route_smic55 = json!({
+    let route_oa = json!({
         "type": "object", "additionalProperties": false,
         "required": ["terminals", "ports", "taps"],
         "properties": {
@@ -549,7 +549,7 @@ fn tools(opamp_installed: bool) -> Value {
         "type": "function",
         "function": {
             "name": "analog_route_layout",
-            "description": "Route Manhattan grid pins on up to eight metal layers without editing OA. Compare modes using identical geometry, symmetry pairs, sensitive nets, net weights and layer weights. Merge router_hints from gnn_analyze_netlist directly into the arguments. If routing a subset, retain hints for the supplied nets only. Metrics count same-layer sensitive-net adjacencies and unmatched reflected route nodes times pitch. For physical SMIC55, supply smic55 with the transformed pin boxes, port grid points and tap placement. With emit_skill enabled, successful SMIC55 routing returns a procedure that draws metal, PDK vias and OA ports on a freshly placed candidate. Mode-specific scores use the supplied hints. For a bound local project, input_file loads an existing JSON argument object and top-level arguments override its fields.",
+            "description": "Route Manhattan grid pins on up to eight metal layers without editing OA. Compare modes using identical geometry, symmetry pairs, sensitive nets, net weights and layer weights. Merge router_hints from gnn_analyze_netlist directly into the arguments. If routing a subset, retain hints for the supplied nets only. Metrics count same-layer sensitive-net adjacencies and unmatched reflected route nodes times pitch. For physical OA routing, supply smic55 or smic110 with the transformed pin boxes, port grid points and tap placement. With emit_skill enabled, successful OA routing returns a procedure that draws metal, PDK vias and OA ports on a freshly placed candidate. Mode-specific scores use the supplied hints. For a bound local project, input_file loads an existing JSON argument object and top-level arguments override its fields.",
             "parameters": {
                 "type": "object", "additionalProperties": false,
                 "anyOf": [
@@ -587,11 +587,12 @@ fn tools(opamp_installed: bool) -> Value {
                     "emit_skill": {"type": "boolean", "default": false},
                     "origin_x_um": {"type": "number", "default": 0},
                     "origin_y_um": {"type": "number", "default": 0},
-                    "width_um": {"type": "number", "minimum": 0.0000005, "description": "Metal width strictly below pitch. Defaults to 0.18 um for SMIC55 and half the pitch for abstract grids."},
+                    "width_um": {"type": "number", "minimum": 0.0000005, "description": "Metal width strictly below pitch. Defaults to 0.18 um for SMIC55, 0.26 um for SMIC110, and half the pitch for abstract grids."},
                     "min_metal_width_um": {"type": "number", "exclusiveMinimum": 0, "description": "Lower bound for all routed wire widths."},
                     "power_rail_width_um": {"type": "number", "exclusiveMinimum": 0, "description": "Requested minimum wire width for recognized supply and ground nets."},
                     "min_metal_spacing_um": {"type": "number", "minimum": 0, "description": "Reject routed segments with smaller edge-to-edge clearance on the same layer across distinct nets."},
-                    "smic55": route_smic55
+                    "smic55": route_oa,
+                    "smic110": route_oa
                 }
             }
         }

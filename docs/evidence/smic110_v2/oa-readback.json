@@ -1,0 +1,27 @@
+{
+  "detail": {
+    "receipt": {
+      "result": {
+        "cds_lib": "/home/RFRL39/projects/ZYN/cds.lib",
+        "ciw_eval": 3,
+        "ciw_pid": 14502,
+        "daemon_pid": 19377,
+        "daemon_port": 38849,
+        "host": "RFRL39VMMACHINE",
+        "ok": true,
+        "profile": "",
+        "project": "/home/RFRL39/projects/ZYN",
+        "result": "(6 8 6 90 35 ((\"MNREF\" \"n12\" \"MY\" (3.501 1.0) ((\"l\" 5e-07) (\"fw\" 6e-06) (\"fingers\" 1.0))) (\"MNTAIL\" \"n12\" \"R0\" (-3.501 1.0) ((\"l\" 5e-07) (\"fw\" 6e-06) (\"fingers\" 1.0))) (\"MN2\" \"n12\" \"MY\" (3.501 11.002) ((\"l\" 5e-07) (\"fw\" 8e-06) (\"fingers\" 1.0))) (\"MN1\" \"n12\" \"R0\" (-3.501 11.002) ((\"l\" 5e-07) (\"fw\" 8e-06) (\"fingers\" 1.0))) (\"MP2\" \"p12\" \"MY\" (3.501 23.004) ((\"l\" 5e-07) (\"fw\" 6e-06) (\"fingers\" 1.0))) (\"MP1\" \"p12\" \"R0\" (-3.501 23.004) ((\"l\" 5e-07) (\"fw\" 6e-06) (\"fingers\" 1.0)))))",
+        "setup": "/home/RFRL39/.virtuoso-bridge/analog-harness/ciw-jl6g312e/virtuoso_setup.il",
+        "started": false,
+        "user": "RFRL39",
+        "workdir": "/home/RFRL39/.virtuoso-bridge/analog-harness/ciw-jl6g312e"
+      },
+      "status": "ok"
+    }
+  },
+  "evidence": "observation-000001.json",
+  "sequence": 1,
+  "status": "ok",
+  "session_id": "1797043876683665450-37866-0"
+}

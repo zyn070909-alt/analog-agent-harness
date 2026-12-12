@@ -1,0 +1,75 @@
+{
+  "detail": {
+    "receipt": {
+      "result": {
+        "best_metrics": {
+          "idd_a": 5.919750988862168e-05,
+          "low_freq_gain_db": 41.14393380358771,
+          "phase_margin_deg": 87.55211039283616,
+          "ugf_hz": 45798163.27197708,
+          "vout_v": 0.7427893592304533
+        },
+        "best_params": {
+          "l_in": 0.5,
+          "l_load": 0.5,
+          "w_in": 8.0,
+          "w_load": 6.0,
+          "w_tail": 6.0
+        },
+        "best_run_dir": "ic_agent_runs/spectre_sim_1797043445207261717_26526_1",
+        "best_trial": 2,
+        "criteria_met": true,
+        "history": [
+          {
+            "criteria_met": false,
+            "metrics": {
+              "idd_a": 5.866505126354259e-05,
+              "low_freq_gain_db": 38.83773176199481,
+              "phase_margin_deg": 88.92247424208932,
+              "ugf_hz": 29957351.292797644,
+              "vout_v": 0.744380518051625
+            },
+            "params": {
+              "l_in": 0.5,
+              "l_load": 0.5,
+              "w_in": 2.0,
+              "w_load": 6.0,
+              "w_tail": 6.0
+            },
+            "run_dir": "ic_agent_runs/spectre_sim_1797043444578074281_26526_0",
+            "trial": 1,
+            "violation_score": 0.0401363595518755
+          },
+          {
+            "criteria_met": true,
+            "metrics": {
+              "idd_a": 5.919750988862168e-05,
+              "low_freq_gain_db": 41.14393380358771,
+              "phase_margin_deg": 87.55211039283616,
+              "ugf_hz": 45798163.27197708,
+              "vout_v": 0.7427893592304533
+            },
+            "params": {
+              "l_in": 0.5,
+              "l_load": 0.5,
+              "w_in": 8.0,
+              "w_load": 6.0,
+              "w_tail": 6.0
+            },
+            "run_dir": "ic_agent_runs/spectre_sim_1797043445207261717_26526_1",
+            "trial": 2,
+            "violation_score": 0.0
+          }
+        ],
+        "ok": true,
+        "termination": "constraints_met",
+        "trials_run": 2
+      },
+      "status": "ok"
+    }
+  },
+  "evidence": "observation-000001.json",
+  "sequence": 1,
+  "status": "ok",
+  "session_id": "1797043444562721551-26526-0"
+}

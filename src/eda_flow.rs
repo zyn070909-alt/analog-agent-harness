@@ -1074,7 +1074,15 @@ pub(crate) fn run_calibre_flow(
             configured_rule(
                 &dir,
                 &rule,
-                &["LAYOUT SYSTEM", "SOURCE SYSTEM", "LVS REPORT"],
+                &[
+                    "LAYOUT PATH",
+                    "LAYOUT PRIMARY",
+                    "LAYOUT SYSTEM",
+                    "SOURCE PATH",
+                    "SOURCE PRIMARY",
+                    "SOURCE SYSTEM",
+                    "LVS REPORT",
+                ],
             )?;
             format!(
                 "{}LAYOUT SYSTEM GDSII\nSOURCE SYSTEM SPICE\nLVS REPORT \"lvs.report\"\nINCLUDE \"pdk-rules.svrf\"\n",

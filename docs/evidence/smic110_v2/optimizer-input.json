@@ -1,0 +1,76 @@
+{
+  "netlist_path": "ic_agent_runs/smic110_v2_verify/ota_smic110_param.scs",
+  "parameters": [
+    {
+      "name": "w_in",
+      "min": 2,
+      "max": 26,
+      "initial": 2,
+      "unit": "u",
+      "scale": "linear"
+    },
+    {
+      "name": "l_in",
+      "min": 0.3,
+      "max": 1.1,
+      "initial": 0.5,
+      "unit": "u",
+      "scale": "linear"
+    },
+    {
+      "name": "w_load",
+      "min": 4,
+      "max": 24,
+      "initial": 6,
+      "unit": "u",
+      "scale": "linear"
+    },
+    {
+      "name": "l_load",
+      "min": 0.3,
+      "max": 1.1,
+      "initial": 0.5,
+      "unit": "u",
+      "scale": "linear"
+    },
+    {
+      "name": "w_tail",
+      "min": 4,
+      "max": 12,
+      "initial": 6,
+      "unit": "u",
+      "scale": "linear"
+    }
+  ],
+  "constraints": [
+    {
+      "metric": "low_freq_gain_db",
+      "op": ">=",
+      "target": 36
+    },
+    {
+      "metric": "ugf_hz",
+      "op": ">=",
+      "target": 40000000.0
+    },
+    {
+      "metric": "phase_margin_deg",
+      "op": ">=",
+      "target": 70
+    },
+    {
+      "metric": "idd_a",
+      "op": "<=",
+      "target": 9e-05
+    },
+    {
+      "metric": "vout_v",
+      "op": "between",
+      "min": 0.45,
+      "max": 0.85
+    }
+  ],
+  "max_trials": 48,
+  "timeout_secs": 50,
+  "mode": "dc_ac_opamp"
+}
