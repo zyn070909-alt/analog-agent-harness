@@ -1030,3 +1030,192 @@ fn gnn_strictly_validates_source_and_bound_project_path() {
         assert_eq!(result["result"]["device_count"], 6);
     }
 }
+
+#[test]
+fn spectre_sim_and_postlayout_schemas_match_dispatch_validation() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let schemas = tools(false);
+    for (name, required) in [
+        ("run_spectre_sim", json!(["netlist_path"])),
+        ("diagnose_postlayout", json!(["pex_dir", "post_dir"])),
+    ] {
+        let schema = schemas
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|tool| tool["function"]["name"] == name)
+            .unwrap();
+        let parameters = &schema["function"]["parameters"];
+        assert_eq!(parameters["additionalProperties"], false);
+        assert_eq!(parameters["required"], required);
+        let options = &parameters["properties"];
+        if name == "run_spectre_sim" {
+            assert_eq!(
+                options["mode"]["enum"],
+                json!(["dc_ac_opamp", "dc_only", "raw"])
+            );
+            assert_eq!(options["mode"]["default"], "dc_ac_opamp");
+            assert_eq!(
+                options["param_overrides"]["additionalProperties"]["type"],
+                "string"
+            );
+            assert_eq!(options["timeout_secs"]["default"], 120);
+            assert_eq!(options["timeout_secs"]["maximum"], 600);
+        } else {
+            assert_eq!(options["target_vout_range"]["default"], json!([0.45, 0.75]));
+            assert_eq!(options["vdd_v"]["default"], 1.2);
+        }
+    }
+    for (name, args, expected) in [
+        ("run_spectre_sim", json!({}), "do not match its schema"),
+        (
+            "run_spectre_sim",
+            json!({"netlist_path":"tb.scs", "mode":"tran"}),
+            "do not match its schema",
+        ),
+        (
+            "run_spectre_sim",
+            json!({"netlist_path":"tb.scs", "param_overrides":{"foo":1}}),
+            "do not match its schema",
+        ),
+        (
+            "run_spectre_sim",
+            json!({"netlist_path":"tb.scs", "timeout_secs":601}),
+            "between 1 and 600",
+        ),
+        (
+            "run_spectre_sim",
+            json!({"netlist_path":"../tb.scs"}),
+            "relative path within",
+        ),
+        (
+            "run_spectre_sim",
+            json!({"netlist_path":"tb.scs", "project":"/tmp"}),
+            "do not match its schema",
+        ),
+        (
+            "diagnose_postlayout",
+            json!({"pex_dir":"."}),
+            "do not match its schema",
+        ),
+        (
+            "diagnose_postlayout",
+            json!({"pex_dir":".", "post_dir":".", "target_vout_range":[0.4]}),
+            "do not match its schema",
+        ),
+        (
+            "diagnose_postlayout",
+            json!({"pex_dir":".", "post_dir":".", "target_vout_range":[0.8, 0.4]}),
+            "ordered voltages",
+        ),
+        (
+            "diagnose_postlayout",
+            json!({"pex_dir":".", "post_dir":".", "vdd_v":0}),
+            "positive",
+        ),
+        (
+            "diagnose_postlayout",
+            json!({"pex_dir":"..", "post_dir":"."}),
+            "relative project directory",
+        ),
+    ] {
+        let receipt = execute(&directory, &session, &tool_call("invalid", name, args));
+        assert_eq!(receipt["status"], "error");
+        assert!(
+            receipt["error"].as_str().unwrap().contains(expected),
+            "{receipt}"
+        );
+    }
+}
+
+#[test]
+fn postlayout_diagnosis_dispatch_uses_archived_miller_evidence() {
+    let evidence = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/evidence");
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    for (name, pex, dc, log, expected_vout, status) in [
+        (
+            "miller_ota_2stage",
+            "smic55_miller_ota/post",
+            "smic55_miller_ota_pex_fix/diagnosis/baseline-bias.dc",
+            "smic55_miller_ota_pex_fix/diagnosis/baseline-spectre.log",
+            1.086507746651813,
+            "drift",
+        ),
+        (
+            "miller_ota_2stage_pex_fix",
+            "smic55_miller_ota_pex_fix/post",
+            "smic55_miller_ota_pex_fix/post/bias.dc",
+            "smic55_miller_ota_pex_fix/post/spectre.log",
+            0.5983604403440881,
+            "nominal",
+        ),
+    ] {
+        let post = fixture.0.join(name);
+        fs::create_dir_all(post.join("psf")).unwrap();
+        fs::copy(evidence.join(dc), post.join("psf/bias.dc")).unwrap();
+        fs::copy(evidence.join(log), post.join("spectre.log")).unwrap();
+        let pex_dir = format!("{name}/pex");
+        fs::create_dir(post.join("pex")).unwrap();
+        for entry in fs::read_dir(evidence.join(pex)).unwrap() {
+            let entry = entry.unwrap();
+            let name = entry.file_name();
+            if [".pex.scs", ".pex", ".pxi"]
+                .iter()
+                .any(|ext| name.to_string_lossy().ends_with(ext))
+            {
+                fs::copy(entry.path(), post.join("pex").join(name)).unwrap();
+            }
+        }
+        let receipt = execute(
+            &directory,
+            &session,
+            &tool_call(
+                name,
+                "diagnose_postlayout",
+                json!({"pex_dir": pex_dir, "post_dir": name}),
+            ),
+        );
+        assert_eq!(receipt["status"], "ok", "{receipt}");
+        let report = &receipt["result"];
+        assert_eq!(report["operating_point"], status, "{report}");
+        assert_eq!(report["errors"], 0);
+        assert!((report["dc_nodes"]["vout"].as_f64().unwrap() - expected_vout).abs() < 1e-12);
+        assert!(report["dc_nodes"]["out1"].is_number());
+        assert!(report["dc_nodes"]["mirror"].is_number());
+        assert_eq!(report["ir_drops"].as_array().unwrap().len(), 3);
+        assert!(report["top_parasitic_nets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|net| net["net"] == "out1" && net["resistor_count"].as_u64().unwrap() > 0));
+        if status == "drift" {
+            assert_eq!(report["findings"][0]["code"], "vout_rail_drift");
+            assert_eq!(report["findings"][0]["toward_rail"], "vdd");
+            assert!(!report["recommendations"].as_array().unwrap().is_empty());
+        } else {
+            assert_eq!(report["findings"], json!([]));
+        }
+        let top: Vec<_> = report["top_parasitic_nets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .take(3)
+            .collect();
+        println!(
+            "{name} {}",
+            json!({
+                "operating_point": report["operating_point"],
+                "dc_nodes": report["dc_nodes"],
+                "errors": report["errors"], "warnings": report["warnings"],
+                "ir_drops": report["ir_drops"],
+                "findings": report["findings"], "top_parasitic_nets": top,
+            })
+        );
+    }
+}

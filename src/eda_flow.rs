@@ -13,7 +13,7 @@ const STRMOUT: &str = "/opt/cadence/IC231/bin/strmout";
 const SI: &str = "/opt/cadence/IC231/bin/si";
 const OCEAN: &str = "/opt/cadence/IC231/tools/dfII/bin/ocean";
 const CALIBRE: &str = "/opt/mentor/v2023.2_16.9/aoi_cal_2023.2_16.9/bin/calibre";
-const SPECTRE: &str = "/opt/cadence/SPECTRE231/bin/spectre";
+pub(crate) const SPECTRE: &str = "/opt/cadence/SPECTRE231/bin/spectre";
 const LAYER_MAP: &str = "smic11mmrf_1233/smic11mmrf_1233.layermap";
 const DRC_DECK: &str = "finish_mpmmmlfy/drc/run.drc";
 const LVS_DECK: &str = "inv_fixed_KMHIBp/checks/lvs_kfn38l8_/run.lvs";
@@ -209,7 +209,7 @@ fn deadline(timeout: Option<u64>) -> Result<Instant> {
     Ok(Instant::now() + Duration::from_secs(timeout))
 }
 
-fn project_root(ssh: Option<&str>, project: Option<&str>) -> Result<PathBuf> {
+pub(crate) fn project_root(ssh: Option<&str>, project: Option<&str>) -> Result<PathBuf> {
     if ssh.is_some() {
         return Err("EDA verification tools require a local session on the Linux EDA host.".into());
     }
@@ -224,7 +224,7 @@ fn project_root(ssh: Option<&str>, project: Option<&str>) -> Result<PathBuf> {
     Ok(root)
 }
 
-fn input(root: &Path, path: &Path) -> Result<PathBuf> {
+pub(crate) fn input(root: &Path, path: &Path) -> Result<PathBuf> {
     if path.is_absolute() || path.components().any(|c| c == Component::ParentDir) {
         return Err(format!(
             "Expected a relative path within the project: {}.",
@@ -234,7 +234,7 @@ fn input(root: &Path, path: &Path) -> Result<PathBuf> {
     project_file(root, &root.join(path))
 }
 
-fn project_file(root: &Path, path: &Path) -> Result<PathBuf> {
+pub(crate) fn project_file(root: &Path, path: &Path) -> Result<PathBuf> {
     let file = fs::canonicalize(path).map_err(|e| format!("{}: {e}", path.display()))?;
     if !file.starts_with(root) || !file.is_file() {
         return Err(format!(
@@ -245,11 +245,11 @@ fn project_file(root: &Path, path: &Path) -> Result<PathBuf> {
     Ok(file)
 }
 
-fn read(path: &Path) -> Result<String> {
+pub(crate) fn read(path: &Path) -> Result<String> {
     fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-fn write(path: &Path, text: &str) -> Result<()> {
+pub(crate) fn write(path: &Path, text: &str) -> Result<()> {
     fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
@@ -263,7 +263,7 @@ fn mkdir(path: &Path) -> Result<()> {
     fs::create_dir(path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-fn run_dir(root: &Path, prefix: &str) -> Result<PathBuf> {
+pub(crate) fn run_dir(root: &Path, prefix: &str) -> Result<PathBuf> {
     let runs = root.join("ic_agent_runs");
     match fs::create_dir(&runs) {
         Ok(()) => {}
@@ -291,7 +291,13 @@ fn run_dir(root: &Path, prefix: &str) -> Result<PathBuf> {
     }
 }
 
-fn execute(dir: &Path, log: &str, until: Instant, binary: &str, args: &[&str]) -> Result<i32> {
+pub(crate) fn execute(
+    dir: &Path,
+    log: &str,
+    until: Instant,
+    binary: &str,
+    args: &[&str],
+) -> Result<i32> {
     let path = dir.join(log);
     let mut file = File::options()
         .create_new(true)
@@ -330,7 +336,7 @@ fn available(path: &Path) -> bool {
         .is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0)
 }
 
-fn relative(root: &Path, path: &Path) -> PathBuf {
+pub(crate) fn relative(root: &Path, path: &Path) -> PathBuf {
     path.strip_prefix(root)
         .expect("evidence is within the project")
         .to_path_buf()
@@ -780,6 +786,20 @@ fn stage_netlist(
     dest: &Path,
     copied: &mut HashMap<PathBuf, String>,
 ) -> Result<()> {
+    stage_netlist_with_models(root, from, dest, copied, false)
+}
+
+pub(crate) fn stage_spectre_netlist(root: &Path, from: &Path, dest: &Path) -> Result<()> {
+    stage_netlist_with_models(root, from, dest, &mut HashMap::new(), true)
+}
+
+fn stage_netlist_with_models(
+    root: &Path,
+    from: &Path,
+    dest: &Path,
+    copied: &mut HashMap<PathBuf, String>,
+    allow_pdk_models: bool,
+) -> Result<()> {
     let local = dest
         .file_name()
         .and_then(|name| name.to_str())
@@ -788,16 +808,38 @@ fn stage_netlist(
     let mut staged = String::new();
     for line in read(from)?.lines() {
         if let Some((keyword, path, rest)) = include_path(line) {
-            let include = project_file(
-                root,
-                &from
-                    .parent()
-                    .ok_or("Missing netlist directory.")?
-                    .join(path),
-            )?;
+            let candidate = from
+                .parent()
+                .ok_or("Missing netlist directory.")?
+                .join(path);
+            let include = match project_file(root, &candidate) {
+                Ok(include) => include,
+                Err(error) => {
+                    let is_pdk_model = allow_pdk_models
+                        && Path::new(path).is_absolute()
+                        && PdkConfig::load(root)?.is_some_and(|pdk| {
+                            pdk.spectre
+                                .model_includes
+                                .iter()
+                                .any(|model| model.path == path)
+                        });
+                    if !is_pdk_model {
+                        return Err(error);
+                    }
+                    staged.push_str(line);
+                    staged.push('\n');
+                    continue;
+                }
+            };
             if !copied.contains_key(&include) {
                 let file = format!("include_{}.net", copied.len());
-                stage_netlist(root, &include, &dest.with_file_name(file), copied)?;
+                stage_netlist_with_models(
+                    root,
+                    &include,
+                    &dest.with_file_name(file),
+                    copied,
+                    allow_pdk_models,
+                )?;
             }
             staged.push_str(&format!("{keyword} \"{}\"{rest}", copied[&include]));
         } else {
@@ -1302,7 +1344,7 @@ fn measure(samples: &[Sample], vdd: f64) -> Metrics {
     }
 }
 
-fn simulation_counts(log: &str) -> Result<(u64, u64)> {
+pub(crate) fn simulation_counts(log: &str) -> Result<(u64, u64)> {
     let summary = log
         .lines()
         .rev()

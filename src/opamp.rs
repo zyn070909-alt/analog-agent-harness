@@ -241,21 +241,21 @@ fn simulate(
 }
 
 #[derive(Default)]
-struct AcPoint {
-    hz: f64,
-    vinp: Option<(f64, f64)>,
-    vinn: Option<(f64, f64)>,
-    vout: Option<(f64, f64)>,
+pub(crate) struct AcPoint {
+    pub(crate) hz: f64,
+    pub(crate) vinp: Option<(f64, f64)>,
+    pub(crate) vinn: Option<(f64, f64)>,
+    pub(crate) vout: Option<(f64, f64)>,
 }
 
-struct AcSample {
-    hz: f64,
-    gain_db: f64,
-    phase_deg: f64,
+pub(crate) struct AcSample {
+    pub(crate) hz: f64,
+    pub(crate) gain_db: f64,
+    pub(crate) phase_deg: f64,
 }
 
 impl AcPoint {
-    fn measure(&self) -> Result<AcSample, String> {
+    pub(crate) fn measure(&self) -> Result<AcSample, String> {
         let (Some((pr, pi)), Some((nr, ni)), Some((re, im))) = (self.vinp, self.vinn, self.vout)
         else {
             return Err(format!("Missing differential AC signals at {} Hz", self.hz));
@@ -275,7 +275,7 @@ impl AcPoint {
     }
 }
 
-fn unwrap_phase(points: &mut [AcSample]) {
+pub(crate) fn unwrap_phase(points: &mut [AcSample]) {
     // Start on the principal branch, then preserve continuity across ±180°.
     let mut previous = 0.0;
     for point in points {
@@ -285,7 +285,7 @@ fn unwrap_phase(points: &mut [AcSample]) {
     }
 }
 
-fn crossing(points: &[AcSample], target_db: f64) -> Option<(f64, f64)> {
+pub(crate) fn crossing(points: &[AcSample], target_db: f64) -> Option<(f64, f64)> {
     points.windows(2).find_map(|pair| {
         let [left, right] = [&pair[0], &pair[1]];
         (left.gain_db > target_db && right.gain_db <= target_db).then(|| {

@@ -6,6 +6,7 @@ mod gnn_constraints;
 mod opamp;
 mod runtime;
 mod skills;
+mod spectre_tools;
 mod web;
 mod workspace_tools;
 

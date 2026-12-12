@@ -645,6 +645,32 @@ fn tools(opamp_installed: bool) -> Value {
         {
             "type": "function",
             "function": {
+                "name": "run_spectre_sim",
+                "description": "Run a project Spectre testbench in a fresh directory. The mode selects which results to interpret. All analyses already defined in the testbench are run.",
+                "parameters": {"type": "object", "additionalProperties": false, "required": ["netlist_path"], "properties": {
+                    "netlist_path": {"type": "string", "description": "Relative project path to a .scs testbench. For installed models outside the project, list each absolute include path in ic_agent_pdk.json."},
+                    "param_overrides": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Global Spectre parameter names and expression strings to apply in the staged netlist."},
+                    "mode": {"type": "string", "enum": ["dc_ac_opamp", "dc_only", "raw"], "default": "dc_ac_opamp", "description": "Read bias.dc and differential openloop.ac (vinp, vinn, vout), only bias.dc, or only the simulation log."},
+                    "timeout_secs": {"type": "integer", "minimum": 1, "maximum": 600, "default": 120}
+                }}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "diagnose_postlayout",
+                "description": "Read Calibre xRC parasitics and Spectre ASCII DC evidence. Rank nets by incident extracted capacitance, check output bias, and measure supply and mirror drops where subnodes were saved.",
+                "parameters": {"type": "object", "additionalProperties": false, "required": ["pex_dir", "post_dir"], "properties": {
+                    "pex_dir": {"type": "string", "description": "Relative project directory containing the .pex.scs, .pex and .pxi files."},
+                    "post_dir": {"type": "string", "description": "Relative project directory with spectre.log and ASCII bias.dc under psf/ or directly in the directory."},
+                    "target_vout_range": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "default": [0.45, 0.75]},
+                    "vdd_v": {"type": "number", "exclusiveMinimum": 0, "default": 1.2}
+                }}
+            }
+        },
+        {
+            "type": "function",
+            "function": {
                 "name": "list_dir",
                 "description": "List sorted entries in a directory within the bound local project.",
                 "parameters": {"type": "object", "additionalProperties": false, "properties": {
@@ -896,7 +922,7 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
          In local bound projects, use list_dir, read_file, search_files, and write_file for workspace files. \
          Use run_shell for commands scoped to the task, starting in the project. \
          For read-only requests, use only commands that do not modify files. \
-         run_calibre_flow and run_spectre_compare read existing design inputs and write evidence only in fresh ic_agent_runs directories. \
+         run_calibre_flow, run_spectre_compare and run_spectre_sim read existing design inputs and write evidence in fresh ic_agent_runs directories. diagnose_postlayout reads an existing Calibre and Spectre result without running EDA tools. \
          For a requested comparison, use pex.netlist_path whenever extraction succeeds, even if DRC reports core violations. \
          Prefer virtuoso_copy_cellview and virtuoso_set_instance_params for copying OA and editing instance parameters. \
          Use gnn_analyze_netlist for read-only MOS netlist constraint inference. Merge its router_hints into routing arguments. \
@@ -1214,6 +1240,10 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
             .and_then(|args| crate::eda_flow::run_calibre_flow(ssh, project, args)),
         Some("run_spectre_compare") => parse_args::<crate::eda_flow::SpectreArgs>(arguments)
             .and_then(|args| crate::eda_flow::run_spectre_compare(ssh, project, args)),
+        Some("run_spectre_sim") => parse_args(arguments)
+            .and_then(|args| crate::spectre_tools::run_spectre_sim(ssh, project, args)),
+        Some("diagnose_postlayout") => parse_args(arguments)
+            .and_then(|args| crate::spectre_tools::diagnose_postlayout(ssh, project, args)),
         Some("list_dir") => parse_args::<ListDirArgs>(arguments).and_then(|args| {
             Workspace::new(ssh, project)?.list_dir(
                 args.path.as_deref().unwrap_or("."),
