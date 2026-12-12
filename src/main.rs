@@ -4,6 +4,7 @@ mod discovery;
 mod eda_flow;
 mod gnn_constraints;
 mod opamp;
+mod optimizer;
 mod runtime;
 mod skills;
 mod spectre_tools;

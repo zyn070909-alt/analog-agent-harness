@@ -2,7 +2,7 @@ use crate::skills::{self, BASIC_OPAMP};
 use crate::workspace_tools::Workspace;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::env;
 use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::{ErrorKind, Write};
@@ -655,6 +655,7 @@ fn tools(opamp_installed: bool) -> Value {
                 }}
             }
         },
+        crate::optimizer::tool_schema(),
         {
             "type": "function",
             "function": {
@@ -922,7 +923,7 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
          In local bound projects, use list_dir, read_file, search_files, and write_file for workspace files. \
          Use run_shell for commands scoped to the task, starting in the project. \
          For read-only requests, use only commands that do not modify files. \
-         run_calibre_flow, run_spectre_compare and run_spectre_sim read existing design inputs and write evidence in fresh ic_agent_runs directories. diagnose_postlayout reads an existing Calibre and Spectre result without running EDA tools. \
+         run_calibre_flow, run_spectre_compare, run_spectre_sim and optimize_circuit_params read existing design inputs and write evidence in fresh ic_agent_runs directories. diagnose_postlayout reads an existing Calibre and Spectre result without running EDA tools. \
          For a requested comparison, use pex.netlist_path whenever extraction succeeds, even if DRC reports core violations. \
          Prefer virtuoso_copy_cellview and virtuoso_set_instance_params for copying OA and editing instance parameters. \
          Use gnn_analyze_netlist for read-only MOS netlist constraint inference. Merge its router_hints into routing arguments. \
@@ -1119,6 +1120,14 @@ fn process_tool(
     let raw = receipt.to_string();
     let detail = if raw.len() <= OBSERVATION_PREVIEW {
         json!({"receipt": receipt})
+    } else if tool == "optimize_circuit_params" {
+        let summary: BTreeMap<_, _> = receipt["result"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .filter(|(field, _)| field.as_str() != "history")
+            .collect();
+        json!({"summary": summary, "total_bytes": raw.len(), "truncated": true})
     } else if tool == "size_opamp" {
         json!({
             "summary": sizing_summary(&receipt),
@@ -1242,6 +1251,8 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
             .and_then(|args| crate::eda_flow::run_spectre_compare(ssh, project, args)),
         Some("run_spectre_sim") => parse_args(arguments)
             .and_then(|args| crate::spectre_tools::run_spectre_sim(ssh, project, args)),
+        Some("optimize_circuit_params") => parse_args(arguments)
+            .and_then(|args| crate::optimizer::optimize_circuit_params(ssh, project, args)),
         Some("diagnose_postlayout") => parse_args(arguments)
             .and_then(|args| crate::spectre_tools::diagnose_postlayout(ssh, project, args)),
         Some("list_dir") => parse_args::<ListDirArgs>(arguments).and_then(|args| {

@@ -1219,3 +1219,67 @@ fn postlayout_diagnosis_dispatch_uses_archived_miller_evidence() {
         );
     }
 }
+
+#[test]
+fn optimize_circuit_params_schema_and_dispatch() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let schemas = tools(false);
+    let schema = schemas
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["function"]["name"] == "optimize_circuit_params")
+        .unwrap();
+    let schema = &schema["function"]["parameters"];
+    let properties = &schema["properties"];
+    assert_eq!(
+        schema["required"],
+        json!(["netlist_path", "parameters", "constraints"])
+    );
+    for object in [
+        schema,
+        &properties["parameters"]["items"],
+        &properties["constraints"]["items"],
+        &properties["objective"],
+    ] {
+        assert_eq!(object["additionalProperties"], false);
+    }
+    assert_eq!(
+        properties["parameters"]["items"]["properties"]["scale"]["default"],
+        "log"
+    );
+    assert_eq!(
+        properties["constraints"]["items"]["properties"]["op"]["enum"],
+        json!([">=", "<=", "between"])
+    );
+    assert_eq!(properties["max_trials"]["default"], 16);
+    assert_eq!(properties["max_trials"]["maximum"], 64);
+    assert_eq!(properties["timeout_secs"]["maximum"], 600);
+
+    let call = |args| {
+        execute(
+            &directory,
+            &session,
+            &tool_call("optimize", "optimize_circuit_params", args),
+        )
+    };
+    let mut args = json!({
+        "netlist_path": "missing.scs",
+        "parameters": [{"name": "r_div", "min": 1.0, "max": 5.0, "initial": 2.0}],
+        "constraints": [{"metric": "dc.tap", "op": "between", "min": 0.4, "max": 0.8}],
+        "mode": "dc_only"
+    });
+    let receipt = call(args.clone());
+    assert_eq!(receipt["status"], "error");
+    assert!(
+        receipt["error"].as_str().unwrap().contains("missing.scs"),
+        "{receipt}"
+    );
+    args["parameters"][0]["unexpected"] = json!(1);
+    let receipt = call(args);
+    assert_eq!(receipt["status"], "error");
+    assert_eq!(receipt["error"], "Tool arguments do not match its schema.");
+}

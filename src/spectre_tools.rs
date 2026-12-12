@@ -17,7 +17,7 @@ const DC_NODES: [&str; 7] = ["vout", "vdd", "vss", "out1", "mirror", "tail", "ib
 
 #[derive(Clone, Copy, Default, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
-enum Mode {
+pub(crate) enum Mode {
     #[default]
     DcAcOpamp,
     DcOnly,
@@ -27,10 +27,12 @@ enum Mode {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct SimArgs {
-    netlist_path: String,
-    param_overrides: Option<BTreeMap<String, String>>,
-    mode: Option<Mode>,
-    timeout_secs: Option<u64>,
+    pub(crate) netlist_path: String,
+    pub(crate) param_overrides: Option<BTreeMap<String, String>>,
+    pub(crate) mode: Option<Mode>,
+    pub(crate) timeout_secs: Option<u64>,
+    #[serde(skip)]
+    pub(crate) dc_signals: BTreeSet<String>,
 }
 
 #[derive(Deserialize)]
@@ -125,10 +127,13 @@ fn line_comment(text: &str) -> (&str, &str) {
     (text, "")
 }
 
+pub(crate) fn valid_parameter_name(name: &str) -> bool {
+    name.bytes().next().is_some_and(identifier_start) && name.bytes().all(identifier_byte)
+}
+
 fn validate_overrides(overrides: &BTreeMap<String, String>) -> Result<()> {
     for (name, value) in overrides {
-        if !name.bytes().next().is_some_and(identifier_start) || !name.bytes().all(identifier_byte)
-        {
+        if !valid_parameter_name(name) {
             return Err(format!("Invalid Spectre parameter name {name:?}."));
         }
         let value = value.trim();
@@ -324,6 +329,7 @@ fn finite(text: &str) -> Option<f64> {
 struct Bias {
     volts: Voltages,
     idd_a: Option<f64>,
+    scalars: BTreeMap<String, f64>,
 }
 
 fn parse_bias(text: &str) -> Result<Bias> {
@@ -341,27 +347,31 @@ fn parse_bias(text: &str) -> Result<Bias> {
             continue;
         };
         let kind = words.next();
+        let scalar = match kind {
+            Some("\"V\"") | Some("\"I\"") | Some("\"A\"") | Some("\"Real\"") => {
+                words.next().and_then(finite)
+            }
+            Some(value) => finite(value),
+            None => None,
+        };
         if kind == Some("\"V\"") {
-            let value = words
-                .next()
-                .and_then(finite)
-                .ok_or_else(|| format!("Invalid DC PSF voltage for {name:?}."))?;
+            let value = scalar.ok_or_else(|| format!("Invalid DC PSF voltage for {name:?}."))?;
             bias.volts.insert(name.to_owned(), value);
         } else if name.eq_ignore_ascii_case("idd_a") || name.eq_ignore_ascii_case("vdd:p") {
-            let current = match kind {
-                Some("\"I\"") | Some("\"A\"") | Some("\"Real\"") => words.next().and_then(finite),
-                Some(value) => finite(value),
-                None => None,
-            }
-            .ok_or_else(|| format!("Invalid DC PSF current for {name:?}."))?;
+            let current = scalar.ok_or_else(|| format!("Invalid DC PSF current for {name:?}."))?;
+            bias.scalars.insert(name.to_owned(), current);
             if name.eq_ignore_ascii_case("idd_a") {
                 bias.idd_a = Some(current);
             } else if bias.idd_a.is_none() {
                 bias.idd_a = Some(-current);
             }
-        } else if let Some(value) = kind.and_then(finite) {
-            // Some ASCII exports omit the type tag for scalar node voltages.
-            bias.volts.insert(name.to_owned(), value);
+        } else if let Some(value) = scalar {
+            if matches!(kind, Some("\"I\"" | "\"A\"" | "\"Real\"")) {
+                bias.scalars.insert(name.to_owned(), value);
+            } else {
+                // Some ASCII exports omit the type tag for scalar node voltages.
+                bias.volts.insert(name.to_owned(), value);
+            }
         }
     }
     Ok(bias)
@@ -429,6 +439,15 @@ pub(crate) fn run_spectre_sim(
     project: Option<&str>,
     args: SimArgs,
 ) -> Result<Value> {
+    run_spectre_sim_with(ssh, project, args, execute)
+}
+
+fn run_spectre_sim_with(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    args: SimArgs,
+    launch: impl FnOnce(&Path, &str, Instant, &str, &[&str]) -> Result<i32>,
+) -> Result<Value> {
     let timeout = args.timeout_secs.unwrap_or(120);
     if !(1..=600).contains(&timeout) {
         return Err("timeout_secs must be between 1 and 600.".into());
@@ -455,7 +474,7 @@ pub(crate) fn run_spectre_sim(
     } else {
         "spectre"
     };
-    let status = execute(
+    let status = launch(
         &run,
         "console.log",
         Instant::now() + Duration::from_secs(timeout),
@@ -476,10 +495,17 @@ pub(crate) fn run_spectre_sim(
         &run,
         args.mode.unwrap_or_default(),
         status,
+        &args.dc_signals,
     ))
 }
 
-fn simulation_result(root: &Path, run: &Path, mode: Mode, status: Result<i32>) -> Value {
+fn simulation_result(
+    root: &Path,
+    run: &Path,
+    mode: Mode,
+    status: Result<i32>,
+    dc_signals: &BTreeSet<String>,
+) -> Value {
     let counts = project_file(root, &run.join("spectre.log"))
         .and_then(|log| read(&log))
         .and_then(|text| simulation_counts(&text));
@@ -504,6 +530,11 @@ fn simulation_result(root: &Path, run: &Path, mode: Mode, status: Result<i32>) -
         }
         if let Some(file) = simulation_bias_file(root, run)? {
             let bias = parse_bias(&read(&file)?)?;
+            for signal in dc_signals {
+                if let Some(value) = bias.volts.get(signal).or_else(|| bias.scalars.get(signal)) {
+                    result["metrics"][format!("dc.{signal}")] = json!(value);
+                }
+            }
             for node in DC_NODES {
                 if let Some((voltage, source)) = reported_voltage(&bias.volts, node) {
                     if !["vout", "vdd", "vss"].contains(&node) || source["method"] == "saved_node" {
@@ -1208,6 +1239,53 @@ END"#,
     }
 
     #[test]
+    fn optimizer_can_request_arbitrary_saved_dc_signals() {
+        let fixture = Fixture::new();
+        let source = "simulator lang=spectre\nparameters r_div=2k\ndivider dc\n";
+        fixture.write("divider.scs", source);
+        let args = SimArgs {
+            netlist_path: "divider.scs".into(),
+            param_overrides: Some(BTreeMap::from([("r_div".into(), "4k".into())])),
+            mode: Some(Mode::DcOnly),
+            timeout_secs: Some(4),
+            dc_signals: BTreeSet::from(["divider.tap".into(), "VSENSE:p".into(), "scalar".into()]),
+        };
+        let result =
+            run_spectre_sim_with(None, fixture.0.to_str(), args, |run, _, _, _, arguments| {
+                assert!(arguments.contains(&"input.scs"));
+                assert!(read(&run.join("input.scs"))
+                    .unwrap()
+                    .contains("parameters r_div=4k"));
+                let status = std::process::Command::new("/bin/sh")
+                    .arg("-c")
+                    .arg(
+                        r#"set -e
+/bin/mkdir psf
+printf '%s\n' 'spectre completes with 0 errors, 0 warnings.' > spectre.log
+/bin/cat > psf/divider.dc <<'PSF'
+VALUE
+"divider.tap" "V" 0.6
+"VSENSE:p" "I" 0.0002
+"scalar" "Real" 25.0
+"other" "V" 0.8
+END
+PSF"#,
+                    )
+                    .current_dir(run)
+                    .status()
+                    .unwrap();
+                Ok(status.code().unwrap())
+            })
+            .unwrap();
+        assert_eq!(result["ok"], true, "{result}");
+        assert_eq!(
+            result["metrics"],
+            json!({"dc.divider.tap": 0.6, "dc.VSENSE:p": 0.0002, "dc.scalar": 25.0})
+        );
+        assert_eq!(read(&fixture.0.join("divider.scs")).unwrap(), source);
+    }
+
+    #[test]
     fn reads_real_spectre_ascii_evidence_in_each_simulation_mode() {
         let evidence =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/evidence/smic55_miller_ota/post");
@@ -1223,7 +1301,7 @@ END"#,
         }
         let expected: Value =
             serde_json::from_str(&read(&evidence.join("metrics.json")).unwrap()).unwrap();
-        let full = simulation_result(&root.0, &run, Mode::DcAcOpamp, Ok(0));
+        let full = simulation_result(&root.0, &run, Mode::DcAcOpamp, Ok(0), &BTreeSet::new());
         assert_eq!(full["ok"], true, "{full}");
         assert_eq!(full["run_dir"], "run");
         assert_eq!(full["errors"], 0);
@@ -1242,7 +1320,7 @@ END"#,
                 "{reference}: {actual} vs {expected}"
             );
         }
-        let dc = simulation_result(&root.0, &run, Mode::DcOnly, Ok(0));
+        let dc = simulation_result(&root.0, &run, Mode::DcOnly, Ok(0), &BTreeSet::new());
         assert_eq!(dc["dc_nodes"], full["dc_nodes"]);
         assert_eq!(
             dc["metrics"],
@@ -1250,11 +1328,11 @@ END"#,
                 "vout_v": full["metrics"]["vout_v"], "idd_a": full["metrics"]["idd_a"]
             })
         );
-        let raw = simulation_result(&root.0, &run, Mode::Raw, Ok(0));
+        let raw = simulation_result(&root.0, &run, Mode::Raw, Ok(0), &BTreeSet::new());
         assert_eq!(raw["ok"], true);
         assert_eq!(raw["dc_nodes"], json!({}));
         assert_eq!(raw["metrics"], json!({}));
-        let timed_out = simulation_result(&root.0, &run, Mode::Raw, Ok(124));
+        let timed_out = simulation_result(&root.0, &run, Mode::Raw, Ok(124), &BTreeSet::new());
         assert_eq!(timed_out["ok"], false);
         assert!(timed_out["error"].as_str().unwrap().contains("124"));
     }
