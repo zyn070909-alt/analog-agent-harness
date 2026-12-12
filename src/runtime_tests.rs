@@ -235,7 +235,7 @@ fn compaction_keeps_user_constraints_and_tool_groups_and_turn_lock_is_exclusive(
             status: "ok".into(),
         });
     }
-    let messages = context(&session, &skills::Installed::new(), "");
+    let messages = context(&session, &skills::Installed::new(), "", DEFAULT_CONTEXT_BYTES);
     assert!(messages[0]["content"]
         .as_str()
         .unwrap()
@@ -243,6 +243,23 @@ fn compaction_keeps_user_constraints_and_tool_groups_and_turn_lock_is_exclusive(
     assert_eq!(messages[1]["content"], "禁止修改原始 OA");
     for pair in messages[2..].chunks_exact(2) {
         assert_eq!(pair[0]["tool_calls"][0]["id"], pair[1]["tool_call_id"]);
+    }
+    let expanded = context(&session, &skills::Installed::new(), "", 200_000);
+    assert_eq!(&expanded[1..], session.messages);
+}
+
+#[test]
+fn model_turn_budgets_accept_bounded_overrides() {
+    assert_eq!(
+        turn_budget("STEPS", Err(env::VarError::NotPresent), 24, 96).unwrap(),
+        24
+    );
+    assert_eq!(turn_budget("STEPS", Ok("48".into()), 24, 96).unwrap(), 48);
+    for invalid in ["0", "97", "1.5", ""] {
+        assert_eq!(
+            turn_budget("STEPS", Ok(invalid.into()), 24, 96).unwrap_err(),
+            "STEPS must be an integer between 1 and 96."
+        );
     }
 }
 
@@ -1129,6 +1146,27 @@ fn spectre_sim_and_postlayout_schemas_match_dispatch_validation() {
             "{receipt}"
         );
     }
+}
+
+#[test]
+fn layout_handoffs_preserve_full_skill_and_pin_geometry() {
+    let fixture = Fixture::new();
+    let project = fixture.0.to_str();
+    let skill = "procedure(icAgentDrawAnalogRoute(cv) cv)\n".repeat(500);
+    let route = persist_layout_output(
+        None,
+        project,
+        "analog_route_layout",
+        json!({"ok": true, "skill_preview": skill}),
+    )
+    .unwrap();
+    let skill_path = route["skill_path"].as_str().unwrap();
+    assert_eq!(fs::read_to_string(fixture.0.join(skill_path)).unwrap(), skill);
+
+    let pins = json!({"ok": true, "instances": [{"name": "M1", "pins": []}]});
+    let result = persist_layout_output(None, project, "virtuoso_extract_pins", pins.clone()).unwrap();
+    let result_path = result["result_path"].as_str().unwrap();
+    assert_eq!(read_json(&fixture.0.join(result_path)).unwrap(), Some(pins));
 }
 
 #[test]

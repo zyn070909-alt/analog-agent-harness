@@ -527,6 +527,7 @@ fn optimize_with_spectre(
             .map(|p| (p.name.clone(), format!("{}{}", params[&p.name], p.unit)))
             .collect();
         let result = simulate(SimArgs {
+            pex_netlist_path: None,
             netlist_path: args.netlist_path.clone(),
             param_overrides: Some(overrides),
             mode: args.mode,

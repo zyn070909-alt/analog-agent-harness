@@ -10,9 +10,11 @@ use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-const MAX_MODEL_STEPS: usize = 24;
+const DEFAULT_MODEL_STEPS: usize = 24;
+const MAX_MODEL_STEPS: usize = 96;
 const TOOL_TIMEOUT: u64 = 60;
-const CONTEXT_THRESHOLD: usize = 60_000;
+const DEFAULT_CONTEXT_BYTES: usize = 60_000;
+const MAX_CONTEXT_BYTES: usize = 400_000;
 const RECENT_MESSAGES: usize = 20;
 const OBSERVATION_PREVIEW: usize = 6_000;
 const DEFAULT_SIZING_TRIALS: usize = 12;
@@ -154,6 +156,8 @@ struct Model {
     endpoint: String,
     name: String,
     key: String,
+    max_steps: usize,
+    context_bytes: usize,
 }
 
 pub fn create(ssh: Option<&str>, project: Option<&str>) -> Result<String> {
@@ -375,7 +379,20 @@ impl Model {
         let base = env::var("IC_AGENT_BASE_URL").map_err(|_| "Set IC_AGENT_BASE_URL.")?;
         let name = env::var("IC_AGENT_MODEL").map_err(|_| "Set IC_AGENT_MODEL.")?;
         let key = env::var("IC_AGENT_API_KEY").unwrap_or_default();
-        Self::new(&base, name, key)
+        let mut model = Self::new(&base, name, key)?;
+        model.max_steps = turn_budget(
+            "IC_AGENT_MAX_MODEL_STEPS",
+            env::var("IC_AGENT_MAX_MODEL_STEPS"),
+            DEFAULT_MODEL_STEPS,
+            MAX_MODEL_STEPS,
+        )?;
+        model.context_bytes = turn_budget(
+            "IC_AGENT_CONTEXT_BYTES",
+            env::var("IC_AGENT_CONTEXT_BYTES"),
+            DEFAULT_CONTEXT_BYTES,
+            MAX_CONTEXT_BYTES,
+        )?;
+        Ok(model)
     }
 
     fn new(base: &str, name: String, key: String) -> Result<Self> {
@@ -408,6 +425,8 @@ impl Model {
             endpoint,
             name,
             key,
+            max_steps: DEFAULT_MODEL_STEPS,
+            context_bytes: DEFAULT_CONTEXT_BYTES,
         })
     }
 
@@ -487,6 +506,22 @@ impl Model {
             return Err("Model returned neither reply text nor tool calls.".into());
         }
         Ok(message)
+    }
+}
+
+fn turn_budget(
+    name: &str,
+    value: std::result::Result<String, env::VarError>,
+    default: usize,
+    max: usize,
+) -> Result<usize> {
+    match value {
+        Err(env::VarError::NotPresent) => Ok(default),
+        value => value
+            .ok()
+            .and_then(|value| value.parse().ok())
+            .filter(|value| (1..=max).contains(value))
+            .ok_or_else(|| format!("{name} must be an integer between 1 and {max}.")),
     }
 }
 
@@ -655,6 +690,7 @@ fn tools(opamp_installed: bool) -> Value {
                 "description": "Run a project Spectre testbench in a fresh directory. The mode selects which results to interpret. All analyses already defined in the testbench are run.",
                 "parameters": {"type": "object", "additionalProperties": false, "required": ["netlist_path"], "properties": {
                     "netlist_path": {"type": "string", "description": "Relative project path to a .scs testbench. For installed models outside the project, list each absolute include path in ic_agent_pdk.json."},
+                    "pex_netlist_path": {"type": "string", "minLength": 1, "description": "Relative project path to the extracted netlist. Replaces exactly one include or .include of __IC_AGENT_PEX__ in the testbench and stages its dependencies. The testbench sets the include dialect and DUT instance."},
                     "param_overrides": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Global Spectre parameter names and expression strings to apply in the staged netlist."},
                     "mode": {"type": "string", "enum": ["dc_ac_opamp", "dc_only", "raw"], "default": "dc_ac_opamp", "description": "Read bias.dc and differential openloop.ac (vinp, vinn, vout), only bias.dc, or only the simulation log."},
                     "timeout_secs": {"type": "integer", "minimum": 1, "maximum": 600, "default": 120}
@@ -666,10 +702,14 @@ fn tools(opamp_installed: bool) -> Value {
             "type": "function",
             "function": {
                 "name": "diagnose_postlayout",
-                "description": "Read Calibre xRC parasitics and Spectre ASCII DC evidence. Rank nets by incident extracted capacitance, check output bias, and measure supply and mirror drops where subnodes were saved.",
+                "description": "Read Calibre xRC parasitics and Spectre ASCII DC/AC evidence. Report measured metrics and shortfalls against targets, rank nets by incident capacitance, and measure supply and mirror drops where subnodes were saved.",
                 "parameters": {"type": "object", "additionalProperties": false, "required": ["pex_dir", "post_dir"], "properties": {
-                    "pex_dir": {"type": "string", "description": "Relative project directory containing the .pex.scs, .pex and .pxi files."},
+                    "pex_dir": {"type": "string", "description": "Relative project directory containing Calibre .dist or .pex.scs and associated .pex and .pxi files."},
                     "post_dir": {"type": "string", "description": "Relative project directory with spectre.log and ASCII bias.dc under psf/ or directly in the directory."},
+                    "min_gain_db": {"type": "number", "description": "Minimum low-frequency differential gain in dB, from ASCII openloop.ac."},
+                    "min_ugf_hz": {"type": "number", "description": "Minimum unity-gain frequency in Hz, from ASCII openloop.ac."},
+                    "min_pm_deg": {"type": "number", "description": "Minimum phase margin in degrees, from ASCII openloop.ac."},
+                    "max_idd_a": {"type": "number", "description": "Maximum DC supply current in amperes. Save VDD:p or idd_a in the bias analysis."},
                     "target_vout_range": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "default": [0.45, 0.75]},
                     "vdd_v": {"type": "number", "exclusiveMinimum": 0, "default": 1.2}
                 }}
@@ -920,7 +960,7 @@ fn redact_value(value: &mut Value, key: &str) {
     }
 }
 
-fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<Value> {
+fn context(session: &Session, installed: &skills::Installed, key: &str, budget: usize) -> Vec<Value> {
     let target = json!({"ssh": session.ssh, "project": session.project});
     let mut system = format!(
         "You are an analog IC engineering assistant. The fixed execution target is {target}. \
@@ -934,6 +974,7 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
          Prefer virtuoso_copy_cellview and virtuoso_set_instance_params for copying OA and editing instance parameters. \
          Use parse_paper_spec to extract reported specs and draft a starter CDL for human topology review. \
          Use gnn_analyze_netlist for read-only MOS netlist constraint inference. Merge its router_hints into routing arguments. \
+         In a bound local project, placement and routing return a project-relative skill_path when SKILL is generated. GNN and extracted OA pins return result_path for complete JSON. \
          Use analog_place_layout to plan netlist-driven MOS placement and generate SKILL for a fresh candidate. \
          Use analog_route_layout for grid routing and standard versus analog-aware comparisons without writing OA. \
          Use virtuoso_extract_pins to read instance terminal geometry. \
@@ -959,7 +1000,7 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
         .iter()
         .map(|message| message.to_string().len())
         .sum();
-    if size <= CONTEXT_THRESHOLD {
+    if size <= budget {
         messages.extend(session.messages.iter().cloned());
         return messages;
     }
@@ -976,7 +1017,7 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
             .iter()
             .map(|message| message.to_string().len())
             .sum::<usize>();
-        if boundary < session.messages.len() && recent_size > CONTEXT_THRESHOLD / 2 {
+        if boundary < session.messages.len() && recent_size > budget / 2 {
             break;
         }
         boundary = start;
@@ -1042,10 +1083,10 @@ fn run_turn(directory: &Path, message: &str, model: &Model) -> Result<String> {
     session.status = "running".into();
     save(directory, &mut session)?;
 
-    for _ in 0..MAX_MODEL_STEPS {
+    for _ in 0..model.max_steps {
         let response = match skills::installed(session_root(directory)).and_then(|installed| {
             model.complete(
-                context(&session, &installed, &model.key),
+                context(&session, &installed, &model.key, model.context_bytes),
                 installed.contains_key(BASIC_OPAMP),
             )
         }) {
@@ -1136,10 +1177,21 @@ fn process_tool(
             .filter(|(field, _)| field.as_str() != "history")
             .collect();
         json!({"summary": summary, "total_bytes": raw.len(), "truncated": true})
-    } else if tool == "analog_place_layout" {
+    } else if matches!(tool, "analog_place_layout" | "diagnose_postlayout")
+        || receipt["result"].get("skill_path").is_some()
+        || receipt["result"].get("result_path").is_some()
+    {
         let mut summary = receipt["result"].clone();
         if let Some(fields) = summary.as_object_mut() {
-            fields.remove("placements");
+            for field in [
+                "placements",
+                "nets",
+                "instances",
+                "net_parasitic_risks",
+                "parasitic_nets",
+            ] {
+                fields.remove(field);
+            }
         }
         if summary.to_string().len() > OBSERVATION_PREVIEW {
             summary.as_object_mut().unwrap().remove("skill_preview");
@@ -1250,6 +1302,36 @@ fn route_layout(ssh: Option<&str>, project: Option<&str>, arguments: &str) -> Re
     let args = serde_json::from_value(Value::Object(input))
         .map_err(|_| "Tool arguments do not match its schema.")?;
     crate::analog_router::route(args)
+}
+
+fn persist_layout_output(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    tool: &str,
+    mut result: Value,
+) -> Result<Value> {
+    if ssh.is_some() || project.is_none() || result["ok"] == false {
+        return Ok(result);
+    }
+    let (name, field, contents) = match tool {
+        "analog_place_layout" | "analog_route_layout" => {
+            let Some(skill) = result["skill_preview"].as_str() else {
+                return Ok(result);
+            };
+            ("layout.il", "skill_path", skill.to_owned())
+        }
+        "gnn_analyze_netlist" | "virtuoso_extract_pins" => (
+            "result.json",
+            "result_path",
+            serde_json::to_string_pretty(&result).map_err(json_error)?,
+        ),
+        _ => return Ok(result),
+    };
+    let root = crate::eda_flow::project_root(ssh, project)?;
+    let path = crate::eda_flow::run_dir(&root, tool)?.join(name);
+    crate::eda_flow::write(&path, &contents)?;
+    result[field] = json!(crate::eda_flow::relative(&root, &path));
+    Ok(result)
 }
 
 fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
@@ -1390,6 +1472,14 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
         }),
         _ => Err("Unknown tool.".into()),
     };
+    let result = result.and_then(|result| {
+        persist_layout_output(
+            ssh,
+            project,
+            function["name"].as_str().unwrap_or_default(),
+            result,
+        )
+    });
     match result {
         Ok(result) => {
             let status = if result["ok"].as_bool() == Some(false) {

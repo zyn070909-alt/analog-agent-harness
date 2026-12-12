@@ -28,6 +28,7 @@ pub(crate) enum Mode {
 #[serde(deny_unknown_fields)]
 pub(crate) struct SimArgs {
     pub(crate) netlist_path: String,
+    pub(crate) pex_netlist_path: Option<String>,
     pub(crate) param_overrides: Option<BTreeMap<String, String>>,
     pub(crate) mode: Option<Mode>,
     pub(crate) timeout_secs: Option<u64>,
@@ -40,6 +41,10 @@ pub(crate) struct SimArgs {
 pub(crate) struct DiagnosisArgs {
     pex_dir: String,
     post_dir: String,
+    min_gain_db: Option<f64>,
+    min_ugf_hz: Option<f64>,
+    min_pm_deg: Option<f64>,
+    max_idd_a: Option<f64>,
     target_vout_range: Option<[f64; 2]>,
     vdd_v: Option<f64>,
 }
@@ -461,11 +466,19 @@ fn run_spectre_sim_with(
         return Err("netlist_path must name a Spectre .scs file.".into());
     }
     let source = input(&root, Path::new(&args.netlist_path))?;
+    let pex = args
+        .pex_netlist_path
+        .as_deref()
+        .map(|path| input(&root, Path::new(path)))
+        .transpose()?;
+    if pex.as_ref() == Some(&source) {
+        return Err("pex_netlist_path must differ from the testbench path.".into());
+    }
     let overrides = args.param_overrides.unwrap_or_default();
     validate_overrides(&overrides)?;
     let run = run_dir(&root, "spectre_sim")?;
     let staged = run.join("input.scs");
-    stage_spectre_netlist(&root, &source, &staged)?;
+    stage_spectre_netlist(&root, &source, &staged, pex.as_deref())?;
     if !overrides.is_empty() {
         write(&staged, &patch_parameters(&read(&staged)?, &overrides)?)?;
     }
@@ -490,13 +503,17 @@ fn run_spectre_sim_with(
             "spectre.log",
         ],
     );
-    Ok(simulation_result(
+    let mut result = simulation_result(
         &root,
         &run,
         args.mode.unwrap_or_default(),
         status,
         &args.dc_signals,
-    ))
+    );
+    if let Some(path) = pex {
+        result["pex_netlist_path"] = json!(relative(&root, &path));
+    }
+    Ok(result)
 }
 
 fn simulation_result(
@@ -838,7 +855,7 @@ fn read_pex(root: &Path, dir: &Path) -> Result<Vec<NetParasitics>> {
             .and_then(|name| name.to_str())
             .is_some_and(|name| {
                 let name = name.to_ascii_lowercase();
-                [".pex.scs", ".pex", ".pxi"]
+                [".dist", ".pex.scs", ".pex", ".pxi"]
                     .iter()
                     .any(|ext| name.ends_with(ext))
             })
@@ -847,7 +864,7 @@ fn read_pex(root: &Path, dir: &Path) -> Result<Vec<NetParasitics>> {
         }
     }
     if files.is_empty() {
-        return Err("No Calibre .pex.scs, .pex or .pxi files found in pex_dir.".into());
+        return Err("No Calibre .dist, .pex.scs, .pex or .pxi files found in pex_dir.".into());
     }
     let inputs = files
         .iter()
@@ -1021,6 +1038,13 @@ pub(crate) fn diagnose_postlayout(
     if !range.iter().all(|bound| bound.is_finite()) || range[0] > range[1] {
         return Err("target_vout_range must be a pair of finite, ordered voltages.".into());
     }
+    let targets = [
+        ("low_freq_gain_db", args.min_gain_db, None),
+        ("ugf_hz", args.min_ugf_hz, None),
+        ("phase_margin_deg", args.min_pm_deg, None),
+        ("idd_a", None, args.max_idd_a),
+        ("vout_v", Some(range[0]), Some(range[1])),
+    ];
     let root = project_root(ssh, project)?;
     let pex_dir = project_dir(&root, &args.pex_dir)?;
     let post_dir = project_dir(&root, &args.post_dir)?;
@@ -1028,12 +1052,53 @@ pub(crate) fn diagnose_postlayout(
     let log = project_file(&root, &post_dir.join("spectre.log"))?;
     let (errors, warnings) = simulation_counts(&read(&log)?)?;
     let dc = psf_file(&root, &post_dir, "bias.dc")?.ok_or("Missing Spectre psf/bias.dc.")?;
-    let mut report = operating_point(&parse_bias(&read(&dc)?)?, range, vdd);
+    let bias = parse_bias(&read(&dc)?)?;
+    let mut report = operating_point(&bias, range, vdd);
     report["ok"] = json!(errors == 0);
     report["pex_dir"] = json!(relative(&root, &pex_dir));
     report["post_dir"] = json!(relative(&root, &post_dir));
     report["errors"] = json!(errors);
     report["warnings"] = json!(warnings);
+    let mut metrics = Map::new();
+    if errors == 0 {
+        if let Some(vout) = report["dc_nodes"]["vout"].as_f64() {
+            metrics.insert("vout_v".into(), json!(vout));
+        }
+        if let Some(idd) = bias.idd_a {
+            metrics.insert("idd_a".into(), json!(idd));
+        }
+        if let Some(ac) = psf_file(&root, &post_dir, "openloop.ac")? {
+            match parse_ac(&read(&ac)?) {
+                Ok(ac) => metrics.extend(ac),
+                Err(error) => report["ac_error"] = json!(error),
+            }
+        }
+    }
+    let checks: Map<String, Value> = targets
+        .into_iter()
+        .filter(|(_, min, max)| min.is_some() || max.is_some())
+        .map(|(name, min, max)| {
+            let measured = metrics.get(name).and_then(Value::as_f64);
+            let shortfall = measured.map(|value| {
+                let below = min.map_or(0.0, |bound| bound - value);
+                let above = max.map_or(0.0, |bound| value - bound);
+                below.max(above).max(0.0)
+            });
+            let status = match shortfall {
+                Some(0.0) => "pass",
+                Some(_) => "fail",
+                None => "missing",
+            };
+            (
+                name.to_owned(),
+                json!({"measured": measured, "min": min, "max": max,
+                       "shortfall": shortfall, "status": status}),
+            )
+        })
+        .collect();
+    report["targets_met"] = json!(errors == 0 && checks.values().all(|c| c["status"] == "pass"));
+    report["target_checks"] = json!(checks);
+    report["metrics"] = json!(metrics);
     report["top_parasitic_nets"] = json!(parasitics.iter().take(10).collect::<Vec<_>>());
     report["parasitic_nets"] = json!(parasitics);
     if errors != 0 {
@@ -1124,6 +1189,93 @@ mod tests {
     }
 
     #[test]
+    fn binds_pex_include_and_preserves_relative_dependencies() {
+        let root = Fixture::new();
+        let template = "simulator lang=spice\n.include \"__IC_AGENT_PEX__\"\n";
+        root.write("bench/input.scs", template);
+        root.write("pex/device.dist", ".include \"device.dist.pex\"\n");
+        root.write("pex/device.dist.pex", "r1 a b 1\n");
+        let args = || {
+            serde_json::from_value(json!({
+                "netlist_path": "bench/input.scs",
+                "pex_netlist_path": "pex/device.dist",
+                "mode": "raw",
+            }))
+            .unwrap()
+        };
+        let result = run_spectre_sim_with(None, root.0.to_str(), args(), |run, _, _, _, _| {
+            assert_eq!(
+                read(&run.join("input.scs")).unwrap(),
+                "simulator lang=spice\n.include \"include_1.net\"\n"
+            );
+            assert_eq!(
+                read(&run.join("include_1.net")).unwrap(),
+                ".include \"include_2.net\"\n"
+            );
+            assert_eq!(read(&run.join("include_2.net")).unwrap(), "r1 a b 1\n");
+            write(
+                &run.join("spectre.log"),
+                "spectre completes with 0 errors, 0 warnings.\n",
+            )?;
+            Ok(0)
+        })
+        .unwrap();
+        assert_eq!(result["ok"], true);
+        assert_eq!(result["pex_netlist_path"], "pex/device.dist");
+        assert_eq!(read(&root.0.join("bench/input.scs")).unwrap(), template);
+
+        root.write("bench/input.scs", "simulator lang=spectre\n");
+        assert!(
+            run_spectre_sim(None, root.0.to_str(), args())
+                .unwrap_err()
+                .contains("__IC_AGENT_PEX__")
+        );
+        root.write("bench/input.scs", &template.repeat(2));
+        assert!(
+            run_spectre_sim(None, root.0.to_str(), args())
+                .unwrap_err()
+                .contains("Use one")
+        );
+    }
+
+    #[test]
+    fn diagnosis_reports_target_shortfalls_and_missing_measurements() {
+        let root = Fixture::new();
+        root.write(
+            "pex/device.dist",
+            ".subckt dut vout vss\nc1 vout vss 1f\n.ends\n",
+        );
+        root.write(
+            "post/spectre.log",
+            "spectre completes with 0 errors, 0 warnings.\n",
+        );
+        root.write(
+            "post/psf/bias.dc",
+            "VALUE\n\"vout\" \"V\" 0.7\n\"VDD:p\" \"I\" -0.00013\nEND\n",
+        );
+        root.write(
+            "post/psf/openloop.ac",
+            concat!(
+                "VALUE\n\"freq\" 1\n\"vinp\" (0.5 0)\n\"vinn\" (-0.5 0)\n\"vout\" (10 0)\n",
+                "\"freq\" 1e6\n\"vinp\" (0.5 0)\n\"vinn\" (-0.5 0)\n\"vout\" (2 0)\nEND\n",
+            ),
+        );
+        let args = serde_json::from_value(json!({
+            "pex_dir": "pex", "post_dir": "post", "min_gain_db": 40, "min_ugf_hz": 40e6,
+            "min_pm_deg": 75, "max_idd_a": 120e-6, "target_vout_range": [0.5, 0.85],
+        }))
+        .unwrap();
+        let report = diagnose_postlayout(None, root.0.to_str(), args).unwrap();
+        let checks = &report["target_checks"];
+        assert_eq!(report["targets_met"], false);
+        assert_eq!(checks["low_freq_gain_db"]["shortfall"], 20.0);
+        assert_eq!(checks["ugf_hz"]["status"], "missing");
+        assert_eq!(checks["phase_margin_deg"]["status"], "missing");
+        assert!((checks["idd_a"]["shortfall"].as_f64().unwrap() - 10e-6).abs() < 1e-12);
+        assert_eq!(checks["vout_v"]["status"], "pass");
+    }
+
+    #[test]
     fn stages_dependencies_and_patches_only_global_parameters() {
         let root = Fixture::new();
         let source = "// testbench\nsimulator lang=spectre\ninclude \"lib/dev.scs\"\n\
@@ -1134,7 +1286,7 @@ mod tests {
         root.write("models.scs", "parameters base=1u\n");
         let run = run_dir(&root.0, "spectre_sim").unwrap();
         let dest = run.join("input.scs");
-        stage_spectre_netlist(&root.0, &root.0.join("circuit.scs"), &dest).unwrap();
+        stage_spectre_netlist(&root.0, &root.0.join("circuit.scs"), &dest, None).unwrap();
         let overrides = BTreeMap::from([
             ("w".into(), "2u".into()),
             ("l".into(), "(4 * nlen)".into()),
@@ -1245,6 +1397,7 @@ END"#,
         fixture.write("divider.scs", source);
         let args = SimArgs {
             netlist_path: "divider.scs".into(),
+            pex_netlist_path: None,
             param_overrides: Some(BTreeMap::from([("r_div".into(), "4k".into())])),
             mode: Some(Mode::DcOnly),
             timeout_secs: Some(4),

@@ -786,11 +786,18 @@ fn stage_netlist(
     dest: &Path,
     copied: &mut HashMap<PathBuf, String>,
 ) -> Result<()> {
-    stage_netlist_with_models(root, from, dest, copied, false)
+    stage_netlist_with_models(root, from, dest, copied, false, None)
 }
 
-pub(crate) fn stage_spectre_netlist(root: &Path, from: &Path, dest: &Path) -> Result<()> {
-    stage_netlist_with_models(root, from, dest, &mut HashMap::new(), true)
+const PEX_INCLUDE_MARKER: &str = "__IC_AGENT_PEX__";
+
+pub(crate) fn stage_spectre_netlist(
+    root: &Path,
+    from: &Path,
+    dest: &Path,
+    pex: Option<&Path>,
+) -> Result<()> {
+    stage_netlist_with_models(root, from, dest, &mut HashMap::new(), true, pex)
 }
 
 fn stage_netlist_with_models(
@@ -799,19 +806,29 @@ fn stage_netlist_with_models(
     dest: &Path,
     copied: &mut HashMap<PathBuf, String>,
     allow_pdk_models: bool,
+    pex: Option<&Path>,
 ) -> Result<()> {
     let local = dest
         .file_name()
         .and_then(|name| name.to_str())
         .ok_or("Invalid netlist name.")?;
     copied.insert(from.to_path_buf(), local.to_owned());
+    let mut pending_pex = pex;
     let mut staged = String::new();
     for line in read(from)?.lines() {
         if let Some((keyword, path, rest)) = include_path(line) {
-            let candidate = from
-                .parent()
-                .ok_or("Missing netlist directory.")?
-                .join(path);
+            let candidate = if allow_pdk_models && path == PEX_INCLUDE_MARKER {
+                pending_pex
+                    .take()
+                    .ok_or(
+                        "Use one __IC_AGENT_PEX__ include in the testbench with pex_netlist_path.",
+                    )?
+                    .to_path_buf()
+            } else {
+                from.parent()
+                    .ok_or("Missing netlist directory.")?
+                    .join(path)
+            };
             let include = match project_file(root, &candidate) {
                 Ok(include) => include,
                 Err(error) => {
@@ -839,6 +856,7 @@ fn stage_netlist_with_models(
                     &dest.with_file_name(file),
                     copied,
                     allow_pdk_models,
+                    None,
                 )?;
             }
             staged.push_str(&format!("{keyword} \"{}\"{rest}", copied[&include]));
@@ -846,6 +864,11 @@ fn stage_netlist_with_models(
             staged.push_str(line);
         }
         staged.push('\n');
+    }
+    if pending_pex.is_some() {
+        return Err(
+            "The testbench needs an include named __IC_AGENT_PEX__ to use pex_netlist_path.".into(),
+        );
     }
     write(dest, &staged)
 }
