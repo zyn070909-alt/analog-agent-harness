@@ -13,8 +13,11 @@ use std::time::Duration;
 const READ_LIMIT: usize = 2 * 1024 * 1024;
 const SEARCH_LIMIT: usize = 1024 * 1024;
 const OUTPUT_LIMIT: usize = 16 * 1024;
-// Linux O_NONBLOCK prevents a substituted FIFO from blocking an open.
+// O_NONBLOCK prevents a substituted FIFO from blocking an open.
+#[cfg(not(target_os = "macos"))]
 const O_NONBLOCK: i32 = 0o4000;
+#[cfg(target_os = "macos")]
+const O_NONBLOCK: i32 = 4;
 static NEXT_TEMP_FILE: AtomicU64 = AtomicU64::new(0);
 
 type Result<T> = std::result::Result<T, String>;
@@ -60,7 +63,7 @@ impl Workspace {
             .open(&resolved)
             .map_err(io_error)?;
         // Verify the opened object before reading from it or using it as a directory.
-        self.inside(&fs::read_link(fd_path(&file)).map_err(io_error)?)?;
+        self.inside(&opened_path(&file).map_err(io_error)?)?;
         let metadata = file.metadata().map_err(io_error)?;
         if directory && metadata.is_dir() || !directory && metadata.is_file() {
             Ok(file)
@@ -319,6 +322,31 @@ impl Workspace {
 
 fn fd_path(file: &File) -> PathBuf {
     PathBuf::from("/proc/self/fd").join(file.as_raw_fd().to_string())
+}
+
+#[cfg(not(target_os = "macos"))]
+fn opened_path(file: &File) -> io::Result<PathBuf> {
+    fs::read_link(fd_path(file))
+}
+
+#[cfg(target_os = "macos")]
+fn opened_path(file: &File) -> io::Result<PathBuf> {
+    use std::ffi::{c_char, CStr, OsStr};
+    use std::os::unix::ffi::OsStrExt;
+
+    unsafe extern "C" {
+        fn fcntl(fd: i32, command: i32, ...) -> i32;
+    }
+
+    const F_GETPATH: i32 = 50;
+    const MAXPATHLEN: usize = 1024;
+    let mut path = [0 as c_char; MAXPATHLEN];
+    // F_GETPATH takes a writable MAXPATHLEN buffer and NUL-terminates the result.
+    if unsafe { fcntl(file.as_raw_fd(), F_GETPATH, path.as_mut_ptr()) } == -1 {
+        return Err(io::Error::last_os_error());
+    }
+    let path = unsafe { CStr::from_ptr(path.as_ptr()) };
+    Ok(PathBuf::from(OsStr::from_bytes(path.to_bytes())))
 }
 
 fn io_error(error: io::Error) -> String {

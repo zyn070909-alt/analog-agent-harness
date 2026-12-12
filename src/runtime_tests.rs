@@ -1283,3 +1283,110 @@ fn optimize_circuit_params_schema_and_dispatch() {
     assert_eq!(receipt["status"], "error");
     assert_eq!(receipt["error"], "Tool arguments do not match its schema.");
 }
+
+#[test]
+fn analog_placer_schema_and_runtime_dispatch() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let schemas = tools(false);
+    let schema = schemas
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["function"]["name"] == "analog_place_layout")
+        .unwrap();
+    let schema = &schema["function"]["parameters"];
+    let properties = &schema["properties"];
+    assert_eq!(schema["additionalProperties"], false);
+    assert_eq!(schema["required"], json!(["pdk_library"]));
+    assert_eq!(
+        schema["oneOf"],
+        json!([{"required": ["netlist_path"]}, {"required": ["netlist_text"]}])
+    );
+    assert_eq!(
+        schema["else"]["required"],
+        json!(["target_library", "target_cell"])
+    );
+    assert_eq!(properties["emit_skill"]["default"], true);
+    assert_eq!(properties["min_clearance_um"]["default"], 2.0);
+    assert_eq!(properties["pair_x_offset_um"]["exclusiveMinimum"], 0);
+    assert_eq!(
+        properties["on_chip_passives"]["items"]["additionalProperties"],
+        false
+    );
+
+    let call = |args| {
+        execute(
+            &directory,
+            &session,
+            &tool_call("place", "analog_place_layout", args),
+        )
+    };
+    let input = json!({
+        "netlist_text": crate::gnn_constraints::SMIC55_OTA,
+        "pdk_library": "smic55llrf_121825",
+        "emit_skill": false,
+    });
+    let receipt = call(input.clone());
+    assert_eq!(receipt["status"], "ok", "{receipt}");
+    assert_eq!(receipt["result"]["device_count"], 6);
+    assert_eq!(receipt["result"]["symmetry_error_um"], 0.0);
+    assert_eq!(receipt["result"]["overlap_count"], 0);
+    assert!(receipt["result"].get("skill_preview").is_none());
+
+    let mut invalid = input.clone();
+    invalid["emit_skill"] = json!(true);
+    assert!(call(invalid)["error"]
+        .as_str()
+        .unwrap()
+        .contains("target_library"));
+    let mut invalid = input;
+    invalid["extra"] = json!(true);
+    assert_eq!(
+        call(invalid)["error"],
+        "Tool arguments do not match its schema."
+    );
+}
+
+#[test]
+fn analog_placer_dispatch_reads_only_bound_project_netlists() {
+    let fixture = Fixture::new();
+    let external = Fixture::new();
+    let text = include_str!("../docs/evidence/smic55_opamp_pex/source.cdl");
+    fs::write(fixture.0.join("ota.cdl"), text).unwrap();
+    fs::write(external.0.join("ota.cdl"), text).unwrap();
+    std::os::unix::fs::symlink(external.0.join("ota.cdl"), fixture.0.join("external.cdl")).unwrap();
+    let id = create_in(&fixture.0, None, fixture.0.to_str().map(str::to_owned)).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let call = |path: &str| {
+        execute(
+            &directory,
+            &session,
+            &tool_call(
+                "place",
+                "analog_place_layout",
+                json!({
+                    "netlist_path": path, "subckt": "basic_opamp", "pdk_library": "smic55llrf_121825",
+                    "target_library": "TestLayout", "target_cell": "candidate"
+                }),
+            ),
+        )
+    };
+    let receipt = call("ota.cdl");
+    assert_eq!(receipt["status"], "ok", "{receipt}");
+    assert_eq!(receipt["result"]["device_count"], 6);
+    assert!(receipt["result"]["skill_preview"]
+        .as_str()
+        .unwrap()
+        .contains("dbSave(cv)"));
+    for path in [
+        "../ota.cdl",
+        "external.cdl",
+        external.0.join("ota.cdl").to_str().unwrap(),
+    ] {
+        assert_eq!(call(path)["status"], "error", "{path}");
+    }
+}

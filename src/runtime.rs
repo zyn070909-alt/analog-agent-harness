@@ -594,6 +594,7 @@ fn tools(opamp_installed: bool) -> Value {
         }
     });
     let mut tools = json!([
+        crate::analog_placer::tool_schema(),
         analog_route_layout,
         {
             "type": "function",
@@ -927,6 +928,7 @@ fn context(session: &Session, installed: &skills::Installed, key: &str) -> Vec<V
          For a requested comparison, use pex.netlist_path whenever extraction succeeds, even if DRC reports core violations. \
          Prefer virtuoso_copy_cellview and virtuoso_set_instance_params for copying OA and editing instance parameters. \
          Use gnn_analyze_netlist for read-only MOS netlist constraint inference. Merge its router_hints into routing arguments. \
+         Use analog_place_layout to plan netlist-driven MOS placement and generate SKILL for a fresh candidate. \
          Use analog_route_layout for grid routing and standard versus analog-aware comparisons without writing OA. \
          Use virtuoso_extract_pins to read instance terminal geometry. \
          Use virtuoso_eval_skill for operations that require custom SKILL in the bound project's Virtuoso CIW. \
@@ -1128,6 +1130,15 @@ fn process_tool(
             .filter(|(field, _)| field.as_str() != "history")
             .collect();
         json!({"summary": summary, "total_bytes": raw.len(), "truncated": true})
+    } else if tool == "analog_place_layout" {
+        let mut summary = receipt["result"].clone();
+        if let Some(fields) = summary.as_object_mut() {
+            fields.remove("placements");
+        }
+        if summary.to_string().len() > OBSERVATION_PREVIEW {
+            summary.as_object_mut().unwrap().remove("skill_preview");
+        }
+        json!({"summary": summary, "total_bytes": raw.len(), "truncated": true})
     } else if tool == "size_opamp" {
         json!({
             "summary": sizing_summary(&receipt),
@@ -1244,6 +1255,8 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
         Some("gnn_analyze_netlist") => {
             parse_args(arguments).and_then(|args| crate::gnn_constraints::run(ssh, project, args))
         }
+        Some("analog_place_layout") => parse_args(arguments)
+            .and_then(|args| crate::analog_placer::run(ssh, project, args)),
         Some("analog_route_layout") => route_layout(ssh, project, arguments),
         Some("run_calibre_flow") => parse_args::<crate::eda_flow::CalibreArgs>(arguments)
             .and_then(|args| crate::eda_flow::run_calibre_flow(ssh, project, args)),

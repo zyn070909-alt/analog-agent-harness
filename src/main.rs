@@ -1,3 +1,4 @@
+mod analog_placer;
 mod analog_router;
 mod bridge;
 mod discovery;

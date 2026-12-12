@@ -1,6 +1,6 @@
 use crate::workspace_tools::Workspace;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path};
 
@@ -19,7 +19,7 @@ pub(crate) struct AnalyzeArgs {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Polarity {
+pub(crate) enum Polarity {
     N,
     P,
     Unknown,
@@ -38,15 +38,17 @@ impl Port {
     const ALL: [Self; PORTS] = [Self::Drain, Self::Gate, Self::Source, Self::Bulk];
 }
 
-struct Device {
-    name: String,
-    model: String,
-    polarity: Polarity,
+pub(crate) struct Device {
+    pub(crate) name: String,
+    pub(crate) model: String,
+    pub(crate) polarity: Polarity,
     pins: [usize; PORTS],
-    width: Option<f64>,
-    length: Option<f64>,
-    fingers: Option<f64>,
-    multiplicity: Option<f64>,
+    pub(crate) width: Option<f64>,
+    pub(crate) finger_width: Option<f64>,
+    pub(crate) length: Option<f64>,
+    pub(crate) fingers: Option<f64>,
+    pub(crate) multiplicity: Option<f64>,
+    pub(crate) invalid_dimensions: bool,
 }
 
 impl Device {
@@ -95,9 +97,23 @@ impl Net {
 }
 
 #[derive(Default)]
-struct Graph {
-    devices: Vec<Device>,
+pub(crate) struct Graph {
+    pub(crate) devices: Vec<Device>,
     nets: Vec<Net>,
+}
+
+impl Graph {
+    pub(crate) fn is_nmos_bias(&self, device: &Device) -> bool {
+        let source = device.net(Port::Source);
+        let drain = device.net(Port::Drain);
+        device.polarity == Polarity::N
+            && (device.diode_connected()
+                || (drain != source
+                    && self.nets[source].rail()
+                    && self.nets[drain].edges.iter().any(|&(index, port)| {
+                        port == Port::Source && self.devices[index].polarity == Polarity::N
+                    })))
+    }
 }
 
 enum Scope {
@@ -106,9 +122,9 @@ enum Scope {
 }
 
 fn polarity(model: &str) -> Polarity {
-    if model.starts_with("nmos") || model.starts_with("n12") {
+    if model.starts_with("nmos") || model.starts_with("n12") || model.starts_with("nfet") {
         Polarity::N
-    } else if model.starts_with("pmos") || model.starts_with("p12") {
+    } else if model.starts_with("pmos") || model.starts_with("p12") || model.starts_with("pfet") {
         Polarity::P
     } else {
         Polarity::Unknown
@@ -136,12 +152,13 @@ fn dimension(value: &str) -> Option<f64> {
     (result.is_finite() && result > 0.0).then_some(result)
 }
 
-fn parameter(tokens: &[&str], name: &str) -> Option<f64> {
-    tokens.windows(3).find_map(|tokens| {
-        (tokens[0].eq_ignore_ascii_case(name) && tokens[1] == "=")
-            .then(|| dimension(tokens[2]))
-            .flatten()
-    })
+fn parameter(tokens: &[&str], names: &[&str], invalid: &mut bool) -> Option<f64> {
+    let index = tokens.windows(2).position(|pair| {
+        pair[1] == "=" && names.iter().any(|name| pair[0].eq_ignore_ascii_case(name))
+    })?;
+    let value = tokens.get(index + 2).and_then(|token| dimension(token));
+    *invalid |= value.is_none();
+    value
 }
 
 fn statements(text: &str) -> Vec<String> {
@@ -186,6 +203,9 @@ fn parse(
     requested: Option<&str>,
     path: Option<&str>,
 ) -> Result<(Graph, Scope), String> {
+    if text.len() > MAX_INPUT_BYTES {
+        return Err("Netlist exceeds the 2 MiB limit.".into());
+    }
     let rows = statements(text);
     let mut models = BTreeMap::new();
     let mut scopes = BTreeMap::<String, Vec<&str>>::new();
@@ -278,12 +298,12 @@ fn parse(
         if !names.insert(lower_name.clone()) {
             return Err(format!("Duplicate MOSFET instance: {name}."));
         }
-        let model = model.to_ascii_lowercase();
+        let model_key = model.to_ascii_lowercase();
         let mut kind = models
-            .get(&(model_scope.clone(), model.clone()))
-            .or_else(|| models.get(&(None, model.clone())))
+            .get(&(model_scope.clone(), model_key.clone()))
+            .or_else(|| models.get(&(None, model_key.clone())))
             .copied()
-            .unwrap_or_else(|| polarity(&model));
+            .unwrap_or_else(|| polarity(&model_key));
         if kind == Polarity::Unknown {
             kind = if lower_name.starts_with("mn") || lower_name.starts_with("nm") {
                 Polarity::N
@@ -311,15 +331,18 @@ fn parse(
             net.edges.push((device_id, port));
             net.degrees[port as usize] += 1;
         }
+        let mut invalid_dimensions = false;
         graph.devices.push(Device {
             name: (*name).to_owned(),
-            model,
+            model: (*model).to_owned(),
             polarity: kind,
             pins,
-            width: parameter(rest, "w"),
-            length: parameter(rest, "l"),
-            fingers: parameter(rest, "nf"),
-            multiplicity: parameter(rest, "m"),
+            width: parameter(rest, &["w"], &mut invalid_dimensions),
+            finger_width: parameter(rest, &["fw"], &mut invalid_dimensions),
+            length: parameter(rest, &["l"], &mut invalid_dimensions),
+            fingers: parameter(rest, &["nf", "fingers"], &mut invalid_dimensions),
+            multiplicity: parameter(rest, &["m"], &mut invalid_dimensions),
+            invalid_dimensions,
         });
     }
     if graph.devices.is_empty() {
@@ -430,9 +453,10 @@ fn role(first: &Device, second: &Device, graph: &Graph) -> Option<Role> {
         (None, None) => true,
         _ => false,
     };
-    if first.model != second.model
+    if !first.model.eq_ignore_ascii_case(&second.model)
         || first.polarity != second.polarity
         || !close(first.width, second.width)
+        || !close(first.finger_width, second.finger_width)
         || !close(first.length, second.length)
         || !close(first.fingers.or(Some(1.0)), second.fingers.or(Some(1.0)))
         || !close(
@@ -581,9 +605,6 @@ fn risks<'a>(graph: &'a Graph, devices: &[Embedding], nets: &[Embedding]) -> Vec
 }
 
 fn analyze(text: &str, subckt: Option<&str>, path: Option<&str>) -> Result<Value, String> {
-    if text.len() > MAX_INPUT_BYTES {
-        return Err("Netlist exceeds the 2 MiB limit.".into());
-    }
     let (graph, scope) = parse(text, subckt, path)?;
     let (devices, nets) = embed(&graph);
     let (device_pairs, symmetry_pairs) = pair_devices(&graph, &devices);
@@ -611,32 +632,56 @@ fn analyze(text: &str, subckt: Option<&str>, path: Option<&str>) -> Result<Value
     }))
 }
 
-pub(crate) fn run(
+pub(crate) fn placement_input(
+    text: &str,
+    subckt: Option<&str>,
+    path: Option<&str>,
+    detect_pairs: bool,
+) -> Result<(Graph, Vec<[String; 2]>), String> {
+    let (graph, _) = parse(text, subckt, path)?;
+    let pairs = if detect_pairs {
+        let (embeddings, _) = embed(&graph);
+        pair_devices(&graph, &embeddings)
+            .0
+            .into_iter()
+            .map(|pair| pair.devices.map(str::to_owned))
+            .collect()
+    } else {
+        Vec::new()
+    };
+    Ok((graph, pairs))
+}
+
+pub(crate) fn read_input(
     ssh: Option<&str>,
     project: Option<&str>,
-    args: AnalyzeArgs,
-) -> Result<Value, String> {
-    let subckt = args.subckt.as_deref();
-    match (args.netlist_path, args.netlist_text) {
-        (None, Some(text)) => analyze(&text, subckt, None),
+    path: Option<&str>,
+    text: Option<String>,
+) -> Result<String, String> {
+    match (path, text) {
+        (None, Some(text)) => Ok(text),
         (Some(path), None) => {
-            let parsed = Path::new(&path);
+            let parsed = Path::new(path);
             if parsed.is_absolute()
                 || parsed.components().any(|part| part == Component::ParentDir)
                 || path.trim().is_empty()
             {
                 return Err("netlist_path must be relative to the bound project.".into());
             }
-            let file = Workspace::new(ssh, project)?.read_file(&path, 1, usize::MAX)?;
-            let mut text = String::new();
-            for line in file["lines"].as_array().ok_or("Missing netlist lines.")? {
-                text.push_str(line["text"].as_str().ok_or("Invalid netlist line.")?);
-                text.push('\n');
-            }
-            analyze(&text, subckt, Some(&path))
+            Workspace::new(ssh, project)?.read_text_file(path)
         }
         _ => Err("Provide exactly one of netlist_path or netlist_text.".into()),
     }
+}
+
+pub(crate) fn run(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    args: AnalyzeArgs,
+) -> Result<Value, String> {
+    let path = args.netlist_path.as_deref();
+    let text = read_input(ssh, project, path, args.netlist_text)?;
+    analyze(&text, args.subckt.as_deref(), path)
 }
 
 #[cfg(test)]
