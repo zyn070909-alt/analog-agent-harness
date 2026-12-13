@@ -63,3 +63,28 @@ The retry schematic trial is observation 34, under `ic_agent_runs/spectre_sim_17
 Linux executed all Rust builds and tests as `zyn`. `Cargo.toml` and `Cargo.lock` matched their starting versions byte for byte. The final checks received RFB banners from all five team VNC ports `5911–5915` and `:55` on port `5955`. The workbench and noVNC endpoints on `8765` and `6080` returned HTTP 200. The SMIC110 CIW, Web, noVNC, and Xvnc process IDs matched their baseline values. The task's `:56` CIW passed a fresh Bridge probe and was left running on loopback only.
 
 The SHA-256 manifest matched all three protected inverter files. The inverter's `layout.oa` SHA-256 was `387c157882ad852a070b7bd39226253d50897ccd9c5c4057312314e6b118cf9d`. Existing SMIC55 baseline OA files matched the archived SHA-256 manifest, and the staged Miller baseline matched its pre-run manifest. The run directory contains the health and checksum receipts.
+
+## Reliability fixes and fresh unattended rerun
+
+The model client retries transport failures, timeouts, incomplete response bodies, and HTTP 5xx responses up to three times with 200, 400, and 800 ms backoff. It returns HTTP 4xx errors immediately. The Bridge preserves authenticated CIW error text. For a failed SKILL evaluation, it also reads new error lines from the selected CIW log when available. A live test loaded a SKILL file that raised a deliberate error and returned both the inner diagnostic and the outer load failure in the tool observation. That test created no OA cellview.
+
+Linux `RUSTFLAGS="-D warnings" cargo test --locked` passed all 113 tests as `zyn`, and the debug build completed with the same flags. The tests exercised recovery from a disconnected request, an HTTP 503, and a truncated HTTP 200 body in succession. They also verified immediate handling of HTTP 401 and propagation of an inner CIW diagnostic. Both Cargo files matched their original SHA-256 digests.
+
+The fresh SMIC55 session `1797129768086905395-288262-0` ran `deepseek-v4.1-flash-1017` with a 60-step limit and 300,000-byte context budget. The run archive is `ic_agent_runs/zyn_miller_selfhealed_r2`, relative to the SMIC55 project. The candidate name requested in the prompt was `miller_ota_2stage_selfhealed_r2`. The turn used the immutable staged baseline and ran without external layout repairs.
+
+The turn stopped at the step limit after 60 model steps and 73 tool calls. The model completed schematic sizing, ran the GNN, and generated placement SKILL. The Bridge exposed the inner error in observation 62 when loading the placement. The compensation capacitor `CC` exceeded the placement envelope with bounds `((15.66 -1.395) (57.36 28.305))`. The candidate cell and layout lookup returned `(nil nil)` in observation 71. The run produced no saved candidate layout, routing, Calibre LVS or xRC results, or post-layout Spectre data. All five post-layout acceptance targets remain unverified, as do the xRC exit codes and extracted Spectre error count.
+
+| Measurement | Extracted target | Staged broken extraction | Last candidate schematic trial |
+| --- | ---: | ---: | ---: |
+| Gain at 1 Hz (dB) | ≥ 65 | 48.522044 | 72.156215 |
+| Unity-gain bandwidth (MHz) | ≥ 20 | 10.266327 | 27.293445 |
+| Phase margin (°) | ≥ 50 | 68.474012 | 63.245118 |
+| DC output (V) | 0.45–0.75 | 1.086508 | 0.598762 |
+| Supply current (µA) | | 158.896259 | 395.731986 |
+| Spectre errors | 0 | 0 | 0 |
+| Extracted resistors / capacitors | | 5,641 / 1,702 | — |
+| Calibre LVS | CORRECT | CORRECT | — |
+
+The electrical results were independently recomputed from ASCII PSF and Spectre logs. The schematic trial is observation 56, which simulated `work/design_v6.scs` and saved its artifacts in `ic_agent_runs/spectre_sim_1797130457095112497_288262_7`. The baseline R/C counts came from its three extracted netlist files. The run archive contains `independent-baseline.json`, `independent-schematic-candidate.json`, and `independent-candidate.jsonl`.
+
+The final health check received RFB banners on `5911–5915`, `5955`, and `5956`. Both HTTP endpoints on `8765` and `6080` returned 200. The `:55` and `:56` Bridges reported `ok=true` on their existing loopback listeners. All 56 manifest entries for the protected files and staged baseline matched, including the inverter's `layout.oa` SHA-256 `387c157882ad852a070b7bd39226253d50897ccd9c5c4057312314e6b118cf9d`. The system-managed workbench remained healthy on its existing binary. Replacing the running workbench requires authorization to restart its system unit, which the `zyn` SSH session lacked. The unattended turn used the rebuilt debug binary.

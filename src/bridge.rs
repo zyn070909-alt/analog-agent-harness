@@ -20,6 +20,28 @@ type Signature = Hmac<Sha256>;
 
 const INSPECT: &str = include_str!("bridge/inspect.sh");
 const RESPONSE_LIMIT: u64 = 8 * 1024 * 1024;
+const CIW_LOG_DELTA: &str = r#"
+set -eu
+log=$(tr '\000' '\n' < "/proc/$1/cmdline" | awk 'next_arg {print; exit} $0 == "-log" {next_arg=1}')
+[ -n "$log" ]
+case "$log" in /*) ;; *) log="$2/$log" ;; esac
+[ -f "$log" ]
+size=$(stat -Lc %s -- "$log")
+if [ "$#" -eq 2 ]; then
+    printf '%s\n' "$size"
+else
+    # The Bridge reply can arrive before Virtuoso flushes its CIW log.
+    for unused in 1 2 3 4 5 6 7 8 9 10; do
+        [ "$size" -le "$3" ] || break
+        sleep 0.2
+        size=$(stat -Lc %s -- "$log")
+    done
+    [ "$size" -gt "$3" ] || exit 0
+    start=$3
+    if [ "$((size - start))" -gt 8192 ]; then start=$((size - 8192)); fi
+    tail -c "+$((start + 1))" -- "$log" | head -c "$((size - start))"
+fi
+"#;
 
 struct Target<'a> {
     ssh: Option<&'a str>,
@@ -306,7 +328,14 @@ fn call(
         .verify_slice(&signature)
         .map_err(|_| "Bridge reply authentication failed")?;
     if *status != 2 {
-        return Err("The authenticated Bridge reported a CIW error or busy state".into());
+        let detail = String::from_utf8_lossy(&body[..body.len().min(1024)]);
+        let detail = detail.trim();
+        let reason = "The authenticated Bridge reported a CIW error or busy state";
+        return Err(if detail.is_empty() || detail == "nil" {
+            reason.into()
+        } else {
+            format!("{reason}: {detail}")
+        });
     }
     Ok(body.to_vec())
 }
@@ -527,9 +556,9 @@ fn wrap_skill(code: &str) -> String {
         .replace(['\r', '\n'], "\\n");
     format!(
         concat!(
-            r#"let((parsed outcome) parsed=errset(evalstring({source})) parsed=car(parsed) "#,
+            r#"let((parsed outcome) parsed=errset(evalstring({source}) t) parsed=car(parsed) "#,
             r#"if(listp(parsed) && length(parsed)==3 && car(parsed)=='icAgentStart "#,
-            r#"&& caddr(parsed)=='icAgentEnd then outcome=errset(eval(cadr(parsed))) "#,
+            r#"&& caddr(parsed)=='icAgentEnd then outcome=errset(eval(cadr(parsed)) t) "#,
             r#"if(outcome then list("ok" sprintf(nil "%L" car(outcome))) "#,
             r#"else list("error" sprintf(nil "%L" errset.errset))) "#,
             r#"else list("error" "Invalid or incomplete SKILL syntax")))"#
@@ -540,11 +569,16 @@ fn wrap_skill(code: &str) -> String {
 
 fn evaluate_and_verify(
     eval: &dyn Fn(&str) -> BridgeResult<Vec<Value>>,
+    log_delta: impl FnOnce() -> Vec<u8>,
     answer: &mut Value,
     skill_code: &str,
     view: Option<&[String]>,
 ) -> BridgeResult<()> {
-    let values = eval(&wrap_skill(skill_code))?;
+    let values = eval(&wrap_skill(skill_code));
+    let values = match values {
+        Ok(values) => values,
+        Err(error) => return Err(with_ciw_errors(&error, &log_delta())),
+    };
     match values.as_slice() {
         [kind, Value::String(result)] if kind == "ok" => {
             answer["result"] = json!(result);
@@ -561,11 +595,31 @@ fn evaluate_and_verify(
         }
         [kind, Value::String(error)] if kind == "error" => {
             answer["ok"] = json!(false);
-            answer["error"] = json!(error);
+            answer["error"] = json!(with_ciw_errors(error, &log_delta()));
         }
         _ => return Err("Unexpected CIW evaluation result".into()),
     }
     Ok(())
+}
+
+fn with_ciw_errors(error: &str, log_delta: &[u8]) -> String {
+    let log = String::from_utf8_lossy(log_delta);
+    let mut lines: Vec<_> = log
+        .lines()
+        .rev()
+        .filter_map(|line| line.strip_prefix(r"\e ").map(str::trim))
+        .filter(|line| !line.is_empty())
+        .take(4)
+        .collect();
+    if lines.is_empty() {
+        return error.to_owned();
+    }
+    lines.reverse();
+    let detail = lines.join("\n");
+    format!(
+        "{error}\nRecent CIW errors:\n{}",
+        &detail[..detail.floor_char_boundary(2048)]
+    )
 }
 
 /// Use the single Harness-owned CIW with the bound project table. The PID
@@ -1303,7 +1357,26 @@ pub fn eval_skill(
         |target, project, session, started| {
             with_authenticated_ciw(target, session, |eval| {
                 let mut answer = ciw_receipt(project, session, started);
-                evaluate_and_verify(eval, &mut answer, skill_code, verify_cellview)?;
+                let ciw_pid = session.ciw.to_string();
+                let offset = target
+                    .host(CIW_LOG_DELTA, &[&ciw_pid, &session.workdir], &[])
+                    .ok()
+                    .and_then(|output| String::from_utf8(output).ok())
+                    .and_then(|output| output.trim().parse::<u64>().ok());
+                let log_delta = || {
+                    offset
+                        .and_then(|offset| {
+                            target
+                                .host(
+                                    CIW_LOG_DELTA,
+                                    &[&ciw_pid, &session.workdir, &offset.to_string()],
+                                    &[],
+                                )
+                                .ok()
+                        })
+                        .unwrap_or_default()
+                };
+                evaluate_and_verify(eval, log_delta, &mut answer, skill_code, verify_cellview)?;
                 Ok(answer)
             })
         },
@@ -1579,7 +1652,7 @@ mod tests {
         let code = "printf(\"a\\\\b\")\r\nnil ; comment";
         let wrapper = wrap_skill(code);
         assert!(wrapper
-            .contains(r#"errset(evalstring("'(icAgentStart (progn\nprintf(\"a\\\\b\")\nnil ; comment\n) icAgentEnd)"))"#));
+            .contains(r#"errset(evalstring("'(icAgentStart (progn\nprintf(\"a\\\\b\")\nnil ; comment\n) icAgentEnd)") t)"#));
         assert!(!wrapper.contains(['\r', '\n']));
         let view = ["lib".into(), "candidate".into(), "layout".into()];
         let success = |request: &str| {
@@ -1593,7 +1666,14 @@ mod tests {
             }
         };
         let mut receipt = json!({"ok": true});
-        evaluate_and_verify(&success, &mut receipt, code, Some(&view)).unwrap();
+        evaluate_and_verify(
+            &success,
+            || panic!("no CIW log on success"),
+            &mut receipt,
+            code,
+            Some(&view),
+        )
+        .unwrap();
         assert_eq!(receipt["result"], "nil");
         assert_eq!(receipt["verification"]["instances"][0]["name"], "NM0");
         assert_eq!(receipt["verification"]["ports"], json!(["in"]));
@@ -1603,8 +1683,31 @@ mod tests {
             skill_list(br#"("error" "syntax error")"#)
         };
         let mut receipt = json!({"ok": true});
-        evaluate_and_verify(&failure, &mut receipt, code, Some(&view)).unwrap();
+        evaluate_and_verify(&failure, Vec::new, &mut receipt, code, Some(&view)).unwrap();
         assert_eq!(receipt, json!({"ok": false, "error": "syntax error"}));
+    }
+
+    #[test]
+    fn includes_inner_ciw_error_in_failed_load_receipt() {
+        let failure = |request: &str| {
+            assert!(request.contains("errset(eval(cadr(parsed)) t)"));
+            skill_list(br#"("error" "load: error while loading candidate.il")"#)
+        };
+        let log_delta = || {
+            br#"\o Loading candidate.il
+\e *Error* Unknown PCell parameter lf for mom_2t_ckt
+\e *Error* load: error while loading candidate.il
+"#
+            .to_vec()
+        };
+        let mut receipt = json!({"ok": true});
+        evaluate_and_verify(&failure, log_delta, &mut receipt, r#"load("candidate.il")"#, None)
+            .unwrap();
+        assert_eq!(receipt["ok"], false);
+        assert_eq!(
+            receipt["error"],
+            "load: error while loading candidate.il\nRecent CIW errors:\n*Error* Unknown PCell parameter lf for mom_2t_ckt\n*Error* load: error while loading candidate.il"
+        );
     }
 
     #[test]

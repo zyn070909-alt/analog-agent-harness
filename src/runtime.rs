@@ -12,6 +12,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const DEFAULT_MODEL_STEPS: usize = 24;
 const MAX_MODEL_STEPS: usize = 96;
+const MAX_MODEL_RETRIES: u32 = 3;
 const TOOL_TIMEOUT: u64 = 60;
 const DEFAULT_CONTEXT_BYTES: usize = 60_000;
 const MAX_CONTEXT_BYTES: usize = 400_000;
@@ -434,22 +435,39 @@ impl Model {
         let body = json!({
             "model": self.name, "messages": messages, "tools": tools(opamp_installed), "tool_choice": "auto",
         });
-        let mut request = self.client.post(&self.endpoint).json(&body);
-        if !self.key.is_empty() {
-            request = request.bearer_auth(&self.key);
-        }
-        let response = request
-            .send()
-            .map_err(|_| "Model request failed. Check endpoint connectivity and credentials.")?;
-        if !response.status().is_success() {
-            return Err(format!(
-                "Model request returned HTTP {}.",
-                response.status().as_u16()
-            ));
-        }
-        let data: Value = response
-            .json()
-            .map_err(|_| "Model returned invalid JSON.")?;
+        let mut retries = 0;
+        let data: Value = loop {
+            let mut request = self.client.post(&self.endpoint).json(&body);
+            if !self.key.is_empty() {
+                request = request.bearer_auth(&self.key);
+            }
+            let error = match request.send() {
+                Ok(response) if response.status().is_success() => match response.bytes() {
+                    Ok(bytes) => {
+                        break serde_json::from_slice(&bytes)
+                            .map_err(|_| "Model returned invalid JSON.")?;
+                    }
+                    Err(error) if error.is_timeout() => "Model response body timed out.".into(),
+                    Err(_) => "Model response body transfer failed.".into(),
+                },
+                Ok(response) => {
+                    let status = response.status();
+                    let error = format!("Model request returned HTTP {}.", status.as_u16());
+                    if !status.is_server_error() {
+                        return Err(error);
+                    }
+                    error
+                }
+                Err(error) if error.is_builder() => return Err("Invalid model request.".into()),
+                Err(error) if error.is_timeout() => "Model request timed out.".into(),
+                Err(_) => "Model request transport failed.".into(),
+            };
+            if retries == MAX_MODEL_RETRIES {
+                return Err(format!("{error} Attempted {} times.", retries + 1));
+            }
+            std::thread::sleep(Duration::from_millis(200 * 2_u64.pow(retries)));
+            retries += 1;
+        };
         let choice = &data["choices"][0];
         if choice["finish_reason"].as_str() == Some("length") {
             return Err("Model response reached its output limit.".into());

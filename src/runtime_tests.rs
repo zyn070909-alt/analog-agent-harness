@@ -31,11 +31,11 @@ fn reply(content: &str) -> Value {
     json!({"role": "assistant", "content": content})
 }
 
-fn exchange(mut stream: TcpStream, message: Value) -> Value {
+fn read_model_request(stream: &mut TcpStream) -> Value {
     stream
         .set_read_timeout(Some(Duration::from_secs(5)))
         .unwrap();
-    let mut reader = BufReader::new(&mut stream);
+    let mut reader = BufReader::new(stream);
     let mut line = String::new();
     reader.read_line(&mut line).unwrap();
     assert_eq!(line.trim(), "POST /v1/chat/completions HTTP/1.1");
@@ -59,6 +59,11 @@ fn exchange(mut stream: TcpStream, message: Value) -> Value {
     reader.read_exact(&mut body).unwrap();
     let request: Value = serde_json::from_slice(&body).unwrap();
     assert!(!request.to_string().contains("fixture-model-secret"));
+    request
+}
+
+fn exchange(mut stream: TcpStream, message: Value) -> Value {
+    let request = read_model_request(&mut stream);
     let response = json!({"choices": [{"message": message}]}).to_string();
     write!(
         stream,
@@ -67,6 +72,61 @@ fn exchange(mut stream: TcpStream, message: Value) -> Value {
         response
     ).unwrap();
     request
+}
+
+#[test]
+fn model_retries_transient_failures_and_recovers() {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let (mut disconnected, _) = listener.accept().unwrap();
+        let request = read_model_request(&mut disconnected);
+        drop(disconnected);
+
+        let (mut unavailable, _) = listener.accept().unwrap();
+        assert_eq!(read_model_request(&mut unavailable), request);
+        unavailable
+            .write_all(b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        drop(unavailable);
+
+        let (mut truncated, _) = listener.accept().unwrap();
+        assert_eq!(read_model_request(&mut truncated), request);
+        truncated
+            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\n{")
+            .unwrap();
+        drop(truncated);
+
+        assert_eq!(
+            exchange(listener.accept().unwrap().0, reply("Recovered.")),
+            request
+        );
+    });
+    let model = Model::new(&base, "local-fake".into(), "fixture-model-secret".into()).unwrap();
+    assert_eq!(model.complete(vec![], false).unwrap(), reply("Recovered."));
+    server.join().unwrap();
+}
+
+#[test]
+fn model_returns_auth_failure_without_retry() {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let (mut unauthorized, _) = listener.accept().unwrap();
+        read_model_request(&mut unauthorized);
+        unauthorized
+            .write_all(b"HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        listener
+    });
+    let model = Model::new(&base, "local-fake".into(), "fixture-model-secret".into()).unwrap();
+    assert_eq!(
+        model.complete(vec![], false).unwrap_err(),
+        "Model request returned HTTP 401."
+    );
+    let listener = server.join().unwrap();
+    listener.set_nonblocking(true).unwrap();
+    assert_eq!(listener.accept().unwrap_err().kind(), ErrorKind::WouldBlock);
 }
 
 #[test]
