@@ -88,3 +88,42 @@ The turn stopped at the step limit after 60 model steps and 73 tool calls. The m
 The electrical results were independently recomputed from ASCII PSF and Spectre logs. The schematic trial is observation 56, which simulated `work/design_v6.scs` and saved its artifacts in `ic_agent_runs/spectre_sim_1797130457095112497_288262_7`. The baseline R/C counts came from its three extracted netlist files. The run archive contains `independent-baseline.json`, `independent-schematic-candidate.json`, and `independent-candidate.jsonl`.
 
 The final health check received RFB banners on `5911–5915`, `5955`, and `5956`. Both HTTP endpoints on `8765` and `6080` returned 200. The `:55` and `:56` Bridges reported `ok=true` on their existing loopback listeners. All 56 manifest entries for the protected files and staged baseline matched, including the inverter's `layout.oa` SHA-256 `387c157882ad852a070b7bd39226253d50897ccd9c5c4057312314e6b118cf9d`. The system-managed workbench remained healthy on its existing binary. Replacing the running workbench requires authorization to restart its system unit, which the `zyn` SSH session lacked. The unattended turn used the rebuilt debug binary.
+
+## Passive footprint estimation
+
+Read-only Bridge session `1797131478780297848-304337-0` measured the original `mom_2t_ckt` at R0, with OA bounds `((12.45 20.0) (52.75 46.9))` µm and dimensions 40.3 × 26.9 µm. For the same nominal `lr=40 µm, nf=135, bm=1, tm=4`, a fresh R0 instance generated in an unsaved scratch view measured 41.7 × 29.7 µm. The R90 instance measured 29.7 × 41.7 µm. This accounts for the failed envelope in r2.
+
+| Finger length (µm) | Fingers | Fresh R0 width (µm) | Fresh R0 height (µm) |
+| ---: | ---: | ---: | ---: |
+| 10 | 31 | 11.7 | 8.9 |
+| 20 | 31 | 21.7 | 8.9 |
+| 20 | 61 | 21.7 | 14.9 |
+| 40 | 135 | 41.7 | 29.7 |
+| 40 | 136 | 41.7 | 29.9 |
+
+The SMIC55 PCell profile estimates R0 width as `lr + 1.70 µm` and height as `(nf − 1) × 0.20 µm + 2.90 µm`. The placer also accepts custom finger pitch and overheads for uncalibrated arrays or uses `w` and `l` for rectangular passives. Explicit width and height act as minimum extents. For the SMIC55 MOM, the simulator alias `lf` maps to OA's `lr`. Generated SKILL centers the actual PCell within the slot and verifies its bounds before saving.
+
+Bridge session `1797131727042348625-308617-0` applied the generated placement in an unsaved scratch view using the rejected r2 placement inputs. The placer reported zero overlaps and 1.502 µm minimum clearance. All nine instances passed their OA envelope checks, and the minimum clearance between the measured instance boxes was 2.932 µm. The MOM's verified bounds were `((16.36 0.005) (58.06 29.705))` µm inside its 41.71 × 29.71 µm slot. The measurement sweep and scratch receipts are archived under `ic_agent_runs/zyn_miller_selfhealed_r3`. As `zyn`, Linux passed all 115 tests under `RUSTFLAGS="-D warnings" cargo test --locked` and rebuilt the locked debug binary. Both Cargo files matched their original SHA-256 digests.
+
+## Unattended r3 turn
+
+Session `1797131730615077325-308946-0` ran one fresh unattended user turn with `deepseek-v4.1-flash-1017`, a 60-step limit, and a 300,000-byte context budget. It used the staged broken extraction and saved `AnalogHarnessOpamp_G1hXDs0F/miller_ota_2stage_selfhealed_r3/layout`. The run ended at the step limit after 60 model steps and 75 tool calls. All candidate edits were made by the turn.
+
+The first r3 placement supplied custom overheads that took precedence over the built-in estimate in the run binary. The Bridge rejected the slot in observation 35. The agent retried with explicit size hints and saved all nine instances in observation 39. Observation 40 measured the freshly placed MOM at 31.7 × 46.7 µm for `lr=30 µm` and `nf=220`. The final code gives the built-in estimate precedence over custom array inputs for this PCell. After the turn, the final build passed all 115 tests with warnings treated as errors. Scratch Bridge session `1797132564352044756-320170-0` used the originally rejected r3 arguments and passed all nine OA envelope checks with zero planned overlaps and 3.002 µm planned clearance. This probe saved no layout.
+
+The full-design routing attempts in observations 57, 60, and 67 each routed eight nets and failed on `ibias`. Observations 74 and 75 generated separate SKILL files for the other eight nets and for `ibias`. The step limit arrived before the turn applied those files or checked their combined geometry. The candidate has saved placement and pin readback. It produced no candidate Calibre LVS report, xRC stage logs, extracted netlist, or post-layout Spectre data.
+
+| Measurement | Post-layout target | Staged broken extraction | r3 schematic trial | r3 extracted |
+| --- | ---: | ---: | ---: | --- |
+| Gain at 1 Hz (dB) | ≥ 65 | 48.522044 | 70.341350 | Unverified |
+| Unity-gain bandwidth (MHz) | ≥ 20 | 10.266327 | 31.191867 | Unverified |
+| Phase margin (°) | ≥ 50 | 68.474012 | 56.493851 | Unverified |
+| DC output (V) | 0.45–0.75 | 1.086508 | 0.534756 | Unverified |
+| Supply current (µA) | | 158.896259 | 276.301462 | Unmeasured |
+| Spectre errors | 0 | 0 | 0 | No run |
+| Calibre LVS | CORRECT | CORRECT | | No run |
+| xRC stage exit codes | 0, 0, 0 | | | No run |
+
+The r3 schematic measurements were independently recomputed from ASCII PSF and the Spectre log for observation 29, under `ic_agent_runs/spectre_sim_1797132039258710586_308946_10`. The ordered trace, independent measurements, Linux build and test logs, scratch receipts, and final service and checksum receipts are archived under `ic_agent_runs/zyn_miller_selfhealed_r3`.
+
+All five team VNC ports and both task displays returned RFB banners. The `:55` workbench and noVNC returned HTTP 200 on ports `8765` and `6080`. The `:55` and `:56` Bridges reported `ok=true` on the same loopback listeners and CIW PIDs. All 56 protected-file and baseline checksums matched, including the inverter's `layout.oa` SHA-256 `387c157882ad852a070b7bd39226253d50897ccd9c5c4057312314e6b118cf9d`. The Cargo manifest and lockfile checksums matched on Linux and macOS.

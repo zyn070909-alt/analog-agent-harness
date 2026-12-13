@@ -36,13 +36,96 @@ pub(crate) struct PlaceArgs {
 struct Passive {
     name: String,
     cell: String,
-    width_um: f64,
-    height_um: f64,
+    width_um: Option<f64>,
+    height_um: Option<f64>,
+    finger_array: Option<FingerArray>,
     #[serde(default)]
     params: BTreeMap<String, f64>,
 }
 
+#[derive(Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FingerArray {
+    pitch_um: f64,
+    length_overhead_um: f64,
+    array_overhead_um: f64,
+}
+
+impl Passive {
+    // Fresh R0 SMIC55 MOM submasters have a total length enclosure of
+    // 1.70 µm and 2.90 µm beyond the (nf - 1) finger intervals.
+    const SMIC55_MOM: FingerArray = FingerArray {
+        pitch_um: 0.20,
+        length_overhead_um: 1.70,
+        array_overhead_um: 2.90,
+    };
+
+    fn is_smic55_mom(&self, pdk: &str) -> bool {
+        pdk == "smic55llrf_121825" && self.cell == "mom_2t_ckt"
+    }
+
+    fn dimensions_um(&self, pdk: &str) -> Result<[f64; 2], String> {
+        let length = self.params.get("lr").or_else(|| self.params.get("lf"));
+        let fingers = self.params.get("nf");
+        let calibrated = self.is_smic55_mom(pdk) && length.is_some() && fingers.is_some();
+        let array = calibrated.then_some(Self::SMIC55_MOM).or(self.finger_array);
+        let estimated = if let Some(array) = array {
+            let length = length
+                .or_else(|| self.params.get("l"))
+                .ok_or("Finger-array passive requires lr, lf or l.")?;
+            let span = match fingers {
+                Some(&nf) if nf.is_finite() && nf >= 1.0 && nf.fract() == 0.0 => nf - 1.0,
+                _ => return Err("Finger-array passive requires a positive integer nf.".into()),
+            };
+            let pitch = positive(array.pitch_um, "Passive finger pitch")?;
+            if [array.length_overhead_um, array.array_overhead_um]
+                .into_iter()
+                .any(|value| !value.is_finite() || value < 0.0)
+            {
+                return Err(
+                    "Passive finger-array overheads must be finite and nonnegative.".into(),
+                );
+            }
+            [
+                positive(*length, "Passive finger length")? * 1e6 + array.length_overhead_um,
+                span * pitch + array.array_overhead_um,
+            ]
+        } else {
+            [
+                self.params.get("w").copied().unwrap_or_default() * 1e6,
+                self.params.get("l").copied().unwrap_or_default() * 1e6,
+            ]
+        };
+
+        let extent = |hint: Option<f64>, estimate: f64, field: &str| {
+            let minimum = hint
+                .map(|size| positive(size, field))
+                .transpose()?
+                .unwrap_or_default();
+            if !estimate.is_finite() {
+                return Err(format!("{field} estimate must be finite."));
+            }
+            positive(minimum.max(estimate), field)
+        };
+        Ok([
+            extent(self.width_um, estimated[0], "Passive width_um")?,
+            extent(self.height_um, estimated[1], "Passive height_um")?,
+        ])
+    }
+}
+
 pub(crate) fn tool_schema() -> Value {
+    let finger_array = json!({
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pitch_um", "length_overhead_um", "array_overhead_um"],
+        "description": "R0 geometry for an uncalibrated fingered passive. Width is finger length plus length overhead. Height is (nf - 1) times pitch plus array overhead. The built-in SMIC55 mom_2t_ckt profile takes precedence when lr or lf and nf are supplied.",
+        "properties": {
+            "pitch_um": {"type": "number", "exclusiveMinimum": 0},
+            "length_overhead_um": {"type": "number", "minimum": 0},
+            "array_overhead_um": {"type": "number", "minimum": 0}
+        }
+    });
     json!({
         "type": "function",
         "function": {
@@ -72,13 +155,14 @@ pub(crate) fn tool_schema() -> Value {
                     "pair_x_offset_um": {"type": "number", "exclusiveMinimum": 0, "default": DEFAULT_PAIR_OFFSET_UM, "description": "Minimum origin distance from the symmetry axis for a paired MOS."},
                     "on_chip_passives": {"type": "array", "maxItems": MAX_PASSIVES, "items": {
                         "type": "object", "additionalProperties": false,
-                        "required": ["name", "cell", "width_um", "height_um"],
+                        "required": ["name", "cell"],
                         "properties": {
                             "name": {"type": "string", "minLength": 1},
                             "cell": {"type": "string", "minLength": 1},
-                            "width_um": {"type": "number", "exclusiveMinimum": 0},
-                            "height_um": {"type": "number", "exclusiveMinimum": 0},
-                            "params": {"type": "object", "additionalProperties": {"type": "number"}, "description": "Numeric PCell parameters in the units expected by the master."}
+                            "width_um": {"type": "number", "exclusiveMinimum": 0, "description": "Minimum R0 footprint width. Supply when the PCell parameters do not determine it."},
+                            "height_um": {"type": "number", "exclusiveMinimum": 0, "description": "Minimum R0 footprint height. Supply when the PCell parameters do not determine it."},
+                            "finger_array": finger_array,
+                            "params": {"type": "object", "additionalProperties": {"type": "number"}, "description": "Numeric PCell parameters. Footprint lengths w/l and lr/lf are in meters, with lr/lf/l supplying finger length and nf supplying the finger count. SMIC55 mom_2t_ckt accepts lf as an alias for the OA parameter lr."}
                         }
                     }},
                     "emit_skill": {"type": "boolean", "default": true}
@@ -332,12 +416,20 @@ fn place_active<'a>(
     placements
 }
 
-fn place_passives<'a>(placements: &mut Vec<Placement<'a>>, passives: &'a [Passive], gap: f64) {
+fn place_passives<'a>(
+    placements: &mut Vec<Placement<'a>>,
+    passives: &'a [Passive],
+    pdk: &str,
+    gap: f64,
+) -> Result<(), String> {
     let left = placements.iter().map(|p| p.bbox_um[2]).fold(0.0, f64::max) + gap;
     let mut bottom = 0.0;
     for passive in passives {
-        let right = left + passive.width_um + 2.0 * PASSIVE_MARGIN_UM;
-        let top = bottom + passive.height_um + 2.0 * PASSIVE_MARGIN_UM;
+        let [width, height] = passive
+            .dimensions_um(pdk)
+            .map_err(|error| format!("{}: {error}", passive.name))?;
+        let right = left + width + 2.0 * PASSIVE_MARGIN_UM;
+        let top = bottom + height + 2.0 * PASSIVE_MARGIN_UM;
         placements.push(Placement {
             name: &passive.name,
             cell: &passive.cell,
@@ -354,6 +446,7 @@ fn place_passives<'a>(placements: &mut Vec<Placement<'a>>, passives: &'a [Passiv
         });
         bottom = top + gap;
     }
+    Ok(())
 }
 
 fn verify_placement(
@@ -405,7 +498,7 @@ fn symmetry_error(placements: &[Placement<'_>], pairs: &[[String; 2]]) -> f64 {
 pub(crate) fn run(
     ssh: Option<&str>,
     project: Option<&str>,
-    args: PlaceArgs,
+    mut args: PlaceArgs,
 ) -> Result<Value, String> {
     let path = args.netlist_path.as_deref();
     let view = args.target_view.as_deref().unwrap_or(DEFAULT_VIEW);
@@ -458,11 +551,9 @@ pub(crate) fn run(
         names.insert(device.name.to_ascii_lowercase());
         sizes.push(MosSize::from_device(device)?);
     }
-    for passive in &args.on_chip_passives {
+    for passive in &mut args.on_chip_passives {
         validate_name(&passive.name, "Passive name")?;
         validate_name(&passive.cell, "Passive cell")?;
-        positive(passive.width_um, "Passive width_um")?;
-        positive(passive.height_um, "Passive height_um")?;
         if !names.insert(passive.name.to_ascii_lowercase()) {
             return Err(format!("Duplicate placement instance: {}.", passive.name));
         }
@@ -470,6 +561,11 @@ pub(crate) fn run(
             validate_name(name, "Passive parameter name")?;
             if !value.is_finite() {
                 return Err("Passive parameters must be finite.".into());
+            }
+        }
+        if passive.is_smic55_mom(&args.pdk_library) {
+            if let Some(lf) = passive.params.remove("lf") {
+                passive.params.entry("lr".into()).or_insert(lf);
             }
         }
     }
@@ -481,7 +577,7 @@ pub(crate) fn run(
     )?;
     let gap = clearance + GAP_MARGIN_UM;
     let mut placements = place_active(&graph, &sizes, &pairs, gap, pair_offset);
-    place_passives(&mut placements, &args.on_chip_passives, gap);
+    place_passives(&mut placements, &args.on_chip_passives, &args.pdk_library, gap)?;
     let (bbox, overlaps, achieved) = verify_placement(&placements, clearance)?;
     let area = positive((bbox[2] - bbox[0]) * (bbox[3] - bbox[1]), "Placement area")?;
     let pairs: Vec<_> = pairs
@@ -772,8 +868,8 @@ mod tests {
         input["subckt"] = json!("miller_ota_2stage");
         input["target_view"] = json!("layout_candidate");
         input["on_chip_passives"] = json!([{
-            "name": "CC", "cell": "mom_2t_ckt", "width_um": 43.0, "height_um": 31.0,
-            "params": {"lr": 40e-6, "nf": 135.0, "bm": 1.0, "tm": 4.0}
+            "name": "CC", "cell": "mom_2t_ckt", "width_um": 40.3, "height_um": 26.9,
+            "params": {"lf": 40e-6, "nf": 135.0, "bm": 1.0, "tm": 4.0}
         }]);
         let report = place(input).unwrap();
         assert_eq!(report["device_count"], 8);
@@ -787,7 +883,13 @@ mod tests {
         assert_eq!(by_name(&report, "MN3")["row"], "nmos_signal");
         let cap = by_name(&report, "CC");
         assert_eq!(cap["row"], "passive");
+        assert_eq!(cap["orientation"], "R0");
         assert_eq!(cap["params"]["nf"], 135.0);
+        assert!(cap["params"].get("lf").is_none());
+        let [left, bottom, right, top]: Bounds =
+            serde_json::from_value(cap["bbox_um"].clone()).unwrap();
+        assert!((right - left - 41.71).abs() < 1e-9);
+        assert!((top - bottom - 29.71).abs() < 1e-9);
         for active in &report["placements"].as_array().unwrap()[..8] {
             assert!(number(&active["bbox_um"][2]) + 2.0 <= number(&cap["bbox_um"][0]));
         }
@@ -795,6 +897,45 @@ mod tests {
         assert!(skill.contains("\"CC\" \"mom_2t_ckt\""));
         assert!(skill.contains("list(\"lr\" "));
         assert!(skill.contains("\"layout_candidate\" \"maskLayout\""));
+    }
+
+    #[test]
+    fn predicts_measured_mom_length_and_finger_pitch() {
+        for (length, fingers, width, height) in [
+            (10e-6, 31, 11.7, 8.9),
+            (20e-6, 31, 21.7, 8.9),
+            (20e-6, 61, 21.7, 14.9),
+            (40e-6, 136, 41.7, 29.9),
+        ] {
+            let passive: Passive = serde_json::from_value(json!({
+                "name": "C", "cell": "mom_2t_ckt", "params": {"lr": length, "nf": fingers},
+                "finger_array": {"pitch_um": 0.2, "length_overhead_um": 0.3, "array_overhead_um": 0.1}
+            }))
+            .unwrap();
+            let [w, h] = passive.dimensions_um("smic55llrf_121825").unwrap();
+            assert!((w - width).abs() < 1e-9);
+            assert!((h - height).abs() < 1e-9);
+        }
+    }
+
+    #[test]
+    fn reserves_clearance_for_rectangular_and_custom_fingered_passives() {
+        let mut input = args(OTA);
+        input["on_chip_passives"] = json!([
+            {"name": "C1", "cell": "rect", "height_um": 5, "params": {"w": 8e-6, "l": 3e-6}},
+            {"name": "C2", "cell": "fingers", "params": {"lf": 10e-6, "nf": 4},
+             "finger_array": {"pitch_um": 0.5, "length_overhead_um": 1, "array_overhead_um": 0.25}}
+        ]);
+        let report = place(input.clone()).unwrap();
+        check_geometry(&report, 2.0);
+        for (name, width, height) in [("C1", 8.01, 5.01), ("C2", 11.01, 1.76)] {
+            let [left, bottom, right, top]: Bounds =
+                serde_json::from_value(by_name(&report, name)["bbox_um"].clone()).unwrap();
+            assert!((right - left - width).abs() < 1e-9);
+            assert!((top - bottom - height).abs() < 1e-9);
+        }
+        input["on_chip_passives"][1]["params"]["nf"] = json!(1.5);
+        assert!(place(input).unwrap_err().contains("positive integer nf"));
     }
 
     #[test]
