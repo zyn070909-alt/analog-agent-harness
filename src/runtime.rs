@@ -819,13 +819,14 @@ fn tools(opamp_installed: bool) -> Value {
             "type": "function",
             "function": {
                 "name": "virtuoso_extract_pins",
-                "description": "Read instance terminal geometry from the bound project's authenticated Virtuoso CIW. Return instance and pin coordinates in layout micrometers.",
+                "description": "Read instance terminal geometry from the bound project's authenticated Virtuoso CIW. Return instance and pin coordinates in layout micrometers. Set include_pcell_parameters to read effective PCell parameter names, types, and values. Use OA parameter names rather than simulator parameter names for placement.",
                 "parameters": {"type": "object", "additionalProperties": false,
                     "required": ["library", "cell"],
                     "properties": {
                         "library": {"type": "string", "minLength": 1},
                         "cell": {"type": "string", "minLength": 1},
                         "view": {"type": "string", "minLength": 1, "default": "layout"},
+                        "include_pcell_parameters": {"type": "boolean", "default": false},
                         "timeout_secs": {"type": "integer", "default": 60, "minimum": 1, "maximum": 120}
                     }
                 }

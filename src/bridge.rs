@@ -900,10 +900,23 @@ pub(crate) struct ExtractPinsArgs {
     library: String,
     cell: String,
     view: Option<String>,
+    #[serde(default)]
+    include_pcell_parameters: bool,
     timeout_secs: Option<u64>,
 }
 
-fn extract_pins_skill(view: &[String]) -> String {
+fn extract_pins_skill(view: &[String], include_pcell_parameters: bool) -> String {
+    let parameters = if include_pcell_parameters {
+        r#"foreach(mapcar param inst~>master~>parameters~>value
+          let((value)
+            value=param~>value
+            list(param~>name param~>valueType
+              cond((stringp(value) value)
+                   (floatp(value) sprintf(nil "%.17g" value))
+                   (t sprintf(nil "%L" value))))))"#
+    } else {
+        "nil"
+    };
     format!(
         r#"let((cv result rows pins box)
           cv=dbOpenCellViewByType({} "" "r")
@@ -924,7 +937,7 @@ fn extract_pins_skill(view: &[String]) -> String {
                 )
                 box=inst~>bBox
                 rows=cons(list(inst~>name inst~>libName inst~>cellName inst~>orient
-                               inst~>xy append(car(box) cadr(box)) reverse(pins)) rows)
+                               inst~>xy append(car(box) cadr(box)) reverse(pins) {parameters}) rows)
               )
               box=cv~>bBox
               result=list(cv~>libName cv~>cellName cv~>viewName
@@ -950,7 +963,11 @@ fn coordinates<const N: usize>(value: &Value) -> BridgeResult<[f64; N]> {
     Ok(result)
 }
 
-fn decode_pins(data: &[Value], view: &[String; 3]) -> BridgeResult<Value> {
+fn decode_pins(
+    data: &[Value],
+    view: &[String; 3],
+    include_pcell_parameters: bool,
+) -> BridgeResult<Value> {
     let [library, cell, view_name, bbox, instances] = data else {
         return Err("Incomplete CIW pin extraction result".into());
     };
@@ -964,7 +981,7 @@ fn decode_pins(data: &[Value], view: &[String; 3]) -> BridgeResult<Value> {
     let cell_bbox = coordinates::<4>(bbox)?;
     let mut rows = Vec::new();
     for row in oa_list(instances)? {
-        let [name, lib, cell, orient, origin, bbox, pins] = oa_list(row)? else {
+        let [name, lib, cell, orient, origin, bbox, pins, parameters] = oa_list(row)? else {
             return Err("Malformed instance in pin extraction".into());
         };
         if ![name, lib, cell, orient].into_iter().all(Value::is_string) {
@@ -985,11 +1002,24 @@ fn decode_pins(data: &[Value], view: &[String; 3]) -> BridgeResult<Value> {
                 "bbox_um": [x1, y1, x2, y2]
             }));
         }
-        rows.push(json!({
+        let mut instance = json!({
             "name": name, "lib": lib, "cell": cell, "orient": orient,
             "origin_um": coordinates::<2>(origin)?, "bbox_um": coordinates::<4>(bbox)?,
             "pins": shapes
-        }));
+        });
+        if include_pcell_parameters {
+            let mut properties = serde_json::Map::new();
+            for property in oa_list(parameters)? {
+                let [Value::String(name), Value::String(kind), Value::String(value)] =
+                    oa_list(property)?
+                else {
+                    return Err("Malformed PCell parameter in pin extraction".into());
+                };
+                properties.insert(name.clone(), json!({"type": kind, "value": value}));
+            }
+            instance["pcell_parameters"] = Value::Object(properties);
+        }
+        rows.push(instance);
     }
     Ok(json!({
         "ok": true, "library": library, "cell": cell, "view": view_name,
@@ -1024,8 +1054,8 @@ pub(crate) fn extract_pins(
         timeout,
         |target, _, session, _| {
             with_authenticated_ciw(target, session, |eval| {
-                let data = eval(&extract_pins_skill(&view))?;
-                decode_pins(&data, &view)
+                let data = eval(&extract_pins_skill(&view, args.include_pcell_parameters))?;
+                decode_pins(&data, &view, args.include_pcell_parameters)
             })
         },
     )
@@ -1389,17 +1419,18 @@ mod tests {
     #[test]
     fn extracts_pin_geometry_from_signed_and_fractional_oa_coordinates() {
         let view = ["lib".into(), "filter".into(), "layout".into()];
-        let skill = extract_pins_skill(&view);
+        let skill = extract_pins_skill(&view, true);
         assert!(skill.contains(r#"dbOpenCellViewByType("lib" "filter" "layout" "" "r")"#));
         assert!(skill.contains("dbTransformBBox(fig~>bBox inst~>transform)"));
+        assert!(skill.contains("inst~>master~>parameters~>value"));
         let data = skill_list(
             br#"("lib" "filter" "layout" (-4 -2 12 12)
                 (("MN1" "pdk" "nmos" "MX" (-1.2 3e-1) (-2 0 0 2)
-                  (("G" "GT" (-1.5 0.25 -0.5 0.75))))
-                 ("no_pins" "pdk" "marker" "R0" (0 0) (0 0 1 1) nil)))"#,
+                  (("G" "GT" (-1.5 0.25 -0.5 0.75))) (("w" "float" "3e-06") ("style" "string" "Open")))
+                 ("no_pins" "pdk" "marker" "R0" (0 0) (0 0 1 1) nil nil)))"#,
         )
         .unwrap();
-        let result = decode_pins(&data, &view).unwrap();
+        let result = decode_pins(&data, &view, true).unwrap();
         assert_eq!(result["cell_bbox_um"], json!([-4.0, -2.0, 12.0, 12.0]));
         assert_eq!(result["instances"][0]["origin_um"], json!([-1.2, 0.3]));
         assert_eq!(
@@ -1410,6 +1441,18 @@ mod tests {
             })
         );
         assert_eq!(result["instances"][1]["pins"], json!([]));
+        assert_eq!(
+            result["instances"][0]["pcell_parameters"],
+            json!({
+                "w": {"type": "float", "value": "3e-06"},
+                "style": {"type": "string", "value": "Open"}
+            })
+        );
+        assert_eq!(result["instances"][1]["pcell_parameters"], json!({}));
+        let without_parameters = decode_pins(&data, &view, false).unwrap();
+        assert!(without_parameters["instances"][0]
+            .get("pcell_parameters")
+            .is_none());
     }
 
     #[test]
@@ -1417,13 +1460,13 @@ mod tests {
         let view = ["lib".into(), "filter".into(), "layout".into()];
         let invalid = skill_list(br#"("lib" "filter" "layout" (0 1 2) nil)"#).unwrap();
         assert!(
-            decode_pins(&invalid, &view)
+            decode_pins(&invalid, &view, false)
                 .unwrap_err()
                 .contains("coordinate")
         );
         let wrong = skill_list(br#"("lib" "filter" "schematic" (0 1 2 3) nil)"#).unwrap();
         assert!(
-            decode_pins(&wrong, &view)
+            decode_pins(&wrong, &view, false)
                 .unwrap_err()
                 .contains("different cellview")
         );
