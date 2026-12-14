@@ -1590,7 +1590,7 @@ function autoResizeTextarea() {
 
 const messageEl = byId("message");
 byId("miller-demo").onclick = () => {
-  messageEl.value = "检查当前 SMIC55 Miller 运放基线，然后自主选择 MP3 宽度和补偿电容指长做前仿。目标为增益 ≥65 dB、单位增益带宽 ≥20 MHz、相位裕度 ≥50°、输出静态电压 0.45–0.75 V。根据第一次前仿结果调整参数并复验，最多试三个候选。保留基线，报告最佳候选和实测结果。本轮只做前仿筛选。";
+  messageEl.value = "使用 inspect_miller_baseline 检查当前 SMIC55 Miller 运放基线，再自行选择 MP3 宽度和补偿电容指长，用 simulate_miller_candidate 做前仿。目标为增益 ≥65 dB、单位增益带宽 ≥20 MHz、相位裕度 ≥50°、输出静态电压 0.45–0.75 V。只用这两个工具。根据第一次前仿结果选不同的参数，立即用 simulate_miller_candidate 复验，最多试三个候选。保留基线，报告最佳候选、实测指标和未达标项。";
   autoResizeTextarea();
   syncSendButtonState();
   messageEl.focus();
