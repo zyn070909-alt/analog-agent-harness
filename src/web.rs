@@ -159,6 +159,9 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
             }
             match (request.method(), action) {
                 (&Method::Get, "") => result(runtime::history(id)),
+                (&Method::Post, "resume") => {
+                    result(runtime::resume(id).map(|reply| json!({"reply": reply})))
+                }
                 (&Method::Post, "messages") => {
                     let input = match body::<NewMessage>(request) {
                         Ok(input) => input,

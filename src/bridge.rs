@@ -20,6 +20,28 @@ type Signature = Hmac<Sha256>;
 
 const INSPECT: &str = include_str!("bridge/inspect.sh");
 const RESPONSE_LIMIT: u64 = 8 * 1024 * 1024;
+const CIW_LOG_DELTA: &str = r#"
+set -eu
+log=$(tr '\000' '\n' < "/proc/$1/cmdline" | awk 'next_arg {print; exit} $0 == "-log" {next_arg=1}')
+[ -n "$log" ]
+case "$log" in /*) ;; *) log="$2/$log" ;; esac
+[ -f "$log" ]
+size=$(stat -Lc %s -- "$log")
+if [ "$#" -eq 2 ]; then
+    printf '%s\n' "$size"
+else
+    # The Bridge reply can arrive before Virtuoso flushes its CIW log.
+    for unused in 1 2 3 4 5 6 7 8 9 10; do
+        [ "$size" -le "$3" ] || break
+        sleep 0.2
+        size=$(stat -Lc %s -- "$log")
+    done
+    [ "$size" -gt "$3" ] || exit 0
+    start=$3
+    if [ "$((size - start))" -gt 8192 ]; then start=$((size - 8192)); fi
+    tail -c "+$((start + 1))" -- "$log" | head -c "$((size - start))"
+fi
+"#;
 
 struct Target<'a> {
     ssh: Option<&'a str>,
@@ -306,7 +328,14 @@ fn call(
         .verify_slice(&signature)
         .map_err(|_| "Bridge reply authentication failed")?;
     if *status != 2 {
-        return Err("The authenticated Bridge reported a CIW error or busy state".into());
+        let detail = String::from_utf8_lossy(&body[..body.len().min(1024)]);
+        let detail = detail.trim();
+        let reason = "The authenticated Bridge reported a CIW error or busy state";
+        return Err(if detail.is_empty() || detail == "nil" {
+            reason.into()
+        } else {
+            format!("{reason}: {detail}")
+        });
     }
     Ok(body.to_vec())
 }
@@ -368,7 +397,17 @@ fn skill_list(bytes: &[u8]) -> BridgeResult<Vec<Value>> {
                 *input = rest;
                 match atom {
                     "nil" => Some(Value::Null),
-                    _ => atom.parse::<u64>().ok().map(|n| json!(n)),
+                    _ => atom
+                        .parse::<u64>()
+                        .map(|n| json!(n))
+                        .or_else(|_| atom.parse::<i64>().map(|n| json!(n)))
+                        .ok()
+                        .or_else(|| {
+                            atom.parse::<f64>()
+                                .ok()
+                                .filter(|n| n.is_finite())
+                                .map(|n| json!(n))
+                        }),
                 }
             }
         }
@@ -517,9 +556,9 @@ fn wrap_skill(code: &str) -> String {
         .replace(['\r', '\n'], "\\n");
     format!(
         concat!(
-            r#"let((parsed outcome) parsed=errset(evalstring({source})) parsed=car(parsed) "#,
+            r#"let((parsed outcome) parsed=errset(evalstring({source}) t) parsed=car(parsed) "#,
             r#"if(listp(parsed) && length(parsed)==3 && car(parsed)=='icAgentStart "#,
-            r#"&& caddr(parsed)=='icAgentEnd then outcome=errset(eval(cadr(parsed))) "#,
+            r#"&& caddr(parsed)=='icAgentEnd then outcome=errset(eval(cadr(parsed)) t) "#,
             r#"if(outcome then list("ok" sprintf(nil "%L" car(outcome))) "#,
             r#"else list("error" sprintf(nil "%L" errset.errset))) "#,
             r#"else list("error" "Invalid or incomplete SKILL syntax")))"#
@@ -530,11 +569,16 @@ fn wrap_skill(code: &str) -> String {
 
 fn evaluate_and_verify(
     eval: &dyn Fn(&str) -> BridgeResult<Vec<Value>>,
+    log_delta: impl FnOnce() -> Vec<u8>,
     answer: &mut Value,
     skill_code: &str,
     view: Option<&[String]>,
 ) -> BridgeResult<()> {
-    let values = eval(&wrap_skill(skill_code))?;
+    let values = eval(&wrap_skill(skill_code));
+    let values = match values {
+        Ok(values) => values,
+        Err(error) => return Err(with_ciw_errors(&error, &log_delta())),
+    };
     match values.as_slice() {
         [kind, Value::String(result)] if kind == "ok" => {
             answer["result"] = json!(result);
@@ -551,11 +595,31 @@ fn evaluate_and_verify(
         }
         [kind, Value::String(error)] if kind == "error" => {
             answer["ok"] = json!(false);
-            answer["error"] = json!(error);
+            answer["error"] = json!(with_ciw_errors(error, &log_delta()));
         }
         _ => return Err("Unexpected CIW evaluation result".into()),
     }
     Ok(())
+}
+
+fn with_ciw_errors(error: &str, log_delta: &[u8]) -> String {
+    let log = String::from_utf8_lossy(log_delta);
+    let mut lines: Vec<_> = log
+        .lines()
+        .rev()
+        .filter_map(|line| line.strip_prefix(r"\e ").map(str::trim))
+        .filter(|line| !line.is_empty())
+        .take(4)
+        .collect();
+    if lines.is_empty() {
+        return error.to_owned();
+    }
+    lines.reverse();
+    let detail = lines.join("\n");
+    format!(
+        "{error}\nRecent CIW errors:\n{}",
+        &detail[..detail.floor_char_boundary(2048)]
+    )
 }
 
 /// Use the single Harness-owned CIW with the bound project table. The PID
@@ -884,6 +948,173 @@ pub(crate) struct SetInstanceParamsArgs {
     timeout_secs: Option<u64>,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ExtractPinsArgs {
+    library: String,
+    cell: String,
+    view: Option<String>,
+    #[serde(default)]
+    include_pcell_parameters: bool,
+    timeout_secs: Option<u64>,
+}
+
+fn extract_pins_skill(view: &[String], include_pcell_parameters: bool) -> String {
+    let parameters = if include_pcell_parameters {
+        r#"foreach(mapcar param inst~>master~>parameters~>value
+          let((value)
+            value=param~>value
+            list(param~>name param~>valueType
+              cond((stringp(value) value)
+                   (floatp(value) sprintf(nil "%.17g" value))
+                   (t sprintf(nil "%L" value))))))"#
+    } else {
+        "nil"
+    };
+    format!(
+        r#"let((cv result rows pins box)
+          cv=dbOpenCellViewByType({} "" "r")
+          unless(cv error("Cannot open the requested cellview read-only"))
+          unwindProtect(
+            progn(
+              foreach(inst cv~>instances
+                pins=nil
+                foreach(term inst~>master~>terminals
+                  foreach(pin term~>pins
+                    foreach(fig pin~>figs
+                      when(fig~>bBox && fig~>layerName
+                        box=dbTransformBBox(fig~>bBox inst~>transform)
+                        pins=cons(list(term~>name fig~>layerName append(car(box) cadr(box))) pins)
+                      )
+                    )
+                  )
+                )
+                box=inst~>bBox
+                rows=cons(list(inst~>name inst~>libName inst~>cellName inst~>orient
+                               inst~>xy append(car(box) cadr(box)) reverse(pins) {parameters}) rows)
+              )
+              box=cv~>bBox
+              result=list(cv~>libName cv~>cellName cv~>viewName
+                          append(car(box) cadr(box)) reverse(rows))
+            )
+            dbClose(cv)
+          )
+          result
+        )"#,
+        skill_names(view)
+    )
+}
+
+fn coordinates<const N: usize>(value: &Value) -> BridgeResult<[f64; N]> {
+    let values = value
+        .as_array()
+        .filter(|values| values.len() == N)
+        .ok_or("Invalid OA coordinate array")?;
+    let mut result = [0.0; N];
+    for (coordinate, value) in result.iter_mut().zip(values) {
+        *coordinate = value.as_f64().ok_or("Invalid OA coordinate")?;
+    }
+    Ok(result)
+}
+
+fn decode_pins(
+    data: &[Value],
+    view: &[String; 3],
+    include_pcell_parameters: bool,
+) -> BridgeResult<Value> {
+    let [library, cell, view_name, bbox, instances] = data else {
+        return Err("Incomplete CIW pin extraction result".into());
+    };
+    if [library, cell, view_name]
+        .into_iter()
+        .zip(view)
+        .any(|(returned, requested)| returned.as_str() != Some(requested))
+    {
+        return Err("The CIW returned a different cellview".into());
+    }
+    let cell_bbox = coordinates::<4>(bbox)?;
+    let mut rows = Vec::new();
+    for row in oa_list(instances)? {
+        let [name, lib, cell, orient, origin, bbox, pins, parameters] = oa_list(row)? else {
+            return Err("Malformed instance in pin extraction".into());
+        };
+        if ![name, lib, cell, orient].into_iter().all(Value::is_string) {
+            return Err("Malformed instance name, master, or orientation in pin extraction".into());
+        }
+        let mut shapes = Vec::new();
+        for pin in oa_list(pins)? {
+            let [terminal, layer, bbox] = oa_list(pin)? else {
+                return Err("Malformed pin in pin extraction".into());
+            };
+            if !terminal.is_string() || !layer.is_string() {
+                return Err("Malformed terminal or layer in pin extraction".into());
+            }
+            let [x1, y1, x2, y2] = coordinates::<4>(bbox)?;
+            shapes.push(json!({
+                "terminal": terminal, "layer": layer,
+                "center_um": [x1 * 0.5 + x2 * 0.5, y1 * 0.5 + y2 * 0.5],
+                "bbox_um": [x1, y1, x2, y2]
+            }));
+        }
+        let mut instance = json!({
+            "name": name, "lib": lib, "cell": cell, "orient": orient,
+            "origin_um": coordinates::<2>(origin)?, "bbox_um": coordinates::<4>(bbox)?,
+            "pins": shapes
+        });
+        if include_pcell_parameters {
+            let mut properties = serde_json::Map::new();
+            for property in oa_list(parameters)? {
+                let [Value::String(name), Value::String(kind), Value::String(value)] =
+                    oa_list(property)?
+                else {
+                    return Err("Malformed PCell parameter in pin extraction".into());
+                };
+                properties.insert(name.clone(), json!({"type": kind, "value": value}));
+            }
+            instance["pcell_parameters"] = Value::Object(properties);
+        }
+        rows.push(instance);
+    }
+    Ok(json!({
+        "ok": true, "library": library, "cell": cell, "view": view_name,
+        "cell_bbox_um": cell_bbox, "instances": rows
+    }))
+}
+
+pub(crate) fn extract_pins(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    args: ExtractPinsArgs,
+) -> BridgeResult<Value> {
+    let view = [
+        args.library,
+        args.cell,
+        args.view.unwrap_or_else(|| "layout".into()),
+    ];
+    validate_cellview(Some(&view))?;
+    let timeout = args.timeout_secs.unwrap_or(60);
+    if !(1..=120).contains(&timeout) {
+        return Err("timeout_secs must be between 1 and 120".into());
+    }
+    let project = project
+        .filter(|path| !path.trim().is_empty())
+        .ok_or("Pin extraction requires a bound project")?;
+    with_project_ciw(
+        ssh,
+        Some(project),
+        None,
+        false,
+        timeout,
+        timeout,
+        |target, _, session, _| {
+            with_authenticated_ciw(target, session, |eval| {
+                let data = eval(&extract_pins_skill(&view, args.include_pcell_parameters))?;
+                decode_pins(&data, &view, args.include_pcell_parameters)
+            })
+        },
+    )
+}
+
 fn skill_names(names: &[String]) -> String {
     names
         .iter()
@@ -1126,7 +1357,26 @@ pub fn eval_skill(
         |target, project, session, started| {
             with_authenticated_ciw(target, session, |eval| {
                 let mut answer = ciw_receipt(project, session, started);
-                evaluate_and_verify(eval, &mut answer, skill_code, verify_cellview)?;
+                let ciw_pid = session.ciw.to_string();
+                let offset = target
+                    .host(CIW_LOG_DELTA, &[&ciw_pid, &session.workdir], &[])
+                    .ok()
+                    .and_then(|output| String::from_utf8(output).ok())
+                    .and_then(|output| output.trim().parse::<u64>().ok());
+                let log_delta = || {
+                    offset
+                        .and_then(|offset| {
+                            target
+                                .host(
+                                    CIW_LOG_DELTA,
+                                    &[&ciw_pid, &session.workdir, &offset.to_string()],
+                                    &[],
+                                )
+                                .ok()
+                        })
+                        .unwrap_or_default()
+                };
+                evaluate_and_verify(eval, log_delta, &mut answer, skill_code, verify_cellview)?;
                 Ok(answer)
             })
         },
@@ -1240,6 +1490,63 @@ mod tests {
     use super::*;
 
     #[test]
+    fn extracts_pin_geometry_from_signed_and_fractional_oa_coordinates() {
+        let view = ["lib".into(), "filter".into(), "layout".into()];
+        let skill = extract_pins_skill(&view, true);
+        assert!(skill.contains(r#"dbOpenCellViewByType("lib" "filter" "layout" "" "r")"#));
+        assert!(skill.contains("dbTransformBBox(fig~>bBox inst~>transform)"));
+        assert!(skill.contains("inst~>master~>parameters~>value"));
+        let data = skill_list(
+            br#"("lib" "filter" "layout" (-4 -2 12 12)
+                (("MN1" "pdk" "nmos" "MX" (-1.2 3e-1) (-2 0 0 2)
+                  (("G" "GT" (-1.5 0.25 -0.5 0.75))) (("w" "float" "3e-06") ("style" "string" "Open")))
+                 ("no_pins" "pdk" "marker" "R0" (0 0) (0 0 1 1) nil nil)))"#,
+        )
+        .unwrap();
+        let result = decode_pins(&data, &view, true).unwrap();
+        assert_eq!(result["cell_bbox_um"], json!([-4.0, -2.0, 12.0, 12.0]));
+        assert_eq!(result["instances"][0]["origin_um"], json!([-1.2, 0.3]));
+        assert_eq!(
+            result["instances"][0]["pins"][0],
+            json!({
+                "terminal": "G", "layer": "GT", "center_um": [-1.0, 0.5],
+                "bbox_um": [-1.5, 0.25, -0.5, 0.75]
+            })
+        );
+        assert_eq!(result["instances"][1]["pins"], json!([]));
+        assert_eq!(
+            result["instances"][0]["pcell_parameters"],
+            json!({
+                "w": {"type": "float", "value": "3e-06"},
+                "style": {"type": "string", "value": "Open"}
+            })
+        );
+        assert_eq!(result["instances"][1]["pcell_parameters"], json!({}));
+        let without_parameters = decode_pins(&data, &view, false).unwrap();
+        assert!(without_parameters["instances"][0]
+            .get("pcell_parameters")
+            .is_none());
+    }
+
+    #[test]
+    fn pin_decoder_rejects_mismatched_view_and_invalid_geometry() {
+        let view = ["lib".into(), "filter".into(), "layout".into()];
+        let invalid = skill_list(br#"("lib" "filter" "layout" (0 1 2) nil)"#).unwrap();
+        assert!(
+            decode_pins(&invalid, &view, false)
+                .unwrap_err()
+                .contains("coordinate")
+        );
+        let wrong = skill_list(br#"("lib" "filter" "schematic" (0 1 2 3) nil)"#).unwrap();
+        assert!(
+            decode_pins(&wrong, &view, false)
+                .unwrap_err()
+                .contains("different cellview")
+        );
+        assert!(skill_list(b"(NaN)").is_err());
+    }
+
+    #[test]
     fn structured_oa_actions_validate_before_connecting() {
         let mut copy = json!({
             "src_library": "lib", "src_cell": "base", "src_view": "layout",
@@ -1345,7 +1652,7 @@ mod tests {
         let code = "printf(\"a\\\\b\")\r\nnil ; comment";
         let wrapper = wrap_skill(code);
         assert!(wrapper
-            .contains(r#"errset(evalstring("'(icAgentStart (progn\nprintf(\"a\\\\b\")\nnil ; comment\n) icAgentEnd)"))"#));
+            .contains(r#"errset(evalstring("'(icAgentStart (progn\nprintf(\"a\\\\b\")\nnil ; comment\n) icAgentEnd)") t)"#));
         assert!(!wrapper.contains(['\r', '\n']));
         let view = ["lib".into(), "candidate".into(), "layout".into()];
         let success = |request: &str| {
@@ -1359,7 +1666,14 @@ mod tests {
             }
         };
         let mut receipt = json!({"ok": true});
-        evaluate_and_verify(&success, &mut receipt, code, Some(&view)).unwrap();
+        evaluate_and_verify(
+            &success,
+            || panic!("no CIW log on success"),
+            &mut receipt,
+            code,
+            Some(&view),
+        )
+        .unwrap();
         assert_eq!(receipt["result"], "nil");
         assert_eq!(receipt["verification"]["instances"][0]["name"], "NM0");
         assert_eq!(receipt["verification"]["ports"], json!(["in"]));
@@ -1369,8 +1683,31 @@ mod tests {
             skill_list(br#"("error" "syntax error")"#)
         };
         let mut receipt = json!({"ok": true});
-        evaluate_and_verify(&failure, &mut receipt, code, Some(&view)).unwrap();
+        evaluate_and_verify(&failure, Vec::new, &mut receipt, code, Some(&view)).unwrap();
         assert_eq!(receipt, json!({"ok": false, "error": "syntax error"}));
+    }
+
+    #[test]
+    fn includes_inner_ciw_error_in_failed_load_receipt() {
+        let failure = |request: &str| {
+            assert!(request.contains("errset(eval(cadr(parsed)) t)"));
+            skill_list(br#"("error" "load: error while loading candidate.il")"#)
+        };
+        let log_delta = || {
+            br#"\o Loading candidate.il
+\e *Error* Unknown PCell parameter lf for mom_2t_ckt
+\e *Error* load: error while loading candidate.il
+"#
+            .to_vec()
+        };
+        let mut receipt = json!({"ok": true});
+        evaluate_and_verify(&failure, log_delta, &mut receipt, r#"load("candidate.il")"#, None)
+            .unwrap();
+        assert_eq!(receipt["ok"], false);
+        assert_eq!(
+            receipt["error"],
+            "load: error while loading candidate.il\nRecent CIW errors:\n*Error* Unknown PCell parameter lf for mom_2t_ckt\n*Error* load: error while loading candidate.il"
+        );
     }
 
     #[test]

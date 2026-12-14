@@ -1,0 +1,72 @@
+   Compiling ic-agent v0.1.0 (/home/RFRL39/ic-agent-audit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.29s
+     Running unittests src/main.rs (target/debug/build/ic-agent/9cb2c8792214f71e/out/ic_agent-9cb2c8792214f71e)
+
+running 64 tests
+test bridge::tests::encodes_literal_names_for_skill_and_ssh ... ok
+test eda_flow::tests::inverter_wave_metrics_interpolate_and_skip_first_input_pair ... ok
+test eda_flow::tests::lvs_uses_the_first_comparison_banner ... ok
+test bridge::tests::oa_lists_decode_names_and_empty_collections ... ok
+test discovery::tests::rejects_invalid_input_before_starting_ssh ... ok
+test bridge::tests::rejects_invalid_skill_inputs_before_transport ... ok
+test bridge::tests::pin_decoder_rejects_mismatched_view_and_invalid_geometry ... ok
+test discovery::tests::parses_banner_and_prefers_verified_path_entry ... ok
+test eda_flow::tests::pdk_config_absence_uses_legacy_and_malformed_config_errors ... ok
+test eda_flow::tests::pex_counts_elements_in_included_files ... ok
+test eda_flow::tests::smic55_counts_spectre_devices_across_xrc_include_files_once ... ok
+test bridge::tests::structured_oa_actions_validate_before_connecting ... ok
+test opamp::sizing::tests::missing_unity_crossing_cannot_pass_at_other_inclusive_limits ... ok
+test bridge::tests::wraps_source_and_decodes_ciw_success_and_error ... ok
+test bridge::tests::extracts_pin_geometry_from_signed_and_fractional_oa_coordinates ... ok
+test gnn_constraints::tests::rejects_invalid_and_ambiguous_netlists ... ok
+test eda_flow::tests::drc_separates_border_and_core_and_reconciles_totals ... ok
+test bridge::tests::structured_oa_skill_uses_typed_instance_and_copy_operations ... ok
+test gnn_constraints::tests::parses_real_smic110_inverter_and_aliases_without_m_prefix ... ok
+test opamp::native::tests::saved_sources_must_match_the_simulated_definition ... ok
+test eda_flow::tests::pdk_config_validates_paths_options_and_pex_mode ... ok
+test opamp::sizing::tests::proposes_unique_matched_moves_for_measured_shortfalls ... ok
+test opamp::native::tests::saved_oa_readback_must_match_every_terminal_and_cdf_dimension ... ok
+test analog_router::tests::validates_shapes_references_and_grid_constraints ... ok
+test opamp::tests::receipt_interpolates_unwrapped_differential_phase_at_unity_gain ... ok
+test gnn_constraints::tests::scopes_and_continuations_resolve_dimensions_and_normalized_embeddings ... ok
+test gnn_constraints::tests::ota_identifies_differential_pair_mirror_and_sensitive_nets_after_instance_renaming ... ok
+test opamp::native::tests::native_core_rejects_dimension_and_terminal_order_changes ... ok
+test analog_router::tests::detours_around_obstacles_and_connects_all_pins ... ok
+test analog_router::tests::uses_stacked_vias_and_emits_metal_with_physical_coordinates ... ok
+test analog_router::tests::failed_multipin_net_does_not_commit_partial_wires ... ok
+test analog_router::tests::emits_smic55_vias_at_off_grid_gate_and_tap_positions_with_oa_ports ... ok
+test analog_router::tests::reserves_foreign_pins_and_never_shares_a_node_between_nets ... ok
+test bridge::tests::authenticates_local_tcp_responses_and_rejects_tampering ... ok
+test analog_router::tests::physical_route_checks_edges_between_grid_points_against_foreign_pin_metal ... ok
+test analog_router::tests::smic55_does_not_emit_partial_skill_when_a_physical_net_fails ... ok
+test analog_router::tests::analog_aware_reduces_coupling_vias_symmetry_mismatch_and_parasitic_score ... ok
+test skills::tests::imports_reject_invalid_names_and_cannot_shadow_the_package ... ok
+test workspace_tools::tests::lists_sorted_entries_and_metadata ... ok
+test workspace_tools::tests::all_workspace_paths_reject_traversal_and_escaping_symlinks ... ok
+test workspace_tools::tests::reads_numbered_utf8_lines_and_checks_limits ... ok
+test runtime::tests::gnn_strictly_validates_source_and_bound_project_path ... ok
+test runtime::tests::workspace_dispatch_rejects_remote_unbound_and_unknown_arguments ... ok
+test workspace_tools::tests::searches_with_case_and_result_limits_and_skips_excluded_files ... ok
+test workspace_tools::tests::writes_utf8_creates_parents_and_replaces_existing_files ... ok
+test runtime::tests::compaction_keeps_user_constraints_and_tool_groups_and_turn_lock_is_exclusive ... ok
+test runtime::tests::gnn_hints_feed_both_router_modes_on_the_same_ota_grid ... ok
+test skills::tests::bundled_and_imported_skills_persist_and_uninstall ... ok
+test runtime::tests::eda_schemas_and_dispatch_reject_invalid_arguments ... ok
+test runtime::tests::extract_pins_schema_and_runtime_dispatch ... ok
+test runtime::tests::analog_router_schema_and_runtime_dispatch ... ok
+test runtime::tests::long_sizing_receipt_exposes_native_failure_and_preserves_candidate_evidence ... ok
+test runtime::tests::sizing_requires_installed_skill_and_valid_arguments ... ok
+test runtime::tests::recovery_indexes_existing_receipt_and_marks_unknown_completion ... ok
+test runtime::tests::one_sizing_call_records_a_bound_project_failure ... ok
+test runtime::tests::skill_installation_changes_model_context_and_tool_access_in_the_same_session ... ok
+test runtime::tests::model_reads_a_project_file_and_runs_a_shell_command_in_one_turn ... ok
+test runtime::tests::model_calls_eval_skill_and_receives_validated_observations ... ok
+test workspace_tools::tests::shell_caps_both_streams_without_splitting_utf8_or_waiting_on_background_jobs ... ok
+test workspace_tools::tests::shell_reports_exit_codes_and_uses_the_requested_directory ... ok
+test runtime::tests::model_dispatches_structured_oa_actions_with_validation ... ok
+test workspace_tools::tests::shell_times_out_including_commands_that_ignore_term ... ok
+test runtime::tests::model_executes_tools_and_resumes_from_a_fresh_runtime ... ok
+test discovery::tests::inventories_launchers_and_project_on_the_execution_host ... ok
+
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.61s
+

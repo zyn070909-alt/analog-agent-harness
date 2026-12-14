@@ -1,0 +1,41 @@
+==> 01_lvs_database.log <==
+--- SPICE NETLIST FILE = svdb/miller_ota_2stage_pex_fix.sp
+--- CIRCUIT EXTRACTION REPORT FILE = lvs.rep.ext
+--- ERC PATHCHK RESULTS DATABASE = svdb/miller_ota_2stage_pex_fix.pathchk.erc
+--- ERC PATHCHK REPORT = svdb/miller_ota_2stage_pex_fix.pathchk.rep
+--- PERSISTENT HIERARCHICAL DATABASE(PHDB) = svdb/miller_ota_2stage_pex_fix.phdb
+--- QUERY DATABASE = svdb  TOP CELL = miller_ota_2stage_pex_fix
+--- TOTAL RULECHECKS EXECUTED = 9
+--- TOTAL RESULTS GENERATED = 0 (0)
+--- ERC RESULTS DATABASE FILE = erc.db (ASCII)
+--- ERC SUMMARY REPORT FILE = erc.rep
+
+--- GRAND TOTAL NON-HYPER + LVS COMPARE TOTAL  CPU TIME = 7  REAL TIME = 16  LVHEAP = 231 MALLOC = 332
+
+==> 02_extract_rc.log <==
+-----------------------------------------------------------------------------------------------
+
+
+  ========================================================================
+                  CALIBRE xRC WARNING / ERROR Summary
+  ------------------------------------------------------------------------
+                        xRC Warnings  =  379
+                          xRC Errors  =  0
+  ========================================================================
+
+--- TOTAL CPU TIME = 5  REAL TIME = 6  LVHEAP = 170/272/499  MALLOC = 1225/1225/1265  ELAPSED TIME = 14 (2026/12/11 21:11:41)
+
+
+==> 03_write_netlist.log <==
+
+  ========================================================================
+                  CALIBRE xRC WARNING / ERROR Summary
+  ------------------------------------------------------------------------
+                        xRC Warnings  =  378
+                          xRC Errors  =  0
+  ========================================================================
+
+
+--- CALIBRE xRC::FORMATTER COMPLETED - Fri Dec 11 21:11:51 2026
+--- TOTAL CPU TIME = 1  REAL TIME = 2  LVHEAP = 143/172/458  MALLOC = 499/499/538  ELAPSED TIME = 9 (2026/12/11 21:11:51)
+

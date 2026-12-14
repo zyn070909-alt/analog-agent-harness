@@ -1,0 +1,119 @@
+{
+  "pdk_name": "smic11mmrf_1233",
+  "layermap": "/home/project/SMIC110MMRF/CZC/smic11mmrf_1233/smic11mmrf_1233.layermap",
+  "calibre": {
+    "drc_rule": "/home/project/SMIC110MMRF/SPDK11MMRF_1233_OA_CDS_V1.24_3/smic11mmrf_1233_oa_cds_v1.24_3/Calibre/DRC/SMIC_CalDRC_011013LGLLMS_122533_V1.25_0_5_1TM.drc",
+    "lvs_rule": "/home/project/SMIC110MMRF/FBH/Calibre/LVS/SMIC_CalLVS_011LGMSRF_1233_V1.24_3.lvs",
+    "pex_mode": "smic110_xrc",
+    "pex_rule": "/home/project/SMIC110MMRF/ZYN/pex_inv_hx2gnw9p/run.svrf",
+    "xrc_dir": "/home/project/SMIC110MMRF/CZC/Calibre/PEX/SMIC_CalxRC_011MSRF_1233_1P5M_4Ic_1MTTc_ALPA_MIM15_V1.24_0/rulefiles/TYPICAL",
+    "border_rule_prefixes": [
+      "BD_",
+      "BORDER"
+    ]
+  },
+  "spectre": {
+    "model_includes": [
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_spe.lib",
+        "section": "tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_spe.lib",
+        "section": "res_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_spe.lib",
+        "section": "dio_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_spe.lib",
+        "section": "bjt_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_spe.lib",
+        "section": "mim_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_spe.lib",
+        "section": "mom_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_spe.lib",
+        "section": "var_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_res_spe.ckt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "mos_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "mim_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "res_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "tm2_res_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "mom_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "var_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "spirind_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "diffind_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "3tdiffind_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "rf_3Tdiff_1talpa_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "rf_3Tdiff_1talpa_psub_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "ind_rf_pgs_n_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "ind_rf_pgs_psub_n_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "diff_ind_3t_rf_pgs_n_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "diff_ind_3t_rf_pgs_psub_n_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "diff_ind_rf_pgs_n_tt"
+      },
+      {
+        "path": "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_rf_v1p14_spe.lib",
+        "section": "diff_ind_rf_pgs_psub_n_tt"
+      }
+    ],
+    "temp_c": 27.0
+  }
+}

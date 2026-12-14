@@ -1,0 +1,2 @@
+Version 23.1.0.242.isr1 64bit -- 7 Sep 2023
+spectre completes with 0 errors, 0 warnings, and 2 notices.

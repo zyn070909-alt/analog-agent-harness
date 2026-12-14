@@ -3,12 +3,16 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path};
+use std::sync::OnceLock;
 
 const MAX_INPUT_BYTES: usize = 2 * 1024 * 1024;
 const MAX_DEVICES: usize = 512;
 const LAYERS: usize = 3;
 const FEATURES: usize = 8;
 const PORTS: usize = 4;
+const PAIR_INPUTS: usize = 3 * FEATURES + 10;
+const RISK_INPUTS: usize = 2 * FEATURES;
+const HIDDEN: usize = 16;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -19,7 +23,7 @@ pub(crate) struct AnalyzeArgs {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Polarity {
+pub(crate) enum Polarity {
     N,
     P,
     Unknown,
@@ -38,15 +42,18 @@ impl Port {
     const ALL: [Self; PORTS] = [Self::Drain, Self::Gate, Self::Source, Self::Bulk];
 }
 
-struct Device {
-    name: String,
-    model: String,
-    polarity: Polarity,
+pub(crate) struct Device {
+    pub(crate) name: String,
+    pub(crate) model: String,
+    pub(crate) polarity: Polarity,
+    model_polarity: Polarity,
     pins: [usize; PORTS],
-    width: Option<f64>,
-    length: Option<f64>,
-    fingers: Option<f64>,
-    multiplicity: Option<f64>,
+    pub(crate) width: Option<f64>,
+    pub(crate) finger_width: Option<f64>,
+    pub(crate) length: Option<f64>,
+    pub(crate) fingers: Option<f64>,
+    pub(crate) multiplicity: Option<f64>,
+    pub(crate) invalid_dimensions: bool,
 }
 
 impl Device {
@@ -67,37 +74,58 @@ struct Net {
 }
 
 impl Net {
+    fn structural_rail(&self) -> bool {
+        let [drain, gate, _, bulk] = self.degrees;
+        bulk > 0 && drain == 0 && gate == 0
+    }
+
     fn rail(&self) -> bool {
-        matches!(
-            self.name
-                .trim_end_matches('!')
-                .to_ascii_lowercase()
-                .as_str(),
-            "0" | "gnd"
-                | "ground"
-                | "vss"
-                | "vdd"
-                | "vcc"
-                | "vee"
-                | "vdda"
-                | "vssa"
-                | "avdd"
-                | "avss"
-                | "dvdd"
-                | "dvss"
-                | "agnd"
-                | "dgnd"
-        ) || (self.degrees[Port::Bulk as usize] > 0
-            && self.degrees[Port::Source as usize] > 0
-            && self.degrees[Port::Drain as usize] == 0
-            && self.degrees[Port::Gate as usize] == 0)
+        named_rail(&self.name)
+            || (self.degrees[Port::Bulk as usize] > 0
+                && self.degrees[Port::Source as usize] > 0
+                && self.degrees[Port::Drain as usize] == 0
+                && self.degrees[Port::Gate as usize] == 0)
     }
 }
 
+pub(crate) fn named_rail(name: &str) -> bool {
+    matches!(
+        name.trim_end_matches('!').to_ascii_lowercase().as_str(),
+        "0" | "gnd"
+            | "ground"
+            | "vss"
+            | "vdd"
+            | "vcc"
+            | "vee"
+            | "vdda"
+            | "vssa"
+            | "avdd"
+            | "avss"
+            | "dvdd"
+            | "dvss"
+            | "agnd"
+            | "dgnd"
+    )
+}
+
 #[derive(Default)]
-struct Graph {
-    devices: Vec<Device>,
+pub(crate) struct Graph {
+    pub(crate) devices: Vec<Device>,
     nets: Vec<Net>,
+}
+
+impl Graph {
+    pub(crate) fn is_nmos_bias(&self, device: &Device) -> bool {
+        let source = device.net(Port::Source);
+        let drain = device.net(Port::Drain);
+        device.polarity == Polarity::N
+            && (device.diode_connected()
+                || (drain != source
+                    && self.nets[source].rail()
+                    && self.nets[drain].edges.iter().any(|&(index, port)| {
+                        port == Port::Source && self.devices[index].polarity == Polarity::N
+                    })))
+    }
 }
 
 enum Scope {
@@ -106,9 +134,9 @@ enum Scope {
 }
 
 fn polarity(model: &str) -> Polarity {
-    if model.starts_with("nmos") || model.starts_with("n12") {
+    if model.starts_with("nmos") || model.starts_with("n12") || model.starts_with("nfet") {
         Polarity::N
-    } else if model.starts_with("pmos") || model.starts_with("p12") {
+    } else if model.starts_with("pmos") || model.starts_with("p12") || model.starts_with("pfet") {
         Polarity::P
     } else {
         Polarity::Unknown
@@ -136,12 +164,23 @@ fn dimension(value: &str) -> Option<f64> {
     (result.is_finite() && result > 0.0).then_some(result)
 }
 
-fn parameter(tokens: &[&str], name: &str) -> Option<f64> {
-    tokens.windows(3).find_map(|tokens| {
-        (tokens[0].eq_ignore_ascii_case(name) && tokens[1] == "=")
-            .then(|| dimension(tokens[2]))
-            .flatten()
-    })
+fn parameter(
+    tokens: &[&str],
+    names: &[&str],
+    defaults: &BTreeMap<String, Option<f64>>,
+    invalid: &mut bool,
+) -> Option<f64> {
+    let index = tokens.windows(2).position(|pair| {
+        pair[1] == "=" && names.iter().any(|name| pair[0].eq_ignore_ascii_case(name))
+    })?;
+    let value = tokens.get(index + 2).and_then(|token| {
+        dimension(token).or_else(|| {
+            let name = token.strip_prefix('{')?.strip_suffix('}')?;
+            defaults.get(&name.to_ascii_lowercase()).copied().flatten()
+        })
+    });
+    *invalid |= value.is_none();
+    value
 }
 
 fn statements(text: &str) -> Vec<String> {
@@ -186,8 +225,12 @@ fn parse(
     requested: Option<&str>,
     path: Option<&str>,
 ) -> Result<(Graph, Scope), String> {
+    if text.len() > MAX_INPUT_BYTES {
+        return Err("Netlist exceeds the 2 MiB limit.".into());
+    }
     let rows = statements(text);
     let mut models = BTreeMap::new();
+    let mut parameters = BTreeMap::<_, BTreeMap<_, _>>::new();
     let mut scopes = BTreeMap::<String, Vec<&str>>::new();
     let mut top = Vec::new();
     let mut scope = None;
@@ -207,6 +250,14 @@ fn parse(
                 scope = Some(key);
             }
             ".ends" | "ends" => scope = None,
+            ".param" => {
+                let normalized = row.replace('=', " = ");
+                let tokens: Vec<_> = normalized.split_ascii_whitespace().skip(1).collect();
+                let defaults = parameters.entry(scope.clone()).or_default();
+                for assignment in tokens.windows(3).filter(|tokens| tokens[1] == "=") {
+                    defaults.insert(assignment[0].to_ascii_lowercase(), dimension(assignment[2]));
+                }
+            }
             ".model" | "model" => {
                 if let Some((name, kind)) = tokens.next().zip(tokens.next()) {
                     let kind = kind.split('(').next().unwrap_or("").to_ascii_lowercase();
@@ -265,6 +316,10 @@ fn parse(
         Scope::TopLevel => None,
         Scope::Subcircuit(name) => Some(name.clone()),
     };
+    let mut defaults = parameters.remove(&None).unwrap_or_default();
+    if let Some(local) = parameters.remove(&model_scope) {
+        defaults.extend(local);
+    }
     let mut graph = Graph::default();
     let mut net_indices = BTreeMap::new();
     let mut names = BTreeSet::new();
@@ -278,21 +333,23 @@ fn parse(
         if !names.insert(lower_name.clone()) {
             return Err(format!("Duplicate MOSFET instance: {name}."));
         }
-        let model = model.to_ascii_lowercase();
-        let mut kind = models
-            .get(&(model_scope.clone(), model.clone()))
-            .or_else(|| models.get(&(None, model.clone())))
+        let model_key = model.to_ascii_lowercase();
+        let model_polarity = models
+            .get(&(model_scope.clone(), model_key.clone()))
+            .or_else(|| models.get(&(None, model_key.clone())))
             .copied()
-            .unwrap_or_else(|| polarity(&model));
-        if kind == Polarity::Unknown {
-            kind = if lower_name.starts_with("mn") || lower_name.starts_with("nm") {
+            .unwrap_or_else(|| polarity(&model_key));
+        let kind = if model_polarity == Polarity::Unknown {
+            if lower_name.starts_with("mn") || lower_name.starts_with("nm") {
                 Polarity::N
             } else if lower_name.starts_with("mp") || lower_name.starts_with("pm") {
                 Polarity::P
             } else {
                 Polarity::Unknown
-            };
-        }
+            }
+        } else {
+            model_polarity
+        };
         let device_id = graph.devices.len();
         let pins = [drain, gate, source, bulk].map(|name| {
             *net_indices
@@ -311,15 +368,19 @@ fn parse(
             net.edges.push((device_id, port));
             net.degrees[port as usize] += 1;
         }
+        let mut invalid_dimensions = false;
         graph.devices.push(Device {
             name: (*name).to_owned(),
-            model,
+            model: (*model).to_owned(),
             polarity: kind,
+            model_polarity,
             pins,
-            width: parameter(rest, "w"),
-            length: parameter(rest, "l"),
-            fingers: parameter(rest, "nf"),
-            multiplicity: parameter(rest, "m"),
+            width: parameter(rest, &["w"], &defaults, &mut invalid_dimensions),
+            finger_width: parameter(rest, &["fw"], &defaults, &mut invalid_dimensions),
+            length: parameter(rest, &["l"], &defaults, &mut invalid_dimensions),
+            fingers: parameter(rest, &["nf", "fingers"], &defaults, &mut invalid_dimensions),
+            multiplicity: parameter(rest, &["m"], &defaults, &mut invalid_dimensions),
+            invalid_dimensions,
         });
     }
     if graph.devices.is_empty() {
@@ -343,21 +404,82 @@ fn cosine(first: Embedding, second: Embedding) -> f64 {
     first.into_iter().zip(second).map(|(a, b)| a * b).sum()
 }
 
-fn project(previous: Embedding, means: Neighbors, layer: usize) -> Embedding {
-    // Fixed relation-specific projections. The residual preserves the node's own features.
-    const EDGE_GAIN: [f64; PORTS] = [0.55, 0.70, 0.45, 0.25];
-    normalize(std::array::from_fn(|index| {
-        let residual = 1.25 * previous[index] + 0.15 * previous[(index + 1) % FEATURES];
-        let message = means
-            .iter()
-            .enumerate()
-            .map(|(port, mean)| {
-                let shifted = (index + port + layer + 1) % FEATURES;
-                EDGE_GAIN[port] * (0.65 * mean[index] + 0.35 * mean[shifted])
-            })
-            .sum::<f64>();
-        (residual + message).tanh()
-    }))
+#[derive(Deserialize)]
+struct Projection {
+    // Self channel followed by the four terminal channels in D/G/S/B order.
+    weights: [[[f64; FEATURES]; FEATURES]; PORTS + 1],
+    bias: Embedding,
+}
+
+impl Projection {
+    fn apply(&self, previous: Embedding, means: Neighbors) -> Embedding {
+        let mut result = self.bias;
+        for (inputs, weights) in std::iter::once(previous).chain(means).zip(&self.weights) {
+            for (input, row) in inputs.into_iter().zip(weights) {
+                for (output, weight) in result.iter_mut().zip(row) {
+                    *output += input * weight;
+                }
+            }
+        }
+        normalize(result.map(f64::tanh))
+    }
+}
+
+#[derive(Deserialize)]
+struct Layer {
+    device: Projection,
+    net: Projection,
+}
+
+#[derive(Deserialize)]
+struct Head {
+    hidden_weights: Vec<[f64; HIDDEN]>,
+    hidden_bias: [f64; HIDDEN],
+    output_weights: [f64; HIDDEN],
+    output_bias: [f64; 1],
+}
+
+impl Head {
+    fn probability<const INPUTS: usize>(&self, inputs: [f64; INPUTS]) -> f64 {
+        let mut hidden = self.hidden_bias;
+        for (input, row) in inputs.into_iter().zip(&self.hidden_weights) {
+            for (output, weight) in hidden.iter_mut().zip(row) {
+                *output += input * weight;
+            }
+        }
+        let logit = self.output_bias[0]
+            + hidden
+                .into_iter()
+                .zip(self.output_weights)
+                .map(|(input, weight)| input.tanh() * weight)
+                .sum::<f64>();
+        1.0 / (1.0 + (-logit).exp())
+    }
+}
+
+#[derive(Deserialize)]
+struct Weights {
+    layers: [Layer; LAYERS],
+    pair: Head,
+    risk: Head,
+    pair_threshold: f64,
+    risk_threshold: f64,
+}
+
+fn weights() -> &'static Weights {
+    static WEIGHTS: OnceLock<Weights> = OnceLock::new();
+    WEIGHTS.get_or_init(|| {
+        let weights: Weights = serde_json::from_str(include_str!("../configs/gnn_weights.json"))
+            .expect("embedded GNN weights must match the inference architecture");
+        assert_eq!(weights.pair.hidden_weights.len(), PAIR_INPUTS);
+        assert_eq!(weights.risk.hidden_weights.len(), RISK_INPUTS);
+        weights
+    })
+}
+
+fn net_features(net: &Net) -> Embedding {
+    let [d, g, s, b] = net.degrees.map(|degree| (degree as f64).ln_1p());
+    normalize([0.0, 1.0, d, g, s, b, f64::from(net.structural_rail()), 0.0])
 }
 
 fn embed(graph: &Graph) -> (Vec<Embedding>, Vec<Embedding>) {
@@ -371,30 +493,27 @@ fn embed(graph: &Graph) -> (Vec<Embedding>, Vec<Embedding>) {
             normalize([
                 1.0,
                 0.0,
-                f64::from(device.polarity == Polarity::N),
-                f64::from(device.polarity == Polarity::P),
+                f64::from(device.model_polarity == Polarity::N),
+                f64::from(device.model_polarity == Polarity::P),
                 log_microns(device.width),
                 log_microns(device.length),
                 f64::from(device.diode_connected()) * 0.35,
-                f64::from(graph.nets[device.net(Port::Source)].rail()) * 0.35,
+                f64::from(graph.nets[device.net(Port::Source)].structural_rail()) * 0.35,
             ])
         })
         .collect();
-    let mut nets: Vec<_> = graph
-        .nets
-        .iter()
-        .map(|net| {
-            let [d, g, s, b] = net.degrees.map(|degree| (degree as f64).ln_1p());
-            normalize([0.0, 1.0, d, g, s, b, f64::from(net.rail()), 0.0])
-        })
-        .collect();
+    let mut nets: Vec<_> = graph.nets.iter().map(net_features).collect();
 
-    for layer in 0..LAYERS {
+    for layer in &weights().layers {
         let next_devices = graph
             .devices
             .iter()
             .zip(&devices)
-            .map(|(device, &current)| project(current, device.pins.map(|index| nets[index]), layer))
+            .map(|(device, &current)| {
+                layer
+                    .device
+                    .apply(current, device.pins.map(|index| nets[index]))
+            })
             .collect();
         let next_nets = graph
             .nets
@@ -408,7 +527,7 @@ fn embed(graph: &Graph) -> (Vec<Embedding>, Vec<Embedding>) {
                         *sum += value / net.degrees[index] as f64;
                     }
                 }
-                project(current, sums, layer)
+                layer.net.apply(current, sums)
             })
             .collect();
         (devices, nets) = (next_devices, next_nets);
@@ -424,47 +543,82 @@ enum Role {
     MatchedPair,
 }
 
-fn role(first: &Device, second: &Device, graph: &Graph) -> Option<Role> {
+fn compatible(first: &Device, second: &Device) -> bool {
     let close = |a: Option<f64>, b: Option<f64>| match (a, b) {
         (Some(a), Some(b)) => (a - b).abs() <= 0.05 * a.max(b),
         (None, None) => true,
         _ => false,
     };
-    if first.model != second.model
-        || first.polarity != second.polarity
-        || !close(first.width, second.width)
-        || !close(first.length, second.length)
-        || !close(first.fingers.or(Some(1.0)), second.fingers.or(Some(1.0)))
-        || !close(
+    first.model.eq_ignore_ascii_case(&second.model)
+        && first.pins != second.pins
+        && close(first.width, second.width)
+        && close(first.finger_width, second.finger_width)
+        && close(first.length, second.length)
+        && close(first.fingers.or(Some(1.0)), second.fingers.or(Some(1.0)))
+        && close(
             first.multiplicity.or(Some(1.0)),
             second.multiplicity.or(Some(1.0)),
         )
-        || first.pins == second.pins
+}
+
+fn cross_coupled(first: &Device, second: &Device) -> bool {
+    first.net(Port::Drain) == second.net(Port::Gate)
+        && second.net(Port::Drain) == first.net(Port::Gate)
+}
+
+fn role(first: &Device, second: &Device, graph: &Graph) -> Role {
+    let gate = first.net(Port::Gate);
+    let source = first.net(Port::Source);
+    let same_gate = gate == second.net(Port::Gate);
+    if same_gate && first.diode_connected() != second.diode_connected() {
+        Role::CurrentMirror
+    } else if !same_gate
+        && source == second.net(Port::Source)
+        && !graph.nets[source].structural_rail()
+        && !first.diode_connected()
+        && !second.diode_connected()
+        && !cross_coupled(first, second)
     {
-        return None;
+        Role::DifferentialPair
+    } else {
+        Role::MatchedPair
     }
-    let same = |port| first.net(port) == second.net(port);
-    if same(Port::Source) && same(Port::Bulk) && !same(Port::Drain) {
-        if same(Port::Gate)
-            && first.diode_connected() != second.diode_connected()
-            && !graph.nets[first.net(Port::Gate)].rail()
-        {
-            return Some(Role::CurrentMirror);
-        }
-        if !same(Port::Gate)
-            && !graph.nets[first.net(Port::Source)].rail()
-            && !first.diode_connected()
-            && !second.diode_connected()
-            && !graph.nets[first.net(Port::Gate)].rail()
-            && !graph.nets[second.net(Port::Gate)].rail()
-        {
-            return Some(Role::DifferentialPair);
-        }
-        if !first.diode_connected() && !second.diode_connected() {
-            return Some(Role::MatchedPair);
-        }
+}
+
+fn pair_probability(graph: &Graph, first: usize, second: usize, embeddings: &[Embedding]) -> f64 {
+    let (a, b) = (&graph.devices[first], &graph.devices[second]);
+    let (left, right) = (embeddings[first], embeddings[second]);
+    let mut inputs = [0.0; PAIR_INPUTS];
+    for i in 0..FEATURES {
+        inputs[i] = 0.5 * (left[i] + right[i]);
+        inputs[FEATURES + i] = (left[i] - right[i]).abs();
+        inputs[2 * FEATURES + i] = left[i] * right[i];
     }
-    None
+    let same = Port::ALL.map(|port| f64::from(a.net(port) == b.net(port)));
+    let (ad, bd) = (
+        f64::from(a.diode_connected()),
+        f64::from(b.diode_connected()),
+    );
+    let rails = |port| {
+        f64::from(graph.nets[a.net(port)].structural_rail())
+            + f64::from(graph.nets[b.net(port)].structural_rail())
+    };
+    let equal_drain_degree =
+        graph.nets[a.net(Port::Drain)].degrees == graph.nets[b.net(Port::Drain)].degrees;
+    let [d, g, s, bulk] = same;
+    inputs[3 * FEATURES..].copy_from_slice(&[
+        d,
+        g,
+        s,
+        bulk,
+        ad + bd,
+        ad * bd,
+        rails(Port::Source),
+        rails(Port::Gate),
+        f64::from(cross_coupled(a, b)),
+        f64::from(equal_drain_degree),
+    ]);
+    weights().pair.probability(inputs)
 }
 
 #[derive(Serialize)]
@@ -472,6 +626,7 @@ struct DevicePair<'a> {
     devices: [&'a str; 2],
     role: Role,
     cosine_similarity: f64,
+    match_probability: f64,
     symmetric_nets: Vec<[&'a str; 2]>,
 }
 
@@ -482,36 +637,41 @@ fn pair_devices<'a>(
     let mut candidates = Vec::new();
     for (index, first) in graph.devices.iter().enumerate() {
         for (other, second) in graph.devices.iter().enumerate().skip(index + 1) {
-            if let Some(role) = role(first, second, graph) {
-                let similarity = cosine(embeddings[index], embeddings[other]).clamp(-1.0, 1.0);
-                if similarity >= 0.80 {
-                    candidates.push((role, similarity, index, other));
+            if compatible(first, second) {
+                let probability = pair_probability(graph, index, other, embeddings);
+                if probability >= weights().pair_threshold {
+                    candidates.push((probability, index, other));
                 }
             }
         }
     }
     candidates.sort_by(|a, b| {
-        a.0.cmp(&b.0)
-            .then_with(|| b.1.total_cmp(&a.1))
-            .then_with(|| (a.2, a.3).cmp(&(b.2, b.3)))
+        b.0.total_cmp(&a.0)
+            .then_with(|| (a.1, a.2).cmp(&(b.1, b.2)))
     });
     let mut paired_devices = BTreeSet::new();
     let mut paired_nets = BTreeSet::new();
     let mut pairs = Vec::new();
     let mut route_pairs = Vec::new();
-    for (role, cosine_similarity, first, second) in candidates {
+    for (match_probability, first, second) in candidates {
         if paired_devices.contains(&first) || paired_devices.contains(&second) {
             continue;
         }
         paired_devices.extend([first, second]);
+        let cosine_similarity = cosine(embeddings[first], embeddings[second]).clamp(-1.0, 1.0);
         let (first, second) = (&graph.devices[first], &graph.devices[second]);
+        let role = role(first, second, graph);
         let mut symmetric_nets = Vec::new();
         for port in Port::ALL {
             let [a, b] = [first.net(port), second.net(port)];
             let [left, right] = [&graph.nets[a], &graph.nets[b]];
             // Equivalent terminal incidence excludes a diode-connected mirror reference
             // paired with an output drain, even when their devices are layout-matched.
-            if a == b || left.rail() || right.rail() || left.degrees != right.degrees {
+            if a == b
+                || left.structural_rail()
+                || right.structural_rail()
+                || left.degrees != right.degrees
+            {
                 continue;
             }
             let names = [left.name.as_str(), right.name.as_str()];
@@ -527,6 +687,7 @@ fn pair_devices<'a>(
             devices: [&first.name, &second.name],
             role,
             cosine_similarity,
+            match_probability,
             symmetric_nets,
         });
     }
@@ -542,37 +703,27 @@ struct Risk<'a> {
     reason: &'static str,
 }
 
-fn risks<'a>(graph: &'a Graph, devices: &[Embedding], nets: &[Embedding]) -> Vec<Risk<'a>> {
+fn risks<'a>(graph: &'a Graph, nets: &[Embedding]) -> Vec<Risk<'a>> {
     graph
         .nets
         .iter()
         .zip(nets)
         .map(|(net, &embedding)| {
-            let [d, g, s, _] = net.degrees;
-            let (base, reason) = if net.rail() {
-                (0.0, "Supply or body reference rail")
-            } else if d > 0 && g > 0 {
-                (0.77, "Drain drives a MOS gate (bias or mirror node)")
-            } else if g > 0 {
-                (0.68, "MOS gate input or control node")
-            } else if d >= 2 {
-                (0.64, "Shared drain signal or output node")
-            } else if d > 0 && s == 0 {
-                (0.62, "Drain signal node")
+            let (risk_score, reason) = if net.structural_rail() {
+                (0.0, "Supply or body reference rail by terminal incidence")
             } else {
-                (0.33, "Internal source or drain-to-source connection")
+                let mut inputs = [0.0; RISK_INPUTS];
+                inputs[..FEATURES].copy_from_slice(&embedding);
+                inputs[FEATURES..].copy_from_slice(&net_features(net));
+                (
+                    weights().risk.probability(inputs),
+                    "Learned MOS graph sensitivity",
+                )
             };
-            let neighborhood_similarity = net
-                .edges
-                .iter()
-                .map(|&(dev, _)| cosine(embedding, devices[dev]).clamp(0.0, 1.0))
-                .sum::<f64>()
-                / net.edges.len() as f64;
-            let risk_score = (base * (1.0 + 0.20 * neighborhood_similarity)).min(1.0);
             Risk {
                 net: &net.name,
                 risk_score,
-                sensitive: risk_score >= 0.60,
+                sensitive: risk_score >= weights().risk_threshold,
                 recommended_weight: 1.0 + 4.0 * risk_score,
                 reason,
             }
@@ -581,13 +732,10 @@ fn risks<'a>(graph: &'a Graph, devices: &[Embedding], nets: &[Embedding]) -> Vec
 }
 
 fn analyze(text: &str, subckt: Option<&str>, path: Option<&str>) -> Result<Value, String> {
-    if text.len() > MAX_INPUT_BYTES {
-        return Err("Netlist exceeds the 2 MiB limit.".into());
-    }
     let (graph, scope) = parse(text, subckt, path)?;
     let (devices, nets) = embed(&graph);
     let (device_pairs, symmetry_pairs) = pair_devices(&graph, &devices);
-    let risks = risks(&graph, &devices, &nets);
+    let risks = risks(&graph, &nets);
     let sensitive_nets: Vec<_> = risks
         .iter()
         .filter(|risk| risk.sensitive)
@@ -611,32 +759,56 @@ fn analyze(text: &str, subckt: Option<&str>, path: Option<&str>) -> Result<Value
     }))
 }
 
-pub(crate) fn run(
+pub(crate) fn placement_input(
+    text: &str,
+    subckt: Option<&str>,
+    path: Option<&str>,
+    detect_pairs: bool,
+) -> Result<(Graph, Vec<[String; 2]>), String> {
+    let (graph, _) = parse(text, subckt, path)?;
+    let pairs = if detect_pairs {
+        let (embeddings, _) = embed(&graph);
+        pair_devices(&graph, &embeddings)
+            .0
+            .into_iter()
+            .map(|pair| pair.devices.map(str::to_owned))
+            .collect()
+    } else {
+        Vec::new()
+    };
+    Ok((graph, pairs))
+}
+
+pub(crate) fn read_input(
     ssh: Option<&str>,
     project: Option<&str>,
-    args: AnalyzeArgs,
-) -> Result<Value, String> {
-    let subckt = args.subckt.as_deref();
-    match (args.netlist_path, args.netlist_text) {
-        (None, Some(text)) => analyze(&text, subckt, None),
+    path: Option<&str>,
+    text: Option<String>,
+) -> Result<String, String> {
+    match (path, text) {
+        (None, Some(text)) => Ok(text),
         (Some(path), None) => {
-            let parsed = Path::new(&path);
+            let parsed = Path::new(path);
             if parsed.is_absolute()
                 || parsed.components().any(|part| part == Component::ParentDir)
                 || path.trim().is_empty()
             {
                 return Err("netlist_path must be relative to the bound project.".into());
             }
-            let file = Workspace::new(ssh, project)?.read_file(&path, 1, usize::MAX)?;
-            let mut text = String::new();
-            for line in file["lines"].as_array().ok_or("Missing netlist lines.")? {
-                text.push_str(line["text"].as_str().ok_or("Invalid netlist line.")?);
-                text.push('\n');
-            }
-            analyze(&text, subckt, Some(&path))
+            Workspace::new(ssh, project)?.read_text_file(path)
         }
         _ => Err("Provide exactly one of netlist_path or netlist_text.".into()),
     }
+}
+
+pub(crate) fn run(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    args: AnalyzeArgs,
+) -> Result<Value, String> {
+    let path = args.netlist_path.as_deref();
+    let text = read_input(ssh, project, path, args.netlist_text)?;
+    analyze(&text, args.subckt.as_deref(), path)
 }
 
 #[cfg(test)]
@@ -658,6 +830,111 @@ CL (vout 0) capacitor c=1e-12
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[derive(Deserialize)]
+    struct PythonReference {
+        subckt: String,
+        original_devices: Vec<String>,
+        original_nets: Vec<String>,
+        renamed_netlist: String,
+        renamed_devices: Vec<String>,
+        renamed_nets: Vec<String>,
+        device_embeddings: Vec<Embedding>,
+        net_embeddings: Vec<Embedding>,
+        pair_candidates: Vec<[usize; 2]>,
+        pair_probabilities: Vec<f64>,
+        net_risks: Vec<f64>,
+        chosen_pairs: Vec<[usize; 2]>,
+        sensitive_nets: Vec<usize>,
+    }
+
+    #[test]
+    fn trained_forward_matches_python_and_is_invariant_to_all_instance_and_net_names() {
+        let cases: Vec<PythonReference> =
+            serde_json::from_str(include_str!("../gnn_training/parity_reference.json")).unwrap();
+        assert_eq!(cases.len(), 2);
+        let mut max_error = 0.0_f64;
+        for reference in cases {
+            let source = match reference.subckt.as_str() {
+                "basic_opamp" => include_str!("../docs/evidence/smic55_opamp_pex/source.cdl"),
+                "miller_ota_2stage" => {
+                    include_str!("../docs/evidence/smic55_miller_ota/source.cdl")
+                }
+                name => panic!("unexpected parity fixture {name}"),
+            };
+            let mut compare = |actual: &[f64], expected: &[f64]| {
+                assert_eq!(actual.len(), expected.len());
+                for (a, b) in actual.iter().zip(expected) {
+                    let error = (a - b).abs();
+                    max_error = max_error.max(error);
+                    assert!(error <= 1e-10, "{}: {a} != {b}", reference.subckt);
+                }
+            };
+            for (text, subckt, device_names, net_names) in [
+                (
+                    source,
+                    Some(reference.subckt.as_str()),
+                    &reference.original_devices,
+                    &reference.original_nets,
+                ),
+                (
+                    reference.renamed_netlist.as_str(),
+                    None,
+                    &reference.renamed_devices,
+                    &reference.renamed_nets,
+                ),
+            ] {
+                let (graph, _) = parse(text, subckt, None).unwrap();
+                let names: Vec<_> = graph.devices.iter().map(|d| &d.name).collect();
+                let nets: Vec<_> = graph.nets.iter().map(|n| &n.name).collect();
+                assert_eq!(names, device_names.iter().collect::<Vec<_>>());
+                assert_eq!(nets, net_names.iter().collect::<Vec<_>>());
+                let (devices, nets) = embed(&graph);
+                assert_eq!(devices.len(), reference.device_embeddings.len());
+                assert_eq!(nets.len(), reference.net_embeddings.len());
+                for (actual, expected) in devices.iter().zip(&reference.device_embeddings) {
+                    compare(actual, expected);
+                }
+                for (actual, expected) in nets.iter().zip(&reference.net_embeddings) {
+                    compare(actual, expected);
+                }
+                let mut candidates = Vec::new();
+                let mut probabilities = Vec::new();
+                for (a, first) in graph.devices.iter().enumerate() {
+                    for (b, second) in graph.devices.iter().enumerate().skip(a + 1) {
+                        if compatible(first, second) {
+                            candidates.push([a, b]);
+                            probabilities.push(pair_probability(&graph, a, b, &devices));
+                        }
+                    }
+                }
+                assert_eq!(candidates, reference.pair_candidates);
+                compare(&probabilities, &reference.pair_probabilities);
+                let risks = risks(&graph, &nets);
+                compare(
+                    &risks.iter().map(|risk| risk.risk_score).collect::<Vec<_>>(),
+                    &reference.net_risks,
+                );
+                let selected: Vec<_> = risks
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, risk)| risk.sensitive.then_some(i))
+                    .collect();
+                assert_eq!(selected, reference.sensitive_nets);
+                let (pairs, _) = pair_devices(&graph, &devices);
+                let mut chosen: Vec<_> = pairs
+                    .iter()
+                    .map(|p| {
+                        p.devices
+                            .map(|name| device_names.iter().position(|n| n == name).unwrap())
+                    })
+                    .collect();
+                chosen.sort_unstable();
+                assert_eq!(chosen, reference.chosen_pairs);
+            }
+        }
+        eprintln!("maximum Python–Rust absolute forward error: {max_error:.3e}");
+    }
 
     #[test]
     fn ota_identifies_differential_pair_mirror_and_sensitive_nets_after_instance_renaming() {
@@ -711,7 +988,12 @@ mod tests {
         let renamed_pairs = renamed["symmetry_device_pairs"].as_array().unwrap();
         for (old, new) in pairs.iter().zip(renamed_pairs) {
             assert_ne!(old["devices"], new["devices"]);
-            for key in ["role", "cosine_similarity", "symmetric_nets"] {
+            for key in [
+                "role",
+                "cosine_similarity",
+                "match_probability",
+                "symmetric_nets",
+            ] {
                 assert_eq!(old[key], new[key]);
             }
         }

@@ -1,0 +1,60 @@
+********************************************************************************
+Product   : Virtuoso(R) XStream Out
+Program   : @(#)$CDS: strmout version IC23.1-64b 04/08/2024 13:16 (cpgbld15) $
+          : sub-version  IC23.1-64b.ISR6.30 
+Started at: 11-Dec-2026  19:41:29
+User Name : RFRL39
+Host Name : RFRL39VMMACHINE
+Directory : /home/RFRL39/smic55_opamp_test/ic_agent_runs/calibre_basic_opamp_auto_gnn_1796989283498923520_788203_0
+CADENCE Design Systems, Inc.
+********************************************************************************
+Info: Cellview Rev Num:99,  Tech Rev Num:59
+
+INFO (XSTRM-217): Reading the layer map file, /home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/smic55llrf_121825/smic55llrf_121825.layermap
+INFO (XSTRM-427): Based on current hardware configuration, running XStream Out translation in multi-threaded mode with 4 threads.
+INFO (XSTRM-274): To improve performance of flattening Pcell instances the preserving Pcell pins is not done during XStream Out. This is because preserving Pcell pins is not required as the value 'geometry' or 'ignore' is specified for the Convert Pin To option.
+INFO (XSTRM-162): You have not used the '-viaMap' option. If the OpenAccess design has native oaVia instances, use the '-viaMap' option for preserving oaVia instances in a XStream Out - XStream In round trip. Using the '-viaMap' option improves performance and VM usage of applications using the Streamed-In design.
+
+Summary of Options :
+library                                 AnalogHarnessOpamp_G1hXDs0F
+strmFile                                layout.gds
+topCell                                 basic_opamp_auto_gnn
+view                                    layout
+logFile                                 strmout.log
+layerMap                                /home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/smic55llrf_121825/smic55llrf_121825.layermap
+case                                    Preserve
+convertDot                              node
+convertPin                              ignore
+flattenPcells
+flattenVias
+
+INFO (XSTRM-223): 1. Translating cellview AnalogHarnessOpamp_G1hXDs0F/basic_opamp_auto_gnn/layout as STRUCTURE basic_opamp_auto_gnn.
+
+Summary of Objects Translated:
+	Scalar Instances:                       0
+	Array Instances:                        0
+	Polygons:                               0
+	Paths:                                  0
+	Rectangles:                             1220
+	Lines:                                  0
+	Arcs:                                   0
+	Donuts:                                 0
+	Dots:                                   0
+	Ellipses:                               0
+	Boundaries:                             0
+	Area Blockages:                         0
+	Layer Blockages:                        0
+	Area Halos:                             0
+	Markers:                                0
+	Rows:                                   0
+	Stitch:                                 0
+	Standard Vias                           0
+	Custom Vias:                            0
+	CdsGen Vias:                            0
+	Pathsegs:                               0
+	Text:                                   42
+	TextDisplay:                            0
+	Cells:                                  1
+
+Elapsed Time: 5.9s   User Time: 0.6s   CPU Time: 0.1s   Peak VM: 49640KB
+INFO (XSTRM-234): Translation completed. '0' error(s) and '0' warning(s) found.

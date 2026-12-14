@@ -1,0 +1,1189 @@
+{
+  "detail": {
+    "receipt": {
+      "result": {
+        "failed_nets": [],
+        "metrics": {
+          "crosstalk_adjacencies": 4,
+          "parasitic_cost_score": 1941.452803481891,
+          "symmetry_mismatch_um": 0.0,
+          "total_vias": 51,
+          "total_wirelength_um": 443.599
+        },
+        "mode": "analog_aware",
+        "nets": [
+          {
+            "name": "ibias",
+            "pin_access_vias": [
+              {
+                "at_um": [
+                  -1.5,
+                  -0.095
+                ],
+                "definition": "M1_GT"
+              },
+              {
+                "at_um": [
+                  -1.5,
+                  -0.095
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  1.155,
+                  4.0
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  1.5,
+                  -0.095
+                ],
+                "definition": "M1_GT"
+              },
+              {
+                "at_um": [
+                  1.5,
+                  -0.095
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  57.0,
+                  17.905
+                ],
+                "definition": "M1_GT"
+              },
+              {
+                "at_um": [
+                  57.0,
+                  17.905
+                ],
+                "definition": "M2_M1"
+              }
+            ],
+            "segments": [
+              {
+                "layer": 1,
+                "x1_um": 4.0,
+                "x2_um": -1.5,
+                "y1_um": -2.5,
+                "y2_um": -2.5
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.5,
+                "x2_um": -1.5,
+                "y1_um": -2.5,
+                "y2_um": 0.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.0,
+                "x2_um": 1.0,
+                "y1_um": -2.5,
+                "y2_um": 4.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.0,
+                "x2_um": 1.5,
+                "y1_um": 0.0,
+                "y2_um": 0.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.0,
+                "x2_um": 1.0,
+                "y1_um": 4.0,
+                "y2_um": 4.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.0,
+                "x2_um": 1.5,
+                "y1_um": 4.5,
+                "y2_um": 4.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.5,
+                "x2_um": 1.5,
+                "y1_um": 4.5,
+                "y2_um": 5.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.5,
+                "x2_um": 56.0,
+                "y1_um": 5.0,
+                "y2_um": 5.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 56.0,
+                "x2_um": 56.0,
+                "y1_um": 5.0,
+                "y2_um": 17.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 56.0,
+                "x2_um": 56.5,
+                "y1_um": 17.5,
+                "y2_um": 17.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 56.5,
+                "x2_um": 56.5,
+                "y1_um": 17.5,
+                "y2_um": 18.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 56.5,
+                "x2_um": 57.0,
+                "y1_um": 18.0,
+                "y2_um": 18.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.5,
+                "x2_um": -1.5,
+                "y1_um": -0.095,
+                "y2_um": 0.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.155,
+                "x2_um": 1.0,
+                "y1_um": 4.0,
+                "y2_um": 4.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.5,
+                "x2_um": 1.5,
+                "y1_um": -0.095,
+                "y2_um": 0.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 57.0,
+                "x2_um": 57.0,
+                "y1_um": 17.905,
+                "y2_um": 18.0
+              }
+            ],
+            "via_points": [],
+            "vias": 7,
+            "wirelength_um": 85.44
+          },
+          {
+            "name": "mirror",
+            "pin_access_vias": [
+              {
+                "at_um": [
+                  -1.45,
+                  31.665
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  -1.45,
+                  47.935
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  -2.0,
+                  36.905
+                ],
+                "definition": "M1_GT"
+              },
+              {
+                "at_um": [
+                  -2.0,
+                  36.905
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  2.0,
+                  36.905
+                ],
+                "definition": "M1_GT"
+              },
+              {
+                "at_um": [
+                  2.0,
+                  36.905
+                ],
+                "definition": "M2_M1"
+              }
+            ],
+            "segments": [
+              {
+                "layer": 1,
+                "x1_um": -1.5,
+                "x2_um": -1.5,
+                "y1_um": 31.5,
+                "y2_um": 48.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.5,
+                "x2_um": -2.0,
+                "y1_um": 37.0,
+                "y2_um": 37.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.5,
+                "x2_um": 2.0,
+                "y1_um": 36.0,
+                "y2_um": 36.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.0,
+                "x2_um": 2.0,
+                "y1_um": 36.0,
+                "y2_um": 37.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.45,
+                "x2_um": -1.5,
+                "y1_um": 31.665,
+                "y2_um": 31.665
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.5,
+                "x2_um": -1.5,
+                "y1_um": 31.665,
+                "y2_um": 31.5
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.45,
+                "x2_um": -1.5,
+                "y1_um": 47.935,
+                "y2_um": 47.935
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.5,
+                "x2_um": -1.5,
+                "y1_um": 47.935,
+                "y2_um": 48.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -2.0,
+                "x2_um": -2.0,
+                "y1_um": 36.905,
+                "y2_um": 37.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.0,
+                "x2_um": 2.0,
+                "y1_um": 36.905,
+                "y2_um": 37.0
+              }
+            ],
+            "via_points": [],
+            "vias": 6,
+            "wirelength_um": 22.019999999999996
+          },
+          {
+            "name": "out1",
+            "pin_access_vias": [
+              {
+                "at_um": [
+                  1.45,
+                  31.665
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  1.45,
+                  37.02
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  8.0,
+                  63.395
+                ],
+                "definition": "M1_GT"
+              },
+              {
+                "at_um": [
+                  8.0,
+                  63.395
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  12.5,
+                  32.55
+                ],
+                "definition": "M2_M1"
+              }
+            ],
+            "segments": [
+              {
+                "layer": 0,
+                "x1_um": 1.5,
+                "x2_um": 1.5,
+                "y1_um": 31.5,
+                "y2_um": 37.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.5,
+                "x2_um": 1.5,
+                "y1_um": 37.0,
+                "y2_um": 38.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.5,
+                "x2_um": 6.5,
+                "y1_um": 38.0,
+                "y2_um": 38.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 6.5,
+                "x2_um": 6.5,
+                "y1_um": 38.0,
+                "y2_um": 48.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 6.5,
+                "x2_um": 7.0,
+                "y1_um": 48.5,
+                "y2_um": 48.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 7.0,
+                "x2_um": 7.0,
+                "y1_um": 48.5,
+                "y2_um": 49.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 7.0,
+                "x2_um": 8.0,
+                "y1_um": 49.0,
+                "y2_um": 49.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 8.0,
+                "x2_um": 8.0,
+                "y1_um": 49.0,
+                "y2_um": 63.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 6.5,
+                "x2_um": 6.5,
+                "y1_um": 38.0,
+                "y2_um": 32.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 6.5,
+                "x2_um": 12.5,
+                "y1_um": 32.5,
+                "y2_um": 32.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.45,
+                "x2_um": 1.5,
+                "y1_um": 31.665,
+                "y2_um": 31.665
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.5,
+                "x2_um": 1.5,
+                "y1_um": 31.665,
+                "y2_um": 31.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.45,
+                "x2_um": 1.5,
+                "y1_um": 37.02,
+                "y2_um": 37.02
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.5,
+                "x2_um": 1.5,
+                "y1_um": 37.02,
+                "y2_um": 37.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 8.0,
+                "x2_um": 8.0,
+                "y1_um": 63.395,
+                "y2_um": 63.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 12.5,
+                "x2_um": 12.5,
+                "y1_um": 32.55,
+                "y2_um": 32.5
+              }
+            ],
+            "via_points": [
+              {
+                "from_layer": 1,
+                "to_layer": 0,
+                "x_um": 1.5,
+                "y_um": 31.5
+              },
+              {
+                "from_layer": 0,
+                "to_layer": 1,
+                "x_um": 1.5,
+                "y_um": 37.0
+              }
+            ],
+            "vias": 7,
+            "wirelength_um": 50.43999999999999
+          },
+          {
+            "name": "tail",
+            "pin_access_vias": [
+              {
+                "at_um": [
+                  -2.55,
+                  21.843
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  2.55,
+                  21.843
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  -1.155,
+                  7.98
+                ],
+                "definition": "M2_M1"
+              }
+            ],
+            "segments": [
+              {
+                "layer": 1,
+                "x1_um": -2.5,
+                "x2_um": 2.5,
+                "y1_um": 22.0,
+                "y2_um": 22.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.0,
+                "x2_um": -1.0,
+                "y1_um": 22.0,
+                "y2_um": 8.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -2.55,
+                "x2_um": -2.5,
+                "y1_um": 21.843,
+                "y2_um": 21.843
+              },
+              {
+                "layer": 1,
+                "x1_um": -2.5,
+                "x2_um": -2.5,
+                "y1_um": 21.843,
+                "y2_um": 22.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.55,
+                "x2_um": 2.5,
+                "y1_um": 21.843,
+                "y2_um": 21.843
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.5,
+                "x2_um": 2.5,
+                "y1_um": 21.843,
+                "y2_um": 22.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.155,
+                "x2_um": -1.0,
+                "y1_um": 7.98,
+                "y2_um": 7.98
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.0,
+                "x2_um": -1.0,
+                "y1_um": 7.98,
+                "y2_um": 8.0
+              }
+            ],
+            "via_points": [],
+            "vias": 3,
+            "wirelength_um": 19.589000000000002
+          },
+          {
+            "name": "vdd",
+            "pin_access_vias": [
+              {
+                "at_um": [
+                  0.0,
+                  37.0
+                ],
+                "definition": "M1_NW"
+              },
+              {
+                "at_um": [
+                  0.0,
+                  37.0
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  8.0,
+                  -0.7
+                ],
+                "definition": "M1_NW"
+              },
+              {
+                "at_um": [
+                  8.0,
+                  -0.7
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  -2.55,
+                  47.935
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  2.55,
+                  47.935
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  7.655,
+                  47.935
+                ],
+                "definition": "M2_M1"
+              }
+            ],
+            "segments": [
+              {
+                "layer": 1,
+                "x1_um": 0.0,
+                "x2_um": 0.0,
+                "y1_um": 64.0,
+                "y2_um": 37.0
+              },
+              {
+                "layer": 0,
+                "x1_um": 0.0,
+                "x2_um": 0.0,
+                "y1_um": 37.0,
+                "y2_um": 8.5
+              },
+              {
+                "layer": 0,
+                "x1_um": 0.0,
+                "x2_um": 2.5,
+                "y1_um": 8.5,
+                "y2_um": 8.5
+              },
+              {
+                "layer": 0,
+                "x1_um": 2.5,
+                "x2_um": 2.5,
+                "y1_um": 8.5,
+                "y2_um": 4.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.5,
+                "x2_um": 2.5,
+                "y1_um": 4.0,
+                "y2_um": -0.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.5,
+                "x2_um": 8.0,
+                "y1_um": -0.5,
+                "y2_um": -0.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 0.0,
+                "x2_um": -2.5,
+                "y1_um": 48.5,
+                "y2_um": 48.5
+              },
+              {
+                "layer": 1,
+                "x1_um": -2.5,
+                "x2_um": -2.5,
+                "y1_um": 48.5,
+                "y2_um": 48.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 0.0,
+                "x2_um": 2.5,
+                "y1_um": 48.0,
+                "y2_um": 48.0
+              },
+              {
+                "layer": 0,
+                "x1_um": 2.5,
+                "x2_um": 7.5,
+                "y1_um": 48.0,
+                "y2_um": 48.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 8.0,
+                "x2_um": 8.0,
+                "y1_um": -0.7,
+                "y2_um": -0.5
+              },
+              {
+                "layer": 1,
+                "x1_um": -2.55,
+                "x2_um": -2.5,
+                "y1_um": 47.935,
+                "y2_um": 47.935
+              },
+              {
+                "layer": 1,
+                "x1_um": -2.5,
+                "x2_um": -2.5,
+                "y1_um": 47.935,
+                "y2_um": 48.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.55,
+                "x2_um": 2.5,
+                "y1_um": 47.935,
+                "y2_um": 47.935
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.5,
+                "x2_um": 2.5,
+                "y1_um": 47.935,
+                "y2_um": 48.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 7.655,
+                "x2_um": 7.5,
+                "y1_um": 47.935,
+                "y2_um": 47.935
+              },
+              {
+                "layer": 1,
+                "x1_um": 7.5,
+                "x2_um": 7.5,
+                "y1_um": 47.935,
+                "y2_um": 48.0
+              }
+            ],
+            "via_points": [
+              {
+                "from_layer": 1,
+                "to_layer": 0,
+                "x_um": 0.0,
+                "y_um": 37.0
+              },
+              {
+                "from_layer": 0,
+                "to_layer": 1,
+                "x_um": 2.5,
+                "y_um": 4.0
+              },
+              {
+                "from_layer": 1,
+                "to_layer": 0,
+                "x_um": 2.5,
+                "y_um": 48.0
+              },
+              {
+                "from_layer": 0,
+                "to_layer": 1,
+                "x_um": 7.5,
+                "y_um": 48.0
+              }
+            ],
+            "vias": 11,
+            "wirelength_um": 83.64999999999999
+          },
+          {
+            "name": "vinn",
+            "pin_access_vias": [
+              {
+                "at_um": [
+                  -2.0,
+                  11.905
+                ],
+                "definition": "M1_GT"
+              },
+              {
+                "at_um": [
+                  -2.0,
+                  11.905
+                ],
+                "definition": "M2_M1"
+              }
+            ],
+            "segments": [
+              {
+                "layer": 1,
+                "x1_um": -4.5,
+                "x2_um": -2.0,
+                "y1_um": 10.0,
+                "y2_um": 10.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -2.0,
+                "x2_um": -2.0,
+                "y1_um": 10.0,
+                "y2_um": 12.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -2.0,
+                "x2_um": -2.0,
+                "y1_um": 11.905,
+                "y2_um": 12.0
+              }
+            ],
+            "via_points": [],
+            "vias": 2,
+            "wirelength_um": 4.595000000000001
+          },
+          {
+            "name": "vinp",
+            "pin_access_vias": [
+              {
+                "at_um": [
+                  2.0,
+                  11.905
+                ],
+                "definition": "M1_GT"
+              },
+              {
+                "at_um": [
+                  2.0,
+                  11.905
+                ],
+                "definition": "M2_M1"
+              }
+            ],
+            "segments": [
+              {
+                "layer": 1,
+                "x1_um": 4.5,
+                "x2_um": 2.0,
+                "y1_um": 10.0,
+                "y2_um": 10.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.0,
+                "x2_um": 2.0,
+                "y1_um": 10.0,
+                "y2_um": 12.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.0,
+                "x2_um": 2.0,
+                "y1_um": 11.905,
+                "y2_um": 12.0
+              }
+            ],
+            "via_points": [],
+            "vias": 2,
+            "wirelength_um": 4.595000000000001
+          },
+          {
+            "name": "vout",
+            "pin_access_vias": [
+              {
+                "at_um": [
+                  8.345,
+                  28.825
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  56.655,
+                  28.825
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  52.7,
+                  28.825
+                ],
+                "definition": "M2_M1"
+              }
+            ],
+            "segments": [
+              {
+                "layer": 1,
+                "x1_um": 61.0,
+                "x2_um": 61.0,
+                "y1_um": 25.0,
+                "y2_um": 19.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 61.0,
+                "x2_um": 12.0,
+                "y1_um": 19.5,
+                "y2_um": 19.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 12.0,
+                "x2_um": 12.0,
+                "y1_um": 19.5,
+                "y2_um": 25.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 12.0,
+                "x2_um": 8.5,
+                "y1_um": 25.0,
+                "y2_um": 25.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 8.5,
+                "x2_um": 8.5,
+                "y1_um": 25.0,
+                "y2_um": 29.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 61.0,
+                "x2_um": 56.5,
+                "y1_um": 25.0,
+                "y2_um": 25.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 56.5,
+                "x2_um": 56.5,
+                "y1_um": 25.0,
+                "y2_um": 29.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 56.5,
+                "x2_um": 53.0,
+                "y1_um": 29.0,
+                "y2_um": 29.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 8.345,
+                "x2_um": 8.5,
+                "y1_um": 28.825,
+                "y2_um": 28.825
+              },
+              {
+                "layer": 1,
+                "x1_um": 8.5,
+                "x2_um": 8.5,
+                "y1_um": 28.825,
+                "y2_um": 29.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 56.655,
+                "x2_um": 56.5,
+                "y1_um": 28.825,
+                "y2_um": 28.825
+              },
+              {
+                "layer": 1,
+                "x1_um": 56.5,
+                "x2_um": 56.5,
+                "y1_um": 28.825,
+                "y2_um": 29.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 52.7,
+                "x2_um": 53.0,
+                "y1_um": 28.825,
+                "y2_um": 28.825
+              },
+              {
+                "layer": 1,
+                "x1_um": 53.0,
+                "x2_um": 53.0,
+                "y1_um": 28.825,
+                "y2_um": 29.0
+              }
+            ],
+            "via_points": [],
+            "vias": 3,
+            "wirelength_um": 80.63499999999999
+          },
+          {
+            "name": "vss",
+            "pin_access_vias": [
+              {
+                "at_um": [
+                  0.0,
+                  -1.0
+                ],
+                "definition": "M1_SUB"
+              },
+              {
+                "at_um": [
+                  0.0,
+                  -1.0
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  57.0,
+                  17.15
+                ],
+                "definition": "M1_SUB"
+              },
+              {
+                "at_um": [
+                  57.0,
+                  17.15
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  -1.845,
+                  4.0
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  1.845,
+                  4.0
+                ],
+                "definition": "M2_M1"
+              },
+              {
+                "at_um": [
+                  57.345,
+                  18.02
+                ],
+                "definition": "M2_M1"
+              }
+            ],
+            "segments": [
+              {
+                "layer": 0,
+                "x1_um": 0.0,
+                "x2_um": 0.0,
+                "y1_um": -4.0,
+                "y2_um": -1.5
+              },
+              {
+                "layer": 1,
+                "x1_um": 0.0,
+                "x2_um": 0.0,
+                "y1_um": -1.5,
+                "y2_um": -1.0
+              },
+              {
+                "layer": 0,
+                "x1_um": 0.0,
+                "x2_um": 0.0,
+                "y1_um": -1.5,
+                "y2_um": -1.0
+              },
+              {
+                "layer": 0,
+                "x1_um": 0.0,
+                "x2_um": 2.0,
+                "y1_um": -1.0,
+                "y2_um": -1.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.0,
+                "x2_um": 57.0,
+                "y1_um": -1.0,
+                "y2_um": -1.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 57.0,
+                "x2_um": 57.0,
+                "y1_um": -1.0,
+                "y2_um": 17.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 0.0,
+                "x2_um": 0.0,
+                "y1_um": -1.0,
+                "y2_um": 4.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 0.0,
+                "x2_um": -2.0,
+                "y1_um": 4.0,
+                "y2_um": 4.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 2.0,
+                "x2_um": 2.0,
+                "y1_um": -1.0,
+                "y2_um": 4.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 57.0,
+                "x2_um": 57.5,
+                "y1_um": 17.0,
+                "y2_um": 17.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 57.5,
+                "x2_um": 57.5,
+                "y1_um": 17.0,
+                "y2_um": 18.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 57.0,
+                "x2_um": 57.0,
+                "y1_um": 17.15,
+                "y2_um": 17.0
+              },
+              {
+                "layer": 1,
+                "x1_um": -1.845,
+                "x2_um": -2.0,
+                "y1_um": 4.0,
+                "y2_um": 4.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 1.845,
+                "x2_um": 2.0,
+                "y1_um": 4.0,
+                "y2_um": 4.0
+              },
+              {
+                "layer": 1,
+                "x1_um": 57.345,
+                "x2_um": 57.5,
+                "y1_um": 18.02,
+                "y2_um": 18.02
+              },
+              {
+                "layer": 1,
+                "x1_um": 57.5,
+                "x2_um": 57.5,
+                "y1_um": 18.02,
+                "y2_um": 18.0
+              }
+            ],
+            "via_points": [
+              {
+                "from_layer": 1,
+                "to_layer": 0,
+                "x_um": 0.0,
+                "y_um": -4.0
+              },
+              {
+                "from_layer": 0,
+                "to_layer": 1,
+                "x_um": 0.0,
+                "y_um": -1.5
+              },
+              {
+                "from_layer": 0,
+                "to_layer": 1,
+                "x_um": 2.0,
+                "y_um": -1.0
+              }
+            ],
+            "vias": 10,
+            "wirelength_um": 92.635
+          }
+        ],
+        "ok": true,
+        "routed_count": 9,
+        "skill_preview": "; Apply once to a freshly placed SMIC55 candidate, then save and reopen it.\nprocedure(icAgentSmic55Rect(cv net layer box)\n let((fig)\n  fig=dbCreateRect(cv list(layer \"drawing\") box)\n  unless(fig error(\"Cannot create route metal for %s\" net~>name))\n  dbAddFigToNet(fig net)\n  fig\n )\n)\nprocedure(icAgentSmic55Via(cv tf name xy)\n unless(dbCreateVia(cv techFindViaDefByName(tf name) xy \"R0\")\n  error(\"Cannot create via %s at %L\" name xy))\n)\nprocedure(icAgentDrawAnalogRoute(cv)\n let((tf net inst term fig xy)\n  unless(cv && null(cv~>shapes) && null(cv~>vias) && null(cv~>nets)\n   error(\"Expected a freshly placed candidate cellview\"))\n  tf=techGetTechFile(cv)\n  unless(tf && tf~>libName==\"smic55llrf_121825\" error(\"Expected the SMIC55 technology\"))\n  foreach(name list(\"M1_GT\" \"M2_M1\" \"M1_NW\" \"M1_SUB\")\n   unless(techFindViaDefByName(tf name) error(\"Missing via definition %s\" name)))\n  net=dbMakeNet(cv \"ibias\")\n  inst=dbFindAnyInstByName(cv \"MNTAIL\")\n  term=and(inst dbFindTermByName(inst~>master \"G\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MNREF\")\n  term=and(inst dbFindTermByName(inst~>master \"D\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MNREF\")\n  term=and(inst dbFindTermByName(inst~>master \"G\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MN3\")\n  term=and(inst dbFindTermByName(inst~>master \"G\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.590000 -2.590000) list(4.090000 -2.410000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.590000 -2.590000) list(-1.410000 0.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(0.910000 -2.590000) list(1.090000 4.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(0.910000 -0.090000) list(1.590000 0.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(0.910000 3.910000) list(1.090000 4.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(0.910000 4.410000) list(1.590000 4.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.410000 4.410000) list(1.590000 5.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.410000 4.910000) list(56.090000 5.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(55.910000 4.910000) list(56.090000 17.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(55.910000 17.410000) list(56.590000 17.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(56.410000 17.410000) list(56.590000 18.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(56.410000 17.910000) list(57.090000 18.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.590000 -0.185000) list(-1.410000 0.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(0.910000 3.910000) list(1.245000 4.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.410000 -0.185000) list(1.590000 0.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(56.910000 17.815000) list(57.090000 18.090000)))\n  icAgentSmic55Via(cv tf \"M1_GT\" list(-1.500000 -0.095000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(-1.500000 -0.095000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(1.155000 4.000000))\n  icAgentSmic55Via(cv tf \"M1_GT\" list(1.500000 -0.095000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(1.500000 -0.095000))\n  icAgentSmic55Via(cv tf \"M1_GT\" list(57.000000 17.905000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(57.000000 17.905000))\n  xy=list(4.000000 -2.500000)\n  fig=icAgentSmic55Rect(cv net \"M2\" list(list(3.910000 -2.590000) list(4.090000 -2.410000)))\n  term=dbCreateTerm(net \"ibias\" \"input\")\n  unless(term && dbCreatePin(net fig \"ibias\" term) error(\"Cannot create SMIC55 port\"))\n  unless(dbCreateLabel(cv list(\"M2\" \"drawing\") xy \"ibias\" \"centerLeft\" \"R0\" \"stick\" 0.42) error(\"Cannot create SMIC55 port label\"))\n  net=dbMakeNet(cv \"mirror\")\n  inst=dbFindAnyInstByName(cv \"MN1\")\n  term=and(inst dbFindTermByName(inst~>master \"D\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MP1\")\n  term=and(inst dbFindTermByName(inst~>master \"D\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MP1\")\n  term=and(inst dbFindTermByName(inst~>master \"G\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MP2\")\n  term=and(inst dbFindTermByName(inst~>master \"G\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.590000 31.410000) list(-1.410000 48.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.090000 36.910000) list(-1.410000 37.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.590000 35.910000) list(2.090000 36.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.910000 35.910000) list(2.090000 37.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.590000 31.575000) list(-1.360000 31.755000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.590000 31.410000) list(-1.410000 31.755000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.590000 47.845000) list(-1.360000 48.025000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.590000 47.845000) list(-1.410000 48.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.090000 36.815000) list(-1.910000 37.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.910000 36.815000) list(2.090000 37.090000)))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(-1.450000 31.665000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(-1.450000 47.935000))\n  icAgentSmic55Via(cv tf \"M1_GT\" list(-2.000000 36.905000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(-2.000000 36.905000))\n  icAgentSmic55Via(cv tf \"M1_GT\" list(2.000000 36.905000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(2.000000 36.905000))\n  net=dbMakeNet(cv \"out1\")\n  inst=dbFindAnyInstByName(cv \"MN2\")\n  term=and(inst dbFindTermByName(inst~>master \"D\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MP2\")\n  term=and(inst dbFindTermByName(inst~>master \"D\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MP3\")\n  term=and(inst dbFindTermByName(inst~>master \"G\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"CC\")\n  term=and(inst dbFindTermByName(inst~>master \"PLUS\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  icAgentSmic55Rect(cv net \"M1\" list(list(1.410000 31.410000) list(1.590000 37.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.410000 36.910000) list(1.590000 38.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.410000 37.910000) list(6.590000 38.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(6.410000 37.910000) list(6.590000 48.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(6.410000 48.410000) list(7.090000 48.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(6.910000 48.410000) list(7.090000 49.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(6.910000 48.910000) list(8.090000 49.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(7.910000 48.910000) list(8.090000 63.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(6.410000 32.410000) list(6.590000 38.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(6.410000 32.410000) list(12.590000 32.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.360000 31.575000) list(1.590000 31.755000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.410000 31.410000) list(1.590000 31.755000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.360000 36.930000) list(1.590000 37.110000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.410000 36.910000) list(1.590000 37.110000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(7.910000 63.305000) list(8.090000 63.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(12.410000 32.410000) list(12.590000 32.640000)))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(1.500000 31.500000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(1.500000 37.000000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(1.450000 31.665000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(1.450000 37.020000))\n  icAgentSmic55Via(cv tf \"M1_GT\" list(8.000000 63.395000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(8.000000 63.395000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(12.500000 32.550000))\n  net=dbMakeNet(cv \"tail\")\n  inst=dbFindAnyInstByName(cv \"MN1\")\n  term=and(inst dbFindTermByName(inst~>master \"S\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MN2\")\n  term=and(inst dbFindTermByName(inst~>master \"S\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MNTAIL\")\n  term=and(inst dbFindTermByName(inst~>master \"D\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.590000 21.910000) list(2.590000 22.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.090000 7.910000) list(-0.910000 22.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.640000 21.753000) list(-2.410000 21.933000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.590000 21.753000) list(-2.410000 22.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(2.410000 21.753000) list(2.640000 21.933000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(2.410000 21.753000) list(2.590000 22.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.245000 7.890000) list(-0.910000 8.070000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-1.090000 7.890000) list(-0.910000 8.090000)))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(-2.550000 21.843000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(2.550000 21.843000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(-1.155000 7.980000))\n  net=dbMakeNet(cv \"vdd\")\n  inst=dbFindAnyInstByName(cv \"MP1\")\n  term=and(inst dbFindTermByName(inst~>master \"S\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MP1\")\n  term=and(inst dbFindTermByName(inst~>master \"B\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MP2\")\n  term=and(inst dbFindTermByName(inst~>master \"S\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MP2\")\n  term=and(inst dbFindTermByName(inst~>master \"B\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MP3\")\n  term=and(inst dbFindTermByName(inst~>master \"S\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MP3\")\n  term=and(inst dbFindTermByName(inst~>master \"B\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  icAgentSmic55Rect(cv net \"NW\" list(list(-1.400000 36.400000) list(1.400000 37.400000)))\n  icAgentSmic55Rect(cv net \"NW\" list(list(7.500000 -1.000000) list(8.500000 -0.200000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-0.090000 36.910000) list(0.090000 64.090000)))\n  icAgentSmic55Rect(cv net \"M1\" list(list(-0.090000 8.410000) list(0.090000 37.090000)))\n  icAgentSmic55Rect(cv net \"M1\" list(list(-0.090000 8.410000) list(2.590000 8.590000)))\n  icAgentSmic55Rect(cv net \"M1\" list(list(2.410000 3.910000) list(2.590000 8.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(2.410000 -0.590000) list(2.590000 4.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(2.410000 -0.590000) list(8.090000 -0.410000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.590000 48.410000) list(0.090000 48.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.590000 47.910000) list(-2.410000 48.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-0.090000 47.910000) list(2.590000 48.090000)))\n  icAgentSmic55Rect(cv net \"M1\" list(list(2.410000 47.910000) list(7.590000 48.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(7.910000 -0.790000) list(8.090000 -0.410000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.640000 47.845000) list(-2.410000 48.025000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.590000 47.845000) list(-2.410000 48.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(2.410000 47.845000) list(2.640000 48.025000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(2.410000 47.845000) list(2.590000 48.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(7.410000 47.845000) list(7.745000 48.025000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(7.410000 47.845000) list(7.590000 48.090000)))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(0.000000 37.000000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(2.500000 4.000000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(2.500000 48.000000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(7.500000 48.000000))\n  icAgentSmic55Via(cv tf \"M1_NW\" list(0.000000 37.000000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(0.000000 37.000000))\n  icAgentSmic55Via(cv tf \"M1_NW\" list(8.000000 -0.700000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(8.000000 -0.700000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(-2.550000 47.935000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(2.550000 47.935000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(7.655000 47.935000))\n  xy=list(0.000000 64.000000)\n  fig=icAgentSmic55Rect(cv net \"M2\" list(list(-0.090000 63.910000) list(0.090000 64.090000)))\n  term=dbCreateTerm(net \"vdd\" \"inputOutput\")\n  unless(term && dbCreatePin(net fig \"vdd\" term) error(\"Cannot create SMIC55 port\"))\n  unless(dbCreateLabel(cv list(\"M2\" \"drawing\") xy \"vdd\" \"centerLeft\" \"R0\" \"stick\" 0.42) error(\"Cannot create SMIC55 port label\"))\n  net=dbMakeNet(cv \"vinn\")\n  inst=dbFindAnyInstByName(cv \"MN1\")\n  term=and(inst dbFindTermByName(inst~>master \"G\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-4.590000 9.910000) list(-1.910000 10.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.090000 9.910000) list(-1.910000 12.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.090000 11.815000) list(-1.910000 12.090000)))\n  icAgentSmic55Via(cv tf \"M1_GT\" list(-2.000000 11.905000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(-2.000000 11.905000))\n  xy=list(-4.500000 10.000000)\n  fig=icAgentSmic55Rect(cv net \"M2\" list(list(-4.590000 9.910000) list(-4.410000 10.090000)))\n  term=dbCreateTerm(net \"vinn\" \"input\")\n  unless(term && dbCreatePin(net fig \"vinn\" term) error(\"Cannot create SMIC55 port\"))\n  unless(dbCreateLabel(cv list(\"M2\" \"drawing\") xy \"vinn\" \"centerLeft\" \"R0\" \"stick\" 0.42) error(\"Cannot create SMIC55 port label\"))\n  net=dbMakeNet(cv \"vinp\")\n  inst=dbFindAnyInstByName(cv \"MN2\")\n  term=and(inst dbFindTermByName(inst~>master \"G\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.910000 9.910000) list(4.590000 10.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.910000 9.910000) list(2.090000 12.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.910000 11.815000) list(2.090000 12.090000)))\n  icAgentSmic55Via(cv tf \"M1_GT\" list(2.000000 11.905000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(2.000000 11.905000))\n  xy=list(4.500000 10.000000)\n  fig=icAgentSmic55Rect(cv net \"M2\" list(list(4.410000 9.910000) list(4.590000 10.090000)))\n  term=dbCreateTerm(net \"vinp\" \"input\")\n  unless(term && dbCreatePin(net fig \"vinp\" term) error(\"Cannot create SMIC55 port\"))\n  unless(dbCreateLabel(cv list(\"M2\" \"drawing\") xy \"vinp\" \"centerLeft\" \"R0\" \"stick\" 0.42) error(\"Cannot create SMIC55 port label\"))\n  net=dbMakeNet(cv \"vout\")\n  inst=dbFindAnyInstByName(cv \"MP3\")\n  term=and(inst dbFindTermByName(inst~>master \"D\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MN3\")\n  term=and(inst dbFindTermByName(inst~>master \"D\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"CC\")\n  term=and(inst dbFindTermByName(inst~>master \"MINUS\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  icAgentSmic55Rect(cv net \"M2\" list(list(60.910000 19.410000) list(61.090000 25.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(11.910000 19.410000) list(61.090000 19.590000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(11.910000 19.410000) list(12.090000 25.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(8.410000 24.910000) list(12.090000 25.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(8.410000 24.910000) list(8.590000 29.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(56.410000 24.910000) list(61.090000 25.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(56.410000 24.910000) list(56.590000 29.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(52.910000 28.910000) list(56.590000 29.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(8.255000 28.735000) list(8.590000 28.915000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(8.410000 28.735000) list(8.590000 29.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(56.410000 28.735000) list(56.745000 28.915000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(56.410000 28.735000) list(56.590000 29.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(52.610000 28.735000) list(53.090000 28.915000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(52.910000 28.735000) list(53.090000 29.090000)))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(8.345000 28.825000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(56.655000 28.825000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(52.700000 28.825000))\n  xy=list(61.000000 25.000000)\n  fig=icAgentSmic55Rect(cv net \"M2\" list(list(60.910000 24.910000) list(61.090000 25.090000)))\n  term=dbCreateTerm(net \"vout\" \"output\")\n  unless(term && dbCreatePin(net fig \"vout\" term) error(\"Cannot create SMIC55 port\"))\n  unless(dbCreateLabel(cv list(\"M2\" \"drawing\") xy \"vout\" \"centerLeft\" \"R0\" \"stick\" 0.42) error(\"Cannot create SMIC55 port label\"))\n  net=dbMakeNet(cv \"vss\")\n  inst=dbFindAnyInstByName(cv \"MNTAIL\")\n  term=and(inst dbFindTermByName(inst~>master \"S\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MNREF\")\n  term=and(inst dbFindTermByName(inst~>master \"S\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  inst=dbFindAnyInstByName(cv \"MN3\")\n  term=and(inst dbFindTermByName(inst~>master \"S\"))\n  unless(term && dbCreateInstTerm(net inst term) error(\"Cannot bind SMIC55 instance terminal\"))\n  icAgentSmic55Rect(cv net \"M1\" list(list(-0.090000 -4.090000) list(0.090000 -1.410000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-0.090000 -1.590000) list(0.090000 -0.910000)))\n  icAgentSmic55Rect(cv net \"M1\" list(list(-0.090000 -1.590000) list(0.090000 -0.910000)))\n  icAgentSmic55Rect(cv net \"M1\" list(list(-0.090000 -1.090000) list(2.090000 -0.910000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.910000 -1.090000) list(57.090000 -0.910000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(56.910000 -1.090000) list(57.090000 17.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-0.090000 -1.090000) list(0.090000 4.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.090000 3.910000) list(0.090000 4.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.910000 -1.090000) list(2.090000 4.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(56.910000 16.910000) list(57.590000 17.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(57.410000 16.910000) list(57.590000 18.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(56.910000 16.910000) list(57.090000 17.240000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(-2.090000 3.910000) list(-1.755000 4.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(1.755000 3.910000) list(2.090000 4.090000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(57.255000 17.930000) list(57.590000 18.110000)))\n  icAgentSmic55Rect(cv net \"M2\" list(list(57.410000 17.910000) list(57.590000 18.110000)))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(0.000000 -4.000000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(0.000000 -1.500000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(2.000000 -1.000000))\n  icAgentSmic55Via(cv tf \"M1_SUB\" list(0.000000 -1.000000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(0.000000 -1.000000))\n  icAgentSmic55Via(cv tf \"M1_SUB\" list(57.000000 17.150000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(57.000000 17.150000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(-1.845000 4.000000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(1.845000 4.000000))\n  icAgentSmic55Via(cv tf \"M2_M1\" list(57.345000 18.020000))\n  xy=list(0.000000 -4.000000)\n  fig=icAgentSmic55Rect(cv net \"M2\" list(list(-0.090000 -4.090000) list(0.090000 -3.910000)))\n  term=dbCreateTerm(net \"vss\" \"inputOutput\")\n  unless(term && dbCreatePin(net fig \"vss\" term) error(\"Cannot create SMIC55 port\"))\n  unless(dbCreateLabel(cv list(\"M2\" \"drawing\") xy \"vss\" \"centerLeft\" \"R0\" \"stick\" 0.42) error(\"Cannot create SMIC55 port label\"))\n  t\n )\n)\n"
+      },
+      "status": "ok"
+    }
+  },
+  "evidence": "observation-000001.json",
+  "sequence": 1,
+  "status": "ok",
+  "session_id": "1796993389496670705-841823-0"
+}

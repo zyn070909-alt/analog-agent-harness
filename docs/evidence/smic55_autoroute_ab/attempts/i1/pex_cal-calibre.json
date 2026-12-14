@@ -1,0 +1,23 @@
+{
+  "gds_path": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_1796990844221332115_808209_0/layout.gds",
+  "lvs": {
+    "exit_code": 0,
+    "report_path": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_1796990844221332115_808209_0/lvs/lvs.report",
+    "result": "CORRECT"
+  },
+  "ok": true,
+  "pdk_name": "smic55llrf_121825",
+  "pex": {
+    "capacitor_count": 338,
+    "exit_code": 0,
+    "extraction_lvs": "CORRECT",
+    "netlist_path": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_1796990844221332115_808209_0/pex/basic_opamp_auto_pex_cal.pex.scs",
+    "resistor_count": 877
+  },
+  "run_dir": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_1796990844221332115_808209_0",
+  "source_cdl": "batch3_pex_cal/basic_opamp_auto_pex_cal.cdl",
+  "strmout": {
+    "exit_code": 0,
+    "log_path": "ic_agent_runs/calibre_basic_opamp_auto_pex_cal_1796990844221332115_808209_0/strmout_console.log"
+  }
+}

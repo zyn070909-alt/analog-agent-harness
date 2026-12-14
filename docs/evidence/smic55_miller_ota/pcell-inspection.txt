@@ -1,0 +1,71 @@
+CELL mom_2t_ckt BBOX ((-0.7 -1.4) (5.0 6.3))
+PARAM nf "float" 25.0
+PARAM model "string" "mom_2t_ckt"
+PARAM tm "float" 2.0
+PARAM bm "float" 1.0
+PARAM ground "string" "Nwell"
+PARAM PolySL "boolean" "FALSE"
+PARAM lr "float" 4e-06
+PIN PLUS M1 ((0.0 0.0) (0.1 4.9))
+PIN MINUS M1 ((4.2 0.0) (4.3 4.9))
+CELL n12ll BBOX ((-0.275 -0.16) (0.335 0.28))
+PARAM l "float" 6e-08
+PARAM fingers "float" 1.0
+PARAM connectGates "string" "None"
+PARAM directGate "string" "Mid"
+PARAM connectSD "string" "None"
+PARAM switchSD "boolean" "FALSE"
+PARAM mtlCvg "string" ""
+PARAM sdMtlWidth "float" 1e-07
+PARAM xsdAAencCT "float" 1.5e-08
+PARAM sdAAencCT "float" 1.5e-08
+PARAM sdsGateCT "float" 5e-08
+PARAM leftAbut "int" 0
+PARAM rightAbut "int" 0
+PARAM tap "string" "None"
+PARAM topTap "boolean" "FALSE"
+PARAM bottomTap "boolean" "FALSE"
+PARAM leftTap "boolean" "TRUE"
+PARAM rightTap "boolean" "FALSE"
+PARAM tapExtension "string" ""
+PARAM tapCntRows "int" 1
+PARAM dfm "string" "DFM"
+PARAM Litho "boolean" "FALSE"
+PARAM fw "float" 1.2e-07
+PIN S AA ((-0.155 0.0) (0.0 0.12))
+PIN S M1 ((-0.145 -0.02) (-0.045 0.14))
+PIN D AA ((0.06 0.0) (0.215 0.12))
+PIN D M1 ((0.105 -0.02) (0.205 0.14))
+PIN G GT ((0.0 -0.14) (0.06 -0.05))
+PIN G GT ((0.0 0.17) (0.06 0.26))
+CELL p12ll BBOX ((-0.44 -0.41) (0.5 0.53))
+PARAM l "float" 6e-08
+PARAM fingers "float" 1.0
+PARAM connectGates "string" "None"
+PARAM directGate "string" "Mid"
+PARAM connectSD "string" "None"
+PARAM switchSD "boolean" "FALSE"
+PARAM mtlCvg "string" ""
+PARAM sdMtlWidth "float" 1e-07
+PARAM xsdAAencCT "float" 1.5e-08
+PARAM sdAAencCT "float" 1.5e-08
+PARAM sdsGateCT "float" 5e-08
+PARAM leftAbut "int" 0
+PARAM rightAbut "int" 0
+PARAM tap "string" "None"
+PARAM topTap "boolean" "FALSE"
+PARAM bottomTap "boolean" "FALSE"
+PARAM leftTap "boolean" "TRUE"
+PARAM rightTap "boolean" "FALSE"
+PARAM tapExtension "string" ""
+PARAM tapCntRows "int" 1
+PARAM dfm "string" "DFM"
+PARAM Litho "boolean" "FALSE"
+PARAM fw "float" 1.2e-07
+PIN S AA ((-0.155 0.0) (0.0 0.12))
+PIN S M1 ((-0.145 -0.02) (-0.045 0.14))
+PIN D AA ((0.06 0.0) (0.215 0.12))
+PIN D M1 ((0.105 -0.02) (0.205 0.14))
+PIN G GT ((0.0 -0.14) (0.06 -0.05))
+PIN G GT ((0.0 0.17) (0.06 0.26))
+PIN B NW ((-0.44 -0.41) (0.5 0.53))

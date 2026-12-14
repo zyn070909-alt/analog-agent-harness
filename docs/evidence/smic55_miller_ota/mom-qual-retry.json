@@ -1,0 +1,33 @@
+{
+  "detail": {
+    "receipt": {
+      "result": {
+        "gds_path": "ic_agent_runs/calibre_miller_ota_2stage_mom_qual_1796993110076754634_832020_0/layout.gds",
+        "lvs": {
+          "exit_code": 0,
+          "report_path": "ic_agent_runs/calibre_miller_ota_2stage_mom_qual_1796993110076754634_832020_0/lvs/lvs.report",
+          "result": "CORRECT"
+        },
+        "ok": true,
+        "pdk_name": "smic55llrf_121825",
+        "pex": {
+          "capacitor_count": 1089,
+          "exit_code": 0,
+          "extraction_lvs": "CORRECT",
+          "netlist_path": "ic_agent_runs/calibre_miller_ota_2stage_mom_qual_1796993110076754634_832020_0/pex/miller_ota_2stage_mom_qual.pex.scs",
+          "resistor_count": 4093
+        },
+        "run_dir": "ic_agent_runs/calibre_miller_ota_2stage_mom_qual_1796993110076754634_832020_0",
+        "source_cdl": "miller_ota_2stage/mom-qual-retry.cdl",
+        "strmout": {
+          "exit_code": 0,
+          "log_path": "ic_agent_runs/calibre_miller_ota_2stage_mom_qual_1796993110076754634_832020_0/strmout_console.log"
+        }
+      },
+      "status": "ok"
+    }
+  },
+  "evidence": "observation-000001.json",
+  "sequence": 1,
+  "status": "ok"
+}

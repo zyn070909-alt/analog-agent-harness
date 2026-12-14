@@ -1,0 +1,23 @@
+{
+  "pdk_name": "smic55llrf_121825",
+  "layermap": "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/smic55llrf_121825/smic55llrf_121825.layermap",
+  "calibre": {
+    "lvs_rule": "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/Calibre/LVS/SMIC_CalLVS_55LGLLULPRF_09121825_V1.16_2.lvs",
+    "pex_mode": "smic55_xrc",
+    "pex_rule": "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/Calibre/PEX/SMIC_CalLVS_55LGLLULPRF_09121825_V1.16_2.lvs",
+    "xrc_dir": "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/Calibre/PEX/rulefiles/TYP"
+  },
+  "spectre": {
+    "model_includes": [
+      {
+        "path": "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib",
+        "section": "tt"
+      },
+      {
+        "path": "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/models/spectre/l0055ll_v1p16_spe.lib",
+        "section": "dio_tt"
+      }
+    ],
+    "temp_c": 27.0
+  }
+}

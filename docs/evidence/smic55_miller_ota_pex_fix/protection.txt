@@ -1,0 +1,18 @@
+inverter: 3 files, all SHA-256 identical
+basic-ota: 25 files, all SHA-256 identical
+miller-before-fix: 2072 files, all SHA-256 identical
+DISPLAY=:55 process IDs and names identical
+Before (wall-clock start):
+361246 Xvnc            Tue Dec  8 21:18:58 2026
+361473 virtuoso        Tue Dec  8 21:19:14 2026
+794260 ic-agent        Fri Dec 11 19:45:05 2026
+After (wall-clock start):
+361246 Xvnc            Tue Dec  8 21:20:46 2026
+361473 virtuoso        Tue Dec  8 21:21:02 2026
+794260 ic-agent        Fri Dec 11 19:46:53 2026
+Elapsed offsets from boot, in clock ticks, after the run:
+361246 (Xvnc) 26601817
+361473 (virtuoso) 26603476
+794260 (ic-agent) 51958510
+Kernel clock ticks per second: 100
+Kernel boot epoch: 1796470028

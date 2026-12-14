@@ -1,0 +1,5 @@
+LAYOUT PATH "basic_opamp.gds"
+LAYOUT PRIMARY "basic_opamp"
+SOURCE PATH "source.cdl"
+SOURCE PRIMARY "basic_opamp"
+INCLUDE "/home/project/SMIC55LL_1P6M_2TM/library/smic55ll_ulp_rf_09121825_1P6M_4Ic_1TMc_1MTTc_ALPA2_oa_cds_v1.16_2/Calibre/LVS/SMIC_CalLVS_55LGLLULPRF_09121825_V1.16_2.lvs"

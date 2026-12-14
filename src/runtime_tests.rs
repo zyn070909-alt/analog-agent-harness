@@ -31,11 +31,11 @@ fn reply(content: &str) -> Value {
     json!({"role": "assistant", "content": content})
 }
 
-fn exchange(mut stream: TcpStream, message: Value) -> Value {
+fn read_model_request(stream: &mut TcpStream) -> Value {
     stream
         .set_read_timeout(Some(Duration::from_secs(5)))
         .unwrap();
-    let mut reader = BufReader::new(&mut stream);
+    let mut reader = BufReader::new(stream);
     let mut line = String::new();
     reader.read_line(&mut line).unwrap();
     assert_eq!(line.trim(), "POST /v1/chat/completions HTTP/1.1");
@@ -59,6 +59,11 @@ fn exchange(mut stream: TcpStream, message: Value) -> Value {
     reader.read_exact(&mut body).unwrap();
     let request: Value = serde_json::from_slice(&body).unwrap();
     assert!(!request.to_string().contains("fixture-model-secret"));
+    request
+}
+
+fn exchange(mut stream: TcpStream, message: Value) -> Value {
+    let request = read_model_request(&mut stream);
     let response = json!({"choices": [{"message": message}]}).to_string();
     write!(
         stream,
@@ -67,6 +72,61 @@ fn exchange(mut stream: TcpStream, message: Value) -> Value {
         response
     ).unwrap();
     request
+}
+
+#[test]
+fn model_retries_transient_failures_and_recovers() {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let (mut disconnected, _) = listener.accept().unwrap();
+        let request = read_model_request(&mut disconnected);
+        drop(disconnected);
+
+        let (mut unavailable, _) = listener.accept().unwrap();
+        assert_eq!(read_model_request(&mut unavailable), request);
+        unavailable
+            .write_all(b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        drop(unavailable);
+
+        let (mut truncated, _) = listener.accept().unwrap();
+        assert_eq!(read_model_request(&mut truncated), request);
+        truncated
+            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\n{")
+            .unwrap();
+        drop(truncated);
+
+        assert_eq!(
+            exchange(listener.accept().unwrap().0, reply("Recovered.")),
+            request
+        );
+    });
+    let model = Model::new(&base, "local-fake".into(), "fixture-model-secret".into()).unwrap();
+    assert_eq!(model.complete(vec![], false).unwrap(), reply("Recovered."));
+    server.join().unwrap();
+}
+
+#[test]
+fn model_returns_auth_failure_without_retry() {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let (mut unauthorized, _) = listener.accept().unwrap();
+        read_model_request(&mut unauthorized);
+        unauthorized
+            .write_all(b"HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+            .unwrap();
+        listener
+    });
+    let model = Model::new(&base, "local-fake".into(), "fixture-model-secret".into()).unwrap();
+    assert_eq!(
+        model.complete(vec![], false).unwrap_err(),
+        "Model request returned HTTP 401."
+    );
+    let listener = server.join().unwrap();
+    listener.set_nonblocking(true).unwrap();
+    assert_eq!(listener.accept().unwrap_err().kind(), ErrorKind::WouldBlock);
 }
 
 #[test]
@@ -135,6 +195,45 @@ fn model_executes_tools_and_resumes_from_a_fresh_runtime() {
     assert!(!fs::read_to_string(directory.join("session.json"))
         .unwrap()
         .contains("fixture-model-secret"));
+}
+
+#[test]
+fn resume_continues_original_turn_without_replaying_a_started_call() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = fixture.0.join(id);
+    let mut session = load(&directory).unwrap();
+    session.status = "running".into();
+    session.user_instructions.push("Inspect the workspace".into());
+    session.messages.push(json!({"role": "user", "content": "Inspect the workspace"}));
+    session.messages.push(json!({
+        "role": "assistant", "content": null,
+        "tool_calls": [
+            tool_call("unknown", "sniff", json!({})),
+            tool_call("unstarted", "read_observation", json!({"sequence": 1}))
+        ]
+    }));
+    session.pending = Some(Pending { message: 1, next: 0, started: true });
+    save(&directory, &mut session).unwrap();
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let request = exchange(listener.accept().unwrap().0, reply("Inspection resumed"));
+        let messages = request["messages"].as_array().unwrap();
+        assert_eq!(messages.iter().filter(|message| message["role"] == "user").count(), 1);
+        assert_eq!(messages[messages.len() - 2]["tool_call_id"], "unknown");
+        assert_eq!(messages[messages.len() - 1]["tool_call_id"], "unstarted");
+    });
+    let model = Model::new(&base, "fixture".into(), "fixture-model-secret".into()).unwrap();
+    assert_eq!(resume_turn(&directory, &model).unwrap(), "Inspection resumed");
+    server.join().unwrap();
+
+    let session = load(&directory).unwrap();
+    assert_eq!(session.status, "complete");
+    assert_eq!(session.tool_observations[0].status, "interrupted");
+    assert_eq!(session.tool_observations[1].status, "ok");
+    assert!(resume_turn(&directory, &model).is_err());
 }
 
 #[test]
@@ -235,7 +334,7 @@ fn compaction_keeps_user_constraints_and_tool_groups_and_turn_lock_is_exclusive(
             status: "ok".into(),
         });
     }
-    let messages = context(&session, &skills::Installed::new(), "");
+    let messages = context(&session, &skills::Installed::new(), "", DEFAULT_CONTEXT_BYTES);
     assert!(messages[0]["content"]
         .as_str()
         .unwrap()
@@ -243,6 +342,23 @@ fn compaction_keeps_user_constraints_and_tool_groups_and_turn_lock_is_exclusive(
     assert_eq!(messages[1]["content"], "禁止修改原始 OA");
     for pair in messages[2..].chunks_exact(2) {
         assert_eq!(pair[0]["tool_calls"][0]["id"], pair[1]["tool_call_id"]);
+    }
+    let expanded = context(&session, &skills::Installed::new(), "", 200_000);
+    assert_eq!(&expanded[1..], session.messages);
+}
+
+#[test]
+fn model_turn_budgets_accept_bounded_overrides() {
+    assert_eq!(
+        turn_budget("STEPS", Err(env::VarError::NotPresent), 24, 96).unwrap(),
+        24
+    );
+    assert_eq!(turn_budget("STEPS", Ok("48".into()), 24, 96).unwrap(), 48);
+    for invalid in ["0", "97", "1.5", ""] {
+        assert_eq!(
+            turn_budget("STEPS", Ok(invalid.into()), 24, 96).unwrap_err(),
+            "STEPS must be an integer between 1 and 96."
+        );
     }
 }
 
@@ -793,6 +909,57 @@ fn eda_schemas_and_dispatch_reject_invalid_arguments() {
 }
 
 #[test]
+fn extract_pins_schema_and_runtime_dispatch() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let schemas = tools(false);
+    let schema = schemas
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["function"]["name"] == "virtuoso_extract_pins")
+        .unwrap();
+    let parameters = &schema["function"]["parameters"];
+    assert_eq!(parameters["additionalProperties"], false);
+    assert_eq!(parameters["required"], json!(["library", "cell"]));
+    assert_eq!(parameters["properties"]["view"]["default"], "layout");
+    assert_eq!(parameters["properties"]["timeout_secs"]["default"], 60);
+    assert_eq!(parameters["properties"]["timeout_secs"]["maximum"], 120);
+    for (args, expected) in [
+        (
+            json!({"library":"lib"}),
+            "Tool arguments do not match its schema.",
+        ),
+        (
+            json!({"library":"lib","cell":"cell","project":"/tmp"}),
+            "Tool arguments do not match its schema.",
+        ),
+        (
+            json!({"library":"lib","cell":"cell","view":" "}),
+            "nonblank printable ASCII",
+        ),
+        (
+            json!({"library":"lib","cell":"cell","timeout_secs":121}),
+            "between 1 and 120",
+        ),
+        (
+            json!({"library":"lib","cell":"cell"}),
+            "requires a bound project",
+        ),
+    ] {
+        let call = tool_call("pins", "virtuoso_extract_pins", args);
+        let result = execute(&directory, &session, &call);
+        assert_eq!(result["status"], "error");
+        assert!(
+            result["error"].as_str().unwrap().contains(expected),
+            "{result}"
+        );
+    }
+}
+
+#[test]
 fn analog_router_schema_and_runtime_dispatch() {
     let schema = tools(false)
         .as_array()
@@ -803,8 +970,9 @@ fn analog_router_schema_and_runtime_dispatch() {
         .clone();
     assert_eq!(schema["additionalProperties"], false);
     assert_eq!(
-        schema["required"],
-        json!(["mode", "grid_width", "grid_height", "pitch_um", "nets"])
+        schema["anyOf"],
+        json!([{"required": ["mode", "grid_width", "grid_height", "pitch_um", "nets"]},
+               {"required": ["input_file"]}])
     );
     assert_eq!(
         schema["properties"]["nets"]["items"]["properties"]["pins"]["items"]["additionalProperties"],
@@ -837,6 +1005,33 @@ fn analog_router_schema_and_runtime_dispatch() {
     );
     args["nets"][0]["pins"][0]["unknown"] = json!(0);
     assert_eq!(invoke(args)["status"], "error");
+}
+
+#[test]
+fn analog_router_loads_local_arguments_and_applies_explicit_overrides() {
+    let fixture = Fixture::new();
+    let project = fixture.0.to_str();
+    let route = json!({
+        "mode": "standard_astar", "grid_width": 4, "grid_height": 4, "pitch_um": 0.2,
+        "nets": [{"name":"signal","pins":[{"x":0,"y":0,"layer":0},{"x":2,"y":0,"layer":1}]}],
+        "via_cost": 20
+    });
+    std::fs::write(fixture.0.join("route.json"), route.to_string()).unwrap();
+    let overrides = json!({"input_file": "route.json", "mode": "analog_aware",
+                           "via_cost": 1.1, "emit_skill": true});
+    let receipt = route_layout(None, project, &overrides.to_string()).unwrap();
+    let mut direct = route;
+    direct["mode"] = json!("analog_aware");
+    direct["via_cost"] = json!(1.1);
+    direct["emit_skill"] = json!(true);
+    assert_eq!(
+        receipt,
+        route_layout(None, None, &direct.to_string()).unwrap()
+    );
+    assert!(receipt["skill_preview"].is_string());
+    assert!(route_layout(Some("remote"), project, &overrides.to_string()).is_err());
+    assert!(route_layout(None, project, r#"{"input_file":"../route.json"}"#).is_err());
+    assert!(route_layout(None, project, r#"{"input_file":"route.json","unknown":0}"#).is_err());
 }
 
 #[test]
@@ -949,5 +1144,554 @@ fn gnn_strictly_validates_source_and_bound_project_path() {
         assert_eq!(result["status"], "ok", "{result}");
         assert_eq!(result["result"]["scope"], "top_level");
         assert_eq!(result["result"]["device_count"], 6);
+    }
+}
+
+#[test]
+fn spectre_sim_and_postlayout_schemas_match_dispatch_validation() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let schemas = tools(false);
+    for (name, required) in [
+        ("run_spectre_sim", json!(["netlist_path"])),
+        ("diagnose_postlayout", json!(["pex_dir", "post_dir"])),
+    ] {
+        let schema = schemas
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|tool| tool["function"]["name"] == name)
+            .unwrap();
+        let parameters = &schema["function"]["parameters"];
+        assert_eq!(parameters["additionalProperties"], false);
+        assert_eq!(parameters["required"], required);
+        let options = &parameters["properties"];
+        if name == "run_spectre_sim" {
+            assert_eq!(
+                options["mode"]["enum"],
+                json!(["dc_ac_opamp", "dc_only", "raw"])
+            );
+            assert_eq!(options["mode"]["default"], "dc_ac_opamp");
+            assert_eq!(
+                options["param_overrides"]["additionalProperties"]["type"],
+                "string"
+            );
+            assert_eq!(options["timeout_secs"]["default"], 120);
+            assert_eq!(options["timeout_secs"]["maximum"], 600);
+        } else {
+            assert_eq!(options["target_vout_range"]["default"], json!([0.45, 0.75]));
+            assert_eq!(options["vdd_v"]["default"], 1.2);
+        }
+    }
+    for (name, args, expected) in [
+        ("run_spectre_sim", json!({}), "do not match its schema"),
+        (
+            "run_spectre_sim",
+            json!({"netlist_path":"tb.scs", "mode":"tran"}),
+            "do not match its schema",
+        ),
+        (
+            "run_spectre_sim",
+            json!({"netlist_path":"tb.scs", "param_overrides":{"foo":1}}),
+            "do not match its schema",
+        ),
+        (
+            "run_spectre_sim",
+            json!({"netlist_path":"tb.scs", "timeout_secs":601}),
+            "between 1 and 600",
+        ),
+        (
+            "run_spectre_sim",
+            json!({"netlist_path":"../tb.scs"}),
+            "relative path within",
+        ),
+        (
+            "run_spectre_sim",
+            json!({"netlist_path":"tb.scs", "project":"/tmp"}),
+            "do not match its schema",
+        ),
+        (
+            "diagnose_postlayout",
+            json!({"pex_dir":"."}),
+            "do not match its schema",
+        ),
+        (
+            "diagnose_postlayout",
+            json!({"pex_dir":".", "post_dir":".", "target_vout_range":[0.4]}),
+            "do not match its schema",
+        ),
+        (
+            "diagnose_postlayout",
+            json!({"pex_dir":".", "post_dir":".", "target_vout_range":[0.8, 0.4]}),
+            "ordered voltages",
+        ),
+        (
+            "diagnose_postlayout",
+            json!({"pex_dir":".", "post_dir":".", "vdd_v":0}),
+            "positive",
+        ),
+        (
+            "diagnose_postlayout",
+            json!({"pex_dir":"..", "post_dir":"."}),
+            "relative project directory",
+        ),
+    ] {
+        let receipt = execute(&directory, &session, &tool_call("invalid", name, args));
+        assert_eq!(receipt["status"], "error");
+        assert!(
+            receipt["error"].as_str().unwrap().contains(expected),
+            "{receipt}"
+        );
+    }
+}
+
+#[test]
+fn layout_handoffs_preserve_full_skill_and_pin_geometry() {
+    let fixture = Fixture::new();
+    let project = fixture.0.to_str();
+    let skill = "procedure(icAgentDrawAnalogRoute(cv) cv)\n".repeat(500);
+    let route = persist_layout_output(
+        None,
+        project,
+        "analog_route_layout",
+        json!({"ok": true, "skill_preview": skill}),
+    )
+    .unwrap();
+    let skill_path = route["skill_path"].as_str().unwrap();
+    assert_eq!(fs::read_to_string(fixture.0.join(skill_path)).unwrap(), skill);
+
+    let pins = json!({"ok": true, "instances": [{"name": "M1", "pins": []}]});
+    let result = persist_layout_output(None, project, "virtuoso_extract_pins", pins.clone()).unwrap();
+    let result_path = result["result_path"].as_str().unwrap();
+    assert_eq!(read_json(&fixture.0.join(result_path)).unwrap(), Some(pins));
+}
+
+#[test]
+fn postlayout_diagnosis_dispatch_uses_archived_miller_evidence() {
+    let evidence = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/evidence");
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    for (name, pex, dc, log, expected_vout, status) in [
+        (
+            "miller_ota_2stage",
+            "smic55_miller_ota/post",
+            "smic55_miller_ota_pex_fix/diagnosis/baseline-bias.dc",
+            "smic55_miller_ota_pex_fix/diagnosis/baseline-spectre.log",
+            1.086507746651813,
+            "drift",
+        ),
+        (
+            "miller_ota_2stage_pex_fix",
+            "smic55_miller_ota_pex_fix/post",
+            "smic55_miller_ota_pex_fix/post/bias.dc",
+            "smic55_miller_ota_pex_fix/post/spectre.log",
+            0.5983604403440881,
+            "nominal",
+        ),
+    ] {
+        let post = fixture.0.join(name);
+        fs::create_dir_all(post.join("psf")).unwrap();
+        fs::copy(evidence.join(dc), post.join("psf/bias.dc")).unwrap();
+        fs::copy(evidence.join(log), post.join("spectre.log")).unwrap();
+        let pex_dir = format!("{name}/pex");
+        fs::create_dir(post.join("pex")).unwrap();
+        for entry in fs::read_dir(evidence.join(pex)).unwrap() {
+            let entry = entry.unwrap();
+            let name = entry.file_name();
+            if [".pex.scs", ".pex", ".pxi"]
+                .iter()
+                .any(|ext| name.to_string_lossy().ends_with(ext))
+            {
+                fs::copy(entry.path(), post.join("pex").join(name)).unwrap();
+            }
+        }
+        let receipt = execute(
+            &directory,
+            &session,
+            &tool_call(
+                name,
+                "diagnose_postlayout",
+                json!({"pex_dir": pex_dir, "post_dir": name}),
+            ),
+        );
+        assert_eq!(receipt["status"], "ok", "{receipt}");
+        let report = &receipt["result"];
+        assert_eq!(report["operating_point"], status, "{report}");
+        assert_eq!(report["errors"], 0);
+        assert!((report["dc_nodes"]["vout"].as_f64().unwrap() - expected_vout).abs() < 1e-12);
+        assert!(report["dc_nodes"]["out1"].is_number());
+        assert!(report["dc_nodes"]["mirror"].is_number());
+        assert_eq!(report["ir_drops"].as_array().unwrap().len(), 3);
+        assert!(report["top_parasitic_nets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|net| net["net"] == "out1" && net["resistor_count"].as_u64().unwrap() > 0));
+        if status == "drift" {
+            assert_eq!(report["findings"][0]["code"], "vout_rail_drift");
+            assert_eq!(report["findings"][0]["toward_rail"], "vdd");
+            assert!(!report["recommendations"].as_array().unwrap().is_empty());
+        } else {
+            assert_eq!(report["findings"], json!([]));
+        }
+        let top: Vec<_> = report["top_parasitic_nets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .take(3)
+            .collect();
+        println!(
+            "{name} {}",
+            json!({
+                "operating_point": report["operating_point"],
+                "dc_nodes": report["dc_nodes"],
+                "errors": report["errors"], "warnings": report["warnings"],
+                "ir_drops": report["ir_drops"],
+                "findings": report["findings"], "top_parasitic_nets": top,
+            })
+        );
+    }
+}
+
+#[test]
+fn optimize_circuit_params_schema_and_dispatch() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let schemas = tools(false);
+    let schema = schemas
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["function"]["name"] == "optimize_circuit_params")
+        .unwrap();
+    let schema = &schema["function"]["parameters"];
+    let properties = &schema["properties"];
+    assert_eq!(
+        schema["required"],
+        json!(["netlist_path", "parameters", "constraints"])
+    );
+    for object in [
+        schema,
+        &properties["parameters"]["items"],
+        &properties["constraints"]["items"],
+        &properties["objective"],
+    ] {
+        assert_eq!(object["additionalProperties"], false);
+    }
+    assert_eq!(
+        properties["parameters"]["items"]["properties"]["scale"]["default"],
+        "log"
+    );
+    assert_eq!(
+        properties["constraints"]["items"]["properties"]["op"]["enum"],
+        json!([">=", "<=", "between"])
+    );
+    assert_eq!(properties["max_trials"]["default"], 16);
+    assert_eq!(properties["max_trials"]["maximum"], 64);
+    assert_eq!(properties["timeout_secs"]["maximum"], 600);
+
+    let call = |args| {
+        execute(
+            &directory,
+            &session,
+            &tool_call("optimize", "optimize_circuit_params", args),
+        )
+    };
+    let mut args = json!({
+        "netlist_path": "missing.scs",
+        "parameters": [{"name": "r_div", "min": 1.0, "max": 5.0, "initial": 2.0}],
+        "constraints": [{"metric": "dc.tap", "op": "between", "min": 0.4, "max": 0.8}],
+        "mode": "dc_only"
+    });
+    let receipt = call(args.clone());
+    assert_eq!(receipt["status"], "error");
+    assert!(
+        receipt["error"].as_str().unwrap().contains("missing.scs"),
+        "{receipt}"
+    );
+    args["parameters"][0]["unexpected"] = json!(1);
+    let receipt = call(args);
+    assert_eq!(receipt["status"], "error");
+    assert_eq!(receipt["error"], "Tool arguments do not match its schema.");
+}
+
+#[test]
+fn analog_placer_schema_and_runtime_dispatch() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let schemas = tools(false);
+    let schema = schemas
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["function"]["name"] == "analog_place_layout")
+        .unwrap();
+    let schema = &schema["function"]["parameters"];
+    let properties = &schema["properties"];
+    assert_eq!(schema["additionalProperties"], false);
+    assert_eq!(schema["required"], json!(["pdk_library"]));
+    assert_eq!(
+        schema["oneOf"],
+        json!([{"required": ["netlist_path"]}, {"required": ["netlist_text"]}])
+    );
+    assert_eq!(
+        schema["else"]["required"],
+        json!(["target_library", "target_cell"])
+    );
+    assert_eq!(properties["emit_skill"]["default"], true);
+    assert_eq!(properties["min_clearance_um"]["default"], 2.0);
+    assert_eq!(properties["pair_x_offset_um"]["exclusiveMinimum"], 0);
+    assert_eq!(
+        properties["on_chip_passives"]["items"]["additionalProperties"],
+        false
+    );
+
+    let call = |args| {
+        execute(
+            &directory,
+            &session,
+            &tool_call("place", "analog_place_layout", args),
+        )
+    };
+    let input = json!({
+        "netlist_text": crate::gnn_constraints::SMIC55_OTA,
+        "pdk_library": "smic55llrf_121825",
+        "emit_skill": false,
+    });
+    let receipt = call(input.clone());
+    assert_eq!(receipt["status"], "ok", "{receipt}");
+    assert_eq!(receipt["result"]["device_count"], 6);
+    assert_eq!(receipt["result"]["symmetry_error_um"], 0.0);
+    assert_eq!(receipt["result"]["overlap_count"], 0);
+    assert!(receipt["result"].get("skill_preview").is_none());
+
+    let mut invalid = input.clone();
+    invalid["emit_skill"] = json!(true);
+    assert!(call(invalid)["error"]
+        .as_str()
+        .unwrap()
+        .contains("target_library"));
+    let mut invalid = input;
+    invalid["extra"] = json!(true);
+    assert_eq!(
+        call(invalid)["error"],
+        "Tool arguments do not match its schema."
+    );
+}
+
+#[test]
+fn analog_placer_dispatch_reads_only_bound_project_netlists() {
+    let fixture = Fixture::new();
+    let external = Fixture::new();
+    let text = include_str!("../docs/evidence/smic55_opamp_pex/source.cdl");
+    fs::write(fixture.0.join("ota.cdl"), text).unwrap();
+    fs::write(external.0.join("ota.cdl"), text).unwrap();
+    std::os::unix::fs::symlink(external.0.join("ota.cdl"), fixture.0.join("external.cdl")).unwrap();
+    let id = create_in(&fixture.0, None, fixture.0.to_str().map(str::to_owned)).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let call = |path: &str| {
+        execute(
+            &directory,
+            &session,
+            &tool_call(
+                "place",
+                "analog_place_layout",
+                json!({
+                    "netlist_path": path, "subckt": "basic_opamp", "pdk_library": "smic55llrf_121825",
+                    "target_library": "TestLayout", "target_cell": "candidate"
+                }),
+            ),
+        )
+    };
+    let receipt = call("ota.cdl");
+    assert_eq!(receipt["status"], "ok", "{receipt}");
+    assert_eq!(receipt["result"]["device_count"], 6);
+    assert!(receipt["result"]["skill_preview"]
+        .as_str()
+        .unwrap()
+        .contains("dbSave(cv)"));
+    for path in [
+        "../ota.cdl",
+        "external.cdl",
+        external.0.join("ota.cdl").to_str().unwrap(),
+    ] {
+        assert_eq!(call(path)["status"], "error", "{path}");
+    }
+}
+
+#[test]
+fn paper_spec_pipeline_dispatches_miller_cdl_through_gnn_and_placement() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let call = |name, args| execute(&directory, &session, &tool_call("pipeline", name, args));
+
+    let schema = tools(false)
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|schema| schema["function"]["name"] == "parse_paper_spec")
+        .unwrap()["function"]["parameters"]
+        .clone();
+    assert_eq!(schema["additionalProperties"], false);
+    assert_eq!(
+        schema["oneOf"],
+        json!([{"required":["paper_path"]}, {"required":["paper_text"]}])
+    );
+
+    fs::write(
+        fixture.0.join("paper.md"),
+        crate::paper_spec::MILLER_EXCERPT,
+    )
+    .unwrap();
+    let parse = call("parse_paper_spec", json!({"paper_path": "paper.md"}));
+    assert_eq!(parse["status"], "ok", "{parse}");
+    let paper = &parse["result"];
+    assert_eq!(paper["requires_human_netlist_review"], true);
+    assert_eq!(paper["topology_class"], "two_stage_miller_ota");
+
+    let gnn = call(
+        "gnn_analyze_netlist",
+        json!({
+            "netlist_text": paper["starter_cdl"], "subckt": paper["starter_subckt"]
+        }),
+    );
+    assert_eq!(gnn["status"], "ok", "{gnn}");
+    assert_eq!(gnn["result"]["device_count"], 8);
+    let pairs: Vec<_> = gnn["result"]["symmetry_device_pairs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|pair| pair["devices"].clone())
+        .collect();
+    assert!(pairs.contains(&json!(["MN1", "MN2"])), "{gnn}");
+
+    let place = call(
+        "analog_place_layout",
+        json!({
+            "netlist_text": paper["starter_cdl"], "subckt": gnn["result"]["resolved_subckt"],
+            "pdk_library": paper["target_pdk"], "symmetry_pairs": pairs,
+            "target_library": "TestLayout", "target_cell": "paper_miller_candidate"
+        }),
+    );
+    assert_eq!(place["status"], "ok", "{place}");
+    assert_eq!(place["result"]["device_count"], 8);
+    assert_eq!(place["result"]["overlap_count"], 0);
+    assert_eq!(place["result"]["symmetry_error_um"], 0.0);
+    let skill = place["result"]["skill_preview"].as_str().unwrap();
+    assert!(skill.contains("dbCreateParamInst"));
+    assert!(skill.contains("dbSave(cv)"));
+    assert!(skill.contains("\"paper_miller_candidate\""));
+
+    let optimize = call(
+        "optimize_circuit_params",
+        json!({
+            "netlist_path": "paper_testbench.scs",
+            "parameters": paper["optimizer_parameters"], "constraints": paper["optimizer_constraints"]
+        }),
+    );
+    assert_eq!(optimize["status"], "error");
+    assert!(
+        optimize["error"]
+            .as_str()
+            .unwrap()
+            .contains("paper_testbench.scs"),
+        "{optimize}"
+    );
+}
+
+#[test]
+fn paper_spec_dispatch_rejects_invalid_sources_and_workspace_escape() {
+    let fixture = Fixture::new();
+    let external = Fixture::new();
+    let outside = external.0.join("paper.txt");
+    fs::write(&outside, "CMOS inverter").unwrap();
+    std::os::unix::fs::symlink(&outside, fixture.0.join("external.txt")).unwrap();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    for args in [
+        json!({}),
+        json!({"paper_path": "x.txt", "paper_text": "CMOS inverter"}),
+        json!({"paper_text": " ", "target_pdk": "smic55llrf_121825"}),
+        json!({"paper_text": "CMOS inverter", "target_pdk": "invalid"}),
+        json!({"paper_text": "CMOS inverter", "unexpected": true}),
+        json!({"paper_path": "x.docx"}),
+        json!({"paper_path": "../paper.txt"}),
+        json!({"paper_path": "external.txt"}),
+        json!({"paper_path": outside}),
+    ] {
+        let receipt = execute(
+            &directory,
+            &session,
+            &tool_call("paper", "parse_paper_spec", args),
+        );
+        assert_eq!(receipt["status"], "error");
+    }
+}
+
+#[test]
+fn paper_spec_dispatch_extracts_a_searchable_pdf_when_converter_is_installed() {
+    use std::fmt::Write as _;
+
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, Some(fixture.0.display().to_string())).unwrap();
+    let directory = session_dir(&fixture.0, &id).unwrap();
+    let session = load(&directory).unwrap();
+    let stream = "BT /F1 12 Tf 30 80 Td (CMOS inverter. Supply voltage: 1.2 V.) Tj ET";
+    let objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>".to_owned(),
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_owned(),
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 100] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>".to_owned(),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".to_owned(),
+        format!("<< /Length {} >>\nstream\n{stream}\nendstream", stream.len()),
+    ];
+    let mut pdf = String::from("%PDF-1.4\n");
+    let mut offsets = Vec::new();
+    for (index, object) in objects.iter().enumerate() {
+        offsets.push(pdf.len());
+        writeln!(pdf, "{} 0 obj\n{object}\nendobj", index + 1).unwrap();
+    }
+    let xref = pdf.len();
+    writeln!(pdf, "xref\n0 6\n0000000000 65535 f ").unwrap();
+    for offset in offsets {
+        writeln!(pdf, "{offset:010} 00000 n ").unwrap();
+    }
+    writeln!(
+        pdf,
+        "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF"
+    )
+    .unwrap();
+    fs::write(fixture.0.join("paper.pdf"), pdf).unwrap();
+    let receipt = execute(
+        &directory,
+        &session,
+        &tool_call(
+            "paper",
+            "parse_paper_spec",
+            json!({"paper_path": "paper.pdf"}),
+        ),
+    );
+    if std::process::Command::new("pdftotext")
+        .arg("-v")
+        .output()
+        .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
+    {
+        assert_eq!(receipt["status"], "error");
+        assert_eq!(receipt["error"], "Install pdftotext or supply paper_text.");
+    } else {
+        assert_eq!(receipt["status"], "ok", "{receipt}");
+        assert_eq!(receipt["result"]["topology_class"], "cmos_inverter");
+        assert_eq!(receipt["result"]["extracted_specs"]["vdd_v"], 1.2);
     }
 }

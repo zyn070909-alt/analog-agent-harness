@@ -1,0 +1,22 @@
+
+// Library name: AnalogHarnessOpamp_G1hXDs0F
+// Cell name: basic_opamp
+// View name: schematic
+MP2 (vout mirror vdd vdd) p12ll w=21.87u l=0.91u nf=1 as=18.6f ad=18.6f \
+        ps=550n pd=550n nrs=791.667m nrd=791.667m sa=155n sb=155n sd=0 \
+        sca=0 scb=0 scc=0 m=1
+MP1 (mirror mirror vdd vdd) p12ll w=21.87u l=0.91u nf=1 as=18.6f ad=18.6f \
+        ps=550n pd=550n nrs=791.667m nrd=791.667m sa=155n sb=155n sd=0 \
+        sca=0 scb=0 scc=0 m=1
+MNREF (ibias ibias vss vss) n12ll w=8u l=0.5u nf=1 as=18.6f ad=18.6f \
+        ps=550n pd=550n nrs=791.667m nrd=791.667m sa=155n sb=155n sd=0 \
+        sca=0 scb=0 scc=0 m=1
+MNTAIL (tail ibias vss vss) n12ll w=8u l=0.5u nf=1 as=18.6f ad=18.6f \
+        ps=550n pd=550n nrs=791.667m nrd=791.667m sa=155n sb=155n sd=0 \
+        sca=0 scb=0 scc=0 m=1
+MN2 (vout vinn tail vss) n12ll w=19.685u l=0.91u nf=1 as=18.6f ad=18.6f \
+        ps=550n pd=550n nrs=791.667m nrd=791.667m sa=155n sb=155n sd=0 \
+        sca=0 scb=0 scc=0 m=1
+MN1 (mirror vinp tail vss) n12ll w=19.685u l=0.91u nf=1 as=18.6f ad=18.6f \
+        ps=550n pd=550n nrs=791.667m nrd=791.667m sa=155n sb=155n sd=0 \
+        sca=0 scb=0 scc=0 m=1

@@ -8,51 +8,383 @@
   <script src="/workbench.js" defer></script>
 </head>
 <body>
-  <header><h1>IC Agent <span>工作台</span></h1></header>
-  <main>
-    <aside aria-label="会话">
-      <form id="access" hidden>
-        <label for="token">访问令牌</label>
-        <input id="token" type="password" autocomplete="off" required>
-        <button>连接</button>
-      </form>
-      <div class="section-heading"><h2>会话</h2><button id="refresh" type="button">刷新</button></div>
-      <nav id="sessions" aria-label="会话列表"></nav>
-      <form id="create">
-        <h2>新建会话</h2>
-        <label for="ssh">SSH 目标</label>
-        <input id="ssh" placeholder="留空使用本机" spellcheck="false">
-        <label for="project">工程目录</label>
-        <input id="project" placeholder="例如 /path/to/project" spellcheck="false">
-        <button>创建会话</button>
-      </form>
-      <section id="market" aria-labelledby="market-heading" hidden>
-        <div class="section-heading">
-          <h2 id="market-heading">技能市场</h2>
-          <button id="refresh-market" type="button">刷新</button>
-        </div>
-        <p id="market-status" role="status" aria-live="polite"></p>
-        <div id="market-skills"></div>
-      </section>
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <button id="toggle-sidebar" type="button" class="icon-btn" aria-controls="sidebar" aria-expanded="true" title="折叠或展开会话栏 (Ctrl+B)" aria-label="折叠或展开会话栏">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+          <line x1="6" y1="2.5" x2="6" y2="13.5"/>
+        </svg>
+      </button>
+
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" opacity="0.65"/>
+          <path d="M9.5 14.5V9.5M11.75 9.5v5M11.75 10.5H14.5V14.5" stroke="#5b9cf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="14.5" cy="9.5" r="1.2" fill="#3fb9a8"/>
+        </svg>
+        <h1 class="brand-title">IC Agent <span class="brand-tag">EDA</span></h1>
+      </div>
+
+      <span class="topbar-divider" aria-hidden="true"></span>
+
+      <div class="context-bar" aria-label="当前工程上下文">
+        <span id="target-ssh" class="chip chip-ssh" hidden></span>
+        <span id="target" class="target-path" title=""></span>
+        <button id="copy-target" type="button" class="icon-btn icon-btn-xs" title="复制工程路径" aria-label="复制工程路径" hidden>
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+            <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="layout-switch" role="group" aria-label="工作区视图模式">
+        <button type="button" class="layout-btn" data-layout="chat" aria-pressed="false" title="专注对话模式">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+            <line x1="5" y1="6.5" x2="11" y2="6.5"/>
+            <line x1="5" y1="9.5" x2="9" y2="9.5"/>
+          </svg>
+          <span>专注对话</span>
+        </button>
+        <button type="button" class="layout-btn" data-layout="split" aria-pressed="true" title="对话与 Virtuoso 双栏协作">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+            <line x1="8" y1="2.5" x2="8" y2="13.5"/>
+          </svg>
+          <span>双栏</span>
+        </button>
+        <button type="button" class="layout-btn" data-layout="desktop" aria-pressed="false" title="专注 Virtuoso 画面">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="8.5" rx="1.5"/>
+            <line x1="5.5" y1="13.5" x2="10.5" y2="13.5"/>
+            <line x1="8" y1="11" x2="8" y2="13.5"/>
+          </svg>
+          <span>Virtuoso</span>
+        </button>
+      </div>
+
+      <button id="open-market" type="button" class="btn btn-ghost btn-sm" hidden>
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/>
+          <rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/>
+          <rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/>
+          <path d="M11.25 9v4.5M9 11.25h4.5"/>
+        </svg>
+        <span>技能市场</span>
+        <span id="market-badge" class="badge-count" hidden></span>
+      </button>
+
+      <button id="open-access" type="button" class="icon-btn" title="访问令牌设置" aria-label="访问令牌设置">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="5.75" cy="8" r="2.75"/>
+          <path d="M8.5 8H14M11.5 8v2.2M13.5 8v1.6"/>
+        </svg>
+        <span id="auth-dot" class="auth-dot" hidden></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="workbench" class="workbench" data-layout="split" data-sidebar="open">
+    <div id="sidebar-backdrop" class="backdrop" hidden></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="会话及工程管理">
+      <div class="sidebar-top">
+        <button id="open-create" type="button" class="btn btn-primary btn-create">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <line x1="8" y1="3" x2="8" y2="13"/>
+            <line x1="3" y1="8" x2="13" y2="8"/>
+          </svg>
+          <span>新建会话</span>
+        </button>
+        <button id="refresh" type="button" class="icon-btn" title="刷新会话列表" aria-label="刷新会话列表">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.2 8a5.2 5.2 0 1 1-1.35-3.5"/>
+            <polyline points="12.5 2.5 12.5 5.2 9.8 5.2"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="search-field">
+        <svg class="search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5"/>
+          <line x1="10.4" y1="10.4" x2="13.5" y2="13.5"/>
+        </svg>
+        <input id="session-search" type="search" placeholder="搜索会话、SSH 或路径…" aria-label="搜索历史会话" autocomplete="off" spellcheck="false">
+        <button id="clear-search" type="button" class="icon-btn icon-btn-xs search-clear" aria-label="清除搜索" hidden>
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <line x1="4.5" y1="4.5" x2="11.5" y2="11.5"/>
+            <line x1="11.5" y1="4.5" x2="4.5" y2="11.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-section-head">
+        <h2>历史会话</h2>
+        <span id="session-count" class="count-pill">0</span>
+      </div>
+
+      <nav id="sessions" class="session-list" aria-label="会话列表"></nav>
+
+      <div class="sidebar-footer">
+        <button id="sidebar-market-btn" type="button" class="sidebar-foot-btn" hidden>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/>
+            <rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/>
+            <rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/>
+            <path d="M11.25 9v4.5M9 11.25h4.5"/>
+          </svg>
+          <span>技能市场</span>
+        </button>
+        <button id="sidebar-token-btn" type="button" class="sidebar-foot-btn">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="5.75" cy="8" r="2.75"/>
+            <path d="M8.5 8H14M11.5 8v2.2"/>
+          </svg>
+          <span>访问令牌</span>
+        </button>
+      </div>
     </aside>
-    <section class="work-area" aria-label="工作区">
-      <div class="section-heading"><h2>Agent 对话</h2><span id="target"></span></div>
-      <p id="status" role="status" aria-live="polite">正在加载会话</p>
-      <div id="history" aria-label="对话与回执"></div>
-      <form id="send">
-        <label for="message">消息</label>
-        <textarea id="message" rows="3" placeholder="描述电路问题或指定要读取的 cellview" required disabled></textarea>
-        <button id="send-button" disabled>发送</button>
+
+    <div id="resizer-left" class="resizer" role="separator" aria-orientation="vertical" aria-label="调整会话面板宽度" tabindex="0"></div>
+
+    <section id="chat-pane" class="work-area" aria-label="Agent 对话与任务执行">
+      <div class="pane-header">
+        <div class="pane-header-left">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 4.5A2 2 0 0 1 4.5 2.5h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6.5L3.5 14v-2.5h1A2 2 0 0 1 2.5 9.5z"/>
+          </svg>
+          <h2>Agent 对话</h2>
+          <span id="turn-indicator" class="running-pill" hidden>
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>执行中</span>
+          </span>
+        </div>
+        <div class="pane-header-right">
+          <button id="session-id-pill" type="button" class="session-id-pill" title="点击复制会话 ID" hidden></button>
+          <button id="scroll-bottom-btn" type="button" class="icon-btn icon-btn-xs" title="回到底部" aria-label="滚动到最新消息" hidden>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="3" x2="8" y2="12.5"/>
+              <polyline points="4.5 9 8 12.5 11.5 9"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="status-bar" class="status-bar">
+        <p id="status" role="status" aria-live="polite">正在加载会话</p>
+      </div>
+
+      <div id="history" class="history-stream" aria-label="对话与回执"></div>
+
+      <form id="send" class="composer" novalidate>
+        <div class="composer-box">
+          <label for="message" class="sr-only">输入消息</label>
+          <textarea id="message" rows="1" placeholder="描述电路设计任务、仿真指标或指定要读取的 cellview…" required disabled></textarea>
+          <div class="composer-footer">
+            <div class="composer-meta">
+              <span id="composer-context" class="composer-context">未选择会话</span>
+              <button id="miller-demo" type="button" class="btn" disabled>Miller Demo</button>
+              <span id="composer-hint" class="composer-hint">Enter 发送 · Shift+Enter 换行</span>
+            </div>
+            <button id="send-button" type="submit" class="btn btn-primary btn-send" disabled>
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" y1="13" x2="8" y2="3.5"/>
+                <polyline points="4 7.5 8 3.5 12 7.5"/>
+              </svg>
+              <span>发送</span>
+            </button>
+          </div>
+        </div>
       </form>
     </section>
-    <section id="desktop" aria-labelledby="desktop-title">
-      <div class="section-heading">
-        <h2 id="desktop-title">Virtuoso</h2>
-        <button id="desktop-connect" type="button" hidden>连接实时画面</button>
+
+    <div id="resizer-right" class="resizer" role="separator" aria-orientation="vertical" aria-label="调整对话区与 Virtuoso 宽度" tabindex="0"></div>
+
+    <section id="desktop" class="desktop-pane" aria-labelledby="desktop-title">
+      <div class="pane-header desktop-header">
+        <div class="pane-header-left">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="8.5" rx="1.5"/>
+            <path d="M5 6.8h1.5l1-2.1 1.3 4.2 1-2.1H11"/>
+            <line x1="5.5" y1="13.5" x2="10.5" y2="13.5"/>
+            <line x1="8" y1="11" x2="8" y2="13.5"/>
+          </svg>
+          <h2 id="desktop-title">Virtuoso</h2>
+          <span id="desktop-badge" class="vnc-badge" data-state="idle">未选择</span>
+        </div>
+        <div class="pane-header-right desktop-actions">
+          <span id="desktop-target-mini" class="desktop-target-mini" title=""></span>
+          <button id="desktop-connect" type="button" class="btn btn-primary btn-xs" hidden>连接画面</button>
+          <button id="desktop-reload" type="button" class="icon-btn" title="重新加载实时画面" aria-label="重新加载实时画面" hidden>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13.2 8a5.2 5.2 0 1 1-1.35-3.5"/>
+              <polyline points="12.5 2.5 12.5 5.2 9.8 5.2"/>
+            </svg>
+          </button>
+          <button id="desktop-disconnect" type="button" class="icon-btn" title="断开实时画面" aria-label="断开实时画面" hidden>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 3H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13h2"/>
+              <polyline points="10 5 13 8 10 11"/>
+              <line x1="13" y1="8" x2="6.5" y2="8"/>
+            </svg>
+          </button>
+          <button id="desktop-fullscreen" type="button" class="icon-btn" title="放大或全屏显示 Virtuoso" aria-label="切换 Virtuoso 全屏">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 2.5 2.5 2.5 2.5 6"/>
+              <polyline points="10 2.5 13.5 2.5 13.5 6"/>
+              <polyline points="13.5 10 13.5 13.5 10 13.5"/>
+              <polyline points="2.5 10 2.5 13.5 6 13.5"/>
+            </svg>
+          </button>
+          <button id="desktop-collapse" type="button" class="icon-btn" title="折叠 Virtuoso 面板" aria-label="折叠 Virtuoso 面板">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6.5 4 10.5 8 6.5 12"/>
+              <line x1="13" y1="3.5" x2="13" y2="12.5"/>
+            </svg>
+          </button>
+        </div>
       </div>
-      <p id="desktop-status" role="status">选择会话以查看对应的 Virtuoso。</p>
-      <iframe id="desktop-view" title="Virtuoso 实时 VNC" hidden></iframe>
+
+      <div class="desktop-stage">
+        <div id="desktop-empty" class="desktop-empty">
+          <svg class="desktop-illustration" viewBox="0 0 140 88" width="140" height="88" fill="none" aria-hidden="true">
+            <rect x="8" y="8" width="124" height="72" rx="6" stroke="currentColor" stroke-width="1.1" opacity="0.3"/>
+            <path d="M8 24h124" stroke="currentColor" stroke-width="1" opacity="0.22"/>
+            <circle cx="17" cy="16" r="2" fill="currentColor" opacity="0.35"/>
+            <circle cx="25" cy="16" r="2" fill="currentColor" opacity="0.25"/>
+            <circle cx="33" cy="16" r="2" fill="currentColor" opacity="0.2"/>
+            <path d="M26 52h16M42 42v20M47 42v20M47 45h12V36M47 59h12v9" stroke="#5b9cf6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+            <path d="M74 52c4-11 8-11 12 0s8 11 12 0 8-11 12 0" stroke="#3fb9a8" stroke-width="1.35" stroke-linecap="round" opacity="0.75"/>
+            <path d="M74 52h40" stroke="currentColor" stroke-width="0.9" stroke-dasharray="2.5 2.5" opacity="0.3"/>
+          </svg>
+          <p id="desktop-status" role="status" class="desktop-status-text">选择会话以查看对应的 Virtuoso。</p>
+          <p id="desktop-detail" class="desktop-detail-text"></p>
+          <button id="desktop-connect-hero" type="button" class="btn btn-primary" hidden>连接实时画面</button>
+        </div>
+
+        <div id="desktop-error-banner" class="desktop-error-banner" role="alert" hidden>
+          <span id="desktop-error-text">Virtuoso 画面加载出现异常，请检查 noVNC 服务状态。</span>
+          <button id="desktop-retry" type="button" class="btn btn-ghost btn-xs">重试连接</button>
+        </div>
+
+        <iframe id="desktop-view" title="Virtuoso 实时 VNC" hidden></iframe>
+      </div>
     </section>
   </main>
+
+  <!-- 新建会话弹窗 -->
+  <div id="create-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="create-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="create-modal-title">新建设计会话</h2>
+          <p class="modal-subtitle">指定运行环境与模拟电路工程目录</p>
+        </div>
+        <button type="button" class="icon-btn" data-close="create-modal" aria-label="关闭新建会话弹窗">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="4" x2="12" y2="12"/>
+            <line x1="12" y1="4" x2="4" y2="12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="create" class="modal-form">
+        <div class="field">
+          <label for="ssh">SSH 目标</label>
+          <input id="ssh" class="mono-input" placeholder="留空使用本机，例如 eda@10.x.x.x" spellcheck="false" autocomplete="off">
+          <span class="field-hint">为空时直接在当前后端宿主机执行工具。</span>
+        </div>
+        <div class="field">
+          <label for="project">工程目录</label>
+          <input id="project" class="mono-input" placeholder="例如 /home/eda/projects/opamp_110nm" spellcheck="false" autocomplete="off">
+          <span class="field-hint">仅当 SSH 目标与工程目录与当前 VNC 配置一致时，右侧可绑定实时 Virtuoso 画面。</span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="create-modal">取消</button>
+          <button id="create-submit" type="submit" class="btn btn-primary">创建会话</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 访问令牌弹窗 -->
+  <div id="access-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="access-modal-title" hidden>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="access-modal-title">访问令牌验证</h2>
+          <p class="modal-subtitle">当前后端需要 Bearer 令牌以访问会话与工具服务</p>
+        </div>
+        <button id="access-close" type="button" class="icon-btn" data-close="access-modal" aria-label="关闭访问令牌弹窗">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="4" x2="12" y2="12"/>
+            <line x1="12" y1="4" x2="4" y2="12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="access" class="modal-form">
+        <div class="field">
+          <label for="token">访问令牌</label>
+          <div class="password-wrap">
+            <input id="token" class="mono-input" type="password" autocomplete="off" placeholder="输入访问令牌" required>
+            <button id="toggle-token-visibility" type="button" class="icon-btn icon-btn-xs" aria-label="显示或隐藏令牌" title="显示或隐藏令牌">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1.8 8s2.3-4 6.2-4 6.2 4 6.2 4-2.3 4-6.2 4-6.2-4-6.2-4z"/>
+                <circle cx="8" cy="8" r="1.7"/>
+              </svg>
+            </button>
+          </div>
+          <span class="field-hint">令牌仅保存在当前页面内存中，不会写入 URL、日志或浏览器持久化存储。</span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="access-modal">取消</button>
+          <button type="submit" class="btn btn-primary">连接工作台</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 技能市场抽屉 -->
+  <div id="market" class="drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="market-heading" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 id="market-heading">技能市场</h2>
+          <p class="modal-subtitle">管理 Agent 可调用的电路设计与 EDA 技能模块</p>
+        </div>
+        <div class="drawer-header-actions">
+          <button id="refresh-market" type="button" class="icon-btn" title="刷新技能列表" aria-label="刷新技能列表">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13.2 8a5.2 5.2 0 1 1-1.35-3.5"/>
+              <polyline points="12.5 2.5 12.5 5.2 9.8 5.2"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" data-close="market" aria-label="关闭技能市场">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="4" x2="12" y2="12"/>
+              <line x1="12" y1="4" x2="4" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer-toolbar">
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5"/>
+            <line x1="10.4" y1="10.4" x2="13.5" y2="13.5"/>
+          </svg>
+          <input id="market-search" type="search" placeholder="筛选技能名称或描述…" aria-label="筛选技能" autocomplete="off" spellcheck="false">
+        </div>
+        <p id="market-status" role="status" aria-live="polite" class="market-status"></p>
+      </div>
+
+      <div id="market-skills" class="market-skills"></div>
+    </div>
+  </div>
 </body>
 </html>

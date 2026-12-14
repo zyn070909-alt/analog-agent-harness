@@ -1,0 +1,39 @@
+GDS, LVS report, formatted xRC output, and native/simulated evidence SHA-256
+f464148e316efe91f6cce2a3f79476cc13d32a7b062e8aa0166f1a18f0e3018e  basic_opamp.gds
+48aad5d4a5e62484b50345fe924cd7ae37e7436b945cdde5bb271a13b46bf752  lvs.rep
+6d17efd64b3139f3796cda9c84a7020652904bedebd42d37d5236ee9b544805b  pex/basic_opamp.pex.scs
+e36edef5279438609a21a4c29b9021b5aa0e6cc912b9a65f81ebe691c0e45b48  pex/basic_opamp.pex.scs.basic_opamp.pxi
+2ebabd5c3ca4382ce553c9e43c95120cb2c9ea6bbc6b03305ee10fb72ce56ef3  pex/basic_opamp.pex.scs.pex
+7991b2358d64f5ca43f069a19981baa640f3b4c144b82e35755107a08db5efa2  layout-readback.txt
+ed6fbf395c1213a24a4f205ed8edcafb09a340aaf55a0461a6cbfa6093a33b2e  ../AnalogHarnessOpamp_G1hXDs0F/basic_opamp/schematic/sch.oa
+02ec40c6d94cd176b321ea8113f8cf9a1552b82c83303565d216a7ff07b0d453  ../AnalogHarnessOpamp_G1hXDs0F/basic_opamp/layout/layout.oa
+d099c7e1fc46a4e1b05719a14cde56b19bb0d711e289ea4bfda8e4cd12a18572  ../basic-opamp.G1hXDs0F/native-oa/psf/openloop.ac
+501ae0bbe13f6a6825676bf79ba6ab39aadfbe575cafeb474a86a16fc7044451  ../basic-opamp.G1hXDs0F/native-oa/psf/bias.dc
+1abacf0405dacfb9742ae5d44366dbf78914541521fc4d66964142c294b0043d  post/psf/openloop.ac
+12b70a6892c95573472e077d9338a6207f9e64168e27f576c306998f2a9cae57  post/psf/bias.dc
+
+Protected ZYN services
+    PID                  STARTED COMMAND
+ 361246 Tue Dec  8 21:18:58 2026 Xvnc
+ 361473 Tue Dec  8 21:19:14 2026 virtuoso
+ 374728 Tue Dec  8 21:27:31 2026 python3
+ 709936 Fri Dec 11 12:24:02 2026 ic-agent
+ 729392 Fri Dec 11 15:53:04 2026 virtuoso
+http://127.0.0.1:8765/ 200
+http://127.0.0.1:6080/vnc.html 200
+
+Protected inverter read-only checksums
+387c157882ad852a070b7bd39226253d50897ccd9c5c4057312314e6b118cf9d  /home/project/SMIC110MMRF/ZYN/ZYN_BRIDGE_DAY1/inv_fix_KMHIBp/layout/layout.oa
+0547da475c6495aab98e43894e8e330ed09303a205699e8413c35388b6906a05  /home/project/SMIC110MMRF/ZYN/ZYN_BRIDGE_DAY1/inv_fix_KMHIBp/layout/master.tag
+34d6dd3f4570ac3a666c4ca615cffa193109a2638fd6d3c126ae065097154e54  /home/project/SMIC110MMRF/ZYN/ZYN_BRIDGE_DAY1/inv_fix_KMHIBp/layout/thumbnail_128x128.png
+
+Calibre xRC console summaries
+pex/02_extract_rc.log
+xRC Warnings  =  379
+xRC Errors  =  0
+pex/03_write_netlist.log
+--- OUTPUT NETLIST FILE NAME basic_opamp.pex.scs
+--- OUTPUT PARASITIC MODEL FILE NAME basic_opamp.pex.scs.pex
+--- OUTPUT PARASITIC MODEL INSTANCE FILE NAME basic_opamp.pex.scs.basic_opamp.pxi
+xRC Warnings  =  378
+xRC Errors  =  0

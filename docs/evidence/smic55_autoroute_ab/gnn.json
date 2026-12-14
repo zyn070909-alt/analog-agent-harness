@@ -1,0 +1,126 @@
+{
+  "device_count": 6,
+  "gnn_layers": 3,
+  "net_count": 8,
+  "net_parasitic_risks": [
+    {
+      "net": "mirror",
+      "reason": "Drain drives a MOS gate (bias or mirror node)",
+      "recommended_weight": 4.694841868600591,
+      "risk_score": 0.9237104671501476,
+      "sensitive": true
+    },
+    {
+      "net": "vinp",
+      "reason": "MOS gate input or control node",
+      "recommended_weight": 4.256146661004031,
+      "risk_score": 0.8140366652510079,
+      "sensitive": true
+    },
+    {
+      "net": "tail",
+      "reason": "Internal source or drain-to-source connection",
+      "recommended_weight": 2.5828460390462364,
+      "risk_score": 0.39571150976155905,
+      "sensitive": false
+    },
+    {
+      "net": "vss",
+      "reason": "Supply or body reference rail",
+      "recommended_weight": 1.0,
+      "risk_score": 0.0,
+      "sensitive": false
+    },
+    {
+      "net": "vout",
+      "reason": "Shared drain signal or output node",
+      "recommended_weight": 4.053553041115084,
+      "risk_score": 0.763388260278771,
+      "sensitive": true
+    },
+    {
+      "net": "vinn",
+      "reason": "MOS gate input or control node",
+      "recommended_weight": 4.256645621787614,
+      "risk_score": 0.8141614054469036,
+      "sensitive": true
+    },
+    {
+      "net": "ibias",
+      "reason": "Drain drives a MOS gate (bias or mirror node)",
+      "recommended_weight": 4.69451062150705,
+      "risk_score": 0.9236276553767623,
+      "sensitive": true
+    },
+    {
+      "net": "vdd",
+      "reason": "Supply or body reference rail",
+      "recommended_weight": 1.0,
+      "risk_score": 0.0,
+      "sensitive": false
+    }
+  ],
+  "ok": true,
+  "requested_subckt": null,
+  "resolved_subckt": "basic_opamp",
+  "router_hints": {
+    "net_weights": {
+      "ibias": 4.69451062150705,
+      "mirror": 4.694841868600591,
+      "tail": 2.5828460390462364,
+      "vdd": 1.0,
+      "vinn": 4.256645621787614,
+      "vinp": 4.256146661004031,
+      "vout": 4.053553041115084,
+      "vss": 1.0
+    },
+    "sensitive_nets": [
+      "mirror",
+      "vinp",
+      "vout",
+      "vinn",
+      "ibias"
+    ],
+    "symmetry_pairs": [
+      [
+        "vinp",
+        "vinn"
+      ]
+    ]
+  },
+  "scope": "subcircuit",
+  "symmetry_device_pairs": [
+    {
+      "cosine_similarity": 0.9993818735761818,
+      "devices": [
+        "MN1",
+        "MN2"
+      ],
+      "role": "differential_pair",
+      "symmetric_nets": [
+        [
+          "vinp",
+          "vinn"
+        ]
+      ]
+    },
+    {
+      "cosine_similarity": 0.9997002831591568,
+      "devices": [
+        "MP1",
+        "MP2"
+      ],
+      "role": "current_mirror",
+      "symmetric_nets": []
+    },
+    {
+      "cosine_similarity": 0.9994023639588451,
+      "devices": [
+        "MNTAIL",
+        "MNREF"
+      ],
+      "role": "current_mirror",
+      "symmetric_nets": []
+    }
+  ]
+}

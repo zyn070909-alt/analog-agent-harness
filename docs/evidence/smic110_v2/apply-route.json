@@ -1,0 +1,74 @@
+{
+  "detail": {
+    "receipt": {
+      "result": {
+        "cds_lib": "/home/RFRL39/projects/ZYN/cds.lib",
+        "ciw_eval": 3,
+        "ciw_pid": 14502,
+        "daemon_pid": 19377,
+        "daemon_port": 38849,
+        "host": "RFRL39VMMACHINE",
+        "ok": true,
+        "profile": "",
+        "project": "/home/RFRL39/projects/ZYN",
+        "result": "(6 8 6 90 35)",
+        "setup": "/home/RFRL39/.virtuoso-bridge/analog-harness/ciw-jl6g312e/virtuoso_setup.il",
+        "started": false,
+        "user": "RFRL39",
+        "verification": {
+          "cellview": {
+            "cell": "ota_smic110_v2_auto",
+            "library": "ZYN_BRIDGE_DAY1",
+            "view": "layout"
+          },
+          "instances": [
+            {
+              "cell": "n12",
+              "library": "smic11mmrf_1233",
+              "name": "MNREF"
+            },
+            {
+              "cell": "n12",
+              "library": "smic11mmrf_1233",
+              "name": "MNTAIL"
+            },
+            {
+              "cell": "n12",
+              "library": "smic11mmrf_1233",
+              "name": "MN2"
+            },
+            {
+              "cell": "n12",
+              "library": "smic11mmrf_1233",
+              "name": "MN1"
+            },
+            {
+              "cell": "p12",
+              "library": "smic11mmrf_1233",
+              "name": "MP2"
+            },
+            {
+              "cell": "p12",
+              "library": "smic11mmrf_1233",
+              "name": "MP1"
+            }
+          ],
+          "ports": [
+            "ibias",
+            "vdd",
+            "vinn",
+            "vinp",
+            "vout",
+            "vss"
+          ]
+        },
+        "workdir": "/home/RFRL39/.virtuoso-bridge/analog-harness/ciw-jl6g312e"
+      },
+      "status": "ok"
+    }
+  },
+  "evidence": "observation-000001.json",
+  "sequence": 1,
+  "status": "ok",
+  "session_id": "1797043648371256265-30895-0"
+}

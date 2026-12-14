@@ -1,0 +1,9 @@
+* SMIC55 basic_opamp source generated from the saved native OA schematic readback
+.SUBCKT basic_opamp_auto_gnn vinp vinn ibias vout vdd vss
+MN1 mirror vinp tail vss n12ll W=19.685u L=910.00n M=1
+MN2 vout vinn tail vss n12ll W=19.685u L=910.00n M=1
+MNTAIL tail ibias vss vss n12ll W=8u L=500.0n M=1
+MNREF ibias ibias vss vss n12ll W=8u L=500.0n M=1
+MP1 mirror mirror vdd vdd p12ll W=21.87u L=910.00n M=1
+MP2 vout mirror vdd vdd p12ll W=21.87u L=910.00n M=1
+.ENDS basic_opamp_auto_gnn

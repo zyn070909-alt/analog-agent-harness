@@ -1,0 +1,18 @@
+simulator lang=spectre
+parameters w_in=2u l_in=0.50u w_load=6u l_load=0.50u w_tail=6u
+include "/home/project/SMIC110MMRF/ZYN/models/spectre/ms011_ms013s_io33_v1p24_spe.lib" section=tt
+MN1 (mirror vinp tail 0) n12 w=w_in l=l_in m=1
+MN2 (vout vinn tail 0) n12 w=w_in l=l_in m=1
+MP1 (mirror mirror vdd vdd) p12 w=w_load l=l_load m=1
+MP2 (vout mirror vdd vdd) p12 w=w_load l=l_load m=1
+MNTAIL (tail ibias 0 0) n12 w=w_tail l=0.50u m=1
+MNREF (ibias ibias 0 0) n12 w=6u l=0.50u m=1
+VDD (vdd 0) vsource dc=1.2
+VINP (vinp 0) vsource dc=0.65 mag=0.5
+VINN (vinn 0) vsource dc=0.65 mag=0.5 phase=180
+IREF (vdd ibias) isource dc=30u
+CL (vout 0) capacitor c=1p
+simulatorOptions options temp=27
+save vdd vinp vinn ibias vout tail mirror VDD:p
+bias dc
+openloop ac start=1 stop=10G dec=40

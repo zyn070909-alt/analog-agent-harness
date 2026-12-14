@@ -1,0 +1,158 @@
+{
+  "detail": {
+    "receipt": {
+      "result": {
+        "area_um2": 360.1080079999999,
+        "device_count": 6,
+        "min_clearance_achieved_um": 2.001999999999999,
+        "ok": true,
+        "overlap_count": 0,
+        "passive_count": 0,
+        "placements": [
+          {
+            "bbox_um": [
+              -6.0009999999999994,
+              0.0,
+              -1.001,
+              8.0
+            ],
+            "cell": "n12",
+            "name": "MNTAIL",
+            "orientation": "R0",
+            "params": {
+              "fingers": 1.0,
+              "fw": 6e-06,
+              "l": 5e-07
+            },
+            "row": "nmos_bias",
+            "x_um": -3.501,
+            "y_um": 1.0
+          },
+          {
+            "bbox_um": [
+              1.001,
+              0.0,
+              6.0009999999999994,
+              8.0
+            ],
+            "cell": "n12",
+            "name": "MNREF",
+            "orientation": "MY",
+            "params": {
+              "fingers": 1.0,
+              "fw": 6e-06,
+              "l": 5e-07
+            },
+            "row": "nmos_bias",
+            "x_um": 3.501,
+            "y_um": 1.0
+          },
+          {
+            "bbox_um": [
+              -6.0009999999999994,
+              10.001999999999999,
+              -1.001,
+              20.002
+            ],
+            "cell": "n12",
+            "name": "MN1",
+            "orientation": "R0",
+            "params": {
+              "fingers": 1.0,
+              "fw": 8e-06,
+              "l": 5e-07
+            },
+            "row": "nmos_signal",
+            "x_um": -3.501,
+            "y_um": 11.001999999999999
+          },
+          {
+            "bbox_um": [
+              1.001,
+              10.001999999999999,
+              6.0009999999999994,
+              20.002
+            ],
+            "cell": "n12",
+            "name": "MN2",
+            "orientation": "MY",
+            "params": {
+              "fingers": 1.0,
+              "fw": 8e-06,
+              "l": 5e-07
+            },
+            "row": "nmos_signal",
+            "x_um": 3.501,
+            "y_um": 11.001999999999999
+          },
+          {
+            "bbox_um": [
+              -6.0009999999999994,
+              22.003999999999998,
+              -1.001,
+              30.003999999999998
+            ],
+            "cell": "p12",
+            "name": "MP1",
+            "orientation": "R0",
+            "params": {
+              "fingers": 1.0,
+              "fw": 6e-06,
+              "l": 5e-07
+            },
+            "row": "pmos",
+            "x_um": -3.501,
+            "y_um": 23.003999999999998
+          },
+          {
+            "bbox_um": [
+              1.001,
+              22.003999999999998,
+              6.0009999999999994,
+              30.003999999999998
+            ],
+            "cell": "p12",
+            "name": "MP2",
+            "orientation": "MY",
+            "params": {
+              "fingers": 1.0,
+              "fw": 6e-06,
+              "l": 5e-07
+            },
+            "row": "pmos",
+            "x_um": 3.501,
+            "y_um": 23.003999999999998
+          }
+        ],
+        "skill_preview": "; Place on a fresh layout and verify the instantiated PCell envelopes before saving.\nprocedure(icAgentPlaceParamInst(cv pdk name cell x y orient bounds passive params)\n  let((master inst box ll ur center)\n    master=dbOpenCellViewByType(pdk cell \"layout\" \"\" \"r\")\n    unless(master error(\"Cannot open layout master %s/%s\" pdk cell))\n    unwindProtect(\n      progn(\n        params=foreach(mapcar param params\n          let((def kind value)\n            def=dbFindProp(master~>parameters car(param))\n            unless(def error(\"Unknown PCell parameter %s for %s\" car(param) cell))\n            kind=def~>valueType\n            value=cadr(param)\n            case(kind\n              (\"float\" list(car(param) kind value))\n              ((\"int\" \"integer\")\n                unless(value==fix(value) error(\"Expected an integer for %s/%s\" cell car(param)))\n                list(car(param) \"integer\" fix(value)))\n              (\"string\" list(car(param) kind sprintf(nil \"%.17g\" value)))\n              (t error(\"Unsupported numeric parameter %s/%s (%L)\" cell car(param) kind)))))\n        inst=dbCreateParamInst(cv master name list(x y) orient 1 params)\n        unless(inst && inst~>bBox error(\"Cannot place instance %s\" name))\n        when(passive\n          ; Passive PCell origins vary. Center the real box in its reserved slot.\n          center=centerBox(inst~>bBox)\n          inst~>xy=list(x + (x - car(center)) y + (y - cadr(center))))\n        box=inst~>bBox\n        ll=lowerLeft(box)\n        ur=upperRight(box)\n        unless(car(ll)>=car(bounds) && cadr(ll)>=cadr(bounds) &&\n               car(ur)<=caddr(bounds) && cadr(ur)<=cadddr(bounds)\n          error(\"PCell bounds exceed the placement envelope for %s: %L\" name box)))\n      dbClose(master))\n    inst\n  )\n)\nlet((lib cv technology)\n  lib=ddGetObj(\"ZYN_BRIDGE_DAY1\")\n  unless(lib error(\"Target library does not exist\"))\n  when(ddGetObj(\"ZYN_BRIDGE_DAY1\" \"ota_smic110_v2_auto\" \"layout\") error(\"Target layout already exists\"))\n  technology=\"smic11mmrf_1233\"\n  unless(techGetTechLibName(lib)==technology\n    unless(techBindTechFile(lib technology) && techGetTechLibName(lib)==technology\n      error(\"Cannot bind target library to %s\" technology)))\n  cv=dbOpenCellViewByType(\"ZYN_BRIDGE_DAY1\" \"ota_smic110_v2_auto\" \"layout\" \"maskLayout\" \"w\")\n  unless(cv error(\"Cannot open target layout\"))\n  unwindProtect(\n    progn(\n      icAgentPlaceParamInst(cv technology \"MNTAIL\" \"n12\" -3.50099999999999989e0 1.00000000000000000e0 \"R0\"\n        list(-6.00099999999999945e0 0.00000000000000000e0 -1.00099999999999989e0 8.00000000000000000e0) nil list(list(\"fingers\" 1.00000000000000000e0) list(\"fw\" 6.00000000000000015e-6) list(\"l\" 4.99999999999999977e-7)))\n      icAgentPlaceParamInst(cv technology \"MNREF\" \"n12\" 3.50099999999999989e0 1.00000000000000000e0 \"MY\"\n        list(1.00099999999999989e0 0.00000000000000000e0 6.00099999999999945e0 8.00000000000000000e0) nil list(list(\"fingers\" 1.00000000000000000e0) list(\"fw\" 6.00000000000000015e-6) list(\"l\" 4.99999999999999977e-7)))\n      icAgentPlaceParamInst(cv technology \"MN1\" \"n12\" -3.50099999999999989e0 1.10019999999999989e1 \"R0\"\n        list(-6.00099999999999945e0 1.00019999999999989e1 -1.00099999999999989e0 2.00019999999999989e1) nil list(list(\"fingers\" 1.00000000000000000e0) list(\"fw\" 7.99999999999999964e-6) list(\"l\" 4.99999999999999977e-7)))\n      icAgentPlaceParamInst(cv technology \"MN2\" \"n12\" 3.50099999999999989e0 1.10019999999999989e1 \"MY\"\n        list(1.00099999999999989e0 1.00019999999999989e1 6.00099999999999945e0 2.00019999999999989e1) nil list(list(\"fingers\" 1.00000000000000000e0) list(\"fw\" 7.99999999999999964e-6) list(\"l\" 4.99999999999999977e-7)))\n      icAgentPlaceParamInst(cv technology \"MP1\" \"p12\" -3.50099999999999989e0 2.30039999999999978e1 \"R0\"\n        list(-6.00099999999999945e0 2.20039999999999978e1 -1.00099999999999989e0 3.00039999999999978e1) nil list(list(\"fingers\" 1.00000000000000000e0) list(\"fw\" 6.00000000000000015e-6) list(\"l\" 4.99999999999999977e-7)))\n      icAgentPlaceParamInst(cv technology \"MP2\" \"p12\" 3.50099999999999989e0 2.30039999999999978e1 \"MY\"\n        list(1.00099999999999989e0 2.20039999999999978e1 6.00099999999999945e0 3.00039999999999978e1) nil list(list(\"fingers\" 1.00000000000000000e0) list(\"fw\" 6.00000000000000015e-6) list(\"l\" 4.99999999999999977e-7)))\n      unless(dbSave(cv) error(\"Cannot save target layout\")))\n    dbClose(cv))\n  t\n)\n",
+        "symmetry_axis_x_um": 0.0,
+        "symmetry_error_um": 0.0,
+        "symmetry_pairs": [
+          [
+            "MP1",
+            "MP2"
+          ],
+          [
+            "MNTAIL",
+            "MNREF"
+          ],
+          [
+            "MN1",
+            "MN2"
+          ]
+        ],
+        "total_bbox_um": [
+          -6.0009999999999994,
+          0.0,
+          6.0009999999999994,
+          30.003999999999998
+        ]
+      },
+      "status": "ok"
+    }
+  },
+  "evidence": "observation-000001.json",
+  "sequence": 1,
+  "status": "ok",
+  "session_id": "1797043480950741766-27149-0"
+}
