@@ -1613,11 +1613,12 @@ byId("send").onsubmit = event => {
     const message = byId("message").value.trim();
     if (!message || !selected) return;
     status("Agent 正在处理…");
-    const path = "/sessions/" + encodeURIComponent(selected) + "/messages";
+    const resume = message === "/resume";
+    const path = "/sessions/" + encodeURIComponent(selected) + (resume ? "/resume" : "/messages");
     let reply;
     let failure;
     try {
-      const result = await api(path, { message });
+      const result = await api(path, resume ? {} : { message });
       reply = result.reply;
       byId("message").value = "";
       autoResizeTextarea();

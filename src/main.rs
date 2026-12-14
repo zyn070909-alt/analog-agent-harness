@@ -265,6 +265,7 @@ fn chat(target: Target, resume: Option<String>) -> Result<(), String> {
             "/exit" | "/quit" => break,
             "/sessions" => runtime::sessions().map(|value| print_json(&value)),
             "/history" => runtime::history(&id).map(|value| print_json(&value)),
+            "/resume" => runtime::resume(&id).map(|reply| println!("{reply}")),
             _ => match message.strip_prefix("/resume ") {
                 Some(next_id) => runtime::history(next_id.trim()).map(|value| {
                     id = next_id.trim().to_owned();

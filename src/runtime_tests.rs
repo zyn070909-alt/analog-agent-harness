@@ -198,6 +198,45 @@ fn model_executes_tools_and_resumes_from_a_fresh_runtime() {
 }
 
 #[test]
+fn resume_continues_original_turn_without_replaying_a_started_call() {
+    let fixture = Fixture::new();
+    let id = create_in(&fixture.0, None, None).unwrap();
+    let directory = fixture.0.join(id);
+    let mut session = load(&directory).unwrap();
+    session.status = "running".into();
+    session.user_instructions.push("Inspect the workspace".into());
+    session.messages.push(json!({"role": "user", "content": "Inspect the workspace"}));
+    session.messages.push(json!({
+        "role": "assistant", "content": null,
+        "tool_calls": [
+            tool_call("unknown", "sniff", json!({})),
+            tool_call("unstarted", "read_observation", json!({"sequence": 1}))
+        ]
+    }));
+    session.pending = Some(Pending { message: 1, next: 0, started: true });
+    save(&directory, &mut session).unwrap();
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let request = exchange(listener.accept().unwrap().0, reply("Inspection resumed"));
+        let messages = request["messages"].as_array().unwrap();
+        assert_eq!(messages.iter().filter(|message| message["role"] == "user").count(), 1);
+        assert_eq!(messages[messages.len() - 2]["tool_call_id"], "unknown");
+        assert_eq!(messages[messages.len() - 1]["tool_call_id"], "unstarted");
+    });
+    let model = Model::new(&base, "fixture".into(), "fixture-model-secret".into()).unwrap();
+    assert_eq!(resume_turn(&directory, &model).unwrap(), "Inspection resumed");
+    server.join().unwrap();
+
+    let session = load(&directory).unwrap();
+    assert_eq!(session.status, "complete");
+    assert_eq!(session.tool_observations[0].status, "interrupted");
+    assert_eq!(session.tool_observations[1].status, "ok");
+    assert!(resume_turn(&directory, &model).is_err());
+}
+
+#[test]
 fn recovery_indexes_existing_receipt_and_marks_unknown_completion() {
     let fixture = Fixture::new();
     let id = create_in(&fixture.0, None, None).unwrap();
