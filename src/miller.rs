@@ -20,6 +20,61 @@ pub(crate) struct Request {
 pub(crate) fn schema() -> Value {
     json!({"type":"function","function":{"name":"run_miller_closure","description":"For explicit SMIC55 Miller physical optimization requests only. Diagnose the R5 baseline, screen 8 MP3/CC candidates, place and route a fresh OA layout, run LVS, PEX, DRC, Spectre and compare bias. One call performs all stages. Never repeat for a review hold. Requires local lab profile.","parameters":{"type":"object","additionalProperties":false,"required":["min_gain_db","min_ugf_hz","min_pm_deg","target_vout_range"],"properties":{"min_gain_db":{"type":"number"},"min_ugf_hz":{"type":"number"},"min_pm_deg":{"type":"number"},"target_vout_range":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}}}}})
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Candidate {
+    mp3_width_um: f64,
+    compensation_length_um: f64,
+}
+
+pub(crate) fn demo_tools() -> [Value; 2] {
+    [
+        json!({"type":"function","function":{"name":"inspect_miller_baseline",
+            "description":"Read the configured Miller baseline and target checks. Use before choosing a candidate for the Miller design demo.",
+            "parameters":schema()["function"]["parameters"]}}),
+        json!({"type":"function","function":{"name":"simulate_miller_candidate",
+            "description":"Evaluate one model-selected Miller candidate in a fresh Spectre pre-layout run. Returns measured metrics. Use those metrics to choose the next candidate.",
+            "parameters":{"type":"object","additionalProperties":false,
+                "required":["mp3_width_um","compensation_length_um"],
+                "properties":{"mp3_width_um":{"type":"number","minimum":35,"maximum":46},
+                    "compensation_length_um":{"type":"number","minimum":15,"maximum":30}}}}}),
+    ]
+}
+
+pub(crate) fn inspect_baseline(ssh: Option<&str>, project: Option<&str>, a: Request) -> Result<Value> {
+    let (_, profile) = bound_profile(ssh, project)?;
+    let mut input: Value = serde_json::from_str(&read(&profile.join("base.json"))?)
+        .map_err(|e| e.to_string())?;
+    input["min_gain_db"] = json!(a.min_gain_db);
+    input["min_ugf_hz"] = json!(a.min_ugf_hz);
+    input["min_pm_deg"] = json!(a.min_pm_deg);
+    input["target_vout_range"] = json!(a.target_vout_range);
+    let result = sim::diagnose_postlayout(ssh, project, decode(input)?)?;
+    require(result["ok"] == true, "Baseline simulation invalid")?;
+    Ok(json!({"metrics":result["metrics"],"checks":result["target_checks"],
+        "evaluation":"baseline_post_layout"}))
+}
+
+pub(crate) fn simulate_candidate(ssh: Option<&str>, project: Option<&str>, a: Candidate) -> Result<Value> {
+    bound_profile(ssh, project)?;
+    let w = a.mp3_width_um;
+    let l = a.compensation_length_um;
+    require((35.0..=46.0).contains(&w) && (15.0..=30.0).contains(&l), "Candidate outside template envelope")?;
+    let result = simulate_pre(ssh, project, w, l)?;
+    require(result["ok"] == true, "Candidate Spectre simulation failed")?;
+    Ok(json!({"candidate_id":result["run_dir"],"run_dir":result["run_dir"],
+        "evaluation":"candidate_pre_layout","mp3_width_um":w,"compensation_length_um":l,
+        "metrics":result["metrics"],"warnings":result["warnings"]}))
+}
+
+fn simulate_pre(ssh: Option<&str>, project: Option<&str>, w: f64, l: f64) -> Result<Value> {
+    sim::run_spectre_sim(ssh, project, decode(json!({
+        "mode":"dc_ac_opamp",
+        "netlist_path":"ic_agent_runs/zyn_miller_selfhealed_r3/work/pre_cand.scs",
+        "param_overrides":{"mp3w":format!("{w}u"),"cclf":format!("{l}u"),"ccnf":"220"}
+    }))?)
+}
+
 fn decode<T: serde::de::DeserializeOwned>(v: Value) -> Result<T> {
     serde_json::from_value(v).map_err(|e| e.to_string())
 }
@@ -193,13 +248,7 @@ impl Run {
                 && pins("readback")? == before,
             "OA readback mismatch",
         )?;
-        let pre = sim::run_spectre_sim(
-            None,
-            project,
-            decode(
-                json!({"mode":"dc_ac_opamp","netlist_path":"ic_agent_runs/zyn_miller_selfhealed_r3/work/pre_cand.scs","param_overrides":{"mp3w":format!("{w}u"),"cclf":format!("{l}u"),"ccnf":"220"}}),
-            )?,
-        )?;
+        let pre = simulate_pre(None, project, w, l)?;
         self.record("pre", &pre)?;
         require(pre["ok"] == true, "Pre-layout simulation failed")?;
         let cdl = dir.join("source.cdl");
@@ -280,7 +329,7 @@ impl Run {
         Ok(result)
     }
 }
-pub(crate) fn run(ssh: Option<&str>, project: Option<&str>, args: Request) -> Result<Value> {
+fn bound_profile(ssh: Option<&str>, project: Option<&str>) -> Result<(PathBuf, PathBuf)> {
     let root = eda::project_root(ssh, project)?;
     let profile = PathBuf::from(
         std::env::var_os("IC_AGENT_MILLER_PROFILE").ok_or("Miller profile disabled")?,
@@ -290,6 +339,11 @@ pub(crate) fn run(ssh: Option<&str>, project: Option<&str>, args: Request) -> Re
             && read(&profile.join("project"))?.trim() == root.to_str().unwrap_or(""),
         "Profile/project mismatch",
     )?;
+    Ok((root, profile))
+}
+
+pub(crate) fn run(ssh: Option<&str>, project: Option<&str>, args: Request) -> Result<Value> {
+    let (root, profile) = bound_profile(ssh, project)?;
     let dir = eda::run_dir(&root, "miller")?;
     let cell = format!(
         "ma_{}",

@@ -958,7 +958,9 @@ fn tools(opamp_installed: bool) -> Value {
         }));
     }
     if std::env::var_os("IC_AGENT_MILLER_PROFILE").is_some() {
-        tools.as_array_mut().unwrap().push(crate::miller::schema());
+        let tools = tools.as_array_mut().unwrap();
+        tools.push(crate::miller::schema());
+        tools.extend(crate::miller::demo_tools());
     }
     tools
 }
@@ -1398,6 +1400,12 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
     let ssh = session.ssh.as_deref();
     let project = session.project.as_deref();
     let result = match function["name"].as_str() {
+        Some("inspect_miller_baseline") => {
+            parse_args(arguments).and_then(|a| crate::miller::inspect_baseline(ssh, project, a))
+        }
+        Some("simulate_miller_candidate") => {
+            parse_args(arguments).and_then(|a| crate::miller::simulate_candidate(ssh, project, a))
+        }
         Some("run_miller_closure") => {
             parse_args(arguments).and_then(|a| crate::miller::run(ssh, project, a))
         }
