@@ -1406,6 +1406,21 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
         Some("simulate_miller_candidate") => {
             parse_args(arguments).and_then(|a| crate::miller::simulate_candidate(ssh, project, a))
         }
+        Some("build_miller_layout") => parse_args::<ObservationArgs>(arguments)
+            .and_then(|a| stage_result(directory, session, a.sequence, "simulate_miller_candidate"))
+            .and_then(|pre| crate::miller::build_candidate(ssh, project, &pre)),
+        Some("extract_miller_layout") => parse_args::<ObservationArgs>(arguments)
+            .and_then(|a| stage_result(directory, session, a.sequence, "build_miller_layout"))
+            .and_then(|layout| crate::miller::extract_candidate(ssh, project, &layout)),
+        Some("simulate_miller_extracted") => (|| {
+            let mut input = parse_args::<serde_json::Map<String, Value>>(arguments)?;
+            let sequence = input.remove("sequence").and_then(|value| value.as_u64())
+                .and_then(|value| usize::try_from(value).ok()).ok_or("Missing extraction sequence")?;
+            let targets = serde_json::from_value(Value::Object(input))
+                .map_err(|_| "Invalid post-layout targets")?;
+            let extracted = stage_result(directory, session, sequence, "extract_miller_layout")?;
+            crate::miller::verify_candidate(ssh, project, &extracted, targets)
+        })(),
         Some("run_miller_closure") => {
             parse_args(arguments).and_then(|a| crate::miller::run(ssh, project, a))
         }
@@ -1569,6 +1584,15 @@ fn load_observation(directory: &Path, session: &Session, sequence: usize) -> Res
         .ok_or("No observation has that sequence in this session.")?;
     read_json(&directory.join(&record.evidence))?
         .ok_or_else(|| "The recorded observation file is missing.".into())
+}
+
+fn stage_result(directory: &Path, session: &Session, sequence: usize, tool: &str) -> Result<Value> {
+    let record = sequence.checked_sub(1).and_then(|index| session.tool_observations.get(index));
+    if !record.is_some_and(|record| record.tool == tool && record.status == "ok") {
+        return Err(format!("Use the sequence of a successful {tool} observation."));
+    }
+    let receipt = load_observation(directory, session, sequence)?;
+    Ok(receipt["result"].clone())
 }
 
 fn parse_args<T: serde::de::DeserializeOwned>(arguments: &str) -> Result<T> {

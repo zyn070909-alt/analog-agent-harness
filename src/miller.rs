@@ -27,7 +27,7 @@ pub(crate) struct Candidate {
     compensation_length_um: f64,
 }
 
-pub(crate) fn demo_tools() -> [Value; 2] {
+pub(crate) fn demo_tools() -> [Value; 5] {
     [
         json!({"type":"function","function":{"name":"inspect_miller_baseline",
             "description":"Read the configured Miller baseline and target checks. Use before choosing a candidate for the Miller design demo.",
@@ -38,7 +38,22 @@ pub(crate) fn demo_tools() -> [Value; 2] {
                 "required":["mp3_width_um","compensation_length_um"],
                 "properties":{"mp3_width_um":{"type":"number","minimum":35,"maximum":46},
                     "compensation_length_um":{"type":"number","minimum":15,"maximum":30}}}}}),
+        stage_tool("build_miller_layout", "Build and read back a fresh Virtuoso OA layout from a successful pre-layout candidate observation.", false),
+        stage_tool("extract_miller_layout", "Run LVS and PEX on a successful build_miller_layout observation.", false),
+        stage_tool("simulate_miller_extracted", "Simulate a successful extract_miller_layout observation and evaluate post-layout targets.", true),
     ]
+}
+
+fn stage_tool(name: &str, description: &str, targets: bool) -> Value {
+    let mut parameters = if targets {
+        schema()["function"]["parameters"].clone()
+    } else {
+        json!({"type":"object","additionalProperties":false,"required":[],"properties":{}})
+    };
+    parameters["properties"]["sequence"] = json!({"type":"integer","minimum":1,
+        "description":"Observation sequence number of the prerequisite tool result in this session."});
+    parameters["required"].as_array_mut().unwrap().push(json!("sequence"));
+    json!({"type":"function","function":{"name":name,"description":description,"parameters":parameters}})
 }
 
 pub(crate) fn inspect_baseline(ssh: Option<&str>, project: Option<&str>, a: Request) -> Result<Value> {
@@ -162,6 +177,29 @@ impl Run {
         let opt = optimizer::optimize_circuit_params(None, project, decode(search)?)?;
         self.record("screen", &opt)?;
         let (w, l) = dimensions(&opt)?;
+        let layout = self.build(root, w, l)?;
+        let pre = simulate_pre(None, project, w, l)?;
+        self.record("pre", &pre)?;
+        require(pre["ok"] == true, "Pre-layout simulation failed")?;
+        let cal = self.extract(root, &layout)?;
+        self.check_drc(root, &cal)?;
+        let (post, pex) = self.simulate_post(root, &cal)?;
+        diag["pre_dir"] = pre["run_dir"].clone();
+        diag["post_dir"] = post["run_dir"].clone();
+        diag["layout_cell"] = json!(c);
+        diag["drc_summary"] = json!(eda::relative(root, &dir.join("drc_CAL.SUM")));
+        diag["pex_dir"] = json!(eda::relative(root, pex.parent().unwrap()));
+        let report = sim::diagnose_postlayout(None, project, decode(diag)?)?;
+        self.record("diagnosis", &report)?;
+        let result = json!({"ok":true,"cell":c,"run_dir":eda::relative(root,dir),"screening_trials":opt["trials_run"],"best_params_um":opt["best_params"],"screen_pass":opt["criteria_met"],"baseline_metrics":base["metrics"],"pre":pre["metrics"],"post":report["metrics"],"warnings":[pre["warnings"],post["warnings"]],"lvs":cal["lvs"]["result"],"pex":cal["pex"],"post_pass":report["targets_met"],"checks":report["target_checks"],"review":report["candidate_review"],"promoted":false,"signoff":false});
+        self.record("summary", &result)?;
+        Ok(result)
+    }
+
+    fn build(&self, root: &Path, w: f64, l: f64) -> Result<Value> {
+        let project = root.to_str();
+        let c = &self.cell;
+        let dir = &self.dir;
         let lib = "AnalogHarnessOpamp_G1hXDs0F";
         let view = [lib.to_owned(), c.clone(), "layout".into()];
         let apply = |key: &str, code: String| -> Result<Value> {
@@ -248,22 +286,28 @@ impl Run {
                 && pins("readback")? == before,
             "OA readback mismatch",
         )?;
-        let pre = simulate_pre(None, project, w, l)?;
-        self.record("pre", &pre)?;
-        require(pre["ok"] == true, "Pre-layout simulation failed")?;
         let cdl = dir.join("source.cdl");
         eda::write(
             &cdl,
-            &self
-                .template("source.cdl")?
+            &self.template("source.cdl")?
                 .replace("W=40u", &format!("W={w}u"))
                 .replace("lf=20u", &format!("lf={l}u")),
         )?;
+        Ok(json!({"cell":c,"library":lib,"layout_run":eda::relative(root,dir),
+            "mp3_width_um":w,"compensation_length_um":l,"source_cdl":eda::relative(root,&cdl),
+            "verified_readback":true}))
+    }
+
+    fn extract(&self, root: &Path, layout: &Value) -> Result<Value> {
+        let project = root.to_str();
+        let c = &self.cell;
+        let lib = &layout["library"];
+        let cdl = &layout["source_cdl"];
         let cal = eda::run_calibre_flow(
             None,
             project,
             decode(
-                json!({"library":lib,"cell":c,"source_cdl":eda::relative(root,&cdl),"stages":["lvs","pex"],"timeout_secs":300}),
+                json!({"library":lib,"cell":c,"source_cdl":cdl,"stages":["lvs","pex"],"timeout_secs":300}),
             )?,
         )?;
         self.record("calibre", &cal)?;
@@ -273,6 +317,12 @@ impl Run {
                 && cal["ok"] == true,
             "LVS or extraction failed",
         )?;
+        Ok(cal)
+    }
+
+    fn check_drc(&self, root: &Path, cal: &Value) -> Result<()> {
+        let c = &self.cell;
+        let dir = &self.dir;
         let gds = eda::input(root, Path::new(cal["gds_path"].as_str().ok_or("No GDS")?))?;
         fs::copy(gds, dir.join("layout.gds")).map_err(|e| e.to_string())?;
         let mut deck = fs::read(self.profile.join("run.drc")).map_err(|e| e.to_string())?;
@@ -295,6 +345,13 @@ impl Run {
             )? == 0,
             "DRC execution failed",
         )?;
+        Ok(())
+    }
+
+    fn simulate_post(&self, root: &Path, cal: &Value) -> Result<(Value, PathBuf)> {
+        let project = root.to_str();
+        let c = &self.cell;
+        let dir = &self.dir;
         let pex = eda::input(
             root,
             Path::new(cal["pex"]["netlist_path"].as_str().ok_or("Missing PEX")?),
@@ -317,16 +374,7 @@ impl Run {
         )?;
         self.record("post", &post)?;
         require(post["ok"] == true, "Post-layout simulation failed")?;
-        diag["pre_dir"] = pre["run_dir"].clone();
-        diag["post_dir"] = post["run_dir"].clone();
-        diag["layout_cell"] = json!(c);
-        diag["drc_summary"] = json!(eda::relative(root, &dir.join("drc_CAL.SUM")));
-        diag["pex_dir"] = json!(eda::relative(root, pex.parent().unwrap()));
-        let report = sim::diagnose_postlayout(None, project, decode(diag)?)?;
-        self.record("diagnosis", &report)?;
-        let result = json!({"ok":true,"cell":c,"run_dir":eda::relative(root,dir),"screening_trials":opt["trials_run"],"best_params_um":opt["best_params"],"screen_pass":opt["criteria_met"],"baseline_metrics":base["metrics"],"pre":pre["metrics"],"post":report["metrics"],"warnings":[pre["warnings"],post["warnings"]],"lvs":cal["lvs"]["result"],"pex":cal["pex"],"post_pass":report["targets_met"],"checks":report["target_checks"],"review":report["candidate_review"],"promoted":false,"signoff":false});
-        self.record("summary", &result)?;
-        Ok(result)
+        Ok((post, pex))
     }
 }
 fn bound_profile(ssh: Option<&str>, project: Option<&str>) -> Result<(PathBuf, PathBuf)> {
@@ -344,19 +392,77 @@ fn bound_profile(ssh: Option<&str>, project: Option<&str>) -> Result<(PathBuf, P
 
 pub(crate) fn run(ssh: Option<&str>, project: Option<&str>, args: Request) -> Result<Value> {
     let (root, profile) = bound_profile(ssh, project)?;
-    let dir = eda::run_dir(&root, "miller")?;
-    let cell = format!(
-        "ma_{}",
-        dir.file_name()
-            .unwrap()
-            .to_string_lossy()
-            .split('_')
-            .nth(1)
-            .unwrap()
-    );
-    let run = Run { dir, cell, profile };
+    let run = new_run(&root, profile)?;
     run.flow(&root, args)
         .map_err(|e| format!("{}: {e}", run.dir.display()))
+}
+
+fn new_run(root: &Path, profile: PathBuf) -> Result<Run> {
+    let dir = eda::run_dir(root, "miller")?;
+    let cell = format!("ma_{}", dir.file_name().unwrap().to_string_lossy().split('_').nth(1).unwrap());
+    Ok(Run { dir, cell, profile })
+}
+
+fn layout_run(root: &Path, profile: PathBuf, result: &Value) -> Result<Run> {
+    let cdl = result["source_cdl"].as_str().ok_or("Missing layout source CDL")?;
+    let dir = eda::input(root, Path::new(cdl))?.parent().ok_or("Missing layout run directory")?.to_owned();
+    let cell = result["cell"].as_str().ok_or("Missing layout cell")?.to_owned();
+    Ok(Run { dir, cell, profile })
+}
+
+pub(crate) fn build_candidate(ssh: Option<&str>, project: Option<&str>, pre: &Value) -> Result<Value> {
+    let (root, profile) = bound_profile(ssh, project)?;
+    let candidate: Candidate = decode(json!({"mp3_width_um":pre["mp3_width_um"],
+        "compensation_length_um":pre["compensation_length_um"]}))?;
+    let run = new_run(&root, profile)?;
+    let mut result = run.build(&root, candidate.mp3_width_um, candidate.compensation_length_um)
+        .map_err(|e| format!("{}: {e}", run.dir.display()))?;
+    result["pre_run"] = pre["run_dir"].clone();
+    Ok(result)
+}
+
+pub(crate) fn extract_candidate(ssh: Option<&str>, project: Option<&str>, layout: &Value) -> Result<Value> {
+    let (root, profile) = bound_profile(ssh, project)?;
+    let run = layout_run(&root, profile, layout)?;
+    let _lock = stage_lock(&run.dir)?;
+    let receipt = run.dir.join("calibre.json");
+    let cal = match crate::runtime::read_json::<Value>(&receipt)? {
+        Some(cal) if cal["ok"] == true && cal["lvs"]["result"] == "CORRECT"
+            && cal["pex"]["extraction_lvs"] == "CORRECT" => cal,
+        _ => run.extract(&root, layout)?,
+    };
+    Ok(json!({"layout":layout,"lvs":cal["lvs"]["result"],"pex_netlist":cal["pex"]["netlist_path"]}))
+}
+
+fn stage_lock(dir: &Path) -> Result<fs::File> {
+    let file = fs::OpenOptions::new().create(true).truncate(false).read(true).write(true)
+        .open(dir.join("pipeline.lock")).map_err(|e| e.to_string())?;
+    file.try_lock().map_err(|e| format!("Layout stage is locked: {e}"))?;
+    Ok(file)
+}
+
+pub(crate) fn verify_candidate(ssh: Option<&str>, project: Option<&str>, extracted: &Value, targets: Request) -> Result<Value> {
+    let (root, profile) = bound_profile(ssh, project)?;
+    let layout = &extracted["layout"];
+    let run = layout_run(&root, profile, layout)?;
+    let _lock = stage_lock(&run.dir)?;
+    let (post, pex) = run.simulate_post(&root, &json!({"pex":{"netlist_path":extracted["pex_netlist"]}}))?;
+    let mut input: Value = serde_json::from_str(&run.template("base.json")?).map_err(|e| e.to_string())?;
+    input["min_gain_db"] = json!(targets.min_gain_db);
+    input["min_pm_deg"] = json!(targets.min_pm_deg);
+    input["min_ugf_hz"] = json!(targets.min_ugf_hz);
+    input["target_vout_range"] = json!(targets.target_vout_range);
+    input["pre_dir"] = layout["pre_run"].clone();
+    input["post_dir"] = post["run_dir"].clone();
+    input["pex_dir"] = json!(eda::relative(&root, pex.parent().unwrap()));
+    input["layout_cell"] = Value::Null;
+    input["drc_summary"] = Value::Null;
+    let report = sim::diagnose_postlayout(ssh, project, decode(input)?)?;
+    require(report["ok"] == true, "Post-layout measurements invalid")?;
+    run.record("diagnosis", &report)?;
+    Ok(json!({"cell":run.cell,"layout_run":layout["layout_run"],"post_run":post["run_dir"],
+        "lvs":extracted["lvs"],"metrics":report["metrics"],"checks":report["target_checks"],
+        "targets_met":report["targets_met"],"review":report["candidate_review"],"signoff":false}))
 }
 #[test]
 fn ordered_ports() {
