@@ -148,6 +148,8 @@ struct Objective {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Args {
+    fixed_pex: Option<String>,
+    device_bindings: Option<BTreeMap<String, String>>,
     netlist_path: String,
     parameters: Vec<Parameter>,
     constraints: Vec<Constraint>,
@@ -506,7 +508,29 @@ pub(crate) fn optimize_circuit_params(
     project: Option<&str>,
     args: Args,
 ) -> Result<Value> {
-    optimize_with_spectre(args, |trial| run_spectre_sim(ssh, project, trial))
+    match (args.fixed_pex.clone(), args.device_bindings.clone()) {
+        (None, None) => optimize_with_spectre(args, |trial| run_spectre_sim(ssh, project, trial)),
+        (Some(pex), Some(map)) => {
+            if map.len() != args.parameters.len()
+                || map.values().collect::<BTreeSet<_>>().len() != map.len()
+                || args
+                    .parameters
+                    .iter()
+                    .any(|p| !map.contains_key(&p.name) || p.min <= 0. || p.unit != "u")
+            {
+                return Err("Use unique instance.field bindings and positive sizes in u".into());
+            }
+            let mut result = optimize_with_spectre(args, |trial| {
+                crate::spectre_tools::sensitivity(ssh, project, trial, &pex, &map)
+            })?;
+            result["screening_only"] = json!(true);
+            result["requires_new_layout_and_extraction"] = json!(true);
+            result["device_bindings"] = json!(map);
+            result["fixed_pex"] = json!(pex);
+            Ok(result)
+        }
+        _ => Err("Provide fixed_pex and device_bindings together".into()),
+    }
 }
 
 fn optimize_with_spectre(
@@ -568,6 +592,8 @@ pub(crate) fn tool_schema() -> Value {
                 "type": "object", "additionalProperties": false,
                 "required": ["netlist_path", "parameters", "constraints"],
                 "properties": {
+                    "fixed_pex":{"type":"string","description":"Screening only. Extracted .pex.scs; use __IC_AGENT_PEX__ as first project include. Parasitics and diffusion remain fixed. Rebuild and extract before accepting."},
+                    "device_bindings":{"type":"object","additionalProperties":{"type":"string"},"description":"Map each parameter to unique instance.field, e.g. MP3.w or XCC.lf. Positive dimensions in u only."},
                     "netlist_path": {"type": "string", "minLength": 1, "description": "Relative project path to a Spectre .scs testbench."},
                     "parameters": {"type": "array", "minItems": 1, "items": {
                         "type": "object", "additionalProperties": false, "required": ["name", "min", "max", "initial"],

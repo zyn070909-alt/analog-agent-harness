@@ -1,7 +1,7 @@
 use crate::skills::{self, BASIC_OPAMP};
 use crate::workspace_tools::Workspace;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashSet};
 use std::env;
 use std::fs::{self, File, OpenOptions, TryLockError};
@@ -723,6 +723,10 @@ fn tools(opamp_installed: bool) -> Value {
                 "description": "Read Calibre xRC parasitics and Spectre ASCII DC/AC evidence. Report measured metrics and shortfalls against targets, rank nets by incident capacitance, and measure supply and mirror drops where subnodes were saved.",
                 "parameters": {"type": "object", "additionalProperties": false, "required": ["pex_dir", "post_dir"], "properties": {
                     "pex_dir": {"type": "string", "description": "Relative project directory containing Calibre .dist or .pex.scs and associated .pex and .pxi files."},
+                    "pre_dir":{"type":"string","description":"Matching pre-layout Spectre run directory for bias comparison."},
+                    "max_bias_shift_v":{"type":"number","minimum":0,"description":"Optional absolute output shift threshold in volts."},
+                    "layout_cell":{"type":"string","description":"Cell matching the .pex.scs filename and DRC primary."},
+                    "drc_summary":{"type":"string","description":"Relative Calibre DRC summary path, paired with layout_cell."},
                     "post_dir": {"type": "string", "description": "Relative project directory with spectre.log and ASCII bias.dc under psf/ or directly in the directory."},
                     "min_gain_db": {"type": "number", "description": "Minimum low-frequency differential gain in dB, from ASCII openloop.ac."},
                     "min_ugf_hz": {"type": "number", "description": "Minimum unity-gain frequency in Hz, from ASCII openloop.ac."},
@@ -948,6 +952,9 @@ fn tools(opamp_installed: bool) -> Value {
             }
         }));
     }
+    if std::env::var_os("IC_AGENT_MILLER_PROFILE").is_some() {
+        tools.as_array_mut().unwrap().push(crate::miller::schema());
+    }
     tools
 }
 
@@ -979,7 +986,12 @@ fn redact_value(value: &mut Value, key: &str) {
     }
 }
 
-fn context(session: &Session, installed: &skills::Installed, key: &str, budget: usize) -> Vec<Value> {
+fn context(
+    session: &Session,
+    installed: &skills::Installed,
+    key: &str,
+    budget: usize,
+) -> Vec<Value> {
     let target = json!({"ssh": session.ssh, "project": session.project});
     let mut system = format!(
         "You are an analog IC engineering assistant. The fixed execution target is {target}. \
@@ -988,7 +1000,7 @@ fn context(session: &Session, installed: &skills::Installed, key: &str, budget: 
          In local bound projects, use list_dir, read_file, search_files, and write_file for workspace files. \
          Use run_shell for commands scoped to the task, starting in the project. \
          For read-only requests, use only commands that do not modify files. \
-         run_calibre_flow, run_spectre_compare, run_spectre_sim and optimize_circuit_params read existing design inputs and write evidence in fresh ic_agent_runs directories. diagnose_postlayout reads an existing Calibre and Spectre result without running EDA tools. \
+         run_calibre_flow, run_spectre_compare, run_spectre_sim and optimize_circuit_params read existing design inputs and write evidence in fresh ic_agent_runs directories. For post-layout optimization use candidate_review.next_actions, compare pre/post bias before resizing, and never equate targets_met with signoff. diagnose_postlayout reads an existing Calibre and Spectre result without running EDA tools. \
          For a requested comparison, use pex.netlist_path whenever extraction succeeds, even if DRC reports core violations. \
          Prefer virtuoso_copy_cellview and virtuoso_set_instance_params for copying OA and editing instance parameters. \
          Use parse_paper_spec to extract reported specs and draft a starter CDL for human topology review. \
@@ -1359,6 +1371,9 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
     let ssh = session.ssh.as_deref();
     let project = session.project.as_deref();
     let result = match function["name"].as_str() {
+        Some("run_miller_closure") => {
+            parse_args(arguments).and_then(|a| crate::miller::run(ssh, project, a))
+        }
         Some("parse_paper_spec") => {
             parse_args(arguments).and_then(|args| crate::paper_spec::run(ssh, project, args))
         }

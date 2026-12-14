@@ -39,6 +39,10 @@ pub(crate) struct SimArgs {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct DiagnosisArgs {
+    pre_dir: Option<String>,
+    max_bias_shift_v: Option<f64>,
+    drc_summary: Option<String>,
+    layout_cell: Option<String>,
     pex_dir: String,
     post_dir: String,
     min_gain_db: Option<f64>,
@@ -437,6 +441,93 @@ fn direct_voltage(volts: &Voltages, net: &str) -> Option<f64> {
     volts
         .iter()
         .find_map(|(name, &value)| name.eq_ignore_ascii_case(net).then_some(value))
+}
+
+fn patch_device(text: &str, device: &str, field: &str, value: &str) -> Result<String> {
+    if !valid_parameter_name(device) || !matches!(field, "w" | "l" | "lf") {
+        return Err("Expected an instance and w, l or lf".into());
+    }
+    let mut out = String::new();
+    let mut hits = 0;
+    let mut count = 0;
+    let mut active = false;
+    for line in text.split_inclusive('\n') {
+        if !active && line.split_whitespace().next() == Some(device) {
+            active = true;
+            count += 1;
+        }
+        if active {
+            for part in line.split_inclusive(char::is_whitespace) {
+                let token = part.trim_end();
+                if let Some(old) = token.strip_prefix(&format!("{field}=")) {
+                    if !old.parse::<f64>().is_ok_and(|x| x.is_finite() && x > 0.) {
+                        return Err("Expected a positive SI literal in extracted device".into());
+                    }
+                    hits += 1;
+                    out.push_str(&format!("{field}={value}{}", &part[token.len()..]));
+                } else {
+                    out.push_str(part);
+                }
+            }
+            active = line.trim_end().ends_with('\\');
+        } else {
+            out.push_str(line);
+        }
+    }
+    if count != 1 || hits != 1 || active {
+        return Err(format!(
+            "Ambiguous or absent extracted parameter {device}.{field}"
+        ));
+    }
+    Ok(out)
+}
+
+pub(crate) fn sensitivity(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    mut args: SimArgs,
+    pex: &str,
+    bindings: &BTreeMap<String, String>,
+) -> Result<Value> {
+    let params = args
+        .param_overrides
+        .take()
+        .ok_or("Missing trial parameters")?;
+    validate_overrides(&params)?;
+    args.pex_netlist_path = Some(pex.to_owned());
+    let original = read(&input(&project_root(ssh, project)?, Path::new(pex))?)?;
+    let first = original
+        .lines()
+        .find(|l| l.trim_start().starts_with("subckt "))
+        .ok_or("Expected Spectre subckt")?
+        .to_owned();
+    run_spectre_sim_with(ssh, project, args, |dir, log, end, bin, argv| {
+        let path = dir.join("include_1.net");
+        let mut deck = read(&path)?;
+        if !deck.lines().any(|line| line == first) {
+            return Err("PEX must be first project-local include".into());
+        }
+        for (name, value) in params {
+            let (device, field) = bindings
+                .get(&name)
+                .and_then(|v| v.split_once('.'))
+                .ok_or("Missing instance.field binding")?;
+            deck = patch_device(&deck, device, field, &value)?;
+        }
+        write(&path, &deck)?;
+        execute(dir, log, end, bin, argv)
+    })
+}
+#[test]
+fn fixed_pex_targets_exact_device() {
+    let s = "MP30 (a b c d) p w=1e-6\nMP3 (a b c d) p \\\n l=1e-6 w=4.6e-05\n";
+    assert_eq!(
+        patch_device(s, "MP3", "w", "40u").unwrap(),
+        s.replace("4.6e-05", "40u")
+    );
+    assert!(patch_device(s, "MP", "w", "40u").is_err());
+    assert!(patch_device(&s.repeat(2), "MP3", "w", "40u").is_err());
+    assert!(patch_device(s, "MP3", "m", "2").is_err());
 }
 
 pub(crate) fn run_spectre_sim(
@@ -1025,6 +1116,110 @@ fn operating_point(bias: &Bias, range: [f64; 2], vdd: f64) -> Value {
     })
 }
 
+fn drc_count(text: &str, cell: &str) -> Result<u64> {
+    let field = |key: &str| {
+        text.lines()
+            .filter_map(|l| l.trim().strip_prefix(key).map(str::trim))
+            .collect::<Vec<_>>()
+    };
+    if field("Layout Primary Cell:") != [cell] || cell.is_empty() {
+        return Err("Missing or mismatched DRC cell".into());
+    }
+    let counts = field("TOTAL DRC Results Generated:");
+    let [line] = counts.as_slice() else {
+        return Err("Missing or ambiguous DRC total".into());
+    };
+    line.split_whitespace()
+        .next()
+        .and_then(|x| x.parse().ok())
+        .ok_or("Invalid DRC total".into())
+}
+
+fn next_steps(
+    checks: &Value,
+    pre: Option<f64>,
+    post: Option<f64>,
+    range: [f64; 2],
+    limit: Option<f64>,
+    drc: Option<u64>,
+    errors: u64,
+) -> Value {
+    let mut actions = Vec::new();
+    let delta = post.zip(pre).map(|(p, b)| p - b);
+    if errors != 0 || post.is_none() {
+        actions.push("repair_simulation");
+    }
+    if pre.is_none() {
+        actions.push("obtain_pre_bias");
+    }
+    if pre.is_some_and(|v| v < range[0] || v > range[1]) {
+        actions.push("check_pre_bias");
+    }
+    if delta.zip(limit).is_some_and(|(d, l)| d.abs() > l) {
+        actions.push("isolate_bias_shift");
+    }
+    for (key, action) in [
+        ("vout_v", "sweep_output_stage_bias"),
+        ("low_freq_gain_db", "check_operating_regions"),
+        ("ugf_hz", "sweep_compensation_and_recheck_phase_margin"),
+        ("phase_margin_deg", "check_stability"),
+        ("idd_a", "review_current_budget"),
+    ] {
+        if let Some(c) = checks.get(key) {
+            if c["status"] == "fail" {
+                actions.push(action);
+            } else if c["status"] != "pass" && !actions.contains(&"obtain_missing_measurements") {
+                actions.push("obtain_missing_measurements");
+            }
+        }
+    }
+    match drc {
+        None => actions.push("obtain_drc"),
+        Some(0) => (),
+        Some(_) => actions.push("repair_drc"),
+    }
+    json!({"pre_vout_v":pre,"post_minus_pre_v":delta,"max_bias_shift_v":limit,"drc_results":drc,"next_actions":actions,"review_required":!actions.is_empty(),"scope":"Triage only. Verify matching testbenches, LVS, warnings and corners separately."})
+}
+
+#[test]
+fn candidate_drc_requires_matching_cell_and_total() {
+    let s = "Layout Primary Cell: r6b\nTOTAL DRC Results Generated: 91 (91)";
+    assert_eq!(drc_count(s, "r6b").unwrap(), 91);
+    assert!(drc_count(s, "r5").is_err());
+    assert!(drc_count("Layout Primary Cell: r6b", "r6b").is_err());
+}
+#[test]
+fn candidate_distinguishes_post_pass_from_review() {
+    let r = next_steps(
+        &json!({"vout_v":{"status":"pass"}}),
+        Some(0.139),
+        Some(0.623),
+        [0.45, 0.75],
+        Some(0.1),
+        Some(91),
+        0,
+    );
+    assert_eq!(
+        r["next_actions"],
+        json!(["check_pre_bias", "isolate_bias_shift", "repair_drc"])
+    );
+    assert_eq!(r["review_required"], true);
+}
+#[test]
+fn candidate_prioritizes_bias_over_bandwidth() {
+    let r = next_steps(
+        &json!({"vout_v":{"status":"fail"},"ugf_hz":{"status":"fail"}}),
+        Some(0.535),
+        Some(0.998),
+        [0.45, 0.75],
+        None,
+        None,
+        0,
+    );
+    assert_eq!(r["next_actions"][0], "sweep_output_stage_bias");
+    assert_eq!(r["next_actions"][2], "obtain_drc");
+}
+
 pub(crate) fn diagnose_postlayout(
     ssh: Option<&str>,
     project: Option<&str>,
@@ -1098,6 +1293,51 @@ pub(crate) fn diagnose_postlayout(
         .collect();
     report["targets_met"] = json!(errors == 0 && checks.values().all(|c| c["status"] == "pass"));
     report["target_checks"] = json!(checks);
+    if args
+        .max_bias_shift_v
+        .is_some_and(|v| !v.is_finite() || v < 0.0)
+    {
+        return Err("Invalid bias shift limit".into());
+    }
+    let pre = if let Some(name) = &args.pre_dir {
+        let dir = project_dir(&root, name)?;
+        if dir == post_dir {
+            return Err("Pre and post directories must differ".into());
+        }
+        let (e, w) = simulation_counts(&read(&project_file(&root, &dir.join("spectre.log"))?)?)?;
+        if e != 0 {
+            return Err("Pre-layout Spectre errors".into());
+        }
+        report["pre_warnings"] = json!(w);
+        let dc = psf_file(&root, &dir, "bias.dc")?.ok_or("Missing pre bias")?;
+        let bias = parse_bias(&read(&dc)?)?;
+        bias.volts.get("vout").copied()
+    } else {
+        None
+    };
+    let drc = match (&args.drc_summary, &args.layout_cell) {
+        (Some(file), Some(cell)) => {
+            if !cell.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                || project_file(&root, &pex_dir.join(format!("{cell}.pex.scs"))).is_err()
+            {
+                return Err("Expected matching Calibre cell.pex.scs".into());
+            }
+            Some(drc_count(&read(&input(&root, Path::new(file))?)?, cell)?)
+        }
+        (None, None) => None,
+        _ => return Err("Supply both drc_summary and layout_cell".into()),
+    };
+    report["candidate_review"] = next_steps(
+        &report["target_checks"],
+        pre,
+        metrics.get("vout_v").and_then(Value::as_f64),
+        range,
+        args.max_bias_shift_v,
+        drc,
+        errors,
+    );
+    report["candidate_review"]["pre_dir"] = json!(args.pre_dir);
+    report["candidate_review"]["drc_summary"] = json!(args.drc_summary);
     report["metrics"] = json!(metrics);
     report["top_parasitic_nets"] = json!(parasitics.iter().take(10).collect::<Vec<_>>());
     report["parasitic_nets"] = json!(parasitics);
@@ -1225,17 +1465,13 @@ mod tests {
         assert_eq!(read(&root.0.join("bench/input.scs")).unwrap(), template);
 
         root.write("bench/input.scs", "simulator lang=spectre\n");
-        assert!(
-            run_spectre_sim(None, root.0.to_str(), args())
-                .unwrap_err()
-                .contains("__IC_AGENT_PEX__")
-        );
+        assert!(run_spectre_sim(None, root.0.to_str(), args())
+            .unwrap_err()
+            .contains("__IC_AGENT_PEX__"));
         root.write("bench/input.scs", &template.repeat(2));
-        assert!(
-            run_spectre_sim(None, root.0.to_str(), args())
-                .unwrap_err()
-                .contains("Use one")
-        );
+        assert!(run_spectre_sim(None, root.0.to_str(), args())
+            .unwrap_err()
+            .contains("Use one"));
     }
 
     #[test]
