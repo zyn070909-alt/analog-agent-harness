@@ -151,9 +151,8 @@ pub fn get(root: &Path, id: Option<&str>, project: Option<&str>) -> Result<Value
     files.sort();
     let mut out = vec![];
     for file in files.iter().rev() {
-        if let Some(mut t) = read_json::<Value>(file)? {
+        if let Some(t) = read_json::<Value>(file)? {
             if project.is_none() || project == t["project_id"].as_str() {
-                t.as_object_mut().ok_or("Invalid trace")?.remove("spans");
                 out.push(t);
                 if out.len() == 100 {
                     break;
@@ -176,6 +175,7 @@ fn roundtrip() {
     .unwrap();
     let list = get(&root, None, None).unwrap();
     let t = get(&root, list[0]["trace_id"].as_str(), None).unwrap();
+    assert_eq!(list[0], t);
     assert_eq!(t["model_steps"], 1);
     assert_eq!(t["spans"][1]["parent_span_id"], t["spans"][0]["span_id"]);
     assert!(get(&root, Some("../"), None).is_err());

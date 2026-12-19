@@ -124,7 +124,11 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
         }
         (&Method::Post, p) if p.starts_with("/api/projects/") && p.ends_with("/open") => {
             result(crate::projects::access(true, |r| {
-                r.change(p[14..].strip_suffix("/open").unwrap_or(""), true)
+                let response = r.change(p[14..].strip_suffix("/open").unwrap_or(""), true)?;
+                Ok((response, r.active().ok_or("Unknown project")?))
+            }).map(|(mut response, project)| {
+                response["bridge"] = project.probe_bridge();
+                response
             }))
         }
         (&Method::Delete, p) if p.starts_with("/api/projects/") => {

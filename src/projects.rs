@@ -25,6 +25,21 @@ impl Project {
             .ok()?
             .port_or_known_default()
     }
+    pub fn probe_bridge(&self) -> Value {
+        let port = self.port();
+        let result = port.map(|port| {
+            std::net::TcpStream::connect_timeout(
+                &([127, 0, 0, 1], port).into(),
+                std::time::Duration::from_secs(2),
+            )
+        });
+        json!({
+            "configured": self.bridge_url.is_some(),
+            "port": port,
+            "reachable": matches!(result, Some(Ok(_))),
+            "error": result.and_then(|r| r.err()).map(|e| e.to_string())
+        })
+    }
     pub fn config(&self) -> std::path::PathBuf {
         Path::new(&self.workspace_root).join(
             self.pdk_config_path
@@ -114,7 +129,7 @@ impl ProjectRegistry {
         p.updated_at = crate::tracing_store::now();
         self.active_project = Some(id.into());
         Ok(
-            json!({"project":p,"pdk":{"path":p.config(),"exists":p.config().is_file()},"bridge":{"port":p.port(),"configured":p.bridge_url.is_some()}}),
+            json!({"project":p,"pdk":{"path":p.config(),"exists":p.config().is_file()}}),
         )
     }
 }
@@ -138,4 +153,22 @@ fn switch_and_unregister() {
     r.change(&ids[1], false).unwrap();
     assert!(r.active().is_none());
     assert!(Path::new("src").is_dir());
+}
+
+#[test]
+fn bridge_reachability() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let mut p: Project = serde_json::from_value(json!({
+        "name":"test", "workspace_root":".", "pdk_kind":"custom"
+    })).unwrap();
+    assert_eq!(p.probe_bridge()["configured"], false);
+    p.bridge_url = Some(format!("tcp://{addr}"));
+    assert_eq!(p.probe_bridge(), json!({
+        "configured":true, "reachable":true, "port":addr.port(), "error":null
+    }));
+    drop(listener);
+    let status = p.probe_bridge();
+    assert_eq!(status["reachable"], false);
+    assert!(status["error"].is_string());
 }

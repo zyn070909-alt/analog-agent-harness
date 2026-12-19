@@ -1838,6 +1838,7 @@ document.addEventListener("keydown", event => {
 });
 
 let activeProject;
+let bridgeStatus;
 let desktopOrigins;
 const drafts = new Map();
 
@@ -1862,12 +1863,23 @@ function renderProjects(registry) {
       }
     };
     row.append(open, remove);
+    if (p === activeProject && bridgeStatus?.id === p.id) {
+      const {configured, reachable, port, error} = bridgeStatus;
+      const label = reachable ? `Connected :${port}` : configured ? "Unreachable" : "Not configured";
+      const badge = el("small", "Bridge · " + label, "bridge-status");
+      badge.title = error || label;
+      badge.style.color = reachable ? "#80e5ce" : configured ? "#ffad91" : "#9aaec8";
+      row.style.flexWrap = "wrap";
+      badge.style.flexBasis = "100%";
+      row.append(badge);
+    }
     return row;
   }));
 }
 
 async function openProject(id) {
-  await api("/projects/" + encodeURIComponent(id) + "/open", {});
+  const {bridge} = await api("/projects/" + encodeURIComponent(id) + "/open", {});
+  bridgeStatus = {id, ...bridge};
   await connect();
 }
 
