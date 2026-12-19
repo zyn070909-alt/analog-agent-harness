@@ -71,7 +71,16 @@ struct ModelInclude {
 
 impl PdkConfig {
     fn load(root: &Path) -> Result<Option<Self>> {
-        let file = root.join("ic_agent_pdk.json");
+        let file = match crate::tracing_store::project() {
+            Some(p) if p.pdk_config_path.is_some() => {
+                let path = p.config();
+                if !path.is_file() {
+                    return Err("Missing project PDK config".into());
+                }
+                path
+            }
+            _ => root.join("ic_agent_pdk.json"),
+        };
         match fs::read_to_string(&file) {
             Ok(text) => Self::parse(&text)
                 .map(Some)

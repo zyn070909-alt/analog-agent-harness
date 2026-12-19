@@ -225,6 +225,11 @@ fn inspect(target: &Target, project: &str, profile: Option<&str>) -> BridgeResul
             .parse()
             .ok()
             .zip(port.parse::<u16>().ok().filter(|port| *port > 0));
+        if let Some(port) = crate::tracing_store::project().and_then(|p| p.port()) {
+            if daemon.map(|(_, n)| n) != Some(port) {
+                continue;
+            }
+        }
         sessions.push(Session {
             profile: (*name).into(),
             ciw,

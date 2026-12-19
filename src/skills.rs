@@ -7,6 +7,7 @@ use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::Path;
 
 pub(crate) const BASIC_OPAMP: &str = "basic-opamp";
+const OTA: &str = "ota-5t-sim";
 const BASIC_OPAMP_MARKDOWN: &str = include_str!("../skills/basic-opamp/SKILL.md");
 
 #[derive(Deserialize, Serialize)]
@@ -45,10 +46,11 @@ fn catalog_in(root: &Path) -> Result<Value, String> {
     let installed = installed(root)?;
     let package = bundled(BASIC_OPAMP)?;
     let mut entries = vec![entry(&package, installed.contains_key(BASIC_OPAMP))];
+    entries.push(entry(&bundled(OTA)?, installed.contains_key(OTA)));
     entries.extend(
         installed
             .values()
-            .filter(|skill| skill.name != BASIC_OPAMP)
+            .filter(|skill| skill.name != BASIC_OPAMP && skill.name != OTA)
             .map(|skill| entry(skill, true)),
     );
     Ok(json!(entries))
@@ -56,14 +58,20 @@ fn catalog_in(root: &Path) -> Result<Value, String> {
 
 fn entry(skill: &Skill, installed: bool) -> Value {
     json!({
-        "name": skill.name,
+        "id":skill.name,"version":"1.0.0","category":if skill.name==OTA{"simulation"}else{"design"},
+    "path":if installed{format!("skills/installed.json#{}",skill.name)}else{format!("skills/{}/SKILL.md",skill.name)},
+    "pdk_support":if skill.name==OTA{vec!["smic110","smic55"]}else{vec![]},
+    "name": skill.name,
         "description": skill.description,
-        "source": if skill.name == BASIC_OPAMP { "bundled" } else { "local" },
+        "source": if skill.name == BASIC_OPAMP || skill.name==OTA { "bundled" } else { "local" },
         "installed": installed
     })
 }
 
 fn bundled(name: &str) -> Result<Skill, String> {
+    if name == OTA {
+        return parse(include_str!("../skills/ota-5t-sim/SKILL.md").into());
+    }
     if name != BASIC_OPAMP {
         return Err(format!("Unknown bundled skill: {name}"));
     }
@@ -75,7 +83,7 @@ fn bundled(name: &str) -> Result<Skill, String> {
 }
 
 pub(crate) fn install_in(root: &Path, source: &str) -> Result<Value, String> {
-    if source == BASIC_OPAMP {
+    if source == BASIC_OPAMP || source == OTA {
         return save_install(root, bundled(source)?);
     }
     let directory = Path::new(source);
@@ -88,9 +96,10 @@ pub(crate) fn install_in(root: &Path, source: &str) -> Result<Value, String> {
     let markdown = fs::read_to_string(&path)
         .map_err(|error| format!("Cannot read {}: {error}", path.display()))?;
     let skill = parse(markdown)?;
-    if skill.name == BASIC_OPAMP {
+    if skill.name == BASIC_OPAMP || skill.name == OTA {
         return Err(format!(
-            "Skill name {BASIC_OPAMP} belongs to the bundled package."
+            "Skill name {} belongs to the bundled package.",
+            skill.name
         ));
     }
     save_install(root, skill)
@@ -190,3 +199,21 @@ fn parse(markdown: String) -> Result<Skill, String> {
 #[cfg(test)]
 #[path = "skills_tests.rs"]
 mod tests;
+pub fn detail(id: &str) -> Result<Value, String> {
+    let mut all = installed(&state_root()?)?;
+    let installed = all.contains_key(id);
+    let skill = match all.remove(id) {
+        Some(s) => s,
+        None => bundled(id)?,
+    };
+    let mut data = entry(&skill, installed);
+    data["markdown"] = json!(skill.markdown);
+    Ok(data)
+}
+#[test]
+fn ota_discovery() {
+    let s = bundled(OTA).unwrap();
+    assert_eq!(s.name, OTA);
+    assert!(s.markdown.contains("delegate_schematic_optimization"));
+    assert_eq!(entry(&s, false)["pdk_support"][1], "smic55");
+}

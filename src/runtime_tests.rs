@@ -186,6 +186,11 @@ fn model_executes_tools_and_resumes_from_a_fresh_runtime() {
     );
     server.join().unwrap();
     let session = load(&directory).unwrap();
+    let traces = crate::tracing_store::get(&fixture.0, None, None).unwrap();
+    assert_eq!(traces.as_array().unwrap().len(), 2);
+    let first = crate::tracing_store::get(&fixture.0, traces[1]["trace_id"].as_str(), None).unwrap();
+    assert_eq!(first["model_steps"], 2);
+    assert_eq!(first["spans"][2]["status"], "error");
     assert_eq!(session.tool_observations.len(), 2);
     assert_eq!(
         session.user_instructions,

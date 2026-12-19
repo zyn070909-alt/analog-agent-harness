@@ -550,6 +550,7 @@ fn optimize_with_spectre(
             .iter()
             .map(|p| (p.name.clone(), format!("{}{}", params[&p.name], p.unit)))
             .collect();
+        let span = crate::tracing_store::start("spectre", "sizing trial");
         let result = simulate(SimArgs {
             pex_netlist_path: None,
             netlist_path: args.netlist_path.clone(),
@@ -557,7 +558,16 @@ fn optimize_with_spectre(
             mode: args.mode,
             timeout_secs: Some(args.timeout_secs.unwrap_or(DEFAULT_TIMEOUT)),
             dc_signals: dc_signals.clone(),
-        })?;
+        });
+        crate::tracing_store::finish(
+            &span,
+            if result.as_ref().is_ok_and(|v| v["ok"] == true) {
+                "ok"
+            } else {
+                "error"
+            },
+        );
+        let result = result?;
         let succeeded = result["ok"].as_bool() == Some(true);
         if succeeded
             && args.mode == Some(Mode::Raw)
@@ -646,6 +656,25 @@ mod tests {
         })
     }
 
+    #[test]
+    fn isolated_sizing_budget_and_summary() {
+        let mut input = basic_args();
+        input["max_trials"] = json!(17);
+        assert!(
+            delegate_with(serde_json::from_value(input.clone()).unwrap(), |_| panic!()).is_err()
+        );
+        input["max_trials"] = json!(3);
+        let mut n = 0;
+        let data = delegate_with(serde_json::from_value(input).unwrap(), |_| {
+            n += 1;
+            Ok(json!({"ok":n>1,"metrics":{"dc.sense":n},"run_dir":"private"}))
+        })
+        .unwrap();
+        assert_eq!(data.as_object().unwrap().len(), 5);
+        assert_eq!(data["iterations"], 3);
+        assert_eq!(data["spectre_errors"], 1);
+        assert!(!data.to_string().contains("private"));
+    }
     fn measure_resistance(params: &Measurements) -> Result<Evaluation> {
         Ok(Evaluation {
             metrics: BTreeMap::from([("dc.sense".into(), params["r"])]),
@@ -949,4 +978,41 @@ mod tests {
         assert_eq!(result["best_params"]["r"], 1.0);
         assert_eq!(result["best_run_dir"], "runs/1k");
     }
+}
+
+pub(crate) fn delegate_schema() -> Value {
+    let mut s = tool_schema();
+    let f = &mut s["function"];
+    f["name"] = json!("delegate_schematic_optimization");
+    f["description"]=json!("Run isolated schematic Spectre sizing. Returns only best parameters, metrics, iteration and error counts and trace span ID.");
+    let props = f["parameters"]["properties"].as_object_mut().unwrap();
+    props.remove("fixed_pex");
+    props.remove("device_bindings");
+    props.get_mut("max_trials").unwrap()["maximum"] = json!(16);
+    props.get_mut("timeout_secs").unwrap()["maximum"] = json!(120);
+    s
+}
+pub(crate) fn delegate(ssh: Option<&str>, project: Option<&str>, args: Args) -> Result<Value> {
+    delegate_with(args, |trial| run_spectre_sim(ssh, project, trial))
+}
+fn delegate_with(args: Args, mut simulate: impl FnMut(SimArgs) -> Result<Value>) -> Result<Value> {
+    if args.fixed_pex.is_some()
+        || args.device_bindings.is_some()
+        || args.max_trials.unwrap_or(16) > 16
+        || args.timeout_secs.unwrap_or(120) > 120
+    {
+        return Err("Schematic only, maximum 16 trials of 120 seconds each".into());
+    }
+    let id = crate::tracing_store::current();
+    let mut errors = 0;
+    let r = optimize_with_spectre(args, |trial| {
+        let result = simulate(trial)?;
+        if result["ok"] != true {
+            errors += 1
+        }
+        Ok(result)
+    })?;
+    Ok(
+        json!({"best_params":r["best_params"],"metrics":r["best_metrics"],"iterations":r["trials_run"],"spectre_errors":errors,"trace_span_id":id}),
+    )
 }

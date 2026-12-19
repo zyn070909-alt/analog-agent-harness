@@ -24,6 +24,15 @@ pub(crate) fn serve(bind: SocketAddr, defaults: Target) -> Result<(), String> {
                 .to_owned(),
         );
     }
+    if let Some(path) = &defaults.project {
+        crate::projects::access(true, |r| {
+            let p = r.register(
+                json!({"name":path,"workspace_root":path,"pdk_kind":"custom"}),
+                defaults.ssh.is_some(),
+            )?;
+            r.change(p["id"].as_str().unwrap(), true)
+        })?;
+    }
     let server = Server::http(bind).map_err(|error| error.to_string())?;
     let addr = server
         .server_addr()
@@ -99,12 +108,55 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
         }
     }
     match (request.method(), path.as_str()) {
+        (&Method::Get, "/api/projects") => result(crate::projects::access(false, |r| Ok(json!(r)))),
+        (&Method::Post, "/api/projects") => {
+            let v = match body::<Value>(request) {
+                Ok(v) => v,
+                Err(e) => return *e,
+            };
+            match crate::projects::access(true, |r| r.register(v, false)) {
+                Ok(p) => json_reply(200, p),
+                Err(e) => error(400, &e),
+            }
+        }
+        (&Method::Post, p) if p.starts_with("/api/projects/") && p.ends_with("/open") => {
+            result(crate::projects::access(true, |r| {
+                r.change(p[14..].strip_suffix("/open").unwrap_or(""), true)
+            }))
+        }
+        (&Method::Delete, p) if p.starts_with("/api/projects/") => {
+            result(crate::projects::access(true, |r| r.change(&p[14..], false)))
+        }
+        (&Method::Get, "/api/traces") => {
+            let query = request.url().split_once('?').map_or("", |(_, q)| q);
+            let filter = reqwest::Url::parse(&format!("http://localhost/?{query}"))
+                .ok()
+                .and_then(|u| {
+                    u.query_pairs()
+                        .find(|(k, _)| k == "project_id")
+                        .map(|(_, v)| v.into_owned())
+                });
+            result(
+                runtime::state_root()
+                    .and_then(|root| crate::tracing_store::get(&root, None, filter.as_deref())),
+            )
+        }
+        (&Method::Get, p) if p.starts_with("/api/traces/") => result(
+            runtime::state_root()
+                .and_then(|root| crate::tracing_store::get(&root, Some(&p[12..]), None)),
+        ),
+        (&Method::Get, p) if p.starts_with("/api/skills/") => result(skills::detail(&p[12..])),
         (&Method::Get, "/api/skills") => result(skills::catalog()),
         (&Method::Post, "/api/skills/install" | "/api/skills/remove") => {
             let input = match body::<SkillName>(request) {
                 Ok(input) => input,
                 Err(response) => return *response,
             };
+            if let Some(source) = input.path {
+                if path == "/api/skills/install" {
+                    return result(skills::install(&source));
+                }
+            }
             if input.name.is_empty()
                 || !input
                     .name
@@ -134,16 +186,28 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
                 Some(ssh) => Some(ssh),
                 None => defaults.ssh.as_deref(),
             };
+            let active = match crate::projects::access(false, |r| Ok(r.active())) {
+                Ok(p) => p,
+                Err(e) => return error(400, &e),
+            };
+            if let Some(p) = active.filter(|p| {
+                input
+                    .project
+                    .as_deref()
+                    .is_none_or(|s| s.is_empty() || s == p.workspace_root)
+            }) {
+                return result(runtime::create_bound(ssh, p).map(|id| json!({"id":id})));
+            }
             let project = match input.project.as_deref() {
                 Some("") => None,
                 Some(project) => Some(project),
-                None => defaults.project.as_deref(),
+                None => None,
             };
             result(runtime::create(ssh, project).map(|id| json!({"id": id})))
         }
         (&Method::Get, "/api/defaults") => json_reply(
             200,
-            json!({"ssh": defaults.ssh, "project": defaults.project, "desktop": desktop()}),
+            json!({"ssh": defaults.ssh, "project": crate::projects::access(false,|r|Ok(r.active().map(|p|p.workspace_root))).unwrap_or_default(), "desktop": desktop()}),
         ),
         _ => {
             let Some(path) = path.strip_prefix("/api/sessions/") else {
@@ -208,6 +272,8 @@ fn desktop() -> Option<Value> {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SkillName {
+    path: Option<String>,
+    #[serde(default, alias = "id")]
     name: String,
 }
 
@@ -284,11 +350,5 @@ fn response(status: u16, mime: &str, body: &str) -> Reply {
         .with_header(Header::from_bytes("Content-Type", mime).unwrap())
         .with_header(Header::from_bytes("Cache-Control", "no-store").unwrap())
         .with_header(Header::from_bytes("X-Content-Type-Options", "nosniff").unwrap())
-        .with_header(
-            Header::from_bytes(
-                "Content-Security-Policy",
-                policy.as_bytes(),
-            )
-            .unwrap(),
-        )
+        .with_header(Header::from_bytes("Content-Security-Policy", policy.as_bytes()).unwrap())
 }

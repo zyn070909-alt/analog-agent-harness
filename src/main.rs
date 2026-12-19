@@ -1,3 +1,5 @@
+mod projects;
+mod tracing_store;
 mod miller;
 mod analog_placer;
 mod analog_router;

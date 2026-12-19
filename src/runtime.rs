@@ -25,6 +25,8 @@ type Result<T> = std::result::Result<T, String>;
 
 #[derive(Serialize, Deserialize)]
 struct Session {
+    #[serde(default)]
+    binding: Option<crate::projects::Project>,
     id: String,
     ssh: Option<String>,
     project: Option<String>,
@@ -178,6 +180,14 @@ pub fn create(ssh: Option<&str>, project: Option<&str>) -> Result<String> {
     create_in(&root, ssh, project)
 }
 
+pub fn create_bound(ssh: Option<&str>, p: crate::projects::Project) -> Result<String> {
+    let id = create(ssh, Some(&p.workspace_root))?;
+    let dir = session_dir(&state_root()?, &id)?;
+    let mut session = load(&dir)?;
+    session.binding = Some(p);
+    save(&dir, &mut session)?;
+    Ok(id)
+}
 pub fn sessions() -> Result<Value> {
     let root = state_root()?;
     let entries = match fs::read_dir(&root) {
@@ -195,7 +205,7 @@ pub fn sessions() -> Result<Value> {
             continue;
         };
         sessions.push(json!({
-            "id": session.id, "ssh": session.ssh, "project": session.project,
+            "id": session.id,"project_id":session.binding.as_ref().map(|p|&p.id), "ssh": session.ssh, "project": session.project,
             "created_at": session.created_at, "updated_at": session.updated_at,
             "status": session.status,
         }));
@@ -281,6 +291,7 @@ fn create_in(root: &Path, ssh: Option<&str>, project: Option<String>) -> Result<
         match fs::DirBuilder::new().mode(0o700).create(&directory) {
             Ok(()) => {
                 let mut session = Session {
+                    binding: None,
                     id: id.clone(),
                     ssh: ssh.map(str::to_owned),
                     project,
@@ -721,6 +732,7 @@ fn tools(opamp_installed: bool) -> Value {
             }
         },
         crate::optimizer::tool_schema(),
+        crate::optimizer::delegate_schema(),
         {
             "type": "function",
             "function": {
@@ -1113,45 +1125,71 @@ fn run_turn(directory: &Path, message: &str, model: &Model) -> Result<String> {
     }
     let _lock = lock(directory)?;
     let mut session = load(directory)?;
-    while session.pending.is_some() {
-        process_tool(directory, &mut session, model, true)?;
-    }
-    let message = redact(message, &model.key);
-    session.user_instructions.push(message.clone());
-    session
-        .messages
-        .push(json!({"role": "user", "content": message}));
-    session.status = "running".into();
-    save(directory, &mut session)?;
+    crate::tracing_store::run(
+        session_root(directory),
+        &session.id.clone(),
+        session.binding.clone(),
+        || {
+            while session.pending.is_some() {
+                process_tool(directory, &mut session, model, true)?;
+            }
+            let message = redact(message, &model.key);
+            session.user_instructions.push(message.clone());
+            session
+                .messages
+                .push(json!({"role": "user", "content": message}));
+            session.status = "running".into();
+            save(directory, &mut session)?;
 
-    run_model_loop(directory, &mut session, model)
+            run_model_loop(directory, &mut session, model)
+        },
+    )
 }
 
 fn resume_turn(directory: &Path, model: &Model) -> Result<String> {
     let _lock = lock(directory)?;
     let mut session = load(directory)?;
-    if !matches!(session.status.as_str(), "running" | "model_error" | "step_limit") {
-        return Err("This session has no unfinished turn.".into());
-    }
-    while let Some(pending) = &session.pending {
-        let recovering = pending.started;
-        process_tool(directory, &mut session, model, recovering)?;
-    }
-    session.status = "running".into();
-    save(directory, &mut session)?;
-    run_model_loop(directory, &mut session, model)
+    crate::tracing_store::run(
+        session_root(directory),
+        &session.id.clone(),
+        session.binding.clone(),
+        || {
+            if !matches!(
+                session.status.as_str(),
+                "running" | "model_error" | "step_limit"
+            ) {
+                return Err("This session has no unfinished turn.".into());
+            }
+            while let Some(pending) = &session.pending {
+                let recovering = pending.started;
+                process_tool(directory, &mut session, model, recovering)?;
+            }
+            session.status = "running".into();
+            save(directory, &mut session)?;
+            run_model_loop(directory, &mut session, model)
+        },
+    )
 }
 
 fn run_model_loop(directory: &Path, session: &mut Session, model: &Model) -> Result<String> {
     for _ in 0..model.max_steps {
+        let step = crate::tracing_store::start("model_step", "completion");
         let response = match skills::installed(session_root(directory)).and_then(|installed| {
             model.complete(
                 context(session, &installed, &model.key, model.context_bytes),
                 installed.contains_key(BASIC_OPAMP),
             )
         }) {
-            Ok(response) => response,
+            Ok(response) => {
+                crate::tracing_store::finish(&step, "ok");
+                response
+            }
             Err(error) => {
+                crate::tracing_store::finish_with_error(
+                    &step,
+                    "error",
+                    Some(&redact(&error, &model.key)),
+                );
                 session.status = "model_error".into();
                 save(directory, session)?;
                 return Err(error);
@@ -1195,6 +1233,12 @@ fn process_tool(
     let sequence = session.tool_observations.len() + 1;
     let evidence = format!("observation-{sequence:06}.json");
     let path = directory.join(&evidence);
+    let recovery_span = recovering.then(|| {
+        crate::tracing_store::start(
+            "tool_call",
+            call["function"]["name"].as_str().unwrap_or("recovery"),
+        )
+    });
     let mut receipt = match read_json::<Value>(&path)? {
         Some(receipt) => receipt,
         None if recovering => {
@@ -1210,8 +1254,25 @@ fn process_tool(
         None => {
             session.pending.as_mut().unwrap().started = true;
             save(directory, session)?;
+            let name = call["function"]["name"].as_str().unwrap_or_default();
+            let span = crate::tracing_store::start("tool_call", name);
+            let child = match name {
+                "delegate_schematic_optimization" => Some("subagent"),
+                "run_spectre_sim" | "run_spectre_compare" => Some("spectre"),
+                "run_calibre_flow" => Some("calibre"),
+                _ => None,
+            }
+            .map(|k| crate::tracing_store::start(k, name));
             let mut receipt = execute(directory, session, &call);
             redact_value(&mut receipt, &model.key);
+            let error = receipt["error"]
+                .as_str()
+                .or_else(|| receipt["result"]["error"].as_str());
+            let status = receipt["status"].as_str().unwrap_or("error");
+            if let Some(child) = child {
+                crate::tracing_store::finish_with_error(&child, status, error)
+            }
+            crate::tracing_store::finish_with_error(&span, status, error);
             write_json(&path, &receipt)?;
             receipt
         }
@@ -1219,6 +1280,9 @@ fn process_tool(
     redact_value(&mut receipt, &model.key);
     let id = call["id"].as_str().expect("validated call ID");
     let status = receipt["status"].as_str().unwrap_or("unknown");
+    if let Some(span) = recovery_span {
+        crate::tracing_store::finish(&span, status)
+    }
     let tool = call["function"]["name"].as_str().unwrap_or_default();
     session.tool_observations.push(Observation {
         call_id: id.into(),
@@ -1414,8 +1478,11 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
             .and_then(|layout| crate::miller::extract_candidate(ssh, project, &layout)),
         Some("simulate_miller_extracted") => (|| {
             let mut input = parse_args::<serde_json::Map<String, Value>>(arguments)?;
-            let sequence = input.remove("sequence").and_then(|value| value.as_u64())
-                .and_then(|value| usize::try_from(value).ok()).ok_or("Missing extraction sequence")?;
+            let sequence = input
+                .remove("sequence")
+                .and_then(|value| value.as_u64())
+                .and_then(|value| usize::try_from(value).ok())
+                .ok_or("Missing extraction sequence")?;
             let targets = serde_json::from_value(Value::Object(input))
                 .map_err(|_| "Invalid post-layout targets")?;
             let extracted = stage_result(directory, session, sequence, "extract_miller_layout")?;
@@ -1440,6 +1507,9 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
             .and_then(|args| crate::eda_flow::run_spectre_compare(ssh, project, args)),
         Some("run_spectre_sim") => parse_args(arguments)
             .and_then(|args| crate::spectre_tools::run_spectre_sim(ssh, project, args)),
+        Some("delegate_schematic_optimization") => {
+            parse_args(arguments).and_then(|args| crate::optimizer::delegate(ssh, project, args))
+        }
         Some("optimize_circuit_params") => parse_args(arguments)
             .and_then(|args| crate::optimizer::optimize_circuit_params(ssh, project, args)),
         Some("diagnose_postlayout") => parse_args(arguments)
@@ -1587,9 +1657,13 @@ fn load_observation(directory: &Path, session: &Session, sequence: usize) -> Res
 }
 
 fn stage_result(directory: &Path, session: &Session, sequence: usize, tool: &str) -> Result<Value> {
-    let record = sequence.checked_sub(1).and_then(|index| session.tool_observations.get(index));
+    let record = sequence
+        .checked_sub(1)
+        .and_then(|index| session.tool_observations.get(index));
     if !record.is_some_and(|record| record.tool == tool && record.status == "ok") {
-        return Err(format!("Use the sequence of a successful {tool} observation."));
+        return Err(format!(
+            "Use the sequence of a successful {tool} observation."
+        ));
     }
     let receipt = load_observation(directory, session, sequence)?;
     Ok(receipt["result"].clone())
