@@ -1,0 +1,36 @@
+{
+  "id": "ota5.smic110.v1",
+  "track": "ota5",
+  "pdk_kind": "smic110",
+  "pdk_config_relpath": "configs/pdk_smic110.json",
+  "budget": {
+    "trials": 1,
+    "timeout_s": 90
+  },
+  "corner": "tt",
+  "temp_c": 27,
+  "vdd_v": 1.2,
+  "load_pf": 1,
+  "limits": {
+    "dc_gain_db": {
+      "min": 25
+    },
+    "ugb_mhz": {
+      "min": 5
+    },
+    "pm_deg": {
+      "min": 50
+    },
+    "vout_v": {
+      "min": 0.4,
+      "max": 0.8
+    },
+    "idd_ua": {
+      "min": 0,
+      "max": 250
+    },
+    "spectre_errors": {
+      "eq": 0
+    }
+  }
+}
