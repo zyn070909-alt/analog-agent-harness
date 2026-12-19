@@ -114,6 +114,9 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
                 Ok(v) => v,
                 Err(e) => return *e,
             };
+            if v["novnc_url"].as_str().is_some_and(|raw| parse_vnc_url(raw).is_none()) {
+                return error(400, "Invalid noVNC URL");
+            }
             match crate::projects::access(true, |r| r.register(v, false)) {
                 Ok(p) => json_reply(200, p),
                 Err(e) => error(400, &e),
@@ -249,7 +252,11 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
 }
 
 fn vnc_url() -> Option<reqwest::Url> {
-    let url = reqwest::Url::parse(&std::env::var("IC_AGENT_VNC_URL").ok()?).ok()?;
+    parse_vnc_url(&std::env::var("IC_AGENT_VNC_URL").ok()?)
+}
+
+fn parse_vnc_url(raw: &str) -> Option<reqwest::Url> {
+    let url = reqwest::Url::parse(raw).ok()?;
     if !matches!(url.scheme(), "http" | "https")
         || url.host().is_none()
         || !url.username().is_empty()
@@ -339,9 +346,20 @@ fn response(status: u16, mime: &str, body: &str) -> Reply {
         "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
             .to_owned();
     if mime == "text/html; charset=utf-8" {
-        if let Some(url) = vnc_url() {
-            policy.push_str("; frame-src 'self' ");
-            policy.push_str(&url.origin().ascii_serialization());
+        let origins = crate::projects::access(false, |registry| {
+            Ok(registry
+                .projects
+                .iter()
+                .filter_map(|p| parse_vnc_url(p.novnc_url.as_deref()?))
+                .chain(vnc_url())
+                .map(|url| url.origin().ascii_serialization())
+                .collect::<std::collections::BTreeSet<_>>())
+        })
+        .unwrap_or_default();
+        policy.push_str("; frame-src 'self'");
+        for origin in origins {
+            policy.push(' ');
+            policy.push_str(&origin);
         }
     }
 

@@ -35,7 +35,7 @@ impl Project {
 }
 #[derive(Default, Serialize, Deserialize)]
 pub struct ProjectRegistry {
-    projects: Vec<Project>,
+    pub(crate) projects: Vec<Project>,
     active_project: Option<String>,
 }
 pub fn access<T>(write: bool, f: impl FnOnce(&mut ProjectRegistry) -> Result<T>) -> Result<T> {

@@ -543,13 +543,13 @@ function status(message, error = false) {
   bar.hidden = !text;
 }
 
-async function api(path, body) {
+async function api(path, body, method = body === undefined ? "GET" : "POST") {
   const headers = {};
   if (token) headers.Authorization = "Bearer " + token;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch("/api" + path, {
     headers,
-    method: body === undefined ? "GET" : "POST",
+    method,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (response.status === 401) {
@@ -703,7 +703,9 @@ function buildToolCallCard(call, pairedToolMsg, toolKey) {
   const iconWrap = el("span", undefined, "tool-icon");
   iconWrap.append(svgIcon(classifyToolIcon(name), 14));
 
-  const previewText = summarizeArgs(rawArgs);
+  const delegated = name === "delegate_schematic_optimization";
+  const result = delegated && safeJsonParse(pairedToolMsg?.content)?.detail?.receipt?.result;
+  const previewText = result ? result.iterations + " 次迭代 · " + result.spectre_errors + " 次仿真错误" : summarizeArgs(rawArgs);
   const badge = el("span", undefined, "tool-badge");
   if (pairedToolMsg) {
     const outInfo = detectToolOutputTone(pairedToolMsg.content);
@@ -720,12 +722,14 @@ function buildToolCallCard(call, pairedToolMsg, toolKey) {
   summary.append(
     chevron,
     iconWrap,
-    el("span", name, "tool-name"),
+    el("span", delegated ? "Subagent · 原理图优化" : name, "tool-name"),
     el("span", previewText, "tool-preview"),
     badge
   );
 
   const body = el("div", undefined, "tool-body");
+
+  if (result) body.append(rawPanel("最优参数与指标", { params: result.best_params, metrics: result.metrics }));
 
   // Extracted real IC metrics from paired tool output (if present)
   if (pairedToolMsg && pairedToolMsg.content) {
@@ -970,6 +974,7 @@ function display(history) {
   // Pre-index role="tool" messages by tool_call_id to avoid duplicate cards
   const toolMsgById = new Map();
   const consumedToolIndices = new Set();
+  let modelStep = 0;
   messages.forEach((msg, idx) => {
     if (msg.role === "tool" && msg.tool_call_id) {
       toolMsgById.set(msg.tool_call_id, { msg, idx });
@@ -1013,6 +1018,8 @@ function display(history) {
       const turn = el("article", undefined, "turn turn-assistant");
       const head = el("div", undefined, "turn-head");
       head.append(el("span", "IC Agent", "turn-role"));
+      const count = message.tool_calls?.length || 0;
+      turn.append(rawPanel("模型步骤 " + (++modelStep) + " · 已返回 · " + count + " 个工具调用", message));
       if (typeof message.content === "string" && message.content.trim()) {
         head.append(createCopyButton(message.content, "复制回复"));
       }
@@ -1131,6 +1138,9 @@ function updateDesktop(history) {
   const disconnectBtn = byId("desktop-disconnect");
   const errBanner = byId("desktop-error-banner");
 
+  history = activeProject ? { project: activeProject.workspace_root, ssh: byId("ssh").value || null } : history;
+  byId("pop-desktop").hidden = !history || !desktopConfig?.url ||
+    desktopConfig.project !== history.project || (desktopConfig.ssh || null) !== (history.ssh || null);
   if (!history) {
     frame.hidden = true;
     frame.removeAttribute("src");
@@ -1182,9 +1192,10 @@ function updateDesktop(history) {
 }
 
 function connectDesktop() {
-  if (!desktopConfig?.url || !currentHistoryObj || currentHistoryObj.id !== selected ||
+  if (byId("pop-desktop").hidden) return;
+  if (!activeProject && (!desktopConfig?.url || !currentHistoryObj || currentHistoryObj.id !== selected ||
       desktopConfig.project !== currentHistoryObj.project ||
-      (desktopConfig.ssh || null) !== (currentHistoryObj.ssh || null)) return;
+      (desktopConfig.ssh || null) !== (currentHistoryObj.ssh || null))) return;
   const frame = byId("desktop-view");
   byId("desktop-error-banner").hidden = true;
   setDesktopBadge("loading", "载入中");
@@ -1202,7 +1213,7 @@ function disconnectDesktop() {
   frame.hidden = true;
   frame.removeAttribute("src");
   byId("desktop-error-banner").hidden = true;
-  if (currentHistoryObj) updateDesktop(currentHistoryObj);
+  updateDesktop(currentHistoryObj);
 }
 
 byId("desktop-connect").onclick = () => connectDesktop();
@@ -1324,7 +1335,7 @@ function renderSessionList() {
 
 async function listSessions() {
   const sessions = await api("/sessions");
-  sessionsCache = Array.isArray(sessions) ? sessions : [];
+  sessionsCache = sessions.filter(session => (session.project_id ?? null) === (activeProject?.id ?? null));
   renderSessionList();
 
   if (selected && sessionsCache.some(session => session.id === selected)) {
@@ -1408,6 +1419,16 @@ function renderSkills() {
     head.append(el("h3", skill.name, "skill-name"), badges);
     card.append(head, el("p", skill.description || "", "skill-desc"));
 
+    const doc = el("details", null, "trace-item");
+    doc.append(el("summary", "SKILL.md"));
+    doc.ontoggle = async () => {
+      if (!doc.open || doc.childElementCount > 1) return;
+      try {
+        const detail = await api("/skills/" + encodeURIComponent(skill.name));
+        doc.append(el("pre", detail.markdown, "code-pre"));
+      } catch (error) { marketStatus(error.message, true); }
+    };
+    card.append(doc);
     if (skill.installed || skill.source === "bundled") {
       const foot = el("div", undefined, "skill-card-foot");
       const label = skill.installed ? "卸载" : "安装";
@@ -1416,6 +1437,18 @@ function renderSkills() {
       button.disabled = marketPending;
       button.setAttribute("aria-label", `${label} ${skill.name}`);
       button.onclick = () => updateMarket({ name: skill.name, installed: skill.installed });
+      if (skill.installed) {
+        const use = el("button", "使用技能", "btn btn-primary btn-xs");
+        use.onclick = () => {
+          if (!selected || pending) return marketStatus("请先选择空闲会话。", true);
+          const input = byId("message");
+          input.value = "请使用技能 " + skill.name + " 完成以下任务：" + input.value;
+          closeModal("market", false);
+          input.dispatchEvent(new Event("input"));
+          input.focus();
+        };
+        foot.append(use);
+      }
       foot.append(button);
       card.append(foot);
     }
@@ -1463,10 +1496,32 @@ async function updateMarket(skill) {
 // ==========================================================================
 
 async function connect() {
-  const defaults = await api("/defaults");
+  const [defaults, registry] = await Promise.all([api("/defaults"), api("/projects")]);
+  const previous = activeProject?.id;
+  desktopOrigins ??= new Set([...registry.projects.map(p => p.novnc_url), defaults.desktop?.url]
+    .filter(url => url && URL.canParse(url)).map(url => new URL(url).origin));
+  renderProjects(registry);
+  if (previous !== activeProject?.id) {
+    drafts.set(previous, byId("message").value);
+    byId("message").value = drafts.get(activeProject?.id) || "";
+    autoResizeTextarea();
+    selected = "";
+    currentHistory = "";
+    currentHistoryObj = null;
+    byId("history").replaceChildren();
+    byId("sessions").replaceChildren();
+    byId("session-search").value = "";
+    updateContextChrome(null);
+  }
+  disconnectDesktop();
   desktopConfig = defaults.desktop;
   byId("ssh").value = defaults.ssh || "";
-  byId("project").value = defaults.project || "";
+  byId("project").value = activeProject?.workspace_root || defaults.project || "";
+  if (activeProject?.novnc_url && /^https?:\/\//i.test(activeProject.novnc_url)) {
+    desktopConfig = { url: activeProject.novnc_url, project: activeProject.workspace_root, ssh: defaults.ssh };
+  }
+  updateDesktop(null);
+  if (activeProject && desktopConfig?.project === activeProject.workspace_root) connectDesktop();
   closeModal("access-modal", false);
   byId("auth-dot").hidden = true;
   byId("token").value = "";
@@ -1780,6 +1835,118 @@ document.addEventListener("keydown", event => {
     setSidebarOpen(true);
     byId("session-search").focus();
   }
+});
+
+let activeProject;
+let desktopOrigins;
+const drafts = new Map();
+
+function renderProjects(registry) {
+  activeProject = registry.projects.find(p => p.id === registry.active_project);
+  byId("project").readOnly = Boolean(activeProject);
+  byId("projects").replaceChildren(...registry.projects.map(p => {
+    const row = el("div", null, "project-row");
+    const open = el("button", p.name, "btn btn-ghost btn-sm");
+    open.title = p.workspace_root;
+    open.setAttribute("aria-current", String(p === activeProject));
+    open.append(el("small", p.pdk_kind.toUpperCase()));
+    open.onclick = () => perform(() => openProject(p.id));
+    const remove = el("button", "×", "icon-btn");
+    remove.title = "注销 " + p.name;
+    remove.onclick = () => {
+      if (confirm("注销工程「" + p.name + "」？工作目录和历史文件将保留。")) {
+        perform(async () => {
+          await api("/projects/" + encodeURIComponent(p.id), undefined, "DELETE");
+          await connect();
+        });
+      }
+    };
+    row.append(open, remove);
+    return row;
+  }));
+}
+
+async function openProject(id) {
+  await api("/projects/" + encodeURIComponent(id) + "/open", {});
+  await connect();
+}
+
+byId("add-project").onclick = () => byId("registration").showModal();
+byId("register").onsubmit = event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  perform(async () => {
+    const data = Object.fromEntries([...new FormData(form)].map(([k,v]) => [k, v.trim() || null]));
+    try {
+      const p = await api("/projects", data);
+      byId("registration").close();
+      form.reset();
+      await openProject(p.id);
+      // A document's frame-src policy is fixed when the HTML is served.
+      if (p.novnc_url && !desktopOrigins.has(new URL(p.novnc_url).origin)) {
+        location.reload();
+      }
+    } catch (error) {
+      byId("project-error").textContent = error.message;
+      throw error;
+    }
+  });
+};
+
+function rawPanel(label, value) {
+  const panel = el("details", null, "trace-item");
+  panel.append(el("summary", label), el("pre", JSON.stringify(value, null, 2), "code-pre"));
+  return panel;
+}
+
+function timeline(trace) {
+  const list = el("div", null, "timeline");
+  if (trace.error) list.append(el("p", trace.error, "failure"));
+  for (const span of trace.spans) {
+    const item = rawPanel(span.kind + " · " + span.name, span);
+    const failed = span.error || !["ok", "running"].includes(span.status);
+    const badge = el("span", span.status + " · " + span.duration_ms + " ms", "tool-badge");
+    badge.dataset.tone = failed ? "err" : span.status === "ok" ? "ok" : "warn";
+    item.firstChild.append(badge);
+    item.classList.toggle("failure", Boolean(failed));
+    item.firstChild.after(el("p", span.error || span.summary));
+    list.append(item);
+  }
+  return list;
+}
+
+byId("show-traces").onclick = async () => {
+  const drawer = byId("traces");
+  const host = byId("trace-list");
+  drawer.showModal();
+  host.textContent = "读取中…";
+  try {
+    const query = activeProject ? "?project_id=" + encodeURIComponent(activeProject.id) : "";
+    const runs = (await api("/traces" + query)).filter(t => t.project_id === (activeProject?.id ?? null));
+    host.textContent = runs.length ? "" : "暂无运行记录";
+    for (const run of runs) {
+      const row = el("details", null, "trace-item");
+      const time = new Date(run.started_at / 1e6).toLocaleString();
+      row.append(el("summary", time + " · " + run.session_id + " · " + run.status + " · " + run.duration_ms + " ms"));
+      row.classList.toggle("failure", run.status === "error");
+      const body = el("div");
+      row.append(body);
+      row.ontoggle = async () => {
+        if (!row.open || body.childElementCount) return;
+        body.textContent = "读取中…";
+        try {
+          body.replaceChildren(timeline(await api("/traces/" + encodeURIComponent(run.trace_id))));
+        } catch (error) { body.textContent = error.message; }
+      };
+      host.append(row);
+    }
+  } catch (error) { host.textContent = error.message; }
+};
+
+byId("pop-desktop").onclick = () => window.open(desktopConfig.url, "_blank", "noopener,noreferrer");
+
+document.querySelectorAll("[data-dismiss]").forEach(button => {
+  button.onclick = () => button.closest("dialog").close();
 });
 
 // Boot

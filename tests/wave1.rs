@@ -54,7 +54,7 @@ fn web_project_binding_catalog_and_traces() {
         let p = api(
             "POST",
             "projects",
-            json!({"name":name,"workspace_root":path,"pdk_kind":"smic55","bridge_url":"tcp://localhost:12345","pdk_config_path":"models.json"}),
+            json!({"name":name,"workspace_root":path,"pdk_kind":"smic55","bridge_url":"tcp://localhost:12345","pdk_config_path":"models.json","novnc_url":"https://desktop.example.test/vnc.html?private=1"}),
         );
         let id = p["id"].as_str().unwrap();
         let opened = api("POST", &format!("projects/{id}/open"), json!({}));
@@ -66,6 +66,20 @@ fn web_project_binding_catalog_and_traces() {
             path,
             id.to_owned(),
         ));
+    }
+    for (path, marker) in [
+        ("", "show-traces"),
+        ("workbench.js", "renderProjects"),
+        ("workbench.css", ".project-row"),
+    ] {
+        let response = client.get(format!("{base}{path}")).send().unwrap();
+        assert_eq!(response.status(), 200);
+        if path.is_empty() {
+            let policy = response.headers()["content-security-policy"].to_str().unwrap();
+            assert!(policy.contains("https://desktop.example.test"));
+            assert!(!policy.contains("private=1"));
+        }
+        assert!(response.text().unwrap().contains(marker));
     }
     for (session, path, id) in sessions {
         let history = api("GET", &format!("sessions/{session}"), Value::Null);
