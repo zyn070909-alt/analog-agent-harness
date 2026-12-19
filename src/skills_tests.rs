@@ -75,3 +75,30 @@ fn imports_reject_invalid_names_and_cannot_shadow_the_package() {
     }
     assert!(installed(&fixture.0).unwrap().is_empty());
 }
+
+#[test]
+fn manifest_validation_and_legacy() {
+    let f = Fixture::new();
+    let dir = &f.0;
+    fs::write(
+        dir.join("SKILL.md"),
+        "---\nname: custom\ndescription: test\n---\nnotes",
+    )
+    .unwrap();
+    let install = || install_in(dir, dir.to_str().unwrap());
+    assert_eq!(install().unwrap()["trust_level"], "docs_only");
+    let mut m = json!(bundled(OTA).unwrap().manifest);
+    let path = dir.join("manifest.json");
+    fs::write(&path, m.to_string()).unwrap();
+    assert!(install().is_err());
+    m["id"] = json!("custom");
+    m["requires"] = json!(["sim.spectre", "unknown"]);
+    fs::write(&path, m.to_string()).unwrap();
+    assert_eq!(
+        install().unwrap()["missing_capabilities"],
+        json!(["unknown"])
+    );
+    m["input_schema"] = json!([]);
+    fs::write(path, m.to_string()).unwrap();
+    assert!(install().is_err());
+}

@@ -1,0 +1,33 @@
+{
+  "id": "basic-opamp",
+  "version": "1.0.0",
+  "entry": "SKILL.md",
+  "pdk_support": [
+    "smic55"
+  ],
+  "requires": [
+    "pdk.lookup",
+    "sim.spectre"
+  ],
+  "permissions": [
+    "dut.read",
+    "candidate.write"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "native_oa": {
+        "type": "boolean"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "metrics": {
+        "type": "object"
+      }
+    }
+  }
+}

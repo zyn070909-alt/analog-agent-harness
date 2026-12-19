@@ -975,6 +975,10 @@ fn tools(opamp_installed: bool) -> Value {
         tools.extend(crate::miller::demo_tools());
     }
     tools
+        .as_array_mut()
+        .unwrap()
+        .extend(crate::layout_guard::schemas());
+    tools
 }
 
 fn redact(text: &str, key: &str) -> String {
@@ -1464,6 +1468,14 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
     let ssh = session.ssh.as_deref();
     let project = session.project.as_deref();
     let result = match function["name"].as_str() {
+        Some(
+            tool @ ("layout_guard"
+            | "layout_drc_plan"
+            | "layout_checkpoint"
+            | "layout_checkpoint_rollback"
+            | "layout_patch"),
+        ) => parse_args(arguments)
+            .and_then(|a| crate::layout_guard::run(tool, directory, ssh, project, a)),
         Some("inspect_miller_baseline") => {
             parse_args(arguments).and_then(|a| crate::miller::inspect_baseline(ssh, project, a))
         }

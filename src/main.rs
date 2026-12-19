@@ -11,6 +11,7 @@ mod opamp;
 mod optimizer;
 mod paper_spec;
 mod runtime;
+mod layout_guard;
 mod skills;
 mod spectre_tools;
 mod web;

@@ -14,6 +14,8 @@ const BASIC_OPAMP_MARKDOWN: &str = include_str!("../skills/basic-opamp/SKILL.md"
 pub(crate) struct Skill {
     pub name: String,
     pub description: String,
+    #[serde(default)]
+    manifest: Option<Manifest>,
     pub markdown: String,
 }
 
@@ -56,30 +58,68 @@ fn catalog_in(root: &Path) -> Result<Value, String> {
     Ok(json!(entries))
 }
 
-fn entry(skill: &Skill, installed: bool) -> Value {
-    json!({
-        "id":skill.name,"version":"1.0.0","category":if skill.name==OTA{"simulation"}else{"design"},
-    "path":if installed{format!("skills/installed.json#{}",skill.name)}else{format!("skills/{}/SKILL.md",skill.name)},
-    "pdk_support":if skill.name==OTA{vec!["smic110","smic55"]}else{vec![]},
-    "name": skill.name,
-        "description": skill.description,
-        "source": if skill.name == BASIC_OPAMP || skill.name==OTA { "bundled" } else { "local" },
-        "installed": installed
-    })
+#[derive(Serialize, Deserialize)]
+struct Manifest {
+    id: String,
+    version: String,
+    entry: String,
+    pdk_support: Vec<String>,
+    requires: Vec<String>,
+    permissions: Vec<String>,
+    input_schema: serde_json::Map<String, Value>,
+    output_schema: serde_json::Map<String, Value>,
 }
-
-fn bundled(name: &str) -> Result<Skill, String> {
-    if name == OTA {
-        return parse(include_str!("../skills/ota-5t-sim/SKILL.md").into());
+fn attach(mut skill: Skill, raw: &str) -> Result<Skill, String> {
+    let m: Manifest =
+        serde_json::from_str(raw).map_err(|e| format!("Invalid manifest.json: {e}"))?;
+    if m.id != skill.name
+        || m.entry != "SKILL.md"
+        || m.version.trim().is_empty()
+        || m.requires
+            .iter()
+            .chain(&m.permissions)
+            .chain(&m.pdk_support)
+            .any(|v| v.trim().is_empty())
+    {
+        return Err("Invalid manifest identity, version, entry or list value".into());
     }
-    if name != BASIC_OPAMP {
-        return Err(format!("Unknown bundled skill: {name}"));
-    }
-    let skill = parse(BASIC_OPAMP_MARKDOWN.to_owned())?;
-    if skill.name != name {
-        return Err(format!("Bundled SKILL.md must have name {name}."));
-    }
+    skill.manifest = Some(m);
     Ok(skill)
+}
+fn entry(skill: &Skill, installed: bool) -> Value {
+    let bundled = matches!(skill.name.as_str(), BASIC_OPAMP | OTA);
+    let mut data = json!({"id":skill.name,"name":skill.name,"description":skill.description,"installed":installed,
+ "category":if skill.name==OTA{"simulation"}else{"design"},
+ "source":if bundled{"bundled"}else{"local"},
+ "path":if installed{format!("skills/installed.json#{}",skill.name)}else{format!("skills/{}/SKILL.md",skill.name)},
+ "trust_level":"docs_only","missing_capabilities":[],"requires":[],"permissions":[],"pdk_support":[]});
+    if let Some(m) = &skill.manifest {
+        data.as_object_mut()
+            .unwrap()
+            .extend(json!(m).as_object().unwrap().clone());
+        let missing: Vec<_> = m
+            .requires
+            .iter()
+            .filter(|c| !matches!(c.as_str(), "pdk.lookup" | "sim.spectre" | "subagent.sizing"))
+            .collect();
+        data["missing_capabilities"] = json!(missing);
+        data["trust_level"] = json!(if bundled { "bundled" } else { "untrusted" });
+    }
+    data
+}
+fn bundled(name: &str) -> Result<Skill, String> {
+    let (md, manifest) = match name {
+        BASIC_OPAMP => (
+            BASIC_OPAMP_MARKDOWN,
+            include_str!("../skills/basic-opamp/manifest.json"),
+        ),
+        OTA => (
+            include_str!("../skills/ota-5t-sim/SKILL.md"),
+            include_str!("../skills/ota-5t-sim/manifest.json"),
+        ),
+        _ => return Err(format!("Unknown bundled skill: {name}")),
+    };
+    attach(parse(md.into())?, manifest)
 }
 
 pub(crate) fn install_in(root: &Path, source: &str) -> Result<Value, String> {
@@ -96,6 +136,11 @@ pub(crate) fn install_in(root: &Path, source: &str) -> Result<Value, String> {
     let markdown = fs::read_to_string(&path)
         .map_err(|error| format!("Cannot read {}: {error}", path.display()))?;
     let skill = parse(markdown)?;
+    let skill = match fs::read_to_string(directory.join("manifest.json")) {
+        Ok(raw) => attach(skill, &raw)?,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => skill,
+        Err(e) => return Err(storage_error(e)),
+    };
     if skill.name == BASIC_OPAMP || skill.name == OTA {
         return Err(format!(
             "Skill name {} belongs to the bundled package.",
@@ -152,6 +197,9 @@ pub(crate) fn installed(root: &Path) -> Result<Installed, String> {
     if let Some(opamp) = installed.get_mut(BASIC_OPAMP) {
         *opamp = bundled(BASIC_OPAMP)?;
     }
+    if let Some(ota) = installed.get_mut(OTA) {
+        *ota = bundled(OTA)?;
+    }
     Ok(installed)
 }
 
@@ -192,6 +240,7 @@ fn parse(markdown: String) -> Result<Skill, String> {
     Ok(Skill {
         name,
         description: metadata.description,
+        manifest: None,
         markdown,
     })
 }

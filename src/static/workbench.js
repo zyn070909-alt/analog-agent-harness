@@ -1416,6 +1416,10 @@ function renderSkills() {
     stateBadge.dataset.tone = skill.installed ? "ok" : "neutral";
     badges.append(sourceBadge, stateBadge);
 
+    const labels = [skill.version && "v" + skill.version, skill.trust_level,
+      ...(skill.pdk_support || []), ...(skill.permissions || []),
+      ...(skill.missing_capabilities || []).map(c => "缺少 " + c)];
+    for (const label of labels.filter(Boolean)) badges.append(el("span", label, "tool-badge"));
     head.append(el("h3", skill.name, "skill-name"), badges);
     card.append(head, el("p", skill.description || "", "skill-desc"));
 

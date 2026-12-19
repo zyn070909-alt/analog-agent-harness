@@ -1,0 +1,37 @@
+{
+  "id": "ota-5t-sim",
+  "version": "1.0.0",
+  "entry": "SKILL.md",
+  "pdk_support": [
+    "smic110",
+    "smic55"
+  ],
+  "requires": [
+    "pdk.lookup",
+    "sim.spectre",
+    "subagent.sizing"
+  ],
+  "permissions": [
+    "dut.read",
+    "candidate.write"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "pdk"
+    ],
+    "properties": {
+      "pdk": {
+        "type": "string"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "metrics": {
+        "type": "object"
+      }
+    }
+  }
+}
