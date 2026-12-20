@@ -2,8 +2,7 @@
 
 const byId = id => document.getElementById(id);
 
-// Runtime state (access token is kept strictly in memory only)
-let token = "";
+let loginRequired = false;
 let selected = "";
 let pending = false;
 let marketPending = false;
@@ -545,7 +544,7 @@ function status(message, error = false) {
 
 async function api(path, body, method = body === undefined ? "GET" : "POST") {
   const headers = {};
-  if (token) headers.Authorization = "Bearer " + token;
+
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch("/api" + path, {
     headers,
@@ -553,7 +552,7 @@ async function api(path, body, method = body === undefined ? "GET" : "POST") {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (response.status === 401) {
-    byId("auth-dot").hidden = false;
+    loginRequired = true;
     openModal("access-modal", byId("token"));
   }
   let value;
@@ -1524,10 +1523,17 @@ async function connect() {
   if (activeProject?.novnc_url && /^https?:\/\//i.test(activeProject.novnc_url)) {
     desktopConfig = { url: activeProject.novnc_url, project: activeProject.workspace_root, ssh: defaults.ssh };
   }
+  if (desktopConfig?.url && !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+    const url = new URL(desktopConfig.url);
+    if (url.protocol === "http:" && url.hostname === "127.0.0.1" && url.port) {
+      const prefix = "novnc/" + url.port;
+      url.searchParams.set("path", prefix + "/websockify");
+      desktopConfig.url = "/" + prefix + url.pathname + url.search + url.hash;
+    }
+  }
   updateDesktop(null);
   if (activeProject && desktopConfig?.project === activeProject.workspace_root) connectDesktop();
   closeModal("access-modal", false);
-  byId("auth-dot").hidden = true;
   byId("token").value = "";
   status("");
   byId("open-market").hidden = false;
@@ -1546,6 +1552,7 @@ function openModal(id, focusTarget) {
 }
 
 function closeModal(id, restoreFocus = true) {
+  if (id === "access-modal" && loginRequired) return;
   const modal = byId(id);
   if (!modal || modal.hidden) return;
   modal.hidden = true;
@@ -1567,8 +1574,6 @@ document.querySelectorAll("[data-close]").forEach(btn => {
 });
 
 byId("open-create").onclick = () => openModal("create-modal", byId("project"));
-byId("open-access").onclick = () => openModal("access-modal", byId("token"));
-byId("sidebar-token-btn").onclick = () => openModal("access-modal", byId("token"));
 byId("open-market").onclick = () => openModal("market", byId("market-search"));
 byId("sidebar-market-btn").onclick = () => {
   if (window.innerWidth <= 1120) setSidebarOpen(false);
@@ -1580,11 +1585,20 @@ byId("toggle-token-visibility").onclick = () => {
   input.type = input.type === "password" ? "text" : "password";
 };
 
-byId("access").onsubmit = event => {
+byId("access").onsubmit = async event => {
   event.preventDefault();
-  token = byId("token").value.trim();
-  perform(connect);
+  try {
+    await api("/auth/login", { token: byId("token").value.trim() });
+    location.reload();
+  } catch (error) {
+    byId("login-error").textContent = error.message;
+    byId("token").select();
+  }
 };
+byId("logout").onclick = () => perform(async () => {
+  await api("/auth/logout", {});
+  location.reload();
+});
 
 byId("refresh").onclick = () => perform(async () => {
   status("");
@@ -1966,5 +1980,11 @@ document.querySelectorAll("[data-dismiss]").forEach(button => {
 });
 
 // Boot
-perform(connect);
-setInterval(refreshLive, 1000);
+perform(async () => {
+  const auth = await api("/auth/status");
+  loginRequired = auth.auth_required && !auth.authenticated;
+  if (loginRequired) return openModal("access-modal", byId("token"));
+  byId("logout").hidden = !auth.auth_required;
+  await connect();
+  setInterval(refreshLive, 1000);
+});

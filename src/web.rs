@@ -3,17 +3,26 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::io::{Cursor, Read};
 use std::net::SocketAddr;
-use tiny_http::{Header, Method, Request, Response, Server};
+use tiny_http::{Header, Method, Response};
 
+mod gateway;
+use gateway::{Auth, Request};
 const MAX_BODY: usize = 256 * 1024;
 type Reply = Response<Cursor<Vec<u8>>>;
 
-pub(crate) fn serve(bind: SocketAddr, defaults: Target) -> Result<(), String> {
-    let token = std::env::var("IC_AGENT_WEB_TOKEN")
-        .ok()
-        .filter(|value| !value.trim().is_empty());
+pub(crate) fn serve(
+    bind: SocketAddr,
+    defaults: Target,
+    file: Option<std::path::PathBuf>,
+) -> Result<(), String> {
+    let raw = match file.or_else(|| std::env::var_os("IC_AGENT_WEB_TOKEN_FILE").map(Into::into)) {
+        Some(path) => std::fs::read_to_string(&path)
+            .map_err(|e| format!("Cannot read {}: {e}", path.display()))?,
+        None => std::env::var("IC_AGENT_WEB_TOKEN").unwrap_or_default(),
+    };
+    let token = Some(raw.trim().to_owned()).filter(|s| !s.is_empty());
     if !bind.ip().is_loopback() && token.is_none() {
-        return Err("non-loopback web binding requires IC_AGENT_WEB_TOKEN".to_owned());
+        return Err("non-loopback web binding requires --auth-token-file, IC_AGENT_WEB_TOKEN_FILE or IC_AGENT_WEB_TOKEN".to_owned());
     }
     if token
         .as_ref()
@@ -33,28 +42,9 @@ pub(crate) fn serve(bind: SocketAddr, defaults: Target) -> Result<(), String> {
             r.change(p["id"].as_str().unwrap(), true)
         })?;
     }
-    let server = Server::http(bind).map_err(|error| error.to_string())?;
-    let addr = server
-        .server_addr()
-        .to_ip()
-        .ok_or("expected a TCP listener")?;
-    eprintln!("IC Agent web workbench listening on http://{addr}/");
-    std::thread::scope(|scope| {
-        for _ in 0..4 {
-            scope.spawn(|| {
-                for mut request in server.incoming_requests() {
-                    let response = route(&mut request, addr, token.as_deref(), &defaults);
-                    if let Err(error) = request.respond(response) {
-                        eprintln!("ic-agent web response: {error}");
-                    }
-                }
-            });
-        }
-    });
-    Ok(())
+    gateway::listen(bind, token, defaults)
 }
-
-fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults: &Target) -> Reply {
+fn valid_host(request: &Request, addr: SocketAddr) -> bool {
     if addr.ip().is_loopback() {
         let local_name = format!("localhost:{}", addr.port());
         let local_addr = addr.to_string();
@@ -65,16 +55,17 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
                     && (host.eq_ignore_ascii_case("localhost")
                         || local_addr.strip_suffix(":80") == Some(host)))
         }) {
-            return error(403, "Invalid local Host header");
+            return false;
         }
     }
-    let path = request
-        .url()
-        .split('?')
-        .next()
-        .unwrap_or_default()
-        .to_owned();
-    if request.method() == &Method::Get {
+    true
+}
+fn route(request: &mut Request, addr: SocketAddr, auth: &Auth, defaults: &Target) -> Reply {
+    if !valid_host(request, addr) {
+        return error(403, "Invalid local Host header");
+    }
+    let path = request.url.split('?').next().unwrap_or_default().to_owned();
+    if request.method == Method::Get {
         match path.as_str() {
             "/" => {
                 return response(
@@ -100,21 +91,20 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
             _ => {}
         }
     }
-    if let Some(token) = token {
-        let supplied =
-            header(request, "Authorization").and_then(|value| value.strip_prefix("Bearer "));
-        if supplied != Some(token) {
-            return error(401, "Enter the workbench access token");
-        }
+    if let Some(reply) = auth.gate(request, &path) {
+        return reply;
     }
-    match (request.method(), path.as_str()) {
+    match (&request.method, path.as_str()) {
         (&Method::Get, "/api/projects") => result(crate::projects::access(false, |r| Ok(json!(r)))),
         (&Method::Post, "/api/projects") => {
             let v = match body::<Value>(request) {
                 Ok(v) => v,
                 Err(e) => return *e,
             };
-            if v["novnc_url"].as_str().is_some_and(|raw| parse_vnc_url(raw).is_none()) {
+            if v["novnc_url"]
+                .as_str()
+                .is_some_and(|raw| parse_vnc_url(raw).is_none())
+            {
                 return error(400, "Invalid noVNC URL");
             }
             match crate::projects::access(true, |r| r.register(v, false)) {
@@ -122,20 +112,21 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
                 Err(e) => error(400, &e),
             }
         }
-        (&Method::Post, p) if p.starts_with("/api/projects/") && p.ends_with("/open") => {
-            result(crate::projects::access(true, |r| {
+        (&Method::Post, p) if p.starts_with("/api/projects/") && p.ends_with("/open") => result(
+            crate::projects::access(true, |r| {
                 let response = r.change(p[14..].strip_suffix("/open").unwrap_or(""), true)?;
                 Ok((response, r.active().ok_or("Unknown project")?))
-            }).map(|(mut response, project)| {
+            })
+            .map(|(mut response, project)| {
                 response["bridge"] = project.probe_bridge();
                 response
-            }))
-        }
+            }),
+        ),
         (&Method::Delete, p) if p.starts_with("/api/projects/") => {
             result(crate::projects::access(true, |r| r.change(&p[14..], false)))
         }
         (&Method::Get, "/api/traces") => {
-            let query = request.url().split_once('?').map_or("", |(_, q)| q);
+            let query = request.url.split_once('?').map_or("", |(_, q)| q);
             let filter = reqwest::Url::parse(&format!("http://localhost/?{query}"))
                 .ok()
                 .and_then(|u| {
@@ -228,7 +219,7 @@ fn route(request: &mut Request, addr: SocketAddr, token: Option<&str>, defaults:
             {
                 return error(400, "Invalid session ID");
             }
-            match (request.method(), action) {
+            match (&request.method, action) {
                 (&Method::Get, "") => result(runtime::history(id)),
                 (&Method::Post, "resume") => {
                     result(runtime::resume(id).map(|reply| json!({"reply": reply})))
@@ -308,8 +299,9 @@ fn body<T: for<'de> Deserialize<'de>>(request: &mut Request) -> Result<T, Box<Re
     }
     let mut bytes = Vec::new();
     request
-        .as_reader()
-        .take((MAX_BODY + 1) as u64)
+        .reader
+        .by_ref()
+        .take(request.length.min((MAX_BODY + 1) as u64))
         .read_to_end(&mut bytes)
         .map_err(|_| Box::new(error(400, "Could not read request body")))?;
     if bytes.len() > MAX_BODY {
@@ -320,7 +312,7 @@ fn body<T: for<'de> Deserialize<'de>>(request: &mut Request) -> Result<T, Box<Re
 
 fn header<'a>(request: &'a Request, name: &'static str) -> Option<&'a str> {
     request
-        .headers()
+        .headers
         .iter()
         .find(|header| header.field.equiv(name))
         .map(|header| header.value.as_str())

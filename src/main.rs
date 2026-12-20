@@ -1,19 +1,19 @@
-mod projects;
-mod tracing_store;
-mod miller;
 mod analog_placer;
 mod analog_router;
 mod bridge;
 mod discovery;
 mod eda_flow;
 mod gnn_constraints;
+mod layout_guard;
+mod miller;
 mod opamp;
 mod optimizer;
 mod paper_spec;
+mod projects;
 mod runtime;
-mod layout_guard;
 mod skills;
 mod spectre_tools;
+mod tracing_store;
 mod web;
 mod workspace_tools;
 
@@ -66,9 +66,11 @@ enum Command {
     Skills(SkillCommand),
     /// Serve the interactive workbench.
     Web {
-        /// HTTP listen address. Non-loopback addresses require IC_AGENT_WEB_TOKEN.
-        #[arg(long, default_value = "127.0.0.1:8765")]
+        /// HTTP listen address. Non-loopback addresses require a token.
+        #[arg(long, value_parser = parse_bind, default_value = "127.0.0.1:8765")]
         bind: SocketAddr,
+        #[arg(long)]
+        auth_token_file: Option<std::path::PathBuf>,
     },
 }
 
@@ -127,7 +129,10 @@ fn main() -> ExitCode {
             SkillCommand::Remove { name } => skills::remove(&name),
         }
         .map(|value| print_json(&value)),
-        Some(Command::Web { bind }) => web::serve(bind, cli.target),
+        Some(Command::Web {
+            bind,
+            auth_token_file,
+        }) => web::serve(bind, cli.target, auth_token_file),
         Some(Command::Sniff(args)) => return ExitCode::from(sniff(cli.target, args)),
     };
     match result {
@@ -294,4 +299,10 @@ fn chat(target: Target, resume: Option<String>) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+fn parse_bind(s: &str) -> Result<SocketAddr, String> {
+    s.replacen("localhost:", "127.0.0.1:", 1)
+        .parse()
+        .map_err(|_| "expected IP:port or localhost:port".into())
 }

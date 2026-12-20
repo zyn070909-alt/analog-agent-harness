@@ -2048,3 +2048,7 @@ body.is-resizing .resizer.is-active::after {
 .trace-item p { padding: 0 10px 8px; }
 .timeline { padding: 2px 10px; border-left: 2px solid #598ac3; }
 .failure { color: #ffa19e; border-color: #96474c; }
+
+#access-modal { backdrop-filter: blur(8px); }
+#logout[hidden] { display: none; }
+#login-error { display: block; color: #d94848; }
