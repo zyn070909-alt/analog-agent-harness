@@ -795,7 +795,7 @@ fn stage_netlist(
     dest: &Path,
     copied: &mut HashMap<PathBuf, String>,
 ) -> Result<()> {
-    stage_netlist_with_models(root, from, dest, copied, false, None)
+    stage_netlist_with_models(root, from, dest, copied, false, None, None)
 }
 
 const PEX_INCLUDE_MARKER: &str = "__IC_AGENT_PEX__";
@@ -806,7 +806,19 @@ pub(crate) fn stage_spectre_netlist(
     dest: &Path,
     pex: Option<&Path>,
 ) -> Result<()> {
-    stage_netlist_with_models(root, from, dest, &mut HashMap::new(), true, pex)
+    stage_netlist_with_models(root, from, dest, &mut HashMap::new(), true, pex, None)
+}
+
+pub(crate) fn stage_inline(root: &Path, body: &str, dest: &Path) -> Result<()> {
+    stage_netlist_with_models(
+        root,
+        &root.join(".inline.scs"),
+        dest,
+        &mut HashMap::new(),
+        true,
+        None,
+        Some(body),
+    )
 }
 
 fn stage_netlist_with_models(
@@ -816,6 +828,7 @@ fn stage_netlist_with_models(
     copied: &mut HashMap<PathBuf, String>,
     allow_pdk_models: bool,
     pex: Option<&Path>,
+    inline: Option<&str>,
 ) -> Result<()> {
     let local = dest
         .file_name()
@@ -824,7 +837,14 @@ fn stage_netlist_with_models(
     copied.insert(from.to_path_buf(), local.to_owned());
     let mut pending_pex = pex;
     let mut staged = String::new();
-    for line in read(from)?.lines() {
+    let source;
+    let text = if let Some(body) = inline {
+        body
+    } else {
+        source = read(from)?;
+        &source
+    };
+    for line in text.lines() {
         if let Some((keyword, path, rest)) = include_path(line) {
             let candidate = if allow_pdk_models && path == PEX_INCLUDE_MARKER {
                 pending_pex
@@ -865,6 +885,7 @@ fn stage_netlist_with_models(
                     &dest.with_file_name(file),
                     copied,
                     allow_pdk_models,
+                    None,
                     None,
                 )?;
             }

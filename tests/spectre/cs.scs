@@ -1,0 +1,8 @@
+simulator lang=spectre
+VDD (vdd 0) vsource dc=1.2
+Vin (in 0) vsource dc=0.55 mag=1
+MN1 (out in 0 0) n12 w=2u l=300n
+R1 (vdd out) resistor r=5k
+C1 (out 0) capacitor c=1p
+sweep ac start=1 stop=10G dec=20
+save out in VDD:p

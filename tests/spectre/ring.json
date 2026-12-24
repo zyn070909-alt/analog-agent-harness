@@ -1,0 +1,32 @@
+{
+  "deck": {
+    "netlist_path": "tests/spectre/ring.scs",
+    "pdk_config_path": "configs/pdk_smic110.json",
+    "include_oppoint_info": false
+  },
+  "measurements": [
+    {
+      "name": "tran_osc_freq_hz",
+      "kind": "tran_osc_freq_hz",
+      "signal": "out",
+      "op": ">=",
+      "limit": 1e-12,
+      "start_time_s": 3e-09
+    },
+    {
+      "name": "tran_vpp",
+      "kind": "tran_vpp",
+      "signal": "out",
+      "op": ">=",
+      "limit": 1e-12,
+      "start_time_s": 3e-09
+    },
+    {
+      "name": "dc_supply_current",
+      "kind": "dc_supply_current",
+      "signal": "VDD:p",
+      "op": ">=",
+      "limit": 1e-12
+    }
+  ]
+}

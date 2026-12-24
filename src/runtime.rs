@@ -978,6 +978,7 @@ fn tools(opamp_installed: bool) -> Value {
         .as_array_mut()
         .unwrap()
         .extend(crate::layout_guard::schemas());
+    tools.as_array_mut().unwrap().extend(crate::spectre_tools::generic::schemas());
     tools
 }
 
@@ -1262,7 +1263,7 @@ fn process_tool(
             let span = crate::tracing_store::start("tool_call", name);
             let child = match name {
                 "delegate_schematic_optimization" => Some("subagent"),
-                "run_spectre_sim" | "run_spectre_compare" => Some("spectre"),
+                "spectre_run_netlist" | "run_spectre_sim" | "run_spectre_compare" => Some("spectre"),
                 "run_calibre_flow" => Some("calibre"),
                 _ => None,
             }
@@ -1517,6 +1518,12 @@ fn execute(directory: &Path, session: &Session, call: &Value) -> Value {
             .and_then(|args| crate::eda_flow::run_calibre_flow(ssh, project, args)),
         Some("run_spectre_compare") => parse_args::<crate::eda_flow::SpectreArgs>(arguments)
             .and_then(|args| crate::eda_flow::run_spectre_compare(ssh, project, args)),
+        Some("spectre_run_netlist") => parse_args(arguments)
+            .and_then(|args| crate::spectre_tools::generic::run(ssh, project, args)),
+        Some("spectre_extract_op_points") => parse_args(arguments)
+            .and_then(|args| crate::spectre_tools::generic::op(ssh, project, args)),
+        Some("spectre_measure_metrics") => parse_args(arguments)
+            .and_then(|args| crate::spectre_tools::generic::measure(ssh, project, args)),
         Some("run_spectre_sim") => parse_args(arguments)
             .and_then(|args| crate::spectre_tools::run_spectre_sim(ssh, project, args)),
         Some("delegate_schematic_optimization") => {

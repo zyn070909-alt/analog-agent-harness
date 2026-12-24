@@ -1768,3 +1768,5 @@ END"#;
         assert_eq!(report["findings"][0]["code"], "missing_vout");
     }
 }
+
+pub(crate) mod generic;

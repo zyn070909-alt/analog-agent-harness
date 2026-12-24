@@ -1,0 +1,14 @@
+simulator lang=spectre
+VDD (vdd 0) vsource dc=1.2
+subckt stage (a y vdd)
+MN (y a 0 0) n12 w=1u l=130n
+MP (y a vdd vdd) p12 w=2u l=130n
+C (y 0) capacitor c=20f
+ends stage
+X1 (out a vdd) stage
+X2 (a b vdd) stage
+X3 (b out vdd) stage
+save out VDD:p
+bias dc
+ic out=0 a=1.2 b=0
+osc tran stop=10n maxstep=2p skipdc=yes
