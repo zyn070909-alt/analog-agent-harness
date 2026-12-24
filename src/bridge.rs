@@ -1,5 +1,6 @@
 //! Virtuoso Bridge session selection and authenticated CIW requests.
 
+pub(crate) mod sandbox;
 use hmac::{Hmac, Mac};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -1342,6 +1343,18 @@ pub fn eval_skill(
     start_bridge: bool,
     timeout_secs: u64,
 ) -> BridgeResult<Value> {
+    eval_skill_inner(ssh, project, skill_code, verify_cellview, start_bridge, timeout_secs, false)
+}
+
+fn eval_skill_inner(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    skill_code: &str,
+    verify_cellview: Option<&[String]>,
+    start_bridge: bool,
+    timeout_secs: u64,
+    capture_output: bool,
+) -> BridgeResult<Value> {
     let project = project
         .filter(|path| !path.trim().is_empty())
         .ok_or("SKILL evaluation requires a bound project")?;
@@ -1381,7 +1394,12 @@ pub fn eval_skill(
                         })
                         .unwrap_or_default()
                 };
-                evaluate_and_verify(eval, log_delta, &mut answer, skill_code, verify_cellview)?;
+                let output = std::cell::OnceCell::new();
+                let capture = || output.get_or_init(log_delta).clone();
+                evaluate_and_verify(eval, capture, &mut answer, skill_code, verify_cellview)?;
+                if capture_output {
+                    answer["ciw_output"] = json!(String::from_utf8_lossy(&capture()));
+                }
                 Ok(answer)
             })
         },

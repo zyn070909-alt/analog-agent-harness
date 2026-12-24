@@ -1,3 +1,4 @@
+pub(crate) mod pvt;
 use super::*;
 
 #[derive(Deserialize)]
@@ -83,6 +84,14 @@ fn prepare(root: &Path, a: &Deck, body: &str) -> Result<String> {
     Ok(deck)
 }
 pub(crate) fn run(ssh: Option<&str>, project: Option<&str>, a: Deck) -> Result<Value> {
+    simulate(ssh, project, a, None)
+}
+fn simulate(
+    ssh: Option<&str>,
+    project: Option<&str>,
+    a: Deck,
+    corner: Option<&pvt::Corner>,
+) -> Result<Value> {
     let root = project_root(ssh, project)?;
     let dir = run_dir(&root, "spectre_custom")?;
     let dest = dir.join("input.scs");
@@ -96,6 +105,11 @@ pub(crate) fn run(ssh: Option<&str>, project: Option<&str>, a: Deck) -> Result<V
             read(&dest)?
         }
         _ => return Err("Supply exactly one netlist or netlist_path".into()),
+    };
+    let body = if let Some(c) = corner {
+        pvt::supply(&body, c)?
+    } else {
+        body
     };
     write(&dest, &prepare(&root, &a, &body)?)?;
     let code = execute(
@@ -266,6 +280,7 @@ pub(crate) struct Request {
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+#[derive(Clone)]
 struct Metric {
     name: String,
     kind: String,
@@ -547,6 +562,7 @@ pub(crate) fn schemas() -> Vec<Value> {
         }
     });
     vec![
+        tool("spectre_run_pvt_sweep","Run all corners and require metrics and documented MOS saturation. Defaults to tt/ss/ff with vdd overrides if declared.",json!(["pdk_config_path","measurements"]),json!({"netlist":string,"netlist_path":string,"pdk_config_path":string,"include_oppoint_info":{"type":"boolean"},"measurements":{"type":"array","items":metric},"corners":{"type":"array","items":{"type":"object","required":["name","corner","temp_c"],"properties":{"name":string,"corner":{"enum":["tt","ss","ff"]},"temp_c":number,"vdd_param":string,"vdd_v":number}}}})),
         tool("spectre_run_netlist",
             "Run exactly one inline Spectre deck or project-relative file in a fresh PSFASCII run. Optional project PDK JSON injects models and temperature.",
             json!([]),json!({

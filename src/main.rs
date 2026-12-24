@@ -1,6 +1,7 @@
 mod analog_placer;
 mod analog_router;
 mod bridge;
+mod design_ledger;
 mod discovery;
 mod eda_flow;
 mod gnn_constraints;
