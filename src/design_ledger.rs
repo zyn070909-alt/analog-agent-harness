@@ -104,6 +104,11 @@ pub(crate) fn run(root: &Path, id: &str, name: &str, args: Value) -> Result<Valu
     let path = dir.join(format!("{id}.json"));
     let mut l: DesignLedger = read_json(&path)?.unwrap_or_default();
     match name {
+        "ledger_read" => {
+            let mut data = json!(l);
+            data["comparison"] = compare(&l);
+            return Ok(data);
+        }
         "candidate_compare" => return Ok(compare(&l)),
         "candidate_record" => {
             let c: Candidate = serde_json::from_value(args).map_err(|e| e.to_string())?;

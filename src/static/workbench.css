@@ -2052,3 +2052,14 @@ body.is-resizing .resizer.is-active::after {
 #access-modal { backdrop-filter: blur(8px); }
 #logout[hidden] { display: none; }
 #login-error { display: block; color: #d94848; }
+
+#plan-view { flex: 1; overflow: auto; padding: 18px; overflow-wrap: anywhere; }
+#plan-view li, #checks article { padding: 8px 0; }
+#checks article { border-bottom: 1px solid #8794aa38; }
+#checks p { margin: 6px 0 0; }
+#starters { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+.verdict { display:inline-block; padding: 2px 7px; border-radius: 6px; font-size: 12px; background: #8191ad25; }
+.verdict.good { color: #159966; background: #16b98118; }
+.verdict.bad { color: #e35353; background: #ed535318; }
+#plan-open[aria-pressed=true] { background: #558df529; }
+#plan-view td { min-width: 76px; white-space: pre-line; }

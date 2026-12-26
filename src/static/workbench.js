@@ -571,6 +571,9 @@ function targetLabel(session) {
 }
 
 function updateContextChrome(session) {
+  byId("starters").hidden = byId("plan-open").disabled = !session;
+  if (byId("plan-open").dataset.session !== session?.id) showPlan(false);
+  byId("plan-open").dataset.session = session?.id || "";
   const sshEl = byId("target-ssh");
   const targetEl = byId("target");
   const copyBtn = byId("copy-target");
@@ -1978,6 +1981,104 @@ byId("pop-desktop").onclick = () => window.open(desktopConfig.url, "_blank", "no
 document.querySelectorAll("[data-dismiss]").forEach(button => {
   button.onclick = () => button.closest("dialog").close();
 });
+
+function badge(text, ok) {
+  return el("span", text, "verdict" + (ok == null ? "" : ok ? " good" : " bad"));
+}
+
+byId("doctor-open").onclick = async () => {
+  const host = byId("checks");
+  host.textContent = "检查中…";
+  byId("doctor").showModal();
+  try {
+    const { checks } = await api("/doctor");
+    host.replaceChildren(...checks.map(c => {
+      const row = el("article");
+      row.append(badge(c.detail, c.ok), "  " + c.label);
+      if (!c.ok) row.append(el("p", c.hint));
+      return row;
+    }));
+  } catch (e) { host.textContent = e.message; }
+};
+
+for (const [title, task] of [
+  ["五管 OTA 仿真优化", "确认增益、带宽、功耗指标，建立计划并记录每轮候选及饱和裕量。"],
+  ["共源放大器 + PVT 扫描", "确认工艺角、电源和温度范围，比较各角增益及带宽，标出最差点。"],
+  ["已有版图 LVS/后仿诊断", "先只读检查当前工程的 LVS 和后仿日志，定位失配并给出复核步骤。"]
+]) {
+  const button = el("button", title, "btn btn-ghost btn-xs");
+  button.type = "button";
+  button.onclick = () => {
+    const input = byId("message");
+    input.value += (input.value ? "\n" : "") + title + "。" + task;
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+  };
+  byId("starters").append(button);
+}
+
+function showPlan(open) {
+  byId("plan-view").hidden = !open;
+  byId("plan-open").setAttribute("aria-pressed", String(open));
+  byId("history").hidden = byId("send").hidden = open;
+}
+
+byId("conversation").onclick = () => showPlan(false);
+byId("plan-open").onclick = async () => {
+  const id = selected;
+  const host = byId("plan-view");
+  showPlan(true);
+  host.textContent = "读取中…";
+  try {
+    const ledger = await api("/sessions/" + encodeURIComponent(id) + "/ledger");
+    if (id !== selected) return;
+    const fields = obj => Object.entries(obj).map(([k,v]) => k + "=" + JSON.stringify(v)).join("\n") || "—";
+    const columns = ["方案", "参数", "实测指标", "饱和状态", "结果"];
+    const rows = ledger.comparison.ranked.map(c => [
+      c.label || c.id, fields(c.params), fields(c.metrics),
+      c.out_of_saturation.length ? "未饱和 " + c.out_of_saturation.join(", ") : "全部饱和",
+      c.passed ? "通过" : "失败"
+    ]);
+    const download = el("button", "导出设计报告", "btn btn-primary btn-xs");
+    host.replaceChildren(download, el("h3", "设计计划"));
+    const list = el("ol");
+    for (const s of ledger.steps) {
+      const item = el("li");
+      item.append(badge(s.status, ({done:true, blocked:false})[s.status]), " " + s.title);
+      if (s.note) item.append(el("p", s.note));
+      list.append(item);
+    }
+    host.append(list.children.length ? list : el("p", "尚未记录计划"), el("h3", "候选方案 · 按排名"));
+    const table = el("table", null, "md-table");
+    [columns, ...rows].forEach((row, i) => {
+      const tr = el("tr");
+      row.forEach((v,j) => {
+        const cell = el(i ? "td" : "th");
+        cell.append(i && j === 4 ? badge(v, v === "通过") : v);
+        tr.append(cell);
+      });
+      table.append(tr);
+    });
+    host.append(rows.length ? table : el("p", "尚未记录候选方案"));
+    const project = activeProject;
+    download.onclick = () => perform(async () => {
+      const query = project ? "?project_id=" + encodeURIComponent(project.id) : "";
+      const runs = (await api("/traces" + query)).filter(r => r.session_id === id).slice(0, 10);
+      const clean = v => String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/[|\\*`_\[\]]/g, "\\$&").replace(/[\r\n]+/g, " · ");
+      const line = r => "| " + r.map(clean).join(" | ") + " |";
+      const report = ["# 设计报告", "", "工程 " + clean(project?.name || "本机") + " · 会话 " + clean(id),
+        "", "## 设计计划", "", ...ledger.steps.map((s,i) => (i+1) + ". " + clean([s.status,s.title,s.note].filter(Boolean).join(" · "))),
+        ledger.steps.length ? "" : "暂无计划", "", "## 候选方案", "", line(columns), line(columns.map(() => "---")), ...rows.map(line),
+        "", "## 最近追踪", "", ...runs.map(r => "- " + new Date(r.started_at/1e6).toISOString() + " · " + clean(r.status) + " · " + r.duration_ms + " ms"),
+        runs.length ? "" : "暂无追踪"].join("\n");
+      const link = el("a");
+      link.href = URL.createObjectURL(new Blob([report], {type:"text/markdown;charset=utf-8"}));
+      link.download = "design-report-" + id + ".md";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+  } catch (e) { if (id === selected) host.textContent = e.message; }
+};
 
 // Boot
 perform(async () => {

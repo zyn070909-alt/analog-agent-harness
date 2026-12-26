@@ -60,6 +60,61 @@ fn valid_host(request: &Request, addr: SocketAddr) -> bool {
     }
     true
 }
+fn executable(name: &str) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    let found = |dir: std::path::PathBuf| {
+        dir.join(name)
+            .metadata()
+            .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+    };
+    if std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).any(found) {
+        return true;
+    }
+    ["/opt/cadence", "/opt/mentor", "/tools"]
+        .iter()
+        .any(|base| {
+            std::fs::read_dir(base)
+                .into_iter()
+                .flatten()
+                .flatten()
+                .any(|entry| {
+                    ["bin", "tools/bin"]
+                        .iter()
+                        .any(|sub| found(entry.path().join(sub)))
+                        || (name == "calibre"
+                            && std::fs::read_dir(entry.path())
+                                .into_iter()
+                                .flatten()
+                                .flatten()
+                                .any(|d| found(d.path().join("bin"))))
+                })
+        })
+}
+
+fn doctor() -> Result<Value, String> {
+    let project = crate::projects::access(false, |r| Ok(r.active()))?;
+    let config = project
+        .as_ref()
+        .and_then(|p| std::fs::read(p.config()).ok())
+        .is_some_and(|bytes| serde_json::from_slice::<Value>(&bytes).is_ok());
+    let bridge = project.is_some_and(|p| p.probe_bridge()["reachable"] == true);
+    let key = std::env::var("IC_AGENT_API_KEY").is_ok_and(|s| !s.trim().is_empty())
+        || std::env::var_os("HOME")
+            .and_then(|h| {
+                std::fs::read_to_string(std::path::PathBuf::from(h).join(".config/ic-agent.key"))
+                    .ok()
+            })
+            .is_some_and(|s| !s.trim().is_empty());
+    let checks = [
+        ("spectre","Spectre",executable("spectre"),"将 Spectre 的 bin 目录加入 PATH 后重新启动。"),
+        ("calibre","Calibre",executable("calibre"),"将 Calibre 的 bin 目录加入 PATH 后重新启动。"),
+        ("pdk_config","PDK 配置",config,"打开工程并检查 PDK 文件路径和 JSON 格式。"),
+        ("virtuoso_bridge","Virtuoso 桥接",bridge,"启动工程的本地桥接并核对端口。"),
+        ("model_api_key","模型密钥",key,"设置 IC_AGENT_API_KEY 或写入 ~/.config/ic-agent.key 后重新启动。"),
+    ].map(|(id,label,ok,hint)| json!({"id":id,"label":label,"ok":ok,"detail":if ok {"检查通过"} else {"未就绪"},"hint":if ok {""} else {hint}}));
+    Ok(json!({"overall_ok":checks.iter().all(|c| c["ok"] == true),"checks":checks}))
+}
+
 fn route(request: &mut Request, addr: SocketAddr, auth: &Auth, defaults: &Target) -> Reply {
     if !valid_host(request, addr) {
         return error(403, "Invalid local Host header");
@@ -95,6 +150,7 @@ fn route(request: &mut Request, addr: SocketAddr, auth: &Auth, defaults: &Target
         return reply;
     }
     match (&request.method, path.as_str()) {
+        (&Method::Get, "/api/doctor") => result(doctor()),
         (&Method::Get, "/api/projects") => result(crate::projects::access(false, |r| Ok(json!(r)))),
         (&Method::Post, "/api/projects") => {
             let v = match body::<Value>(request) {
@@ -220,6 +276,9 @@ fn route(request: &mut Request, addr: SocketAddr, auth: &Auth, defaults: &Target
                 return error(400, "Invalid session ID");
             }
             match (&request.method, action) {
+                (&Method::Get, "ledger") => result(runtime::state_root().and_then(|root| {
+                    crate::design_ledger::run(&root, id, "ledger_read", Value::Null)
+                })),
                 (&Method::Get, "") => result(runtime::history(id)),
                 (&Method::Post, "resume") => {
                     result(runtime::resume(id).map(|reply| json!({"reply": reply})))

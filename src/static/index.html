@@ -42,6 +42,7 @@
     </div>
 
     <div class="topbar-right">
+      <button class="btn btn-ghost btn-xs" id="doctor-open">环境自检</button>
       <div class="layout-switch" role="group" aria-label="工作区视图模式">
         <button type="button" class="layout-btn" data-layout="chat" aria-pressed="false" title="专注对话模式">
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -149,7 +150,7 @@
           <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M2.5 4.5A2 2 0 0 1 4.5 2.5h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6.5L3.5 14v-2.5h1A2 2 0 0 1 2.5 9.5z"/>
           </svg>
-          <h2>Agent 对话</h2>
+          <button class="btn btn-ghost btn-xs" id="conversation">Agent 对话</button>
           <span id="turn-indicator" class="running-pill" hidden>
             <span class="pulse-dot" aria-hidden="true"></span>
             <span>执行中</span>
@@ -157,6 +158,7 @@
         </div>
         <div class="pane-header-right">
           <button id="show-traces" class="btn btn-ghost btn-xs">追踪 · Traces</button>
+          <button class="btn btn-ghost btn-xs" id="plan-open" disabled>台账 · Plan</button>
           <button id="session-id-pill" type="button" class="session-id-pill" title="点击复制会话 ID" hidden></button>
           <button id="scroll-bottom-btn" type="button" class="icon-btn icon-btn-xs" title="回到底部" aria-label="滚动到最新消息" hidden>
             <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -171,9 +173,11 @@
         <p id="status" role="status" aria-live="polite">正在加载会话</p>
       </div>
 
+      <section id="plan-view" hidden></section>
       <div id="history" class="history-stream" aria-label="对话与回执"></div>
 
       <form id="send" class="composer" novalidate>
+        <div id="starters" hidden></div>
         <div class="composer-box">
           <label for="message" class="sr-only">输入消息</label>
           <textarea id="message" rows="1" placeholder="描述电路设计任务、仿真指标或指定要读取的 cellview…" required disabled></textarea>
@@ -384,6 +388,10 @@
       <p id="project-error" class="failure" role="alert"></p>
       <button class="btn btn-primary">注册并打开</button>
     </form>
+  </dialog>
+  <dialog id="doctor" class="v3-panel">
+    <header>环境自检<button class="icon-btn" data-dismiss aria-label="关闭">×</button></header>
+    <div id="checks"></div>
   </dialog>
   <dialog id="traces" class="v3-panel">
     <header>运行追踪 · Traces<button class="icon-btn" data-dismiss>×</button></header>

@@ -1,0 +1,13 @@
+{
+  "pdk_name": "<PDK_NAME>",
+  "layermap": "<PDK_ROOT>/<LAYER_MAP>",
+  "calibre": {
+    "pex_mode": "smic55_xrc",
+    "lvs_rule": "<PDK_ROOT>/<LVS_RULE>",
+    "pex_rule": "<PDK_ROOT>/<PEX_RULE>",
+    "xrc_dir": "<PDK_ROOT>/<XRC_DIR>"
+  },
+  "spectre": {
+    "model_includes": [{"path": "<PDK_ROOT>/<MODEL_FILE>", "section": "tt"}]
+  }
+}
