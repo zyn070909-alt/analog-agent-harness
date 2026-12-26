@@ -65,7 +65,18 @@ def main(argv=None):
     source.add_argument("--solver")
     parser.add_argument("--grade", action="store_true")
     parser.add_argument("--grader")
+    parser.add_argument("--mode", choices=["prepare", "solve", "grade"])
+    parser.add_argument("--model")
+    parser.add_argument("--base-url")
+    parser.add_argument("--api-key-file", type=Path)
+    parser.add_argument("--text-only", action="store_true")
+    parser.add_argument("--workers", type=int, choices=range(1, 7), default=5)
     args = parser.parse_args(argv)
+    if args.mode:
+        from razavi_adapter.endpoint import run
+        if args.mode != "prepare" and not all((args.model, args.base_url, args.api_key_file)):
+            parser.error("endpoint mode needs model, base URL and key file")
+        return run(args, solver_view)
     answers = json.loads(args.answers.read_text()) if args.answers else {}
     scores = []
     attempted = 0
