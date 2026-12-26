@@ -353,15 +353,22 @@ fn compaction_keeps_user_constraints_and_tool_groups_and_turn_lock_is_exclusive(
 }
 
 #[test]
+fn default_model_step_budget_is_45() {
+    assert_eq!(
+        turn_budget("STEPS", Err(env::VarError::NotPresent), DEFAULT_MODEL_STEPS, 96).unwrap(),
+        45
+    );
+}
+
+#[test]
 fn model_turn_budgets_accept_bounded_overrides() {
     assert_eq!(
-        turn_budget("STEPS", Err(env::VarError::NotPresent), 24, 96).unwrap(),
-        24
+        turn_budget("STEPS", Ok("48".into()), DEFAULT_MODEL_STEPS, 96).unwrap(),
+        48
     );
-    assert_eq!(turn_budget("STEPS", Ok("48".into()), 24, 96).unwrap(), 48);
     for invalid in ["0", "97", "1.5", ""] {
         assert_eq!(
-            turn_budget("STEPS", Ok(invalid.into()), 24, 96).unwrap_err(),
+            turn_budget("STEPS", Ok(invalid.into()), DEFAULT_MODEL_STEPS, 96).unwrap_err(),
             "STEPS must be an integer between 1 and 96."
         );
     }

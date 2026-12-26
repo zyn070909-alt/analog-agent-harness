@@ -1,0 +1,27 @@
+{
+  "id": "cascode_mirror.smic110.v1",
+  "track": "cascode_mirror",
+  "pdk_kind": "smic110",
+  "pdk_config_relpath": "configs/pdk_smic110.json",
+  "budget": {
+    "trials": 1,
+    "timeout_s": 90
+  },
+  "corner": "tt",
+  "temp_c": 27,
+  "vdd_v": 1.2,
+  "limits": {
+    "error_pct": {
+      "max": 5
+    },
+    "rout_Mohm": {
+      "min": 1
+    },
+    "compliance_v": {
+      "max": 0.6
+    },
+    "spectre_errors": {
+      "eq": 0
+    }
+  }
+}

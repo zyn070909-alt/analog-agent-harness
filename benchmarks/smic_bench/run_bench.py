@@ -23,20 +23,60 @@ CC (x out) capacitor c=2p"""
         if two
         else ""
     )
-    return f"""simulator lang=spectre
+    header = f"""simulator lang=spectre
 include "{model['path']}" section={t['corner']}
 opts options temp={t['temp_c']}
 VD (dd 0) vsource dc={t['vdd_v']}
-VB (bias 0) vsource dc=0.52
-VI (in 0) vsource dc=0.7 mag=1 type=pulse val0=0.7 val1=0.700001 delay=1n rise=1n fall=1n width=1u period=2u
-LF (out fb) inductor l=1G
-CF (fb 0) capacitor c=1
-MN1 (d {a} s 0) n{suffix} w=12u l=0.5u
+"""
+    if t["track"] == "cascode_mirror":
+        return header + """IR (dd ref) isource dc=10u
+MR (a a 0 0) n12 w=12u l=1u
+MC (ref ref a 0) n12 w=12u l=1u
+MO (b a 0 0) n12 w=12u l=1u
+MX (out ref b 0) n12 w=12u l=1u
+VO (out 0) vsource dc=0.8
+save out VO:p VD:p
+sweep dc dev=VO param=dc start=0 stop=1.2 step=0.01
+"""
+    if t["track"] == "ldo_basic":
+        return header + f"""VR (ref 0) vsource dc=0.8
+VB (bias 0) vsource dc=0.48
+MT (s bias 0 0) n12 w=4u l=0.5u
+MA (a out s 0) n12 w=10u l=0.5u
+MB (gate ref s 0) n12 w=10u l=0.5u
+ML (a a dd dd) p12 w=6u l=0.5u
+MM (gate a dd dd) p12 w=6u l=0.5u
+MP (out gate dd dd) p12 w=50u l=0.5u
+VS (out load) vsource dc=0
+IL (load 0) isource dc=10u type=pulse val0=10u val1=100u delay=1u rise=10n fall=10n width=5u period=10u
+CL (out 0) capacitor c={t['load_pf']}p
+save out VD:p VS:p
+op dc
+tran tran stop=4u maxstep=2n
+"""
+    core = f"""MN1 (d {a} s 0) n{suffix} w=12u l=0.5u
 MN2 ({x} {b} s 0) n{suffix} w=12u l=0.5u
 MN3 (s bias 0 0) n{suffix} w=8u l=0.5u
 MP1 (d d dd dd) p{suffix} w=8u l=0.5u
 MP2 ({x} d dd dd) p{suffix} w=8u l=0.5u
-{extra}
+{extra}"""
+    if t["track"] == "folded_cascode":
+        core = """VP (pb 0) vsource dc=0.65
+VC (pc 0) vsource dc=0.35
+MN1 (a in s 0) n12 w=12u l=0.5u
+MN2 (b fb s 0) n12 w=12u l=0.5u
+MT (s bias 0 0) n12 w=8u l=0.5u
+MP1 (a pb dd dd) p12 w=16u l=0.5u
+MP2 (b pb dd dd) p12 w=16u l=0.5u
+MF1 (d pc a dd) p12 w=24u l=0.5u
+MF2 (out pc b dd) p12 w=24u l=0.5u
+ML1 (d d 0 0) n12 w=8u l=0.5u
+ML2 (out d 0 0) n12 w=8u l=0.5u"""
+    return header + f"""VB (bias 0) vsource dc=0.52
+VI (in 0) vsource dc=0.7 mag=1 type=pulse val0=0.7 val1=0.700001 delay=1n rise=1n fall=1n width=1u period=2u
+LF (out fb) inductor l=1G
+CF (fb 0) capacitor c=1
+{core}
 CL (out 0) capacitor c={t['load_pf']}p
 save out VD:p
 op dc
@@ -85,10 +125,49 @@ def metrics(raw):
     )
 
 
+def mirror_metrics(raw):
+    sweep = raw / "sweep.dc"
+    volts = list(signal(sweep, "out"))
+    currents = [-i for i in signal(sweep, "VO:p")]
+    refs = [-i for i in signal(sweep, "VD:p")]
+    if not len(volts) == len(currents) == len(refs) == 121:
+        raise ValueError("incomplete sweep")
+    errors = [100 * abs(i / r - 1) for i, r in zip(currents, refs)]
+    # Minimum voltage maintaining 5% matching through the rest of the sweep.
+    start = max((i for i, e in enumerate(errors) if e > 5), default=-1) + 1
+    return dict(
+        error_pct=errors[80],
+        rout_Mohm=1e-6 * (volts[81] - volts[79]) / (currents[81] - currents[79]),
+        compliance_v=volts[start] if start < len(volts) else None,
+    )
+
+
+def ldo_metrics(raw):
+    dc = raw / "op.dc"
+    tran = raw / "tran.tran.tran"
+    times = list(signal(tran, "time"))
+    volts = list(signal(tran, "out"))
+    if len(times) != len(volts) or times[-1] < 3.999e-6:
+        raise ValueError("incomplete load step")
+    wave = [(t, v) for t, v in zip(times, volts) if t >= 1e-6]
+    # First sample after the last excursion outside the 1% target band.
+    last = max((i for i, (_, v) in enumerate(wave) if abs(v - 0.8) > 0.008), default=-1)
+    settled = wave[last + 1][0] if last + 1 < len(wave) else None
+    values = [v for _, v in wave]
+    return dict(
+        vout_v=next(signal(dc, "out")),
+        iq_ua=1e6 * (-next(signal(dc, "VD:p")) - next(signal(dc, "VS:p"))),
+        ripple_mv=1000 * (max(values) - min(values)),
+        settling_ns=(0 if last == -1 else 1e9 * (settled - 1e-6)) if settled else None,
+    )
+
+
 def check(values, limits):
     margins = {}
     for key, bounds in limits.items():
         v = values[key]
+        if v is None:
+            return key + " not reached", -1
         if not math.isfinite(v):
             raise ValueError(key)
         for op, x in bounds.items():
@@ -128,7 +207,10 @@ def simulate(t, work):
             {},
         )
     try:
-        values = metrics(work / "raw")
+        extract = {"cascode_mirror": mirror_metrics, "ldo_basic": ldo_metrics}.get(
+            t["track"], metrics
+        )
+        values = extract(work / "raw")
         values["spectre_errors"] = errors
         key, m = check(values, t["limits"])
         return (
@@ -188,22 +270,16 @@ def main():
     )
     md = args.output / "scoreboard.md"
     md.write_text(
-        f"# SMIC Spectre benchmark — {passed}/{len(rows)} passed\n\nTT, 27 °C, 1.2 V, 1 pF. Margins relative to each nonzero limit.\n\n"
+        f"# SMIC Spectre benchmark — {passed}/{len(rows)} passed\n\nTT, 27 °C, 1.2 V. Margins relative to each nonzero limit.\n\n"
         + md.read_text()
     )
     with md.open("a") as out:
-        out.write(
-            "\n| Task | Gain (dB) | UGB (MHz) | PM (°) | Output (V) | Supply (µA) | Transient p-p (µV) |\n|---|---:|---:|---:|---:|---:|---:|\n"
-        )
+        out.write("\n| Task | Metric | Value | Limits |\n|---|---|---:|---|\n")
         for row in rows:
-            m = row["metrics"]
-            if m:
-                out.write(
-                    f"| {row['task']} | {m['dc_gain_db']:.2f} | {m['ugb_mhz']:.2f} | {m['pm_deg']:.2f} | {m['vout_v']:.5f} | {m['idd_ua']:.2f} | {1e6*m['tran_pp_v']:.2f} |\n"
-                )
-        out.write(
-            "\nGain ≥ 25 dB (OTA5) or 40 dB (Miller2), UGB ≥ 5 MHz, PM ≥ 50°, output 0.4–0.8 V, supply current 0–250 µA, zero Spectre errors. Transient swing is diagnostic only.\n"
-        )
+            limits = json.loads((HERE / "tasks" / (row["task"] + ".json")).read_text())["limits"]
+            for key, value in (row["metrics"] or {}).items():
+                bounds = ", ".join(f"{op} {x}" for op, x in limits.get(key, {}).items())
+                out.write(f"| {row['task']} | {key} | {value if value is not None else 'not reached'} | {bounds or 'diagnostic'} |\n")
     print(md.read_text())
 
 

@@ -1,0 +1,33 @@
+{
+  "id": "ldo_basic.smic110.v1",
+  "track": "ldo_basic",
+  "pdk_kind": "smic110",
+  "pdk_config_relpath": "configs/pdk_smic110.json",
+  "budget": {
+    "trials": 1,
+    "timeout_s": 90
+  },
+  "corner": "tt",
+  "temp_c": 27,
+  "vdd_v": 1.2,
+  "load_pf": 100,
+  "limits": {
+    "vout_v": {
+      "min": 0.784,
+      "max": 0.816
+    },
+    "iq_ua": {
+      "min": 0,
+      "max": 100
+    },
+    "ripple_mv": {
+      "max": 80
+    },
+    "settling_ns": {
+      "max": 1000
+    },
+    "spectre_errors": {
+      "eq": 0
+    }
+  }
+}
